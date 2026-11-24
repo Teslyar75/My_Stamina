@@ -937,6 +937,7 @@ class SettingsScreen(tk.Frame):
             self.lang_btns[code] = b
         self.btn_restart = HudButton(lr, _t("⟳ ПЕРЕЗАПУСТИТЬ"), self._restart, color=AMBER, height=30, font_size=9)
         self._toggle_row("sound", _t("Звук клавиш"), _t("Щелчок печатной машинки на верную клавишу, «бззт» — на ошибку, колокольчик — в конце миссии. Горячая клавиша F9."))
+        self._toggle_row("backspace_edits_text", _t("Backspace редактирует текст"), _t("Backspace удаляет символ вместо возврата назад. Включено по умолчанию для полей ввода."))
         vol = self._row(_t("Громкость"), _t("Звуки синтезированы программой, лежат в stamina/sounds."))
         self.vol_btns = {}
         for lvl in (1, 2, 3, 4):

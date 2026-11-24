@@ -155,6 +155,24 @@ class TrainerGame(GameShell):
         for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
             self.canvas.bind(seq, self._wheel_event)
         self.canvas.bind("<Button-1>", self._on_canvas_click)
+        self._add_backspace_toggle()
+
+    def _add_backspace_toggle(self) -> None:
+        right = tk.Frame(self, bg=BG)
+        right.pack(fill=tk.X, padx=px(12), pady=(px(6), px(4)))
+        tk.Label(right, text=_t("Backspace"), bg=BG, fg=TEXT, font=theme.font(10)).pack(side=tk.LEFT)
+        self.backspace_toggle = HudButton(right, _t("ВКЛ") if self._get_backspace_setting() else _t("ВЫКЛ"),
+                                          lambda: self._toggle_backspace(), width=100, height=30)
+        self.backspace_toggle.pack(side=tk.RIGHT, padx=px(4))
+
+    def _get_backspace_setting(self) -> bool:
+        return bool(self.app.store.settings.get("backspace_edits_text", False))
+
+    def _toggle_backspace(self) -> None:
+        st = self.app.store.settings
+        st["backspace_edits_text"] = not st.get("backspace_edits_text", False)
+        self.app.apply_settings()
+        self.backspace_toggle.set_text(_t("ВКЛ") if st["backspace_edits_text"] else _t("ВЫКЛ"))
 
     def tick_ms(self) -> int:
         return 250
