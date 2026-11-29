@@ -1,0 +1,65 @@
+{
+  "n": "adv002",
+  "id": "adv002",
+  "level": "C1",
+  "module": "c1-frame",
+  "title": "Наречия: место и смысл",
+  "en": "adverbials",
+  "summary": "Позиция наречия меняет фокус высказывания: только, уже, ещё, наконец и наречия всей клаузы.",
+  "can_do": [
+    "Поставить only рядом со словом, к которому оно относится.",
+    "Отличить still, already и yet по времени и по месту в предложении.",
+    "Выделять наречие всей клаузы запятой и понимать его связь с модальностью."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Место меняет фокус",
+      "p": "Наречие only относится к ближайшему подходящему слову. Перестановка меняет не грамматику, а смысл: сообщение о том, кто именно сделал дело, и сообщение о том, что именно было сделано, звучат по-разному. Поэтому на продвинутом уровне важно не просто знать слово, а видеть его зону влияния.",
+      "formula": "Only Anna has finished. · Anna has only finished the first task. · Anna has finished only the first task."
+    },
+    {
+      "h": "Середина предложения",
+      "p": "Наречия частотности и степени обычно стоят после первого вспомогательного глагола, модального глагола или глагола be. Если вспомогательного нет, наречие ставится перед смысловым глаголом. Это правило объясняет пары уже и ещё: already обычно перед главным глаголом, yet — в конце отрицательного предложения или вопроса.",
+      "table": {
+        "head": ["Клауза", "Место", "Пример"],
+        "rows": [
+          ["с be", "после be", "She is still at work."],
+          ["с модальным", "после модального", "You can only guess."],
+          ["без вспомогательного", "перед глаголом", "He already knows the answer."]
+        ]
+      }
+    },
+    {
+      "h": "Наречие всей клаузы",
+      "p": "Слова fortunately, surprisingly, obviously и подобные относятся не к отдельному глаголу, а ко всему сообщению. Они оценивают ситуацию и отделяются запятой. Такое наречие можно вынести в начало или поставить в конец, но в середине оно часто меняет интонацию и звучит как замечание автора.",
+      "formula": "Fortunately, the train was on time. · The train, fortunately, was on time."
+    },
+    {
+      "h": "Отрицание и уточнение",
+      "p": "В отрицании наречие yet стоит в конце и не путается с already: I haven't finished yet означает, что работа не закончена к настоящему моменту. Наречие still передаёт продолжение и в отрицании меняет смысл на «больше не»: He still doesn't answer против He doesn't answer any more.",
+      "formula": "I haven't decided yet. · She still works there. · She no longer works there."
+    }
+  ],
+  "examples": [
+    {"en": "Only the director can approve this payment.", "ru": "Только директор может одобрить этот платёж."},
+    {"en": "The director can only approve this payment.", "ru": "Директор может только одобрить этот платёж."},
+    {"en": "They have already left, so don't wait.", "ru": "Они уже ушли, не жди."},
+    {"en": "I haven't received the invitation yet.", "ru": "Я ещё не получил приглашение."},
+    {"en": "Surprisingly, nobody asked about the price.", "ru": "Удивительно, но никто не спросил о цене."}
+  ],
+  "traps": [
+    {"bad": "Only she has finished the task yesterday.", "good": "Only she finished the task yesterday.", "why": "Указание времени yesterday несовместимо с Present Perfect: нужна форма finished."},
+    {"bad": "I have not yet finished the report.", "good": "I have not finished the report yet.", "why": "Yet в отрицании обычно стоит в конце клаузы."},
+    {"bad": "Fortunately the delay was short.", "good": "Fortunately, the delay was short.", "why": "Наречие всей клаузы выделяется запятой."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "___ Mark can sign the contract; nobody else is authorized.", "options": ["Only", "Just only", "Alone"], "a": 0, "why": "Only относится к подлежащему Mark."},
+    {"type": "choice", "q": "We have ___ finished the first chapter.", "options": ["yet", "already", "still"], "a": 1, "why": "Утверждение о завершённом действии: already."},
+    {"type": "gap", "q": "I haven't decided ___.", "a": ["yet"], "why": "Yet стоит в конце отрицательного предложения."},
+    {"type": "gap", "q": "___, nobody remembered the password.", "a": ["Surprisingly"], "why": "Наречие оценки всей клаузы отделяется запятой."},
+    {"type": "choice", "q": "She is ___ waiting outside; I told her to come in.", "options": ["yet", "still", "already"], "a": 1, "why": "Продолжение действия: still."},
+    {"type": "translate", "q": "Переведите: Удивительно, но никто не возражал.", "a": ["Surprisingly, nobody objected"], "why": "Наречие всей клаузы с запятой."},
+    {"type": "gap", "q": "He ___ doesn't answer my calls any more.", "a": ["still"], "why": "Still с отрицанием означает продолжение отсутствия действия."}
+  ]
+}

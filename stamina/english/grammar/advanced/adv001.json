@@ -1,0 +1,66 @@
+{
+  "n": "adv001",
+  "id": "adv001",
+  "level": "C1",
+  "module": "c1-frame",
+  "title": "Сложное подлежащее и порядок в предложении",
+  "en": "sentence structure",
+  "summary": "Как собрать длинное предложение и не потерять главную пару: подлежащее, сказуемое и их согласование.",
+  "can_do": [
+    "Найти подлежащее в длинной группе и поставить сказуемое в нужное число.",
+    "Отличить определение при подлежащем от второго сказуемого.",
+    "Выделять приложение и уступку запятыми, не ломая порядок слов."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Главная пара предложения",
+      "p": "В длинном предложении сначала находится подлежащее и сказуемое, а потом всё остальное. Определения, приложения и обстоятельства могут быть очень длинными, но они не меняют главную пару. Если подлежащее единственное, сказуемое тоже единственное, даже если рядом стоит существительное во множественном числе.",
+      "formula": "The plan to widen the road was abandoned. · The letters on the desk are hers."
+    },
+    {
+      "h": "Определение после существительного",
+      "p": "Подлежащее часто несёт инфинитив, причастный оборот или предлог с существительным. Такая часть не является отдельным сказуемым: она только уточняет, о каком предмете или человеке речь. Поэтому рядом с ней не появляется второе сказуемое, если только это действительно сочинённые действия.",
+      "table": {
+        "head": ["Подлежащее", "Определение", "Сказуемое"],
+        "rows": [
+          ["The proposal", "to cut costs", "was rejected"],
+          ["The students", "who missed the test", "were warned"],
+          ["The decision", "about the merger", "surprised us"]
+        ]
+      }
+    },
+    {
+      "h": "Приложение и уступка внутри подлежащего",
+      "p": "Приложение стоит рядом с существительным и выделяется запятыми; уступка с despite или although тоже может разрывать подлежащее и сказуемое. Читающему нужно сразу видеть, где заканчивается группа подлежащего и начинается сказуемое, поэтому знаки препинания здесь не украшение, а ориентир.",
+      "formula": "The director, despite his objections, signed the contract. · My brother, a keen sailor, lent us the boat."
+    },
+    {
+      "h": "Each, every, neither",
+      "p": "Местоимения each, every, either и neither перед существительным требуют единственного числа сказуемого. Ошибка возникает из-за смысла: кажется, что предметов много, но грамматически подлежащее указывает на каждый по отдельности. То же правило работает после each of и neither of.",
+      "formula": "Each of the reports is ready. · Neither answer was convincing."
+    }
+  ],
+  "examples": [
+    {"en": "The plan to widen the road was abandoned.", "ru": "План расширить дорогу был отвергнут."},
+    {"en": "The manager, despite his objections, signed the contract.", "ru": "Менеджер, несмотря на свои возражения, подписал контракт."},
+    {"en": "Neither of the witnesses remembered the registration number.", "ru": "Ни один из свидетелей не запомнил номер."},
+    {"en": "What worries me is the cost, not the timing.", "ru": "Меня беспокоит стоимость, а не сроки."},
+    {"en": "The report whose conclusions were disputed was published.", "ru": "Отчёт, чьи выводы оспаривались, был опубликован."}
+  ],
+  "traps": [
+    {"bad": "The plan to widen the road were abandoned.", "good": "The plan to widen the road was abandoned.", "why": "Подлежащее — the plan, а не road: сказуемое единственного числа."},
+    {"bad": "Each of the students have a library card.", "good": "Each of the students has a library card.", "why": "Each of требует единственного числа сказуемого."},
+    {"bad": "The manager despite his objections signed the contract.", "good": "The manager, despite his objections, signed the contract.", "why": "Уступка внутри подлежащего выделяется запятыми."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The proposal ___ last week has finally been approved.", "options": ["discussing", "discussed", "was discussed"], "a": 1, "why": "Определение к proposal: причастие discussed, а не второе сказуемое."},
+    {"type": "choice", "q": "Neither of the witnesses ___ the accident clearly.", "options": ["remember", "remembers", "are remembering"], "a": 1, "why": "Neither of — единственное число сказуемого."},
+    {"type": "gap", "q": "The decision ___ delay the hearing surprised the lawyer.", "a": ["to"], "why": "После decision используется инфинитив: decision to delay."},
+    {"type": "gap", "q": "What bothers me ___ the price, not the quality.", "a": ["is"], "why": "Подлежащее — клауза what bothers me, сказуемое единственного числа."},
+    {"type": "translate", "q": "Переведите: Решение отложить суд удивило всех.", "a": ["The decision to postpone the trial surprised everyone"], "why": "Инфинитив определяет decision; сказуемое — surprised."},
+    {"type": "choice", "q": "The report, ___ conclusions were disputed, was published.", "options": ["which", "whose", "that"], "a": 1, "why": "Притязательное местоимение whose связывает выводы с отчётом."},
+    {"type": "gap", "q": "Every one of the letters ___ been answered.", "a": ["has"], "why": "Every one of — единственное число, Present Perfect: has been answered."},
+    {"type": "choice", "q": "___ the noise, she continued reading.", "options": ["Despite", "Although", "However"], "a": 0, "why": "После despite существительное; although требует клаузы."}
+  ]
+}

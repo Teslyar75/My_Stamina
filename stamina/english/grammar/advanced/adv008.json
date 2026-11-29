@@ -1,0 +1,64 @@
+{
+  "n": "adv008",
+  "id": "adv008",
+  "level": "C1",
+  "module": "c1-voice",
+  "title": "Определительные придаточные",
+  "en": "relative clauses",
+  "summary": "Which, that, whose и предлог перед относительным словом: как присоединить описание и сократить предложение без потери смысла.",
+  "can_do": [
+    "Отличать ограничивающее придаточное от неограничивающего по запятым.",
+    "Выбирать whose, which и whom после предлога.",
+    "Сокращать придаточное до причастного оборота там, где это допустимо."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Два типа придаточных",
+      "p": "Ограничивающее придаточное показывает, о каком именно предмете идёт речь, и не выделяется запятыми. Неограничивающее добавляет попутную информацию и выделяется запятыми; в нём нельзя использовать that. Смысл меняется заметно: в первом случае выбираем один из многих, во втором уже знаем, о чём речь.",
+      "formula": "The books that are on the top shelf are rare. · My uncle, who lives in Leeds, is a doctor."
+    },
+    {
+      "h": "Предлог перед относительным словом",
+      "p": "В нейтральной речи предлог часто стоит в конце клаузы: the house I grew up in. В более формальной речи он выносится перед whom или which: the house in which I grew up. Для людей и вещей это разные слова, и ошибка в выборе сразу заметна на письме.",
+      "table": {
+        "head": ["Разговорно", "Формально"],
+        "rows": [
+          ["the company I work for", "the company for which I work"],
+          ["the friends we stayed with", "the friends with whom we stayed"]
+        ]
+      }
+    },
+    {
+      "h": "Whose и нестандартные antecedents",
+      "p": "Whose показывает принадлежность и относится и к людям, и к вещам: the author whose book won the prize, the room whose windows face north. После выражений вроде «всё, что» обычно выбирают that: Everything that was promised has arrived. Это помогает избежать неоправданного which.",
+      "formula": "The flat whose kitchen was modern sold quickly. · Everything that could go wrong did."
+    },
+    {
+      "h": "Сокращение придаточного",
+      "p": "Придаточное с активным глаголом можно сократить до причастного оборота: students who live nearby → students living nearby. Пассивное придаточное сокращается до причастия прошедшего времени: the letters that were sent yesterday → the letters sent yesterday. Сокращение уместно, когда смысл остаётся однозначным и не возникает путаницы со временем.",
+      "formula": "The guests who arrived late were shown in. · The guests arriving late were shown in."
+    }
+  ],
+  "examples": [
+    {"en": "The files that contain personal data are encrypted.", "ru": "Файлы, которые содержат личные данные, зашифрованы."},
+    {"en": "My neighbour, who works at the museum, found the coin.", "ru": "Мой сосед, который работает в музее, нашёл монету."},
+    {"en": "The hotel we stayed in was surprisingly quiet.", "ru": "Отель, в котором мы жили, был удивительно тихим."},
+    {"en": "The author whose novel won the prize was invited.", "ru": "Автор, чей роман получил премию, был приглашён."},
+    {"en": "The letters sent yesterday have already arrived.", "ru": "Письма, отправленные вчера, уже пришли."}
+  ],
+  "traps": [
+    {"bad": "My brother, that lives in Rome, is a chef.", "good": "My brother, who lives in Rome, is a chef.", "why": "В неограничивающем придаточном that не используется."},
+    {"bad": "The house which I grew up in it is for sale.", "good": "The house which I grew up in is for sale.", "why": "Лишнее местоимение it дублирует относительное слово."},
+    {"bad": "Everything which was promised has arrived.", "good": "Everything that was promised has arrived.", "why": "После everything обычно выбирают that."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The manager ___ office is upstairs will see you now.", "options": ["which", "whose", "who"], "a": 1, "why": "Принадлежность: whose office."},
+    {"type": "choice", "q": "The house ___ we grew up has been sold.", "options": ["in which", "which", "that"], "a": 0, "why": "Предлог перед относительным словом: in which."},
+    {"type": "gap", "q": "Everything ___ could be done was done.", "a": ["that"], "why": "После everything используется that."},
+    {"type": "gap", "q": "The letters ___ yesterday have already arrived.", "a": ["sent"], "why": "Сокращённое пассивное придаточное."},
+    {"type": "choice", "q": "My cousin, ___ lives in Oslo, is arriving tonight.", "options": ["that", "who", "which"], "a": 1, "why": "Неограничивающее придаточное о человеке: who."},
+    {"type": "translate", "q": "Переведите: Отель, в котором мы остановились, был тихим.", "a": ["The hotel where we stayed was quiet", "The hotel we stayed in was quiet"], "why": "Относительное слово с предлогом или where."},
+    {"type": "gap", "q": "Students ___ nearby can walk to the library.", "a": ["living", "who live"], "why": "Активное придаточное можно сократить до причастия."}
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "n": "adv009",
+  "id": "adv009",
+  "level": "C1",
+  "module": "c1-link",
+  "title": "Соединение клауз",
+  "en": "linking clauses",
+  "summary": "Причина, уступка и следствие: союзы, наречия связи и пунктуация, которая помогает читателю увидеть логику.",
+  "can_do": [
+    "Выбирать между союзом и наречием связи, не ломая структуру предложения.",
+    "Различать although, despite и however по типу следующей части.",
+    "Связывать клаузы так, чтобы не возникало цепочки из and и but."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Союз или наречие",
+      "p": "Союз связывает две клаузы внутри одного предложения: although the price was high, we bought it. Наречие связи соединяет уже законченные предложения и требует точки или точки с запятой: The price was high. However, we bought it. Ошибка большинства учеников — соединить эти два средства в одной клаузе и получить двойную уступку.",
+      "table": {
+        "head": ["Средство", "Что следует", "Пример"],
+        "rows": [
+          ["although", "клауза", "Although it rained, we went out."],
+          ["however", "предложение", "It rained. However, we went out."],
+          ["despite", "существительное", "Despite the rain, we went out."]
+        ]
+      }
+    },
+    {
+      "h": "Уступка: although и despite",
+      "p": "После although стоит клауза с подлежащим и сказуемым, после despite и in spite of — существительное, местоимение или герундий. Популярная ошибка — поставить после despite клаузу. Если нужно сохранить клаузу, можно перестроить: Despite the fact that it rained.",
+      "formula": "Although the train was late, we caught the ferry. · Despite the delay, we caught the ferry."
+    },
+    {
+      "h": "Причина и следствие",
+      "p": "Союзы because, since и as вводят причину, поэтому и consequently — следствие. Наречия therefore и nevertheless звучат официальнее и отделяются запятыми. Важно не дублировать связь: сочетание «because … therefore» в одном предложении избыточно и считается ошибкой.",
+      "formula": "The road was closed, so we took the train. · The road was closed; therefore we took the train."
+    },
+    {
+      "h": "Цель и результат",
+      "p": "So that и in order to отвечают на вопрос «зачем», а so … that — «насколько». После so that в цели обычно стоит модальный глагол: I turned the radio down so that everyone could sleep. В результате того же сочетания модальный глагол не нужен: It was so loud that nobody slept.",
+      "formula": "She left early so that she could catch the train. · It was so cold that the lake froze."
+    }
+  ],
+  "examples": [
+    {"en": "Although the price was high, we bought the tickets.", "ru": "Хотя цена была высокой, мы купили билеты."},
+    {"en": "The price was high. However, we bought the tickets.", "ru": "Цена была высокой. Однако мы купили билеты."},
+    {"en": "Despite the rain, the match continued.", "ru": "Несмотря на дождь, матч продолжался."},
+    {"en": "The files were missing, so the meeting was postponed.", "ru": "Файлы отсутствовали, поэтому встречу перенесли."},
+    {"en": "He spoke slowly so that everyone could follow.", "ru": "Он говорил медленно, чтобы все могли следить за мыслью."}
+  ],
+  "traps": [
+    {"bad": "Despite it was raining, we went out.", "good": "Although it was raining, we went out.", "why": "После despite нельзя ставить клаузу с подлежащим и сказуемым."},
+    {"bad": "Although the price was high, however we bought it.", "good": "Although the price was high, we bought it.", "why": "Нельзя совмещать союз уступки и наречие however в одной клаузе."},
+    {"bad": "He left early so that he can catch the train.", "good": "He left early so that he could catch the train.", "why": "Цель в прошлом: после so that модальный глагол в прошедшей форме."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "___ the traffic was heavy, we arrived on time.", "options": ["Despite", "Although", "However"], "a": 1, "why": "После союза стоит клауза: although."},
+    {"type": "choice", "q": "The road was closed; ___, we took the train.", "options": ["therefore", "although", "despite"], "a": 0, "why": "Следствие после точки с запятой: поэтому."},
+    {"type": "gap", "q": "___ the delay, the concert started on time.", "a": ["Despite", "In spite of"], "why": "После существительного нужна уступка despite."},
+    {"type": "gap", "q": "It was ___ cold ___ the lake froze.", "a": ["so", "that"], "why": "Конструкция результата so … that."},
+    {"type": "choice", "q": "She saved the file twice ___ nothing would be lost.", "options": ["so that", "because", "despite"], "a": 0, "why": "Цель: so that."},
+    {"type": "translate", "q": "Переведите: Несмотря на дождь, матч продолжался.", "a": ["Despite the rain, the match continued", "In spite of the rain, the match continued"], "why": "После despite — существительное."},
+    {"type": "gap", "q": "The price was high. ___, we bought the tickets.", "a": ["However"], "why": "Наречие связи между законченными предложениями."}
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "n": "adv007",
+  "id": "adv007",
+  "level": "C1",
+  "module": "c1-voice",
+  "title": "Пассив: кто делает и зачем",
+  "en": "passives",
+  "summary": "Пассив нужен не только «когда неизвестно лицо»: он меняет акцент и позволяет опустить исполнителя.",
+  "can_do": [
+    "Выбирать пассив, когда важнее действие или его результат, а не исполнитель.",
+    "Перестраивать сообщения с глаголами сообщения в безличные конструкции.",
+    "Использовать get-passive и понимать разницу с обычным пассивом."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Акцент, а не неизвестность",
+      "p": "Пассив часто объясняют тем, что исполнитель неизвестен, но главная причина другая: говорящий решает, что в центре будет действие или его результат. Исполнителя можно знать и всё равно опустить. Фраза The window was broken говорит о окне и его состоянии, а не о том, кто именно его разбил.",
+      "formula": "The bridge was repaired in three weeks. · Nobody was informed about the change."
+    },
+    {
+      "h": "Глаголы сообщения",
+      "p": "Глаголы say, believe, report, expect и consider часто стоят в безличном пассиве: It is said that… или He is believed to… Такая конструкция позволяет не называть источник и звучит нейтральнее, чем прямое утверждение. После it is said используется клауза, а после is believed — инфинитив.",
+      "table": {
+        "head": ["Актив", "Пассив"],
+        "rows": [
+          ["People say he left.", "It is said that he left."],
+          ["They believe she is honest.", "She is believed to be honest."]
+        ]
+      }
+    },
+    {
+      "h": "Perfect и модальные глаголы",
+      "p": "Пассив образуется от любой формы be: is done, was being done, has been done, will be done. С модальными глаголами используется инфинитив be plus причастие: must be signed, could have been avoided. Ошибки появляются из-за попытки добавить модальный глагол к причастию напрямую.",
+      "formula": "The contract must be signed today. · The delay could have been avoided."
+    },
+    {
+      "h": "Get-passive",
+      "p": "Конструкция get + причастие звучит разговорнее и чаще описывает внезапное или нежелательное событие: get lost, get caught, get damaged. Она не подходит для официального отчёта, зато передаёт динамику и отношение говорящего. Сравнение The car was damaged и The car got damaged различается по тону.",
+      "formula": "We got stuck in traffic. · He got promoted last month."
+    }
+  ],
+  "examples": [
+    {"en": "The results were announced after lunch.", "ru": "Результаты объявили после обеда."},
+    {"en": "It is believed that the painting is a forgery.", "ru": "Полотно, как считают, подделка."},
+    {"en": "The door had been locked from inside.", "ru": "Дверь была заперта изнутри."},
+    {"en": "The report must be submitted by Friday.", "ru": "Отчёт нужно сдать до пятницы."},
+    {"en": "We got caught in the rain on the way back.", "ru": "На обратном пути мы попали под дождь."}
+  ],
+  "traps": [
+    {"bad": "It is said that he has left yesterday.", "good": "It is said that he left yesterday.", "why": "С конкретным прошедшим временем не используется Present Perfect."},
+    {"bad": "The letter must signed today.", "good": "The letter must be signed today.", "why": "После модального глагола в пассиве нужен инфинитив be."},
+    {"bad": "He was got promoted last month.", "good": "He got promoted last month.", "why": "Get-passive не требует дополнительного was."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The bridge ___ in three weeks.", "options": ["repaired", "was repaired", "has repaired"], "a": 1, "why": "Действие над подлежащим: пассив."},
+    {"type": "choice", "q": "It ___ that the meeting has been cancelled.", "options": ["says", "is said", "is saying"], "a": 1, "why": "Безличная конструкция it is said that."},
+    {"type": "gap", "q": "This rule could ___ many years ago.", "a": ["have been introduced"], "why": "Модальный глагол в пассиве с Perfect: could have been done."},
+    {"type": "gap", "q": "We ___ stuck in traffic for an hour.", "a": ["got"], "why": "Get-passive для внезапной ситуации."},
+    {"type": "choice", "q": "The documents ___ before the inspector arrives.", "options": ["must sign", "must be signed", "must have signed"], "a": 1, "why": "Документы подписывают: пассив с модальным глаголом."},
+    {"type": "translate", "q": "Переведите: Дверь была заперта изнутри.", "a": ["The door was locked from inside", "The door had been locked from inside"], "why": "Пассив с прошедшим временем."},
+    {"type": "gap", "q": "She is believed ___ abroad.", "a": ["to live", "to be living"], "why": "После is believed используется инфинитив."}
+  ]
+}
