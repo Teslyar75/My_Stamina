@@ -276,30 +276,36 @@ class Progress:
         g.setdefault("units", {})
         return g["units"]
 
-    def grammar_unit(self, n: int) -> dict:
-        return self.grammar_units().get(str(int(n)), {})
+    @staticmethod
+    def _grammar_key(n) -> str:
+        """Ключ урока: число Мёрфи (7) или строка Advanced (adv001)."""
+        return str(n) if isinstance(n, str) else str(int(n))
 
-    def grammar_done(self, n: int) -> bool:
+    def grammar_unit(self, n) -> dict:
+        return self.grammar_units().get(self._grammar_key(n), {})
+
+    def grammar_done(self, n) -> bool:
         return bool(self.grammar_unit(n).get("done"))
 
     def grammar_done_count(self) -> int:
         return sum(1 for u in self.grammar_units().values() if u.get("done"))
 
-    def grammar_mark(self, n: int, ok: int, total: int) -> bool:
+    def grammar_mark(self, n, ok: int, total: int) -> bool:
         """Записать итог урока. Возвращает True, если урок пройден впервые.
 
         Пройденным считаем урок, где верно не меньше половины упражнений:
         цель грамматики — не экзамен, а привычка разбирать правило.
         """
+        key = self._grammar_key(n)
         units = self.grammar_units()
-        u = units.setdefault(str(int(n)), {})
+        u = units.setdefault(key, {})
         first = not u.get("done")
         u.update({"ok": int(ok), "total": int(total), "at": _today()})
         if total > 0 and ok >= max(1, (total + 1) // 2):
             u["done"] = True
         self.save()
         if first and u.get("done"):
-            self.award_once(f"grammar:{int(n)}", 25)
+            self.award_once(f"grammar:{key}", 25)
             return True
         return False
 

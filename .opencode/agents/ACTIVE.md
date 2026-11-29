@@ -5,7 +5,6 @@
 
 | Агент | Что делает | Файлы | Начато |
 |---|---|---|---|
-| Пикль | план продолжения английской грамматики: Advanced Grammar in Use, C1 (разведка каталога до правки кода) | `plans/PLAN-2026-11-30-ADVANCED-GRAMMAR-C1.md`, `ops/advanced-grammar-c1-2026-11-30/RECON.md`, `.opencode/agents/ACTIVE.md` | 2026-11-30 01:20 |
 | Grok | слова раздела грамматики теми же карточками: «знаю» и отсек | `stamina/grammar_ui/section_words.py`, `stamina/grammar_ui/section_cards.py`, `stamina/grammar_ui/spread.py`, `stamina/languages/grammar_page.py`, `stamina/english/pages_grammar.py`, `stamina/languages/screen.py` | 2026-11-25 21:25 |
 | Орион (командир) | предложения из `docs/ORION_PROPOSALS_2026-10-20.md`: дисциплина агентов (2.1–2.3) | `AGENTS.md`, `tools/snapshot.ps1`, `.opencode/agents/ACTIVE.md` | 2026-10-20 12:40 |
 | Орион (командир) | мост GitHub: мёртвый токен называть мёртвым (401 «Bad credentials»), а не «мало прав» | `stamina/ship_chat.py`, `stamina/agent_connect.py`, `stamina/orion_screen.py`, `tests/test_agent_voice.py`, `stamina/i18n/*.json` | 2026-11-15 18:25 |
