@@ -1,0 +1,65 @@
+{
+  "n": "adv003",
+  "id": "adv003",
+  "level": "C1",
+  "module": "c1-frame",
+  "title": "Смягчение и уточнение смысла",
+  "en": "modifying meaning",
+  "summary": "Как звучать точно, но не категорично: модальные глаголы, наречия степени и приблизительные оценки.",
+  "can_do": [
+    "Смягчать утверждение так, чтобы оно оставалось содержательным и честным.",
+    "Выбирать между fairly, rather, quite и extremely по силе оценки.",
+    "Отличать приблизительную оценку от точного количества."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Мягкие утверждения",
+      "p": "В продвинутой речи редко говорят «всегда» и «никогда», если речь идёт о тенденциях. Глаголы may, might, seem, tend и наречия probably, generally оставляют место для исключений. Такое смягчение не делает мысль слабее: оно делает её точнее и уместнее в споре.",
+      "formula": "This method tends to work better. · The figures seem to suggest a decline."
+    },
+    {
+      "h": "Наречия степени",
+      "p": "Наречия делятся по силе: fairly и quite обычно сдержанные, rather неожиданное, extremely и absolutely сильные. Некоторые из них сочетаются tylko с прилагательными, которые можно градировать: нельзя сказать absolutely boiling, если прилагательное уже предельное. Постепенная оценка помогает передать оттенок, а не просто «очень».",
+      "table": {
+        "head": ["Наречие", "Сила", "Пример"],
+        "rows": [
+          ["fairly", "умеренно", "The task was fairly easy."],
+          ["rather", "больше обычного", "The task was rather difficult."],
+          ["extremely", "очень сильно", "The task was extremely difficult."]
+        ]
+      }
+    },
+    {
+      "h": "Приближение вместо точности",
+      "p": "Слова about, roughly, approximately, nearly и just over показывают, насколько автор доверяет цифре. Разница важна: nearly 50 означает чуть меньше, а just over 50 — чуть больше. В отчёте или заметке такая оговорка защищает от ошибки и помогает читателю понять масштаб.",
+      "formula": "It took roughly three hours. · The crowd was just over two thousand."
+    },
+    {
+      "h": "Смягчение просьбы и критики",
+      "p": "Модальные формы could, might и would вместе с наречиями possibly, perhaps делают замечание менее резким. Сравнение I think this might be a mistake и This is a mistake передаёт одну и ту же идею, но разную степень уверенности и вежливости. Выбор зависит от ситуации и от отношений с собеседником.",
+      "formula": "Could you possibly check the dates? · I think there might be a mistake here."
+    }
+  ],
+  "examples": [
+    {"en": "This approach tends to work well with beginners.", "ru": "Этот подход обычно хорошо работает с новичками."},
+    {"en": "The results are fairly convincing, but not final.", "ru": "Результаты довольно убедительны, но не окончательны."},
+    {"en": "It took roughly four hours to repair the roof.", "ru": "На ремонт крыши ушло примерно четыре часа."},
+    {"en": "Could you possibly send the file a bit earlier?", "ru": "Не могли бы вы прислать файл чуть раньше?"},
+    {"en": "The new figure is nearly twice the old one.", "ru": "Новая цифра почти вдвое больше старой."}
+  ],
+  "traps": [
+    {"bad": "This method is absolutely possible.", "good": "This method is quite possible.", "why": "Possible не градируется наречием absolutely в таком значении."},
+    {"bad": "The crowd was nearly over two thousand.", "good": "The crowd was just over two thousand.", "why": "Nearly указывает на меньшее число, just over — на большее."},
+    {"bad": "He seems knows the answer.", "good": "He seems to know the answer.", "why": "После seem используется инфинитив."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "This strategy ___ to work best in small groups.", "options": ["tends", "is tending", "tended"], "a": 0, "why": "Общая склонность: Present Simple с tends to."},
+    {"type": "choice", "q": "The results are ___, but we need more data.", "options": ["fairly convincing", "absolutely convincing", "convincingly"], "a": 0, "why": "Сдержанная оценка согласована с оговоркой but."},
+    {"type": "gap", "q": "It took ___ three hours to cross the city.", "a": ["roughly", "about", "approximately"], "why": "Нужна приблизительная оценка времени."},
+    {"type": "gap", "q": "The crowd was ___ over two thousand people.", "a": ["just"], "why": "Just over означает чуть больше."},
+    {"type": "choice", "q": "I think there ___ be a mistake in the figures.", "options": ["might", "must", "will"], "a": 0, "why": "Might смягчает утверждение и оставляет место для сомнения."},
+    {"type": "translate", "q": "Переведите: Не могли бы вы проверить даты?", "a": ["Could you check the dates", "Could you possibly check the dates"], "why": "Could — вежливая просьба."},
+    {"type": "gap", "q": "The figures seem ___ a clear decline.", "a": ["to suggest"], "why": "После seem используется инфинитив."}
+  ]
+}

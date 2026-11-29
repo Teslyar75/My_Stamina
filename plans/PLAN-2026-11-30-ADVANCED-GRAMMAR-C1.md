@@ -1,6 +1,6 @@
 # Advanced Grammar in Use continuation for English (C1, then C2)
 
-**Status (2026-11-30):** recon written and committed (`978064f`); all product decisions recorded; no product code changed yet. Next: step 2 — Advanced catalog, 10 original C1 lessons and their tests. Work happens in worktree `D:\tmp\.wt\st-terra-advanced-grammar`, branch `agent/pickle/advanced-grammar-c1`.
+**Status (2026-11-30):** recon (`978064f`) and executable plan (`0810fea`) committed; step 2 — the separate `adv###` catalog, 10 original C1 lessons, validator and tests — is ready to commit. Next: step 3, desktop source-tab wiring and `adv###` progress keys. Work happens in worktree `D:\tmp\.wt\st-terra-advanced-grammar`, branch `agent/pickle/advanced-grammar-c1`.
 
 ## Decisions
 
@@ -21,7 +21,7 @@
 Each step is one commit plus a gate. Base gate: `python -m unittest discover -s tests`. When i18n/skins/dependencies are touched, also `python tools/i18n_check.py` and `python tools/ci_gate.py --only contrast --only i18n --only dep`. Content steps also run `python tools/grammar_lessons_check.py` and the new Advanced validator.
 
 1. **RECON — done** (`978064f`): map catalog, gating, UI entry points, web-server compatibility. Output `ops/advanced-grammar-c1-2026-11-30/RECON.md`. No code changes.
-2. **Catalog and content:** add `stamina/english/grammar/advanced.py` (own index/cache/loaders, reuse Murphy answer checks), `advanced/index.json`, `advanced/adv001.json`…`adv010.json` (10 original C1 lessons by Hewings topic sequence), `tools/advanced_grammar_check.py`, `tests/test_english_advanced_grammar.py`. Gate: targeted unittest for both catalogs, both validators.
+2. **Catalog and content — done:** added `stamina/english/grammar/advanced.py` (own index/cache/loaders, reuse Murphy answer checks), `advanced/index.json`, `advanced/adv001.json`…`adv010.json` (10 original C1 lessons by Hewings topic sequence), `tools/advanced_grammar_check.py`, `tests/test_english_advanced_grammar.py`. Gate passed: 25 targeted tests, Advanced validator 0 errors. Note: the old Murphy validator reports 12 pre-existing content complaints in `u213/u217/u218/u222/u227/u233/u235/u238/u239/u240/u244/u248`; they were not introduced here and are out of scope.
 3. **Desktop wiring:** extend `stamina/english/progress.py` to accept `adv###` string keys; turn `EnglishGrammarCatalog` into a two-source facade (`murphy`, `advanced`) using `SourceTab`; add 2–3 i18n keys to all 7 locales; tests for source switching, list rendering, progress isolation. Gate: full unittest, i18n check, ci_gate.
 4. **Handoff and review:** update `docs/HANDOFF.md` with what shipped and what stays deferred; push branch and open PR only after the owner's go-ahead. Gate: full unittest + ci_gate on the final diff.
 

@@ -1,0 +1,65 @@
+{
+  "n": "adv004",
+  "id": "adv004",
+  "level": "C1",
+  "module": "c1-time",
+  "title": "Времена в повествовании",
+  "en": "tenses in narrative",
+  "summary": "Как выстроить историю: прошедшее для событий, прошлое совершенное для предшествия и настоящее совершенное для связи сейчас.",
+  "can_do": [
+    "Различать последовательность событий и более раннее событие в прошлом.",
+    "Использовать Present Perfect, когда результат важен в моменте речи.",
+    "Создавать фон повествования через прошедшее длительное время."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Ось повествования",
+      "p": "В истории события обычно идут в прошедшем простом времени. Это основная линия, по которой читатель перемещается от одного факта к другому. Изменение времени в середине рассказа сигнализирует о том, что автор выходит из последовательности: возвращается назад или комментирует ситуацию в настоящем.",
+      "formula": "She opened the door, stepped inside and switched on the light."
+    },
+    {
+      "h": "Более раннее прошлое",
+      "p": "Прошлое совершенное время показывает, что действие завершилось до другого момента в прошлом. Оно не заменяет прошедшее простое, а добавляет глубину: сначала одно, потом другое. Если есть явное указание времени вроде yesterday или in 2010, обычно выбирают прошедшее простое, даже если события расположены по порядку.",
+      "table": {
+        "head": ["Событие", "Форма", "Смысл"],
+        "rows": [
+          ["сначала ушли гости", "had left", "до момента возвращения"],
+          ["потом вернулся брат", "returned", "основная линия"],
+          ["вчера утром", "left", "явное время: только простое прошедшее"]
+        ]
+      }
+    },
+    {
+      "h": "Связь с настоящим",
+      "p": "Present Perfect используется, когда важно не когда именно что-то произошло, а что из этого следует сейчас. В рассказе оно появляется во вставных замечаниях автора: новость ещё актуальна, документ ещё не подписан, ошибка ещё не исправлена. С конкретным временем в прошлом эта форма не сочетается.",
+      "formula": "The report has disappeared. · Nobody has noticed the mistake."
+    },
+    {
+      "h": "Фон и прерванное действие",
+      "p": "Прошедшее длительное время рисует фон: шёл дождь, играла музыка, все готовились. Прошедшее простое вводит событие, которое прерывает фон или случается на его фоне. Такая пара позволяет показать не только что произошло, но и в какой обстановке.",
+      "formula": "It was raining when we left. · While they were talking, the lights went out."
+    }
+  ],
+  "examples": [
+    {"en": "She had left before I arrived at the station.", "ru": "Она ушла до того, как я приехал на вокзал."},
+    {"en": "We walked along the river and stopped for coffee.", "ru": "Мы шли вдоль реки и остановились на кофе."},
+    {"en": "The document has disappeared from my desk.", "ru": "Документ исчез с моего стола."},
+    {"en": "It was getting dark when the train finally arrived.", "ru": "Уже темнело, когда поезд наконец прибыл."},
+    {"en": "I have never seen such a confusing timetable.", "ru": "Я никогда не видел такого запутанного расписания."}
+  ],
+  "traps": [
+    {"bad": "When I arrived, she already left.", "good": "When I arrived, she had already left.", "why": "Более раннее действие в прошлом: Past Perfect."},
+    {"bad": "He has lost his keys yesterday.", "good": "He lost his keys yesterday.", "why": "С конкретным временем yesterday используется простое прошедшее."},
+    {"bad": "While I cooked, the phone rings.", "good": "While I was cooking, the phone rang.", "why": "Фон — прошедшее длительное, прерывающее событие — простое прошедшее."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "When we got to the cinema, the film ___.", "options": ["already started", "had already started", "has already started"], "a": 1, "why": "Событие до другого момента в прошлом: Past Perfect."},
+    {"type": "choice", "q": "I ___ her at the conference last May.", "options": ["have met", "met", "had met"], "a": 1, "why": "Есть конкретное время last May — простое прошедшее."},
+    {"type": "gap", "q": "It ___ raining when the match began.", "a": ["was"], "why": "Фон события: Past Continuous."},
+    {"type": "gap", "q": "The keys ___ disappeared from the hallway table.", "a": ["have"], "why": "Результат важен сейчас: Present Perfect."},
+    {"type": "choice", "q": "By the time the rescue team arrived, the hikers ___ the summit.", "options": ["reached", "had reached", "were reaching"], "a": 1, "why": "By the time указывает на более раннее завершение."},
+    {"type": "translate", "q": "Переведите: Она ушла до того, как я приехал.", "a": ["She had left before I arrived"], "why": "Более раннее действие в прошлом: Past Perfect."},
+    {"type": "gap", "q": "While the children ___, the neighbours brought soup.", "a": ["were sleeping", "were having a nap"], "why": "Длительный фон в прошлом."}
+  ]
+}

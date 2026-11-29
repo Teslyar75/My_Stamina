@@ -1,0 +1,65 @@
+{
+  "n": "adv006",
+  "id": "adv006",
+  "level": "C1",
+  "module": "c1-time",
+  "title": "Глагольные модели: инфинитив и -ing",
+  "en": "verb patterns",
+  "summary": "После какого глагола идёт to do, после какого doing и кто «заставляет» глагол без to: устойчивые модели продвинутого уровня.",
+  "can_do": [
+    "Выбирать между инфинитивом и герундием после часто используемых глаголов.",
+    "Строить модель глагол + объект + инфинитив без ошибок в пассиве.",
+    "Понимать разницу между need doing и need to do."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Две модели после глагола",
+      "p": "Глагол manage, decide, hope и offer требуют инфинитива; enjoy, avoid, consider и suggest требуют формы на -ing. Это не правило смысла, а устойчивая сочетаемость, которую нужно запоминать парами. В продвинутой речи ошибка чаще случается не с простыми глаголами, а с менее частыми: risk, mind, deny, afford.",
+      "table": {
+        "head": ["Инфинитив", "Герундий"],
+        "rows": [
+          ["decide to leave", "consider leaving"],
+          ["afford to wait", "risk waiting"],
+          ["refuse to answer", "deny answering"]
+        ]
+      }
+    },
+    {
+      "h": "Глагол + объект + инфинитив",
+      "p": "Модель ask somebody to do распространяется на advise, allow, encourage, expect, invite, teach и warn. Здесь между глаголом и инфинитивом обязательно стоит объект; в пассиве объект становится подлежащим, но инфинитив с to сохраняется. Поэтому She was asked to leave правильнее, чем She was asked leave.",
+      "formula": "They advised us to leave early. · We were advised to leave early."
+    },
+    {
+      "h": "Глаголы без to",
+      "p": "После make, let и have в значении «заставить/позволить» используется инфинитив без to: made him laugh, let her go. В пассиве make и have получают to: He was made to laugh. Этот переход часто ломает даже сильных учеников, потому что форма активного предложения кажется универсальной.",
+      "formula": "The news made us laugh. · We were made to laugh by the news."
+    },
+    {
+      "h": "Need, want и вещь вместо человека",
+      "p": "Когда подлежащее не человек, need, want и require часто принимают форму на -ing со страдательным смыслом: The car needs washing означает «машину нужно помыть». Инфинитив тоже возможен, но он требует пассива: needs to be washed. Обе формы правильны, а выбор зависит от стиля.",
+      "formula": "The roof needs repairing. · The roof needs to be repaired."
+    }
+  ],
+  "examples": [
+    {"en": "We decided to cancel the meeting.", "ru": "Мы решили отменить встречу."},
+    {"en": "She suggested taking a later train.", "ru": "Она предложила сесть на более поздний поезд."},
+    {"en": "The guards let us enter without a pass.", "ru": "Охранники пустили нас без пропуска."},
+    {"en": "The door needs painting before winter.", "ru": "Дверь нужно покрасить до зимы."},
+    {"en": "He was warned not to touch the equipment.", "ru": "Его предупредили не трогать оборудование."}
+  ],
+  "traps": [
+    {"bad": "She suggested to take a taxi.", "good": "She suggested taking a taxi.", "why": "После suggest — герундий."},
+    {"bad": "We were advised leave early.", "good": "We were advised to leave early.", "why": "В пассиве инфинитив сохраняет to."},
+    {"bad": "The manager made us to rewrite the report.", "good": "The manager made us rewrite the report.", "why": "После make в активном залоге инфинитив без to."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "They avoided ___ the difficult question.", "options": ["to answer", "answering", "answer"], "a": 1, "why": "После avoid — герундий."},
+    {"type": "choice", "q": "The teacher encouraged us ___ more questions.", "options": ["ask", "to ask", "asking"], "a": 1, "why": "Модель encourage somebody to do."},
+    {"type": "gap", "q": "The children were made ___ their homework again.", "a": ["to do"], "why": "В пассиве после made инфинитив с to."},
+    {"type": "gap", "q": "These trousers need ___.", "a": ["washing", "to be washed"], "why": "Need + герундий со страдательным смыслом или need to be done."},
+    {"type": "choice", "q": "He denied ___ the documents.", "options": ["to sign", "signing", "signed"], "a": 1, "why": "После deny — герундий."},
+    {"type": "translate", "q": "Переведите: Мы решили нанять квартиру.", "a": ["We decided to rent a flat", "We decided to rent an apartment"], "why": "После decided — инфинитив."},
+    {"type": "gap", "q": "My parents let me ___ home late on Fridays.", "a": ["come"], "why": "После let инфинитив без to."}
+  ]
+}
