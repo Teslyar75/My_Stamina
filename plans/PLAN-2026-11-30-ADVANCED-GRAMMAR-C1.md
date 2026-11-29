@@ -1,6 +1,6 @@
 # Advanced Grammar in Use continuation for English (C1, then C2)
 
-**Status (2026-11-30):** owner decisions recorded; read-only recon of the desktop grammar catalog is running. No product code changed yet. Next: write `ops/advanced-grammar-c1-2026-11-30/RECON.md`, turn recon findings into executable steps, then implement step by step in this worktree/branch `agent/pickle/advanced-grammar-c1`.
+**Status (2026-11-30):** recon written and committed (`978064f`); all product decisions recorded; no product code changed yet. Next: step 2 — Advanced catalog, 10 original C1 lessons and their tests. Work happens in worktree `D:\tmp\.wt\st-terra-advanced-grammar`, branch `agent/pickle/advanced-grammar-c1`.
 
 ## Decisions
 
@@ -12,14 +12,24 @@
 | Placement | A separate grammar book/catalog with `adv###` unit ids, unlocked after B2.2; the existing blue-Murphy `u###` catalog stays untouched. | 2026-11-30 |
 | Verbatim reproduction | Deferred by owner — not part of this plan. Revisit only with a license. | 2026-11-30 |
 | Mobile rollout | Deferred until the desktop slice is green and merged. | 2026-11-30 |
+| C1 access | Listed after B2.2 with no percentage lock. Grammar UI has no level gating today; no new lock logic will be added. | 2026-11-30 |
+| Source tab label | `Advanced Grammar in Use` (book title) with credit “по темам М. Хьюингса”; lessons state that formulations and exercises are original. | 2026-11-30 |
+| Id space | Advanced units use string ids `adv001`…`adv010` in their own catalog; Murphy `u001`…`u251` and its hard 251-unit tests stay untouched. Progress keys must accept the string ids without colliding with numeric Murphy keys. | 2026-11-30 |
 
 ## Order
 
-Pending recon. Each step will be one commit plus the project gate (`python -m unittest discover -s tests`, plus `python tools/ci_gate.py --only contrast --only i18n --only dep` when skins/i18n/deps are touched).
+Each step is one commit plus a gate. Base gate: `python -m unittest discover -s tests`. When i18n/skins/dependencies are touched, also `python tools/i18n_check.py` and `python tools/ci_gate.py --only contrast --only i18n --only dep`. Content steps also run `python tools/grammar_lessons_check.py` and the new Advanced validator.
 
-1. RECON — map the current English grammar catalog, gating, UI entry points, and web-server compatibility. Output: `ops/advanced-grammar-c1-2026-11-30/RECON.md`. No code changes.
-2. (to be detailed after recon)
-3. (to be detailed after recon)
+1. **RECON — done** (`978064f`): map catalog, gating, UI entry points, web-server compatibility. Output `ops/advanced-grammar-c1-2026-11-30/RECON.md`. No code changes.
+2. **Catalog and content:** add `stamina/english/grammar/advanced.py` (own index/cache/loaders, reuse Murphy answer checks), `advanced/index.json`, `advanced/adv001.json`…`adv010.json` (10 original C1 lessons by Hewings topic sequence), `tools/advanced_grammar_check.py`, `tests/test_english_advanced_grammar.py`. Gate: targeted unittest for both catalogs, both validators.
+3. **Desktop wiring:** extend `stamina/english/progress.py` to accept `adv###` string keys; turn `EnglishGrammarCatalog` into a two-source facade (`murphy`, `advanced`) using `SourceTab`; add 2–3 i18n keys to all 7 locales; tests for source switching, list rendering, progress isolation. Gate: full unittest, i18n check, ci_gate.
+4. **Handoff and review:** update `docs/HANDOFF.md` with what shipped and what stays deferred; push branch and open PR only after the owner's go-ahead. Gate: full unittest + ci_gate on the final diff.
+
+## Deferred after this slice
+
+- C2 units in the same Advanced catalog.
+- Web-server and mobile exposure: the current `st-web-reference` loader globs `u*.json` only and must be adapted later.
+- Verbatim Cambridge text (requires a license).
 
 ## Out of scope
 
