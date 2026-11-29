@@ -649,6 +649,8 @@ Done:
 
 Проверено: 29 затронутых тестов зелёные; `tools/advanced_grammar_check.py` — 10/10 уроков, 0 ошибок; `tools/i18n_check.py` — 3220/3220 переведено, 0 ошибок подстановки; `ci_gate --only contrast --only i18n --only dep` — все exit 0. Полный `unittest discover` — 1319 тестов, 6 падений вне правок: 3 воспроизведены на чистом `HEAD` (`test_orion` — латинская `A` в «ЭВОЛЮЦИЯ ХАРАКТEPA», `test_requirements_content_unchanged`), 3 — флаковый GUI только при полном прогоне (`test_docs_fixes`, `test_match_readout`), изолированно зелёные.
 
-Next: показать срез пилоту; после одобрения запушить ветку и открыть PR. Затем C2 в том же каталоге; позже адаптировать `st-web-reference/backend/app/grammar_data.py` (сейчас glob `^u(\d{3})\.json$`) и клиенты перед показом в вебе/мобильном.
+Отправлено: ветка `agent/pickle/advanced-grammar-c1` → `origin`, PR #72 в `master` (пилот разрешил пуш и PR 30.11).
+
+Next: дождаться слияния PR #72, затем C2 в том же каталоге; позже адаптировать `st-web-reference/backend/app/grammar_data.py` (сейчас glob `^u(\d{3})\.json$`) и клиенты перед показом в вебе/мобильном.
 
 Problems: нет. Дословное воспроизведение книг Кембриджа не делается без лицензии.
