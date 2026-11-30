@@ -706,3 +706,28 @@ Next: дождаться зелёных latest checks PR #73, сделать mer
 Problems: полный `tests/` на hosted-раннере ранее отменялся по таймауту (120/90 мин), а не по красным тестам; после `-n 4` проявились гонки за фокус Tk — устранены разделением шагов; после разделения — хвосты по готовности порций, повторному Tk, кадрам/геометрии и недетерминированному порядку слайдов, исправлены.
 
 - Седьмой заход (run `46356561076`): 7/7 проверок зелёные, PR #73 слит в `master` коммитом `b689d73`, авто-релиз поднял версию до `e4cd187`. C2 PR открывается после подтягивания этого master’а.
+
+## Advanced Grammar: полное покрытие 100 уроков (30.11, ветка `agent/pickle/advanced-grammar-full`)
+
+Goal: довести десктопный курс Advanced Grammar in Use до полного объёма книги — 100 уроков, по 50 на C1 и C2. Десктоп остаётся источником правды для веба и мобильного; мобильная копия контента не создаётся. Пилот подтвердил объём «100 (50+50)».
+
+Worktree: `D:\tmp\.wt\st-terra-advanced-full`, ветка `agent/pickle/advanced-grammar-full` от `origin/master` `c6cfb4e`. Snapshot перед правкой: `snap-20261130-0825`.
+
+Done:
+- Добавлено 80 новых уроков `adv021.json`…`adv100.json`. Старые ключи `adv001`…`adv020` не перенумерованы — прогресс пользователей сохраняется. Все 100 файлов проходят ту же схему, что и уроки Мёрфи; формулировки и упражнения написаны заново, книга Хьюингса указана только как источник тем.
+- Раскладка по уровням: C1 — `adv001`–`adv010`, `adv021`–`adv050`, `adv091`–`adv100`; C2 — `adv011`–`adv020`, `adv051`–`adv090`. Итого 50/50.
+- `advanced/index.json`: 100 юнитов, 24 модуля, `books.units = 100`; 91 summary синхронизирован с файлами уроков.
+- `advanced.py`: docstring и комментарии под 100 уроков; `LEVELS`, `neighbours()`, `unit_number()` работают на всей раскладке (навигация не переходит границу уровня: `adv010 → adv021`, `adv020 → adv051`, `adv050 → adv091`, `adv090` и `adv100` — тупиковые).
+- `tools/advanced_grammar_check.py`: `EXPECTED_TOTAL = 100`, `EXPECTED_PER_LEVEL = 50`.
+- Тесты `test_english_advanced_grammar.py` и `test_english_advanced_ui.py` обновлены под 100 уроков и новую навигацию.
+- `.opencode/agents/ACTIVE.md` — строка работы добавлена.
+
+Проверено: `python tools/advanced_grammar_check.py` — «юнитов в индексе: 100, написано: 100, ошибок: 0»; целевые тесты `python -m pytest tests/test_english_advanced_grammar.py tests/test_english_advanced_ui.py -q` — 14 passed; `python tools/ci_gate.py --only contrast --only i18n --only dep` — все exit 0. Полный прогон `python -m pytest tests/ -q` запущен в фоне, результат ожидается.
+
+Next:
+1. Дождаться полного прогона тестов; при падениях чинить точечно, чужие Tk/Qt-гонки не трогать без нужды.
+2. Закоммитить ветку `agent/pickle/advanced-grammar-full`, запушить, открыть PR. **Мержить только после отдельного разрешения пилота.**
+3. Синхронизировать 100 уроков в снимок бэкенда `D:\Star_Typing\web_star_typing\backend\app\data\english\grammar\advanced` и проверить `/api/english/grammar/index?source=advanced` (total=100, C1=50, C2=50).
+4. Вернуться к мобильному потоку: живой урок на `adv001` и `adv091`/`adv051`, обновить `docs/HANDOFF.md` и `docs/API_CONTRACT.md`, затем коммит/push/PR ветки `agent/pickle/mobile-advanced-grammar` после зелёных проверок.
+
+Problems: полный прогон `tests/` на этой машине долгий (раньше уходил за 15 мин до ~35%); локальный Docker не поднимать — бэкенд и мобильный веб запускать прямо (`uvicorn`, Expo web).

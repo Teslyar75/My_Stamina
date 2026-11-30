@@ -1,0 +1,67 @@
+{
+  "n": "adv073",
+  "id": "adv073",
+  "level": "C2",
+  "module": "c2-report",
+  "title": "Пассивные конструкции при передаче речи",
+  "en": "passive reporting",
+  "summary": "В сообщениях прессы и науке глагол передачи речи часто стоит в пассиве: it is said, he is believed, the results are thought.",
+  "can_do": [
+    "Строить пассивные конструкции с подготовительным it и с подлежащим.",
+    "Сохранять временную согласованность при пассивном пересказе.",
+    "Использовать пассив, когда источник сведений неважен."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Две модели пассивного пересказа",
+      "p": "Пассивная передача речи бывает с подготовительным it и с вынесенным подлежащим. Конструкция it is said that вводит целое сообщение; конструкция he is said to содержит инфинитив и звучит более лично. Обе модели допустимы, но выбираются в зависимости от того, что важно: факт или его участник.",
+      "formula": "It is said that the bridge is unsafe. · The bridge is said to be unsafe."
+    },
+    {
+      "h": "Инфинитив после пассива",
+      "p": "После подлежащего в пассивной конструкции чаще всего стоит инфинитив с to. Для событий, предшествующих моменту речи, используют перфектный инфинитив to have done. Для действий в процессе — to be doing. Выбор формы передаёт время, а не только смысл глагола.",
+      "formula": "She is believed to have left. · He is thought to be working abroad."
+    },
+    {
+      "h": "Времена в пассивной рамке",
+      "p": "Пассивный пересказ сохраняет временные отношения исходной фразы, но перестраивает их вокруг подлежащего. Ниже показано, как активная рамка превращается в пассивную и какая форма инфинитива при этом нужна.",
+      "table": {
+        "head": ["Active frame", "Passive frame", "По-русски"],
+        "rows": [
+          ["People say that he is honest", "He is said to be honest", "о качестве в настоящем"],
+          ["People said that he had left", "He was said to have left", "о событии в прошлом"],
+          ["Experts expect that prices will rise", "Prices are expected to rise", "о прогнозе"],
+          ["They report that the team won", "The team is reported to have won", "о завершённом событии"]
+        ]
+      }
+    },
+    {
+      "h": "Зачем нужен пассив",
+      "p": "Пассивный пересказ уместен, когда источник неизвестен, очевиден или намеренно не называется. Он также позволяет сделать подлежащим тему сообщения и звучит сдержанно в академическом и публицистическом стиле. Но если важен конкретный человек, пассив ухудшает ясность.",
+      "formula": "The policy is widely criticized. · The minister is reported to have resigned."
+    }
+  ],
+  "examples": [
+    {"en": "The painting is believed to be a forgery.", "ru": "Картину считают подделкой."},
+    {"en": "It is widely thought that the decision was rushed.", "ru": "Широко считается, что решение было поспешным."},
+    {"en": "Two witnesses are said to have seen the car.", "ru": "Говорят, двое свидетелей видели машину."},
+    {"en": "The shipment was reported to have arrived late.", "ru": "Сообщалось, что груз прибыл с опозданием."},
+    {"en": "The scheme is expected to start next year.", "ru": "Ожидается, что схема начнёт работать в следующем году."}
+  ],
+  "traps": [
+    {"bad": "He is said that he is abroad.", "good": "He is said to be abroad.", "why": "При вынесенном подлежащем после пассива используется инфинитив, а не клауза с that."},
+    {"bad": "He is said to leave already.", "good": "He is said to have left already.", "why": "Для события, уже завершённого к моменту речи, нужен перфектный инфинитив."},
+    {"bad": "The data are thought being accurate.", "good": "The data are thought to be accurate.", "why": "После пассивного глагола thought используется инфинитив to be, а не причастие being."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The missing file is ___ to have been found.", "options": ["believed", "believe", "believing"], "a": 0, "why": "После подлежащего стоит форма страдательного залога is believed плюс перфектный инфинитив."},
+    {"type": "choice", "q": "___ is said that the train was delayed.", "options": ["It", "They", "There"], "a": 0, "why": "Подготовительное it вводит клаузу с that в пассивном пересказе."},
+    {"type": "gap", "q": "The author is thought ___ in Rome.", "a": ["to live"], "why": "Пассив с подлежащим требует инфинитива с to."},
+    {"type": "gap", "q": "The results are reported ___ accurate.", "a": ["to be"], "why": "После пассива используется инфинитив to be."},
+    {"type": "translate", "q": "Переведите: Говорят, что она уже уехала.", "a": ["She is said to have left", "It is said that she has left"], "why": "Прошедшее событие передаётся перфектным инфинитивом to have left."},
+    {"type": "choice", "q": "The bridge is expected ___ next spring.", "options": ["opening", "open", "to open"], "a": 2, "why": "Expect в пассиве сочетается с инфинитивом to open."},
+    {"type": "gap", "q": "It is ___ that the meeting was cancelled.", "a": ["said", "reported"], "why": "Подготовительное it открывает пассивную рамку it is said или it is reported that."},
+    {"type": "translate", "q": "Переведите: Сообщалось, что продукция была повреждена.", "a": ["The goods were reported to have been damaged"], "why": "Страдательный залог плюс перфектный инфинитив передаёт завершённое событие."}
+  ]
+}

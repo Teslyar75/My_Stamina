@@ -1,0 +1,66 @@
+{
+  "n": "adv069",
+  "id": "adv069",
+  "level": "C2",
+  "module": "c2-reference",
+  "title": "Лексическая когезия и цепочки отсылок",
+  "en": "lexical cohesion",
+  "summary": "Как повтор и синонимы связывают текст.",
+  "can_do": [
+    "Строить цепочки из повтора, синонима и обобщающего слова.",
+    "Опираться на обобщающие существительные при отсылке назад.",
+    "Удерживать тему с помощью слов одного смыслового поля."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Повтор и его границы",
+      "p": "Повтор того же слова сильнее всего связывает предложения, но механическое повторение быстро утомляет. Обычно первое упоминание сохраняют, а второе заменяют местоимением, синонимом или более общим названием, чтобы цепочка оставалась видимой без навязчивости.",
+      "formula": "The plan was risky. The plan failed. · The plan was risky. It failed."
+    },
+    {
+      "h": "Синоним и родовое слово",
+      "p": "Синоним сохраняет точность и при этом обновляет формулировку, а слово более широкого значения сводит несколько деталей к одному понятию. Такой приём особенно нужен, когда в тексте уже упоминались разные стороны одного события и их нужно собрать в единую цепочку.",
+      "table": {
+        "head": ["Первое упоминание", "Продолжение цепочки", "Тип связи"],
+        "rows": [
+          ["the results", "these findings", "синоним"],
+          ["a storm", "the incident", "обобщение"],
+          ["two witnesses", "the men", "родовое слово"]
+        ]
+      }
+    },
+    {
+      "h": "Обобщающее существительное",
+      "p": "После описания события часто используется существительное со значением проблема, решение, случай или изменение. Вместе с указательным словом или артиклем оно обобщает предыдущую клаузу в короткую именную группу и делает переход к следующему предложению естественным.",
+      "formula": "The scheme was costly. This problem worried them. · Prices rose. The increase was sharp."
+    },
+    {
+      "h": "Лексические наборы",
+      "p": "Слова из одного смыслового поля создают незаметную, но прочную связность: глаголы подготовки, действия и результата ведут читателя по одной теме. Такой набор помогает держать нить повествования даже там, где нет личных местоимений и повторных названий.",
+      "formula": "The team prepared and trained. · The report was written and edited."
+    }
+  ],
+  "examples": [
+    {"en": "The plan was risky. It failed.", "ru": "План был рискованным. Он провалился."},
+    {"en": "The results were surprising. These findings worried us.", "ru": "Результаты были неожиданными. Эти выводы встревожили нас."},
+    {"en": "Prices rose sharply. The increase alarmed shoppers.", "ru": "Цены резко выросли. Этот рост встревожил покупателей."},
+    {"en": "Two witnesses appeared. The men were nervous.", "ru": "Появились два свидетеля. Эти люди были нервны."},
+    {"en": "The scheme was costly. This problem worried the board.", "ru": "Проект был дорогим. Эта проблема беспокоила совет."}
+  ],
+  "traps": [
+    {"bad": "The plan was risky. The plan was rejected.", "good": "The plan was risky. It was rejected.", "why": "Местоимение устраняет избыточный повтор и сохраняет отсылку к тому же плану."},
+    {"bad": "The bridge collapsed. The construction was new.", "good": "The bridge collapsed. The structure was new.", "why": "Обобщающее слово должно соответствовать объекту: речь о сооружении, а не о процессе строительства."},
+    {"bad": "The results were surprising. The results worried us.", "good": "The results were surprising. These findings worried us.", "why": "Синоним обновляет формулировку и сохраняет лексическую цепочку."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The experiment failed. ___ failure puzzled the team.", "options": ["The", "A", "An"], "a": 0, "why": "Определённый артикль отсылает к уже известному событию."},
+    {"type": "choice", "q": "Several solutions were proposed. ___ ideas were impractical.", "options": ["These", "This", "That"], "a": 0, "why": "Речь о нескольких идеях, поэтому нужно указательное слово во множественном числе."},
+    {"type": "gap", "q": "The city was hit by a storm. ___ damage was severe.", "a": ["The"], "why": "Урон от известного события оформляется определённым артиклем."},
+    {"type": "gap", "q": "Prices rose sharply. ___ increase worried shoppers.", "a": ["This", "The"], "why": "Указательное слово собирает предыдущее высказывание в именную группу."},
+    {"type": "translate", "q": "Переведите: Проект был дорогим. Эта идея не понравилась совету.", "a": ["The project was expensive. This idea did not appeal to the board"], "why": "Указательное слово с обобщающим существительным продолжает цепочку."},
+    {"type": "choice", "q": "The author describes a journey. ___ narrative is vivid.", "options": ["The", "A", "An"], "a": 0, "why": "Определение относится к уже названному рассказу, поэтому нужен определённый артикль."},
+    {"type": "gap", "q": "Two witnesses appeared. ___ men were nervous.", "a": ["Both"], "why": "Квантор both обобщает двух уже названных людей."},
+    {"type": "translate", "q": "Переведите: Комиссия выявила проблему. Эта проблема требует внимания.", "a": ["The committee identified a problem. This issue needs attention"], "why": "Синоним issue сохраняет отсылку к ранее названной проблеме."}
+  ]
+}

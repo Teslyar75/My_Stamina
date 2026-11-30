@@ -1,0 +1,66 @@
+{
+  "n": "adv049",
+  "id": "adv049",
+  "level": "C1",
+  "module": "c1-discourse",
+  "title": "Дискурсивные маркеры и связность",
+  "en": "discourse markers",
+  "summary": "Слова, которые показывают переход, пример, причину и итог мысли: however, therefore, overall.",
+  "can_do": [
+    "Соединять клаузы маркерами дополнения, уступки и результата.",
+    "Выбирать маркер под реальное логическое отношение.",
+    "Соблюдать пунктуацию при however, therefore и moreover."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Дополнение и противопоставление",
+      "p": "Маркеры moreover, furthermore и in addition добавляют аргумент к сказанному. Слова however, nevertheless и on the other hand сигнализируют о противоречии или уступке. После этих маркеров обычно начинается отдельное предложение или клауза после точки с запятой.",
+      "formula": "The plan is cheap. However, it is risky. · Moreover, it saves time."
+    },
+    {
+      "h": "Причина, результат и пример",
+      "p": "Therefore, consequently и as a result показывают следствие ранее сказанного. Для примера используют for example, for instance и such as; после such as идёт существительное или группа, а не целое предложение с глаголом. Если связь между клаузами другая, маркер нужно заменить.",
+      "formula": "The road was closed; therefore we took a train. · Some cities, such as Leeds, are growing fast."
+    },
+    {
+      "h": "Порядок и итог",
+      "p": "First, then, afterwards и finally упорядочивают события. Meanwhile показывает, что два действия происходят параллельно. В конце рассуждения ставят in conclusion, to sum up или overall; последнее подводит общий итог, а не просто перечисляет пункты.",
+      "formula": "First, we collected the data. · Overall, the results were positive."
+    },
+    {
+      "h": "Регистр и пунктуация",
+      "p": "However звучит более формально, чем but, и требует другой пунктуации. Нельзя ставить маркер между подлежащим и сказуемым без нужной связи по смыслу. Слишком много маркеров в коротком тексте мешает чтению: достаточно одного на логический переход.",
+      "table": {
+        "head": ["Отношение", "Маркер", "Пример"],
+        "rows": [
+          ["дополнение", "Moreover", "Moreover, it was cheaper."],
+          ["уступка", "Nevertheless", "Nevertheless, we went ahead."],
+          ["итог", "Overall", "Overall, it worked."]
+        ]
+      }
+    }
+  ],
+  "examples": [
+    {"en": "The plan was cheap. However, it was risky.", "ru": "План был дешёвым, однако рискованным."},
+    {"en": "Moreover, it saved us a lot of time.", "ru": "Более того, это сэкономило нам много времени."},
+    {"en": "The road was closed; therefore we took the train.", "ru": "Дорогу закрыли, поэтому мы поехали на поезде."},
+    {"en": "First, we checked the figures.", "ru": "Сначала мы проверили цифры."},
+    {"en": "Overall, the results were encouraging.", "ru": "В целом результаты были обнадёживающими."}
+  ],
+  "traps": [
+    {"bad": "The plan was cheap, however it was risky.", "good": "The plan was cheap. However, it was risky.", "why": "However требует точки или точки с запятой перед собой."},
+    {"bad": "We were late, therefore we missed the start.", "good": "We were late; therefore we missed the start.", "why": "Therefore отделяют точкой с запятой или начинают с него новое предложение."},
+    {"bad": "Beside, the ticket was expensive.", "good": "Besides, the ticket was expensive.", "why": "Для значения более того нужно наречие Besides с буквой s на конце."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The plan is cheap. ___, it is risky.", "options": ["However", "Therefore", "For instance"], "a": 0, "why": "Второе предложение противоречит первому, нужен маркер уступки."},
+    {"type": "choice", "q": "The road was closed; ___ we took the train.", "options": ["therefore", "however", "meanwhile"], "a": 0, "why": "Закрытая дорога стала причиной поездки на поезде."},
+    {"type": "gap", "q": "___, we collected the data.", "a": ["First"], "why": "Маркер First начинает последовательность действий."},
+    {"type": "gap", "q": "___, the results were positive.", "a": ["Overall"], "why": "Overall подводит общий итог."},
+    {"type": "translate", "q": "Переведите: Более того, это сэкономило время.", "a": ["Moreover, it saved time", "Furthermore, it saved time"], "why": "Маркеры moreover и furthermore добавляют аргумент."},
+    {"type": "choice", "q": "Some cities, ___ Leeds, are growing fast.", "options": ["such as", "as such", "like as"], "a": 0, "why": "После such as приводится пример."},
+    {"type": "gap", "q": "The first test failed. ___, the second worked.", "a": ["Nevertheless", "However"], "why": "Второй результат противопоставлен первому."},
+    {"type": "translate", "q": "Переведите: Мы опоздали, поэтому пропустили начало.", "a": ["We were late; therefore we missed the beginning", "We were late, so we missed the beginning"], "why": "Причина и следствие передаются therefore или союзом so."}
+  ]
+}

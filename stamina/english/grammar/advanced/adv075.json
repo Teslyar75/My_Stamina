@@ -1,0 +1,67 @@
+{
+  "n": "adv075",
+  "id": "adv075",
+  "level": "C2",
+  "module": "c2-report",
+  "title": "Несобственная косвенная речь",
+  "en": "free indirect speech",
+  "summary": "Приём передаёт чужие мысли без кавычек и вводящего глагола, сохраняя сдвиг времени и точку зрения персонажа.",
+  "can_do": [
+    "Узнавать несобственную косвенную речь в прозаическом тексте.",
+    "Отличать её от прямой и обычной косвенной речи.",
+    "Использовать сдвиг времени без вводящего глагола."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Между прямой и косвенной речью",
+      "p": "Несобственная косвенная речь не заключает слова в кавычки и не вводит их глаголом say, но сохраняет точку зрения персонажа. В ней остаются вопросительная или восклицательная интонация, а время сдвигается назад, как в обычном пересказе. Приём часто используют в художественном повествовании.",
+      "formula": "Why had nobody warned him, he wondered. · She would leave tomorrow, she thought."
+    },
+    {
+      "h": "Сдвиг без вводящего глагола",
+      "p": "Глагол передачи речи часто опускают, потому что контекст и без него ясен, кто мыслит или говорит. Временные ориентиры и личные местоимения всё равно меняются: now становится then, tomorrow — the next day, I — he или she. Читатель распознаёт чужую речь по смене времени и по близости к мыслям героя.",
+      "formula": "So this was his office. · Everything would be different the next day."
+    },
+    {
+      "h": "Признаки приёма",
+      "p": "Чтобы отличить приём от обычного пересказа, смотрят на три признака: наличие кавычек, вводящий глагол и точка зрения. Ниже собраны основные различия между тремя способами передачи чужой речи.",
+      "table": {
+        "head": ["Feature", "Direct", "Free indirect"],
+        "rows": [
+          ["Quotation marks", "present", "absent"],
+          ["Introductory verb", "He said that", "often omitted"],
+          ["Time shift", "I am here now", "He was there then"],
+          ["Point of view", "speaker", "character"]
+        ]
+      }
+    },
+    {
+      "h": "Зачем автору этот приём",
+      "p": "Свободная косвенная речь позволяет совместить рассказ от третьего лица с внутренним голосом героя. Она делает повествование ближе, передаёт сомнение, иронию или тревогу без прямого комментария. В академическом тексте приём почти не употребляется: там нужна точная атрибуция источника.",
+      "formula": "How could he have been so careless? · At last, the door opened."
+    }
+  ],
+  "examples": [
+    {"en": "He looked at the letter. So she had known all along.", "ru": "Он посмотрел на письмо. Значит, она всё это время знала."},
+    {"en": "Why had no one told her about the change?", "ru": "Почему никто не сообщил ей об изменениях?"},
+    {"en": "Tomorrow would be too late, she realized.", "ru": "Завтра будет слишком поздно, поняла она."},
+    {"en": "The train was late again. Typical.", "ru": "Поезд снова опаздывал. Типично."},
+    {"en": "He had been a fool to trust them.", "ru": "Он был дураком, что доверился им."}
+  ],
+  "traps": [
+    {"bad": "He said that why had nobody warned him.", "good": "Why had nobody warned him, he wondered.", "why": "В несобственной косвенной речи вопрос строится без вводящего said that и сохраняет вопросительный порядок."},
+    {"bad": "He thought he is right.", "good": "He thought he was right.", "why": "После прошедшего thought время сдвигается назад даже без клаузы с that."},
+    {"bad": "She will leave tomorrow, she thought.", "good": "She would leave the next day, she thought.", "why": "В несобственной косвенной речи будущее время сдвигается: will становится would."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "He stared at the map. So they ___ taken the wrong road.", "options": ["had", "have", "would"], "a": 0, "why": "Внутренняя мысль героя оформляется сдвинутым временем had taken."},
+    {"type": "choice", "q": "Why ___ she hiding the letter, he wondered.", "options": ["was", "is", "has been"], "a": 0, "why": "Вопрос внутри повествования использует сдвиг к прошедшему времени без вводящего глагола."},
+    {"type": "gap", "q": "Tomorrow ___ be too late, she thought.", "a": ["would"], "why": "Будущее относительно момента мысли передаётся would."},
+    {"type": "gap", "q": "He ___ a fool to trust them, he realized.", "a": ["had been"], "why": "Сдвиг Past Simple в Past Perfect показывает более раннюю ошибку."},
+    {"type": "translate", "q": "Переведите: Он подумал, что она права.", "a": ["He thought she was right"], "why": "После thought Present Simple сдвигается в Past Simple."},
+    {"type": "choice", "q": "The door opened. At last he ___ leave.", "options": ["can", "will", "could"], "a": 2, "why": "Внутреннее облегчение передаётся модальным глаголом в прошедшем."},
+    {"type": "gap", "q": "She wondered whether he ___ ever return.", "a": ["would"], "why": "Косвенный вопрос о будущем после wondered требует would."},
+    {"type": "translate", "q": "Переведите: Почему никто не предупредил его?", "a": ["Why had nobody warned him"], "why": "В несобственной косвенной речи сохраняется порядок вопроса, но время сдвинуто."}
+  ]
+}

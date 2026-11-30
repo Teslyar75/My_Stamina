@@ -1,0 +1,66 @@
+{
+  "n": "adv086",
+  "id": "adv086",
+  "level": "C2",
+  "module": "c2-stance",
+  "title": "Хеджирование и осторожность",
+  "en": "hedging",
+  "summary": "Хеджирование смягчает утверждение и показывает, что автор допускает исключения или неполноту данных.",
+  "can_do": [
+    "Смягчать выводы с помощью seem, appear и tend.",
+    "Использовать наречия и фразы осторожности в аргументации.",
+    "Отличать осторожное утверждение от категоричного."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Зачем смягчать утверждение",
+      "p": "Хеджирование позволяет автору не брать на себя полную ответственность за абсолютную истину. Вместо прямого утверждения используется модальный глагол, глагол восприятия или оценка вероятности. Это особенно важно, когда вывод опирается на небольшое число наблюдений.",
+      "formula": "Such cases tend to occur in winter. · The policy appears to have failed."
+    },
+    {
+      "h": "Глаголы осторожности",
+      "p": "Глаголы seem, appear, suggest, indicate и tend показывают, что автор описывает склонность или впечатление, а не неопровержимый факт. После них часто следует инфинитив с to; конструкция it seems that позволяет вынести оценку в начало предложения.",
+      "table": {
+        "head": ["Прямо", "Осторожно", "Разница"],
+        "rows": [
+          ["The method works.", "The method seems to work.", "впечатление, не факт"],
+          ["The data prove the link.", "The data suggest a link.", "наблюдение, не доказательство"],
+          ["Students forget the rule.", "Students tend to forget the rule.", "типичная склонность"]
+        ]
+      }
+    },
+    {
+      "h": "Наречия и вводные фразы",
+      "p": "Степень уверенности можно снизить с помощью possibly, perhaps, probably, to some extent и in many cases. Такие слова обычно стоят перед сказуемым или в начале предложения, меняя общий тон высказывания, но не его фактическое содержание.",
+      "formula": "It is possible that the sample was biased. · In many cases, the effect is only temporary."
+    },
+    {
+      "h": "Хедж помогает точности",
+      "p": "Осторожность — это не двусмысленность: она честно отражает границы знания. Слишком сильное смягчение, напротив, затрудняет чтение. Хороший текст сочетает ясное изложение с одним-двумя хеджами там, где данные действительно неполны.",
+      "formula": "The results seem to support the hypothesis. · The new rule appears to have had little effect."
+    }
+  ],
+  "examples": [
+    {"en": "This pattern tends to appear in younger learners.", "ru": "Эта закономерность часто наблюдается у молодых учащихся."},
+    {"en": "The results seem to support the hypothesis.", "ru": "Результаты, кажется, подтверждают гипотезу."},
+    {"en": "It is possible that the sample was biased.", "ru": "Возможно, выборка была смещённой."},
+    {"en": "The new rule appears to have had little effect.", "ru": "Похоже, новое правило почти не возымело действия."},
+    {"en": "In many cases, the effect is only temporary.", "ru": "Во многих случаях эффект лишь временный."}
+  ],
+  "traps": [
+    {"bad": "This proves the hypothesis.", "good": "This suggests the hypothesis may be correct.", "why": "Одно наблюдение не доказывает гипотезу, поэтому нужна осторожная формулировка."},
+    {"bad": "Such cases tends to occur in winter.", "good": "Such cases tend to occur in winter.", "why": "Подлежащее во множественном числе требует формы tend без окончания -s."},
+    {"bad": "The results are seem to support the theory.", "good": "The results seem to support the theory.", "why": "Перед seem не нужен дополнительный глагол-связка are."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The new method ___ to work well in practice.", "options": ["seems", "seem", "is seems"], "a": 0, "why": "Подлежащее в единственном числе требует seems; лишняя связка здесь не нужна."},
+    {"type": "choice", "q": "Children ___ to acquire vocabulary faster.", "options": ["tend", "tends", "are tend"], "a": 0, "why": "Children — множественное число, поэтому глагол tend не получает -s."},
+    {"type": "gap", "q": "These findings ___ to confirm the earlier results.", "a": ["appear", "seem"], "why": "Глагол appear с инфинитивом смягчает вывод."},
+    {"type": "gap", "q": "The effect is ___ to be permanent.", "a": ["unlikely"], "why": "Be unlikely to показывает низкую вероятность без категоричного отрицания."},
+    {"type": "translate", "q": "Переведите: Похоже, этот подход не сработал.", "a": ["This approach appears to have failed"], "why": "Конструкция appear to have done передаёт осторожный вывод о прошлом."},
+    {"type": "choice", "q": "The data suggest that the difference ___ significant.", "options": ["may not be", "not may be", "may be not"], "a": 0, "why": "Отрицание при модальном глаголе ставится после него: may not be."},
+    {"type": "gap", "q": "In many cases, students ___ the rule incorrectly.", "a": ["tend to use"], "why": "Tend to показывает типичную склонность, не абсолютное утверждение."},
+    {"type": "translate", "q": "Переведите: Возможно, выборка была слишком небольшой.", "a": ["The sample may have been too small"], "why": "Осторожное допущение о прошлом строится с may have been."}
+  ]
+}

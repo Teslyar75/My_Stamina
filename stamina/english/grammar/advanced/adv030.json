@@ -1,0 +1,73 @@
+{
+  "n": "adv030",
+  "id": "adv030",
+  "level": "C1",
+  "module": "c1-verbs",
+  "title": "Герундий после предлогов и глаголов",
+  "en": "gerund patterns",
+  "summary": "Когда после глагола или предлога нужна форма на -ing и как различать пары stop, remember и regret с инфинитивом и герундием.",
+  "can_do": [
+    "Использовать герундий после предлогов и устойчивых выражений.",
+    "Знать глаголы, после которых идёт герундий.",
+    "Различать смысл инфинитива и герундия в парах глаголов."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Герундий после предлогов",
+      "p": "После любого предлога глагол принимает форму на -ing: tired of waiting, good at solving, thank you for coming. Частая ошибка — инфинитив после look forward to: здесь to является предлогом, поэтому правильно look forward to seeing you. То же относится к be used to и object to.",
+      "formula": "She is good at solving puzzles. · We look forward to seeing you."
+    },
+    {
+      "h": "Глаголы с герундием",
+      "p": "Глаголы enjoy, avoid, mind, suggest, consider, keep, finish и practise требуют после себя герундий. После suggest нельзя сказать suggest to do: правильная форма suggest doing. Если нужен инфинитив, предложение перестраивают с that или с вопросительной клаузой.",
+      "table": {
+        "head": ["Глагол", "Правильная форма", "Пример"],
+        "rows": [
+          ["avoid", "герундий", "He avoided answering"],
+          ["suggest", "герундий", "She suggested travelling by train"],
+          ["enjoy", "герундий", "We enjoyed walking in the park"]
+        ]
+      }
+    },
+    {
+      "h": "Герундий как подлежащее",
+      "p": "Герундий может работать как подлежащее: Learning a language takes time. После it is no use, it is no point и there is no point тоже используется герундий. В этих конструкциях форма на -ing ведёт себя как название действия, а не как причастие.",
+      "formula": "Learning a language takes time. · It's no use crying about it now."
+    },
+    {
+      "h": "Инфинитив или герундий",
+      "p": "После stop, remember, forget и regret обе формы возможны, но смысл меняется. Stop to do означает остановиться, чтобы сделать действие; stop doing — прекратить его. Remember to do — вспомнить о том, что нужно сделать, remember doing — помнить уже сделанное.",
+      "table": {
+        "head": ["Форма", "Значение", "Пример"],
+        "rows": [
+          ["stop to have", "остановиться ради перерыва", "We stopped to have a rest"],
+          ["stop smoking", "бросить курение", "I stopped smoking last year"],
+          ["remember to call", "не забыть позвонить", "Remember to call me"]
+        ]
+      }
+    }
+  ],
+  "examples": [
+    {"en": "She is good at solving puzzles.", "ru": "Она хорошо решает головоломки."},
+    {"en": "We look forward to seeing you.", "ru": "Мы с нетерпением ждём встречи с вами."},
+    {"en": "He avoided answering the question.", "ru": "Он уклонился от ответа на вопрос."},
+    {"en": "Learning a language takes time.", "ru": "Изучение языка требует времени."},
+    {"en": "I stopped smoking last year.", "ru": "Я бросил курить в прошлом году."}
+  ],
+  "traps": [
+    {"bad": "She is good at solve puzzles.", "good": "She is good at solving puzzles.", "why": "После предлога at глагол стоит в форме на -ing."},
+    {"bad": "We look forward to see you.", "good": "We look forward to seeing you.", "why": "В выражении look forward to слово to — предлог, поэтому нужен герундий."},
+    {"bad": "He avoided to answer the question.", "good": "He avoided answering the question.", "why": "После avoid используется герундий, а не инфинитив."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "She is good at ___ puzzles.", "options": ["solve", "solving", "to solve"], "a": 1, "why": "После предлога at используется герундий."},
+    {"type": "choice", "q": "We look forward to ___ you.", "options": ["see", "seeing", "saw"], "a": 1, "why": "В выражении look forward to после предлога нужен герундий."},
+    {"type": "gap", "q": "He avoided ___ the question.", "a": ["answering"], "why": "После avoid используется форма на -ing."},
+    {"type": "gap", "q": "___ a language takes time.", "a": ["Learning"], "why": "Герундий работает как подлежащее."},
+    {"type": "translate", "q": "Переведите: Я бросил курить в прошлом году.", "a": ["I stopped smoking last year"], "why": "Stop doing означает прекратить действие."},
+    {"type": "choice", "q": "We stopped ___ a rest after the climb.", "options": ["to have", "having", "have"], "a": 0, "why": "Stop to do означает остановиться, чтобы сделать действие."},
+    {"type": "gap", "q": "It's no use ___ about it now.", "a": ["crying"], "why": "После it is no use используется герундий."},
+    {"type": "translate", "q": "Переведите: Она предложила поехать на поезде.", "a": ["She suggested travelling by train"], "why": "После suggest используется герундий."}
+  ]
+}

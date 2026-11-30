@@ -1,0 +1,66 @@
+{
+  "n": "adv083",
+  "id": "adv083",
+  "level": "C2",
+  "module": "c2-modality",
+  "title": "Сослагательное наклонение",
+  "en": "subjunctive",
+  "summary": "Сослагательное наклонение используется в нереальных условиях и после глаголов требования, рекомендации и настояния.",
+  "can_do": [
+    "Употреблять were в нереальных условиях и сравнениях.",
+    "Строить придаточные с that после suggest, insist и request.",
+    "Различать сослагательное и вариант с should в британском английском."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Нереальные условия",
+      "p": "В условии, которое противоречит действительности, глагол be принимает форму were для всех лиц, включая I и he. Это показывает, что сценарий воображаемый, а не реальный; в главной части обычно стоит would с инфинитивом без to.",
+      "formula": "If I were you, I would apologise. · If he were here, he would help."
+    },
+    {
+      "h": "Глаголы требования и придаточные с that",
+      "p": "После глаголов suggest, recommend, insist, require, request и propose придаточная часть с that использует инфинитив без to в любой форме лица и времени. Эта форма называется мандатным сослагательным и передаёт не факт, а желаемый или требуемый вариант действий.",
+      "formula": "I suggest that she be on time. · They insisted that he apologise."
+    },
+    {
+      "h": "Пассив и отрицание",
+      "p": "В пассивной конструкции сослагательное сохраняется в помощнике be: that the letter be sent, that the rule be followed. Отрицание строится с not перед инфинитивом без to, при этом вспомогательный do не используется.",
+      "table": {
+        "head": ["Смысл", "Сослагательное", "Обычная форма"],
+        "rows": [
+          ["требование", "They requested that he leave.", "They asked him to leave."],
+          ["отрицание", "She suggested that we not wait.", "She told us not to wait."],
+          ["пассив", "It was proposed that the meeting be postponed.", "The meeting was postponed."]
+        ]
+      }
+    },
+    {
+      "h": "Сравнения и уступки",
+      "p": "После as if, as though и в некоторых формальных уступках тоже встречается сослагательное. Оно подчёркивает, что сравнение не соответствует реальности. В современном английском допустим и вариант с was, но were звучит более книжно и точно передаёт нереальность.",
+      "formula": "He speaks as though he were an expert. · It is vital that every rule be followed."
+    }
+  ],
+  "examples": [
+    {"en": "If I were you, I would accept the offer.", "ru": "На твоём месте я бы принял предложение."},
+    {"en": "The doctor suggested that he rest.", "ru": "Врач посоветовал ему отдохнуть."},
+    {"en": "She insisted that the letter be sent today.", "ru": "Она настояла, чтобы письмо отправили сегодня."},
+    {"en": "He talks as if he knew everything.", "ru": "Он говорит так, будто знает всё."},
+    {"en": "It is essential that every student be present.", "ru": "Необходимо, чтобы каждый студент присутствовал."}
+  ],
+  "traps": [
+    {"bad": "If I was you, I would accept.", "good": "If I were you, I would accept.", "why": "В нереальном условии глагол be принимает форму were, даже с местоимением I."},
+    {"bad": "He suggested that she is on time.", "good": "He suggested that she be on time.", "why": "После suggest в значении рекомендации придаточное требует инфинитива без to."},
+    {"bad": "They insisted that he was invited.", "good": "They insisted that he be invited.", "why": "Пассивное сослагательное строится с be + причастие, а не с прошедшим временем."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "If I ___ you, I would take the job.", "options": ["were", "was", "am"], "a": 0, "why": "Нереальное условие требует формы were для всех лиц."},
+    {"type": "choice", "q": "The manager requested that the report ___ ready by Friday.", "options": ["be", "is", "was"], "a": 0, "why": "После request придаточное с that использует инфинитив без to."},
+    {"type": "gap", "q": "He behaves as though he ___ the boss.", "a": ["were"], "why": "Сравнение нереально, поэтому as though принимает сослагательное were."},
+    {"type": "gap", "q": "It is vital that every rule ___ followed.", "a": ["be"], "why": "В пассивном сослагательном используется be + причастие."},
+    {"type": "translate", "q": "Переведите: Я предложил, чтобы он остался.", "a": ["I suggested that he stay"], "why": "После suggest используется сослагательное stay без to."},
+    {"type": "choice", "q": "They insisted that the decision ___ revisited.", "options": ["be", "is", "was"], "a": 0, "why": "Глагол insist с that требует мандатного сослагательного в пассиве."},
+    {"type": "gap", "q": "If it ___ not for your help, we would have failed.", "a": ["were"], "why": "Устойчивая нереальная конструкция If it were not for означает «если бы не»."},
+    {"type": "translate", "q": "Переведите: На его месте я бы отказался.", "a": ["If I were him, I would refuse"], "why": "Нереальное условие с were и следствие с would."}
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "n": "adv089",
+  "id": "adv089",
+  "level": "C2",
+  "module": "c2-stance",
+  "title": "Вопросительные структуры как позиция",
+  "en": "rhetorical stance",
+  "summary": "Риторический вопрос выражает позицию автора и направляет рассуждение, не требуя ответа от читателя.",
+  "can_do": [
+    "Различать риторический вопрос и вопрос с ожидаемым ответом.",
+    "Использовать вопросительные структуры с отрицанием как аргумент.",
+    "Строить косвенные вопросы в рассуждении."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Вопрос без ответа",
+      "p": "Риторический вопрос задаётся не для получения информации: он подводит читателя к выводу, который автор уже сделал. Ответ подразумевается очевидным, поэтому такой вопрос работает как сильный аргумент и часто завершает абзац.",
+      "formula": "Who could deny the evidence? · What else can explain the result?"
+    },
+    {
+      "h": "Вопрос с отрицанием",
+      "p": "Отрицательная форма вопроса ожидает согласия: автор рассчитывает, что читатель подтвердит очевидный вывод. Такая структура мощнее простого утверждения, но требует осторожности: она предполагает, что альтернатива действительно исключена.",
+      "formula": "Isn't it obvious that the policy has failed? · Can anyone doubt the result?"
+    },
+    {
+      "h": "Косвенный вопрос в аргументации",
+      "p": "Когда вопрос включается в рассуждение как тема для обсуждения, используется порядок утвердительного предложения: one may ask whether, the question remains whether. После whether не нужен вспомогательный глагол do, а союз if в этой позиции звучит менее книжно.",
+      "table": {
+        "head": ["Прямой вопрос", "В рассуждении", "Функция"],
+        "rows": [
+          ["Is the effect real?", "The question remains whether the effect is real.", "сомнение"],
+          ["Was the sample fair?", "One may ask whether the sample was fair.", "обсуждение"],
+          ["Can we trust the data?", "The issue is whether we can trust the data.", "проверка"]
+        ]
+      }
+    },
+    {
+      "h": "Позиция через вопрос",
+      "p": "Вопросительная форма позволяет автору не навязывать мнение напрямую: он как будто приглашает читателя к совместному выводу. В то же время выбор вопроса уже выражает позицию, потому что в нём названы только те варианты, которые автор считает значимыми.",
+      "formula": "What better way to test the hypothesis? · How could anyone ignore the warning?"
+    }
+  ],
+  "examples": [
+    {"en": "Who could deny that the climate is changing?", "ru": "Кто может отрицать, что климат меняется?"},
+    {"en": "What better way to test the hypothesis?", "ru": "Какой ещё способ проверить гипотезу?"},
+    {"en": "Isn't it clear that the policy has failed?", "ru": "Разве не ясно, что политика провалилась?"},
+    {"en": "The question remains whether the effect is real.", "ru": "Вопрос остаётся, реален ли эффект."},
+    {"en": "One may ask whether the sample was representative.", "ru": "Можно спросить, была ли выборка репрезентативной."}
+  ],
+  "traps": [
+    {"bad": "Why the results are different?", "good": "Why are the results different?", "why": "В прямом вопросе вспомогательный глагол ставится перед подлежащим."},
+    {"bad": "Isn't it obvious that did the policy fail?", "good": "Isn't it obvious that the policy failed?", "why": "После that в косвенном вопросе сохраняется порядок утвердительного предложения."},
+    {"bad": "The question remains if the effect is real.", "good": "The question remains whether the effect is real.", "why": "В книжной конструкции с remains предпочтительнее союз whether."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "___ could deny the evidence?", "options": ["Who", "Whom", "Whose"], "a": 0, "why": "Вопросительное местоимение является подлежащим, поэтому используется Who."},
+    {"type": "choice", "q": "Why ___ the results different?", "options": ["are", "is", "were they"], "a": 0, "why": "Подлежащее во множественном числе и прямой порядок вопроса требуют are."},
+    {"type": "gap", "q": "The question remains ___ the effect is real.", "a": ["whether"], "why": "Книжная конструкция с remains требует союза whether."},
+    {"type": "gap", "q": "One may ___ whether the sample was representative.", "a": ["ask"], "why": "После модального глагола may используется инфинитив без to."},
+    {"type": "translate", "q": "Переведите: Разве не ясно, что политика провалилась?", "a": ["Isn't it clear that the policy has failed"], "why": "Вопрос с отрицанием ожидает согласия читателя."},
+    {"type": "choice", "q": "What else ___ explain the change?", "options": ["can", "could to", "can to"], "a": 0, "why": "После модального глагола инфинитив ставится без to."},
+    {"type": "gap", "q": "___ it obvious that the theory is wrong?", "a": ["Isn't"], "why": "Отрицательная форма вопроса подразумевает утвердительный ответ."},
+    {"type": "translate", "q": "Переведите: Кто может отрицать эти доказательства?", "a": ["Who can deny this evidence"], "why": "Риторический вопрос выражает позицию автора."}
+  ]
+}

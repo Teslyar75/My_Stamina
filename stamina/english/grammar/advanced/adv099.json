@@ -1,0 +1,66 @@
+{
+  "n": "adv099",
+  "id": "adv099",
+  "level": "C1",
+  "module": "c1-extra",
+  "title": "Согласование времен в повествовании",
+  "en": "sequence of tenses",
+  "summary": "Сдвиг времен в косвенной речи, переход will в would и исключения для общеизвестных истин и расписаний.",
+  "can_do": [
+    "Сдвигать времена после прошедшего глагола передачи речи.",
+    "Заменять модальные глаголы и наречия времени.",
+    "Определять, когда сдвиг не требуется."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Сдвиг после прошедшего времени",
+      "p": "Если глагол передачи речи стоит в прошедшем, настоящее время в придаточной клаузе обычно заменяется прошедшим, а прошедшее становится past perfect. Такой сдвиг показывает, что сообщение относится к моменту речи в прошлом, а не к текущему положению дел.",
+      "formula": "He said that he was busy. · She told me she had already left."
+    },
+    {
+      "h": "Будущее и модальные глаголы",
+      "p": "В косвенной речи will переходит в would, can в could, may в might, а must часто заменяется на had to. Наречия времени тоже меняются: tomorrow становится the next day, а yesterday — the day before.",
+      "formula": "They said they would call the next day. · He said he could not come."
+    },
+    {
+      "h": "Когда сдвиг не нужен",
+      "p": "Общеизвестные истины и факты, которые остаются верными, могут сохранять present simple даже после прошедшего глагола. Расписания и постоянные факты тоже часто оставляют без изменений, если говорящий не подчёркивает конкретный момент прошлого.",
+      "table": {
+        "head": ["Смысл", "Форма в косвенной речи", "Пример"],
+        "rows": [
+          ["настоящее → прошлое", "was, lived", "He said he lived in Rome"],
+          ["прошлое → давнопрошлое", "had finished", "She said she had finished"],
+          ["истина → без сдвига", "boils", "He said water boils at 100 degrees"]
+        ]
+      }
+    },
+    {
+      "h": "Порядок событий в повествовании",
+      "p": "В рассказе Past Simple передаёт последовательность событий, а Past Perfect показывает более раннее действие. Настоящее время в авторском комментарии оживляет сцену и отделяет вывод рассказчика от самой истории.",
+      "formula": "When I arrived, he had already left. · By the time we came, the film had started."
+    }
+  ],
+  "examples": [
+    {"en": "He said that he was busy.", "ru": "Он сказал, что занят."},
+    {"en": "She told me she had already left.", "ru": "Она сказала, что уже ушла."},
+    {"en": "They said they would call the next day.", "ru": "Они сказали, что позвонят на следующий день."},
+    {"en": "I did not know you were in town.", "ru": "Я не знал, что ты в городе."},
+    {"en": "The teacher explained that water boils at 100 degrees.", "ru": "Учитель объяснил, что вода кипит при ста градусах."}
+  ],
+  "traps": [
+    {"bad": "He said that he is busy.", "good": "He said that he was busy.", "why": "После said в прошедшем времени present заменяется прошедшим."},
+    {"bad": "She told me she has finished.", "good": "She told me she had finished.", "why": "Действие предшествовало разговору, поэтому требуется Past Perfect."},
+    {"bad": "They said they will call tomorrow.", "good": "They said they would call the next day.", "why": "Will меняется на would, а tomorrow на the next day."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "He said he ___ busy.", "options": ["is", "was", "has been"], "a": 1, "why": "Present сдвигается в прошедшее после said."},
+    {"type": "choice", "q": "She said she ___ the letter before lunch.", "options": ["posts", "had posted", "has posted"], "a": 1, "why": "Письмо было отправлено до разговора, поэтому нужен Past Perfect."},
+    {"type": "gap", "q": "They said they ___ call us the next day.", "a": ["would"], "why": "Will в косвенной речи переходит в would."},
+    {"type": "gap", "q": "I did not know you ___ here.", "a": ["were"], "why": "После прошедшего did not know настоящее заменяется прошедшим."},
+    {"type": "translate", "q": "Переведите: Он сказал, что живёт в Лондоне.", "a": ["He said that he lived in London"], "why": "Present simple сдвигается в past simple после said."},
+    {"type": "choice", "q": "The teacher explained that water ___ at 100 degrees.", "options": ["boils", "boiled", "will boil"], "a": 0, "why": "Общеизвестная истина сохраняет настоящее время."},
+    {"type": "gap", "q": "By the time I arrived, the film ___.", "a": ["had started", "had begun"], "why": "Более раннее событие выражается через Past Perfect."},
+    {"type": "translate", "q": "Переведите: Она сказала, что не может прийти.", "a": ["She said that she could not come", "She said she couldn't come"], "why": "Модальный глагол can сдвигается в could."}
+  ]
+}

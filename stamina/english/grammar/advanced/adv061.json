@@ -1,0 +1,66 @@
+{
+  "n": "adv061",
+  "id": "adv061",
+  "level": "C2",
+  "module": "c2-np",
+  "title": "Номинализация в письменной речи",
+  "en": "nominalisation",
+  "summary": "Как превратить действие в существительное и сохранить смысл.",
+  "can_do": [
+    "Распознавать отглагольные существительные в официальном тексте.",
+    "Заменять избыточные номинализации прямыми глаголами.",
+    "Выбирать форму, которая называет исполнителя действия без лишних слов."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Суть номинализации",
+      "p": "Номинализация превращает действие или процесс в существительное: глагол решения заменяется словом решение, а глагол внедрения словом внедрение. Такой приём делает письменную речь плотнее и позволяет говорить о процессе как о предмете обсуждения, но требует внимания к артиклю и управлению.",
+      "formula": "The committee reached a decision. · The introduction of the scheme took months."
+    },
+    {
+      "h": "Как образуются такие слова",
+      "p": "Отглагольные существительные чаще всего строятся с помощью суффиксов, означающих действие, состояние или результат. После них обычно стоит предлог of, который вводит объект действия, а исполнитель при необходимости обозначается предлогом by или притязательной формой.",
+      "table": {
+        "head": ["Глагол", "Существительное", "Словосочетание"],
+        "rows": [
+          ["decide", "decision", "the decision of the board"],
+          ["introduce", "introduction", "the introduction of the rules"],
+          ["resign", "resignation", "his resignation from the post"]
+        ]
+      }
+    },
+    {
+      "h": "Стиль и скрытый исполнитель",
+      "p": "Номинализация типична для докладов, отчётов и научной прозы: она убирает лишние местоимения и делает изложение более объективным. Плата за это — скрытый исполнитель действия: фраза о внедрении реформ не сообщает, кто именно их внедрил, поэтому ответственность оказывается размытой.",
+      "formula": "The introduction of the reforms was announced. · A decision was reached yesterday."
+    },
+    {
+      "h": "Когда глагол лучше",
+      "p": "Если исполнитель важен или действие можно выразить одним глаголом, номинализация только усложняет фразу. Сочетания вроде провести расследование или принять решение часто звучат тяжелее, чем соответствующий глагол с прямым дополнением, особенно в живой речи и в коротких предложениях.",
+      "formula": "We investigated the problem. · The manager rejected the proposal."
+    }
+  ],
+  "examples": [
+    {"en": "The introduction of the scheme was delayed.", "ru": "Внедрение программы было отложено."},
+    {"en": "We need a clearer explanation of the rules.", "ru": "Нам нужно более ясное объяснение правил."},
+    {"en": "The committee reached a decision on Friday.", "ru": "Комитет принял решение в пятницу."},
+    {"en": "His resignation surprised the whole team.", "ru": "Его отставка удивила всю команду."},
+    {"en": "The report recommends stricter control of spending.", "ru": "Доклад рекомендует более строгий контроль расходов."}
+  ],
+  "traps": [
+    {"bad": "We carried out an investigation of the problem.", "good": "We investigated the problem.", "why": "Избыточная номинализация с глаголом carried out делает фразу тяжелее; прямой глагол точнее и короче."},
+    {"bad": "There was a rejection of the proposal by the manager.", "good": "The manager rejected the proposal.", "why": "Пассивная номинализация скрывает исполнителя; прямой глагол называет его сразу."},
+    {"bad": "The improvement of the situation happened quickly.", "good": "The situation improved quickly.", "why": "Глагол happened с отглагольным существительным избыточен; достаточно одного глагола improved."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "Officials announced the ___ of the new regulations.", "options": ["introduction", "introduce", "introducing"], "a": 0, "why": "После артикля the требуется существительное introduction."},
+    {"type": "choice", "q": "The report calls for the immediate ___ of the scheme.", "options": ["implementation", "implement", "implementing"], "a": 0, "why": "После прилагательного и артикля нужно отглагольное существительное."},
+    {"type": "gap", "q": "The new system was ___ last spring.", "a": ["introduced"], "why": "В пассивной конструкции используется форма прошедшего причастия."},
+    {"type": "gap", "q": "The committee reached a ___ after two days of talks.", "a": ["decision"], "why": "После глагола reached и артикля a нужно существительное decision."},
+    {"type": "translate", "q": "Переведите: Комиссия отклонила предложение вчера.", "a": ["The committee rejected the proposal yesterday"], "why": "Прямой глагол rejected лучше избыточной конструкции с отглагольным существительным."},
+    {"type": "choice", "q": "The minister's ___ of the plan surprised journalists.", "options": ["announcement", "announced", "announcing"], "a": 0, "why": "После притязательной формы нужно существительное announcement."},
+    {"type": "gap", "q": "The ___ of the bridge took eighteen months.", "a": ["construction", "building"], "why": "Артикль the требует существительного, обозначающего процесс строительства."},
+    {"type": "translate", "q": "Переведите: Внедрение системы заняло больше времени, чем ожидалось.", "a": ["The introduction of the system took longer than expected"], "why": "Отглагольное существительное introduction с предлогом of образует подлежащее официального предложения."}
+  ]
+}

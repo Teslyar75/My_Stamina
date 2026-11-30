@@ -1,0 +1,66 @@
+{
+  "n": "adv028",
+  "id": "adv028",
+  "level": "C1",
+  "module": "c1-nouns",
+  "title": "Сложные существительные и именные группы",
+  "en": "complex noun phrases",
+  "summary": "Из чего состоит длинная именная группа и как не потерять главное существительное при нескольких определениях и постмодификаторах.",
+  "can_do": [
+    "Находить ядро именной группы.",
+    "Располагать несколько определений в естественном порядке.",
+    "Согласовывать сказуемое с ядром, а не с ближайшим словом."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Ядро и определения",
+      "p": "Именная группа строится вокруг главного существительного. Перед ним могут стоять другие существительные и прилагательные, после него — предлоги, причастия и клаузы. Все эти части уточняют ядро, но не заменяют его, поэтому число сказуемого определяется именно главным существительным.",
+      "formula": "The old wooden bridge over the river was rebuilt. · A pile of reports lay on the desk."
+    },
+    {
+      "h": "Порядок нескольких определений",
+      "p": "Когда перед существительным стоит несколько определений, они идут от оценки к происхождению и материалу. Сначала называют мнение, затем размер и возраст, потом цвет, национальность и материал. Порядок не формальный закон, но нарушение его сразу делает фразу чужой для носителя языка.",
+      "table": {
+        "head": ["Место", "Вид определения", "Пример"],
+        "rows": [
+          ["Первое", "оценка", "a lovely"],
+          ["Среднее", "размер и возраст", "small old"],
+          ["Ближе к ядру", "материал", "leather jacket"]
+        ]
+      }
+    },
+    {
+      "h": "Постмодификация",
+      "p": "После ядра ставят предлог с существительным, причастный оборот, инфинитив или определительную клаузу. Такая часть делает группу длинной, но не превращает её в отдельное предложение. В письменной речи длинные группы обычно разгружают запятыми, если пояснение не обязательно для понимания.",
+      "formula": "The students waiting outside were invited in. · The proposal to cut costs was rejected."
+    },
+    {
+      "h": "Длинная группа и сказуемое",
+      "p": "Ошибка согласования возникает, когда рядом со сказуемым стоит существительное во множественном числе, но оно входит в предлогную группу. Нужно мысленно убрать все пояснения и оставить ядро с глаголом: The package of letters was delivered. Так же работают группы с together with и as well as.",
+      "formula": "The package of letters was delivered. · The manager with his assistants was there."
+    }
+  ],
+  "examples": [
+    {"en": "The old wooden bridge over the river was rebuilt.", "ru": "Старый деревянный мост через реку был перестроен."},
+    {"en": "A pile of reports lay on the desk.", "ru": "На столе лежала стопка отчётов."},
+    {"en": "The students waiting outside were invited in.", "ru": "Студентов, ждавших снаружи, пригласили внутрь."},
+    {"en": "Her new black leather jacket looks expensive.", "ru": "Её новая чёрная кожаная куртка выглядит дорого."},
+    {"en": "The proposal to cut costs was rejected.", "ru": "Предложение сократить расходы было отвергнуто."}
+  ],
+  "traps": [
+    {"bad": "The package of letters were delivered.", "good": "The package of letters was delivered.", "why": "Ядро группы — package, а letters стоит после предлога of."},
+    {"bad": "Her new black leather jacket look expensive.", "good": "Her new black leather jacket looks expensive.", "why": "Подлежащее jacket единственного числа, поэтому глагол с -s."},
+    {"bad": "The students waiting outside was invited in.", "good": "The students waiting outside were invited in.", "why": "Причастный оборот не меняет числа подлежащего students."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The package of letters ___ delivered.", "options": ["was", "were", "are"], "a": 0, "why": "Глагол согласуется с ядром package."},
+    {"type": "choice", "q": "The students ___ outside were invited in.", "options": ["waiting", "waited for", "were waiting"], "a": 0, "why": "После существительного используется причастие waiting как определение."},
+    {"type": "gap", "q": "A pile of reports ___ on the desk.", "a": ["lay"], "why": "Ядро — pile, поэтому сказуемое в единственном числе в прошедшем времени."},
+    {"type": "gap", "q": "The proposal ___ cut costs was rejected.", "a": ["to"], "why": "После proposal используется инфинитив: proposal to cut costs."},
+    {"type": "translate", "q": "Переведите: Старый деревянный мост через реку был перестроен.", "a": ["The old wooden bridge over the river was rebuilt"], "why": "Определения идут от возраста к материалу, ядро — bridge."},
+    {"type": "choice", "q": "Her ___ jacket looks expensive.", "options": ["new black leather", "black new leather", "leather black new"], "a": 0, "why": "Естественный порядок: возраст, цвет, материал."},
+    {"type": "gap", "q": "The letter ___ on the table is mine.", "a": ["lying"], "why": "Причастие lying образует определение к letter."},
+    {"type": "translate", "q": "Переведите: Группа туристов ждала автобус.", "a": ["The group of tourists was waiting for the bus"], "why": "Сказуемое согласуется с ядром group."}
+  ]
+}

@@ -44,8 +44,8 @@ class SourceFacadeTest(unittest.TestCase):
         self.assertIn("Advanced Grammar in Use", self.cat.header_subtitle("c1"))
         self.assertIn("Advanced Grammar in Use", self.cat.header_subtitle("c2"))
         for level in ("c1", "c2"):
-            self.assertIn("10", self.cat.header_subtitle(level))
-            self.assertNotIn("20", self.cat.header_subtitle(level))
+            self.assertIn("50", self.cat.header_subtitle(level))
+            self.assertNotIn("100", self.cat.header_subtitle(level))
 
         self.cat.select_source("murphy")
         self.assertEqual(self.cat.current_source_id(), "murphy")
@@ -55,16 +55,24 @@ class SourceFacadeTest(unittest.TestCase):
         self.cat.select_source("advanced")
         plan = self.cat.list_plan("c1")
         units = [item for kind, item in plan if kind == "unit"]
-        self.assertEqual([u["id"] for u in units], [f"adv{i:03d}" for i in range(1, 11)])
+        self.assertEqual(
+            [u["id"] for u in units],
+            ([f"adv{i:03d}" for i in range(1, 11)]
+             + [f"adv{i:03d}" for i in range(21, 51)]
+             + [f"adv{i:03d}" for i in range(91, 101)]),
+        )
         self.assertEqual(self.cat.first_unit("c1"), "adv001")
         self.assertEqual(self.cat.level_of("adv001"), "c1")
-        self.assertIn("из 10", self.cat.hint_for_unit("adv001"))
+        self.assertIn("из 50", self.cat.hint_for_unit("adv001"))
 
         c2 = [item for kind, item in self.cat.list_plan("c2") if kind == "unit"]
-        self.assertEqual([u["id"] for u in c2], [f"adv{i:03d}" for i in range(11, 21)])
+        self.assertEqual(
+            [u["id"] for u in c2],
+            [f"adv{i:03d}" for i in range(11, 21)] + [f"adv{i:03d}" for i in range(51, 91)],
+        )
         self.assertEqual(self.cat.first_unit("c2"), "adv011")
         self.assertEqual(self.cat.level_of("adv020"), "c2")
-        self.assertIn("из 10", self.cat.hint_for_unit("adv020"))
+        self.assertIn("из 50", self.cat.hint_for_unit("adv020"))
         self.assertNotIn("Урок 20 из", self.cat.hint_for_unit("adv020"))
 
         lesson = self.cat.load_lesson("adv001")
@@ -79,7 +87,9 @@ class SourceFacadeTest(unittest.TestCase):
         self.assertEqual(c2_lesson["level"], "C2")
         self.assertIn("Хьюингс", c2_lesson["attribution"])
         self.assertTrue(self.cat.lesson_answers(c2_lesson["exercises"][0]))
-        self.assertEqual(self.cat.neighbours("adv020"), ("adv019", None))
+        self.assertEqual(self.cat.neighbours("adv020"), ("adv019", "adv051"))
+        self.assertEqual(self.cat.neighbours("adv090"), ("adv089", None))
+        self.assertEqual(self.cat.neighbours("adv100"), ("adv099", None))
 
     def test_progress_keys_do_not_collide(self) -> None:
         p = self.ctx.progress

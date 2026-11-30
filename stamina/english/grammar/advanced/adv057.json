@@ -1,0 +1,66 @@
+{
+  "n": "adv057",
+  "id": "adv057",
+  "level": "C2",
+  "module": "c2-ellipsis",
+  "title": "Замещение: do, so, one, ones",
+  "en": "substitution",
+  "summary": "Слова do, so, one и ones заменяют повторяющиеся глаголы или существительные, сохраняя текст связным и без лишних повторов.",
+  "can_do": [
+    "Использовать do и do so вместо повторения глагольной группы.",
+    "Выбирать one или ones для замены существительного.",
+    "Применять so в коротких утверждениях и ответах без потери смысла."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Do и do so вместо глагола",
+      "p": "Чтобы не повторять глагол и его дополнения, можно использовать do или do so. Выбор зависит от стиля и глагола: do so звучит более формально, а do чаще встречается в нейтральной речи. Замещающее слово должно относиться к тому же действию, что и в предыдущей части.",
+      "formula": "She promised to call and she did. · He said he would apologise, and he did so."
+    },
+    {
+      "h": "One и ones вместо существительного",
+      "p": "One заменяет исчисляемое существительное в единственном числе, а ones — во множественном. Перед ними можно оставить определение, чтобы противопоставить один предмет другому. Это помогает избежать повтора, но нельзя использовать one вместо неисчисляемых или абстрактных существительных без счётного смысла.",
+      "table": {
+        "head": ["Полная форма", "С замещением", "Комментарий"],
+        "rows": [
+          ["I need a new laptop, not an old laptop.", "I need a new laptop, not an old one.", "one = laptop"],
+          ["These files are old files.", "These files are old ones.", "ones = files"],
+          ["Which cup do you want? The blue cup.", "Which cup do you want? The blue one.", "определение сохраняется"]
+        ]
+      }
+    },
+    {
+      "h": "So в ответах и утверждениях",
+      "p": "So может заменять целую клаузу после глаголов мысли, речи и ожидания: think, hope, believe, suppose, expect. В коротких ответах такая замена звучит естественно и экономит слова. Отрицание часто выражается через I don't think so, а не через I think not в разговорной речи.",
+      "formula": "Will they arrive on time? I hope so. · Is he coming? I don't think so."
+    },
+    {
+      "h": "Ограничения замещения",
+      "p": "Замещающие слова не подходят, если ссылка неоднозначна или если меняется значение действия. Do so обычно не используется с очень простыми глаголами в разговорной фразе там, где достаточно do. При замене существительного важно, чтобы слушатель точно понимал, какой предмет имеется в виду.",
+      "formula": "I prefer the green one. · She said she would help, but she didn't."
+    }
+  ],
+  "examples": [
+    {"en": "I asked him to check the data, and he did so immediately.", "ru": "Я попросил его проверить данные, и он сделал это сразу."},
+    {"en": "If you need a pen, take the blue one.", "ru": "Если тебе нужна ручка, возьми синюю."},
+    {"en": "Old methods fail, but new ones often work better.", "ru": "Старые методы не работают, а новые часто работают лучше."},
+    {"en": "Will the meeting start on time? I think so.", "ru": "Встреча начнётся вовремя? Думаю, да."},
+    {"en": "She didn't apologise, although she should have done.", "ru": "Она не извинилась, хотя должна была это сделать."}
+  ],
+  "traps": [
+    {"bad": "I need a new laptop, not an old.", "good": "I need a new laptop, not an old one.", "why": "После прилагательного в роли замены исчисляемого существительного нужно one."},
+    {"bad": "Will they arrive on time? I hope it.", "good": "Will they arrive on time? I hope so.", "why": "После hope в коротком ответе целую клаузу заменяет so, а не it."},
+    {"bad": "These files are old one.", "good": "These files are old ones.", "why": "Для множественного числа существительного используется замена ones."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "I don't like this jacket. I prefer the black ___ .", "options": ["one", "it", "so"], "a": 0, "why": "One заменяет исчисляемое существительное jacket после прилагательного."},
+    {"type": "choice", "q": "Will the package arrive today? I hope ___ .", "options": ["it", "so", "that"], "a": 1, "why": "После hope целая клауза заменяется словом so."},
+    {"type": "gap", "q": "She promised to send the report, and she ___ so.", "a": ["did"], "why": "Do so заменяет предыдущую глагольную группу: did so."},
+    {"type": "gap", "q": "These questions are difficult, but those ___ are easier.", "a": ["ones"], "why": "Во множественном числе существительное заменяется словом ones."},
+    {"type": "translate", "q": "Переведите: Думаю, да.", "a": ["I think so"], "why": "Короткий утвердительный ответ с глаголом think использует замещение so."},
+    {"type": "choice", "q": "He said he would fix the error, but he didn't ___ .", "options": ["so", "one", "it"], "a": 0, "why": "В отрицании можно использовать didn't do so или didn't; здесь правильная замена so в вариантах."},
+    {"type": "gap", "q": "If you want a quieter room, ask for a different ___ .", "a": ["one"], "why": "One заменяет исчисляемое существительное room."},
+    {"type": "translate", "q": "Переведите: Мне не нужны старые файлы, мне нужны новые.", "a": ["I don't need the old files, I need the new ones"], "why": "Множественное существительное files заменяется на ones."}
+  ]
+}

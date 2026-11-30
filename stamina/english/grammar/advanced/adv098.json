@@ -1,0 +1,66 @@
+{
+  "n": "adv098",
+  "id": "adv098",
+  "level": "C1",
+  "module": "c1-extra",
+  "title": "Вводные клаузы и комментарии",
+  "en": "comment clauses",
+  "summary": "Короткие авторские комментарии I think, as far as I know, to be honest и как они выделяются запятыми.",
+  "can_do": [
+    "Вставлять комментарий в середину клаузы.",
+    "Выбирать рамку по оттенку: мнение, знание, откровенность.",
+    "Избегать дублирования указаний на мнение."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Комментарий ко всему высказыванию",
+      "p": "Вводная клауза выражает отношение говорящего к фразе, но не является её главным сказуемым. После I think, I believe или I am afraid порядок слов в основной части остаётся обычным, а сама рамка часто отделяется запятой.",
+      "formula": "I think he is right. · He is, I believe, an expert."
+    },
+    {
+      "h": "Вставка в середину предложения",
+      "p": "Комментарий можно поместить между подлежащим и сказуемым или после первого вспомогательного элемента. В таком положении он выделяется запятыми с обеих сторон; без них фраза читается как часть основного смысла и создаёт путаницу.",
+      "formula": "The plan, I believe, will work. · It is, after all, a small detail."
+    },
+    {
+      "h": "Рамки с разными оттенками",
+      "p": "Наречия и предложные фразы работают как готовые комментарии и заменяют целые клаузы. As far as I know ограничивает достоверность, to be honest передаёт откровенность, а in my view вводит личную оценку.",
+      "table": {
+        "head": ["Рамка", "Оттенок", "Пример"],
+        "rows": [
+          ["As far as I know", "ограничение знания", "As far as I know, he has left"],
+          ["To be honest", "откровенность", "To be honest, I forgot about it"],
+          ["In my view", "личная оценка", "In my view, it is too late"]
+        ]
+      }
+    },
+    {
+      "h": "Вежливые и смягчающие рамки",
+      "p": "Фраза if I may say so делает замечание менее резким, а I am afraid мягко сообщает плохую новость. Такие комментарии не требуют ответной реакции и не меняют порядок слов в основной части.",
+      "formula": "If I may say so, this is risky. · I am afraid we have no time left."
+    }
+  ],
+  "examples": [
+    {"en": "I think he is right, but I am not sure.", "ru": "Думаю, он прав, но я не уверен."},
+    {"en": "The plan, I believe, will work.", "ru": "План, думаю, сработает."},
+    {"en": "As far as I know, the office is closed today.", "ru": "Насколько я знаю, офис сегодня закрыт."},
+    {"en": "To be honest, I did not enjoy the film.", "ru": "Честно говоря, фильм мне не понравился."},
+    {"en": "I am afraid we have no rooms left.", "ru": "Боюсь, свободных номеров не осталось."}
+  ],
+  "traps": [
+    {"bad": "The plan I believe will work.", "good": "The plan, I believe, will work.", "why": "Комментарий в середине клаузы выделяется запятыми с двух сторон."},
+    {"bad": "In my opinion, I think the film was boring.", "good": "In my opinion, the film was boring.", "why": "Не нужно дублировать указание на мнение в одной фразе."},
+    {"bad": "According to me, the plan is risky.", "good": "In my view, the plan is risky.", "why": "По-английски личное мнение вводится через in my view, а не according to me."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The plan, ___, will work.", "options": ["I believe", "I am believing", "believe I"], "a": 0, "why": "Вводная клауза использует обычное present simple и порядок слов как в утверждении."},
+    {"type": "choice", "q": "___, I did not like the book.", "options": ["To be honest", "To be honesty", "Honestly to be"], "a": 0, "why": "Устойчивая рамка to be honest."},
+    {"type": "gap", "q": "___ far as I know, the train leaves at eight.", "a": ["As"], "why": "Фиксированная фраза as far as I know."},
+    {"type": "gap", "q": "I am ___ we have no tickets left.", "a": ["afraid"], "why": "I am afraid мягко вводит плохую новость."},
+    {"type": "translate", "q": "Переведите: По-моему, это не очень хорошая идея.", "a": ["I don't think it is a very good idea", "In my view, it is not a very good idea"], "why": "Мнение передаётся через I don't think или вступительную рамку in my view."},
+    {"type": "choice", "q": "He is, ___, a very experienced doctor.", "options": ["as you know", "as you will know", "like you know"], "a": 0, "why": "Фраза as you know – обычный комментарий со ссылкой на общие знания."},
+    {"type": "gap", "q": "___ I may say so, your plan is too risky.", "a": ["If"], "why": "Вежливая рамка if I may say so."},
+    {"type": "translate", "q": "Переведите: Честно говоря, я не уверен в ответе.", "a": ["To be honest, I am not sure about the answer"], "why": "Комментарий to be honest ставится в начале и отделяется запятой."}
+  ]
+}

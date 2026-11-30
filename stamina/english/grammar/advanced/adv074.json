@@ -1,0 +1,67 @@
+{
+  "n": "adv074",
+  "id": "adv074",
+  "level": "C2",
+  "module": "c2-report",
+  "title": "Сдвиг времени и его исключения",
+  "en": "backshift exceptions",
+  "summary": "Косвенная речь обычно сдвигает времена назад, но есть исключения: вечные истины, расписания и недавние события.",
+  "can_do": [
+    "Определять, когда сдвиг времени обязателен.",
+    "Сохранять Present Simple для общезначимых фактов.",
+    "Различать грамматический сдвиг и изменение смысла."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Правило сдвига назад",
+      "p": "После прошедшего глагола передачи речи времена обычно сдвигаются на одну ступень: Present Simple становится Past Simple, Present Perfect — Past Perfect, will — would. Это согласование показывает, что сообщение относится к прошлому моменту, а не к текущей речи говорящего.",
+      "formula": "He said he lived there. · She said she had finished."
+    },
+    {
+      "h": "Истины и устойчивые факты",
+      "p": "Если содержание остаётся верным и сейчас, сдвиг часто опускают. Факты природы, математические положения и устойчивые законы могут сохранять Present Simple даже после said или told. Выбор зависит от того, говорит автор о конкретном моменте или о постоянно верном положении.",
+      "formula": "She said that water boils at 100 degrees. · He explained that the earth moves around the sun."
+    },
+    {
+      "h": "Актуальное прошлое и недавние события",
+      "p": "При пересказе важно не только время глагола, но и ориентиры во времени и пространстве. Ниже показано, как меняются наречия и как сдвинутая форма помогает отличить событие до момента речи от события в момент речи.",
+      "table": {
+        "head": ["Direct words", "Reported form", "По-русски"],
+        "rows": [
+          ["I just arrived", "He said he had just arrived", "событие перед моментом речи"],
+          ["I am still waiting", "She said she was still waiting", "процесс в тот момент"],
+          ["The train leaves at six", "They said the train leaves at six", "расписание остаётся верным"],
+          ["I will call tomorrow", "He said he would call the next day", "будущее относительно прошлого"]
+        ]
+      }
+    },
+    {
+      "h": "Что не является сдвигом",
+      "p": "Иногда Past Perfect появляется не из-за формального правила, а потому что событие действительно было раньше другого. Наречия времени и места тоже меняются: today становится that day, here — there, this — that. Нужно различать грамматический сдвиг и осмысленную перестройку ориентиров.",
+      "formula": "She said she had seen him before. · They said they would meet the next day."
+    }
+  ],
+  "examples": [
+    {"en": "He said that he worked in a bank.", "ru": "Он сказал, что работает в банке."},
+    {"en": "She explained that ice melts at zero.", "ru": "Она объяснила, что лёд тает при нуле."},
+    {"en": "They said they had already left.", "ru": "Они сказали, что уже уехали."},
+    {"en": "He promised he would be there the next day.", "ru": "Он пообещал, что будет там на следующий день."},
+    {"en": "The guide said that the museum closes at five.", "ru": "Экскурсовод сказал, что музей закрывается в пять."}
+  ],
+  "traps": [
+    {"bad": "She said that water boiled at 100 degrees.", "good": "She said that water boils at 100 degrees.", "why": "Постоянно верные факты сохраняют Present Simple даже в косвенной речи."},
+    {"bad": "He said that he has finished.", "good": "He said that he had finished.", "why": "После прошедшего глагола передачи речи Present Perfect сдвигается в Past Perfect."},
+    {"bad": "They said they will meet the next day.", "good": "They said they would meet the next day.", "why": "Будущее относительно прошлого момента передаётся would, а не will."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "He said that he ___ in Berlin at the time.", "options": ["lived", "lives", "has lived"], "a": 0, "why": "При сдвиге после said Present Simple превращается в Past Simple."},
+    {"type": "choice", "q": "She said that light ___ faster than sound.", "options": ["traveled", "travels", "would travel"], "a": 1, "why": "Общезначимый факт сохраняет Present Simple без сдвига."},
+    {"type": "gap", "q": "They said they ___ already left.", "a": ["had"], "why": "Present Perfect исходной фразы сдвигается в Past Perfect."},
+    {"type": "gap", "q": "He said he would call the ___ day.", "a": ["next", "following"], "why": "В косвенной речи tomorrow заменяется на the next day или the following day."},
+    {"type": "translate", "q": "Переведите: Она сказала, что уже закончила работу.", "a": ["She said that she had finished the work"], "why": "Сдвиг Present Perfect в Past Perfect показывает предшествие."},
+    {"type": "choice", "q": "He said that he ___ never been there.", "options": ["has", "had", "was"], "a": 1, "why": "После said Present Perfect сдвигается в Past Perfect."},
+    {"type": "gap", "q": "She explained that the train ___ at eight every morning.", "a": ["leaves"], "why": "Расписание — устойчивый факт, поэтому Present Simple не сдвигается."},
+    {"type": "translate", "q": "Переведите: Он сказал, что будет ждать нас здесь.", "a": ["He said that he would wait for us there"], "why": "Will сдвигается в would, а here в косвенной речи заменяется на there."}
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "n": "adv076",
+  "id": "adv076",
+  "level": "C2",
+  "module": "c2-nonfinite",
+  "title": "Усечённые обстоятельственные клаузы",
+  "en": "reduced adverbials",
+  "summary": "Обстоятельственные клаузы можно сжать до причастного оборота, если подлежащее совпадает с подлежащим главного предложения.",
+  "can_do": [
+    "Сокращать клаузы с when, while, because и if.",
+    "Выбирать между present participle и past participle.",
+    "Проверять, что пропущенное подлежащее совпадает с главным."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Что именно сокращается",
+      "p": "В обстоятельственной клаузе можно опустить подлежащее и глагол be, если подлежащее то же, что в главной части. Остаётся союз плюс причастие, прилагательное или существительное. Такой приём делает фразу компактнее и характерен для письменной речи.",
+      "formula": "While she was working, she listened to music. · While working, she listened to music."
+    },
+    {
+      "h": "Выбор формы причастия",
+      "p": "Если действие активное и происходит одновременно с главным, используют present participle. Если подлежащее подвергается действию, нужен past participle. Форма being возможна, но во многих контекстах избыточна; главное — ясность связи с главным предложением.",
+      "formula": "Crossing the street, he looked both ways. · Asked twice, she finally answered."
+    },
+    {
+      "h": "Клаузы без союза",
+      "p": "Союз можно сохранить или опустить: без него причастие стоит в начале или конце предложения. Ниже показано, как полная клауза превращается в усечённую причина, условии или одновременном действии.",
+      "table": {
+        "head": ["Full clause", "Reduced form", "По-русски"],
+        "rows": [
+          ["When he arrived, he called us", "Arriving, he called us", "одновременное событие"],
+          ["Because she was tired, she stopped", "Tired, she stopped", "причина"],
+          ["If it is handled carefully, it will last", "Handled carefully, it will last", "условие"],
+          ["While he was speaking, I took notes", "While speaking, I took notes", "одновременное действие"]
+        ]
+      }
+    },
+    {
+      "h": "Ограничения сокращения",
+      "p": "Сокращение возможно не всегда. Если подлежащие разные, оборот становится висячим и смысл искажается. Не сокращают клаузу, когда нужно подчеркнуть время или причину отдельным предложением, а также там, где союз несёт важный смысловой оттенок, теряющийся при усечении.",
+      "formula": "If necessary, call me. · When in doubt, ask."
+    }
+  ],
+  "examples": [
+    {"en": "While waiting for the bus, she read a chapter.", "ru": "Ожидая автобус, она прочитала главу."},
+    {"en": "Asked about the cost, he hesitated.", "ru": "Когда его спросили о цене, он заколебался."},
+    {"en": "Tired after the trip, they went to bed early.", "ru": "Уставшие после поездки, они легли спать рано."},
+    {"en": "If handled properly, the device is safe.", "ru": "При правильном обращении устройство безопасно."},
+    {"en": "Crossing the bridge, we saw the river below.", "ru": "Переходя мост, мы увидели реку внизу."}
+  ],
+  "traps": [
+    {"bad": "Walking down the street, the tree looked beautiful.", "good": "Walking down the street, I thought the tree looked beautiful.", "why": "Причастие должно относиться к подлежащему главного предложения; дерево не может гулять по улице."},
+    {"bad": "Asking twice, she answered.", "good": "Asked twice, she answered.", "why": "Она была спрошена, поэтому нужно страдательное причастие asked, а не asking."},
+    {"bad": "When crossing the road, the car nearly hit me.", "good": "When crossing the road, I was nearly hit by a car.", "why": "Сокращённая клауза должна иметь то же подлежащее, что и главная часть."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "___ the room, she noticed the broken window.", "options": ["Entering", "Entered", "To enter"], "a": 0, "why": "Подлежащее совпадает и совершает действие, поэтому используется present participle."},
+    {"type": "choice", "q": "___ by an expert, the report was convincing.", "options": ["Writing", "Written", "To write"], "a": 1, "why": "Отчёт был написан экспертом, поэтому нужно страдательное причастие."},
+    {"type": "gap", "q": "___ for the train, I checked my watch.", "a": ["Waiting"], "why": "Одновременное действие с подлежащим I оформляется present participle."},
+    {"type": "gap", "q": "___ carefully, the package arrived intact.", "a": ["Handled"], "why": "Посылка была обработана осторожно, поэтому используется past participle."},
+    {"type": "translate", "q": "Переведите: Устав после работы, он сразу уснул.", "a": ["Tired after work, he fell asleep at once"], "why": "Прилагательное в усечённой клаузе заменяет конструкцию потому что он устал."},
+    {"type": "choice", "q": "___ last year, the building was restored.", "options": ["Building", "Built", "To build"], "a": 1, "why": "Здание было построено, поэтому нужно страдательное причастие."},
+    {"type": "gap", "q": "If ___ properly, this machine lasts for years.", "a": ["used"], "why": "После if можно опустить it is, оставив past participle used."},
+    {"type": "translate", "q": "Переведите: Переходя улицу, он посмотрел направо.", "a": ["Crossing the street, he looked to the right"], "why": "Причастие present participle показывает одновременное с главным действие."}
+  ]
+}

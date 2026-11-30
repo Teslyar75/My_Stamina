@@ -1,0 +1,60 @@
+{
+  "n": "adv034",
+  "id": "adv034",
+  "level": "C1",
+  "module": "c1-clauses",
+  "title": "Временные клаузы и союзы",
+  "en": "time clauses",
+  "summary": "Когда использовать Present Simple после союзов будущего времени и чем различаются when, while, until, by и as soon as.",
+  "can_do": [
+    "Не употреблять will во временной клаузе после when и as soon as.",
+    "Различать момент и длительность с помощью when и while.",
+    "Показывать предел ожидания с until и крайний срок с by.",
+    "Связывать два последовательных события с once и as soon as."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Будущее во временной клаузе",
+      "p": "После союзов when, as soon as, until, before и once речь о будущем передаётся настоящим простым временем в клаузе, а основное предложение содержит will. Это упрощение не означает, что событие уже произошло: форма настоящего здесь заменяет будущую.",
+      "formula": "I will call you when I arrive. · As soon as the bell rings, we start."
+    },
+    {
+      "h": "Момент, процесс и одновременность",
+      "p": "When обычно обозначает точку, в которой происходит событие, while подчёркивает процесс, во время которого разворачивается другое действие. Союз as передает одновременно развивающиеся процессы или изменение, поэтому часто встречается в описаниях.",
+      "formula": "While I was cooking, the phone rang. · The crowd grew as the show began."
+    },
+    {
+      "h": "Until и by",
+      "p": "Until указывает, что действие продолжается до определённого момента, тогда как by называет крайний срок, не позднее которого что-то должно случиться. После until чаще стоит Present Simple даже при будущем значении, а by сочетается с указанием времени.",
+      "formula": "Stay until the guide returns. · Finish it by Friday."
+    },
+    {
+      "h": "Последовательность событий",
+      "p": "As soon as подчёркивает, что второе событие следует сразу за первым, once добавляет оттенок условия: когда первое событие свершится, начнётся второе. Конструкция no sooner ... than показывает, что промежуток между событиями был особенно мал, и требует инверсии.",
+      "formula": "Once you decide, tell me. · No sooner had we left than it started to rain."
+    }
+  ],
+  "examples": [
+    {"en": "I will send the file as soon as it is ready.", "ru": "Я пришлю файл, как только он будет готов."},
+    {"en": "While I was cooking, the phone rang.", "ru": "Пока я готовил, зазвонил телефон."},
+    {"en": "Wait here until the guide returns.", "ru": "Подождите здесь, пока не вернётся гид."},
+    {"en": "The roof started leaking when the storm began.", "ru": "Крыша начала протекать, когда началась буря."},
+    {"en": "Finish the form by Friday afternoon.", "ru": "Закончите форму до пятницы после обеда."}
+  ],
+  "traps": [
+    {"bad": "I will call you when I will arrive.", "good": "I will call you when I arrive.", "why": "Во временной клаузе будущее выражается настоящим простым временем."},
+    {"bad": "I waited you until the bus came.", "good": "I waited for you until the bus came.", "why": "Глагол wait требует предлога for перед объектом ожидания."},
+    {"bad": "While the bell rang, we were leaving.", "good": "When the bell rang, we were leaving.", "why": "While требует длительного процесса, а звонок — кратковременное событие."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "Call me as soon as you ___ the office.", "options": ["will reach", "reach", "reached"], "a": 1, "why": "После as soon as в клаузе о будущем используется Present Simple."},
+    {"type": "choice", "q": "I was cooking dinner ___ the phone rang.", "options": ["while", "when", "until"], "a": 1, "why": "Звонок — кратковременное событие на фоне процесса, поэтому when."},
+    {"type": "gap", "q": "Wait here ___ the guide returns.", "a": ["until", "till"], "why": "Ожидание длится до момента возвращения, поэтому until."},
+    {"type": "gap", "q": "We had left ___ the rain started.", "a": ["before"], "why": "Уход предшествовал началу дождя, поэтому before."},
+    {"type": "translate", "q": "Переведите: Я позвоню, как только приеду.", "a": ["I will call as soon as I arrive"], "why": "В клаузе после as soon as Present Simple, в главной — will."},
+    {"type": "choice", "q": "Finish the report ___ Friday afternoon at the latest.", "options": ["by", "until", "since"], "a": 0, "why": "Крайний срок передаётся предлогом by."},
+    {"type": "gap", "q": "The child stayed awake ___ midnight.", "a": ["until"], "why": "Состояние продолжалось до полуночи, поэтому until."},
+    {"type": "translate", "q": "Переведите: Пока я готовил ужин, позвонил брат.", "a": ["While I was cooking dinner, my brother called"], "why": "While вводит процесс, на фоне которого произошло событие."}
+  ]
+}

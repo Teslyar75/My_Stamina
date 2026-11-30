@@ -1,0 +1,66 @@
+{
+  "n": "adv031",
+  "id": "adv031",
+  "level": "C1",
+  "module": "c1-verbs",
+  "title": "Причастия как определение и обстоятельство",
+  "en": "participle clauses",
+  "summary": "Как сжать определительную или обстоятельственную клаузу до причастного оборота и сохранить подлежащее.",
+  "can_do": [
+    "Различать present и past participle по залогу и времени.",
+    "Сокращать клаузы после существительного без потери смысла.",
+    "Присоединять причастный оборот к главному предложению.",
+    "Узнавать абсолютный оборот со своим подлежащим."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Две формы причастия",
+      "p": "Present participle на -ing показывает активное действие, совпадающее по времени с главным. Past participle показывает страдательный залог или завершённое состояние. Выбор формы зависит не от времени главной клаузы, а от роли подлежащего: оно либо совершает действие, либо его претерпевает.",
+      "formula": "The engineer repairing the bridge is my neighbour. · The bridge repaired last year is open again."
+    },
+    {
+      "h": "Определение после существительного",
+      "p": "Причастный оборот ставится после определяемого существительного и заменяет клаузу с who или which. Такое сжатие уместно, когда временная форма клаузы не несёт важной информации. Если нужно подчеркнуть конкретное время или модальность, полную клаузу лучше сохранить.",
+      "table": {
+        "head": ["Полная клауза", "Причастный оборот"],
+        "rows": [
+          ["The man who is repairing the roof is a builder.", "The man repairing the roof is a builder."],
+          ["The letter which was written yesterday has arrived.", "The letter written yesterday has arrived."]
+        ]
+      }
+    },
+    {
+      "h": "Обстоятельство при том же подлежащем",
+      "p": "Причастный оборот в начале или конце предложения заменяет обстоятельственную клаузу, если подлежащее у обеих частей одно и то же. Форма Having done указывает, что действие завершилось до начала главного действия, а форма Doing показывает одновременность или непосредственную причину.",
+      "formula": "Having checked the figures, she signed the report. · Waiting for the bus, I read the news."
+    },
+    {
+      "h": "Подлежащее и висячий оборот",
+      "p": "Подлежащее причастного оборота подразумевается равным подлежащему главного предложения. Если это не так, оборот повисает и фраза звучит ошибкой. Когда у оборота есть своё подлежащее, используют абсолютный оборот: существительное плюс причастие в начале фразы.",
+      "formula": "Walking to the station, I missed the train. · The meeting finished, everyone went home."
+    }
+  ],
+  "examples": [
+    {"en": "The engineer repairing the bridge works at night.", "ru": "Инженер, ремонтирующий мост, работает ночью."},
+    {"en": "The bridge repaired last year is already busy.", "ru": "Мост, отремонтированный в прошлом году, уже загружен."},
+    {"en": "Having checked the figures, she signed the report.", "ru": "Проверив цифры, она подписала отчёт."},
+    {"en": "Written in plain English, the guide is easy to follow.", "ru": "Написанное простым английским руководство легко читать."},
+    {"en": "The meeting finished, everyone went home.", "ru": "После окончания собрания все отправились домой."}
+  ],
+  "traps": [
+    {"bad": "The man stood by the door is my uncle.", "good": "The man standing by the door is my uncle.", "why": "После существительного нужно причастие настоящего времени: человек сам стоит у двери."},
+    {"bad": "Walking to the station, the train was late.", "good": "Walking to the station, I missed the train.", "why": "Подлежащее при причастном обороте должно совпадать с подлежащим главного предложения."},
+    {"bad": "Having been finished the report, I went home.", "good": "Having finished the report, I went home.", "why": "В активной конструкции Having been лишнее: отчёт завершил я сам."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The woman ___ next to me is a journalist.", "options": ["stands", "standing", "stood"], "a": 1, "why": "Определение после существительного: активное действие передаёт present participle."},
+    {"type": "choice", "q": "___ the data, we noticed a pattern.", "options": ["Checking", "Checked", "Having checking"], "a": 0, "why": "Мы сами проверяли данные, поэтому нужна активная форма на -ing."},
+    {"type": "gap", "q": "The report ___ by the team was published yesterday.", "a": ["written"], "why": "Отчёт был написан командой, поэтому используется страдательное причастие."},
+    {"type": "gap", "q": "___ finished the task, she closed her laptop.", "a": ["Having"], "why": "Задача была завершена до действия в главной клаузе, поэтому Having finished."},
+    {"type": "translate", "q": "Переведите: Письмо, написанное вчера, уже отправлено.", "a": ["The letter written yesterday has already been sent"], "why": "Письмо претерпело действие, поэтому written, а не writing."},
+    {"type": "choice", "q": "___ by a stranger, the child started crying.", "options": ["Approached", "Approaching", "To approach"], "a": 0, "why": "Ребёнка подошли, то есть действие страдательное, подходит past participle."},
+    {"type": "gap", "q": "All arrangements ___, we left for the airport.", "a": ["made"], "why": "Это абсолютный оборот со своим подлежащим: все договорённости были завершены."},
+    {"type": "translate", "q": "Переведите: Проверив ответы, он исправил ошибки.", "a": ["Having checked the answers, he corrected the mistakes"], "why": "Проверка предшествовала исправлению, поэтому правильная форма — Having checked."}
+  ]
+}

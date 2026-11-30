@@ -1,0 +1,66 @@
+{
+  "n": "adv054",
+  "id": "adv054",
+  "level": "C2",
+  "module": "c2-front",
+  "title": "Вынесение объекта и дополнения",
+  "en": "object fronting",
+  "summary": "Объект или дополнение можно вынести в начало предложения, чтобы противопоставить его или сделать темой высказывания.",
+  "can_do": [
+    "Выносить объект в начало предложения для контраста и связности текста.",
+    "Сохранять правильный порядок слов после вынесенного объекта.",
+    "Отличать вынесение объекта от инверсии подлежащего и сказуемого."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Зачем выносить объект",
+      "p": "В английском предложении объект обычно стоит после глагола, но его можно поставить в начало, чтобы сделать объект темой или противопоставить его чему-то предыдущему. Такой порядок часто встречается в рассуждениях и обзорах, где важно связать новое предложение с уже названным предметом.",
+      "formula": "This problem we can solve. · That argument I cannot accept."
+    },
+    {
+      "h": "Порядок слов после вынесения",
+      "p": "При обычном вынесении объекта инверсия не нужна: подлежащее и глагол остаются в своём нормальном порядке. Читатель понимает, что объект вынесен вперёд, по смыслу и по позиции. Ошибка часто возникает, когда говорящий по привычке строит вопросительный порядок.",
+      "table": {
+        "head": ["Обычный порядок", "Вынесенный объект", "Эффект"],
+        "rows": [
+          ["I liked the first chapter.", "The first chapter I liked.", "контраст с другими частями"],
+          ["We cannot change this rule.", "This rule we cannot change.", "акцент на правиле"],
+          ["She remembered his name.", "His name she remembered.", "выделение детали"]
+        ]
+      }
+    },
+    {
+      "h": "Дополнение и описательная часть",
+      "p": "В начало можно вынести не только объект, но и именную или прилагательную часть сказуемого. Такой приём особенно заметен в оценочных высказываниях, где качество или категория становятся отправной точкой предложения. После вынесения связка и подлежащее сохраняют нормальный порядок.",
+      "formula": "Strange as it seemed, the story was true. · A brilliant scientist he certainly was."
+    },
+    {
+      "h": "Когда вынесение звучит естественно",
+      "p": "Вынесение объекта уместно, когда есть контраст, перечисление или явная связь с предыдущим контекстом. В изолированном нейтральном предложении такой порядок может звучать искусственно. Поэтому важно проверять, есть ли у вынесенного элемента причина стоять в начале.",
+      "formula": "The price I understand; the delay I do not. · His face I remember, but his name I forgot."
+    }
+  ],
+  "examples": [
+    {"en": "This decision I fully support.", "ru": "Это решение я полностью поддерживаю."},
+    {"en": "His earlier mistakes I can forgive, but not this one.", "ru": "Его прежние ошибки я могу простить, но не эту."},
+    {"en": "The details we discussed yesterday; the budget we did not.", "ru": "Детали мы обсуждали вчера, а бюджет нет."},
+    {"en": "That kind of behavior I will not tolerate.", "ru": "Такое поведение я терпеть не буду."},
+    {"en": "The first proposal we rejected immediately.", "ru": "Первое предложение мы отклонили сразу."}
+  ],
+  "traps": [
+    {"bad": "This decision I do fully support.", "good": "This decision I fully support.", "why": "При вынесении объекта обычная инверсия не нужна, вспомогательный do не добавляется без причины."},
+    {"bad": "That argument cannot I accept.", "good": "That argument I cannot accept.", "why": "После вынесенного объекта сохраняется нормальный порядок: подлежащее перед модальным глаголом."},
+    {"bad": "His name remembered I, but his face I forgot.", "good": "His name I remembered, but his face I forgot.", "why": "Вынесение объекта не меняет базовый порядок подлежащее + сказуемое в английском предложении."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The second question ___, but the first was unclear.", "options": ["understood I", "I understood", "did I understand"], "a": 1, "why": "После вынесенного объекта порядок слов остаётся обычным: I understood."},
+    {"type": "choice", "q": "This risk we ___ take lightly.", "options": ["cannot", "not can", "cannot to"], "a": 0, "why": "После вынесенного объекта подлежащее и модальный глагол стоят в обычном порядке: we cannot."},
+    {"type": "gap", "q": "His advice I ___, but his tone I disliked.", "a": ["appreciated", "accepted"], "why": "Вынесенный объект his advice требует обычного порядка: I appreciated/accepted."},
+    {"type": "gap", "q": "That proposal we will ___ under any circumstances.", "a": ["not approve", "never approve"], "why": "После вынесенного объекта отрицание стоит в обычной позиции при глаголе: will not approve."},
+    {"type": "translate", "q": "Переведите: Эти условия я принять не могу.", "a": ["These terms I cannot accept"], "why": "Объект these terms вынесен в начало, порядок подлежащее + модальный глагол сохраняется."},
+    {"type": "choice", "q": "The final chapter ___, but the rest of the book was dull.", "options": ["I enjoyed", "enjoyed I", "did I enjoyed"], "a": 0, "why": "Вынесение объекта не требует инверсии: I enjoyed."},
+    {"type": "gap", "q": "Her dedication everyone ___, even her critics.", "a": ["admired", "respected"], "why": "После вынесенного объекта her dedication сказуемое идёт в обычном порядке: everyone admired."},
+    {"type": "translate", "q": "Переведите: Его имя я помню, но его лицо забыл.", "a": ["His name I remember, but his face I forgot"], "why": "Два вынесенных объекта противопоставляются, порядок в обеих частях обычный."}
+  ]
+}

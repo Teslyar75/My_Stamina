@@ -1,0 +1,66 @@
+{
+  "n": "adv084",
+  "id": "adv084",
+  "level": "C2",
+  "module": "c2-modality",
+  "title": "Смешанные условные конструкции",
+  "en": "mixed conditionals",
+  "summary": "Условие может относиться к прошлому, а следствие — к настоящему и наоборот; такие конструкции называют смешанными.",
+  "can_do": [
+    "Связывать прошлое условие с настоящим результатом.",
+    "Строить предложение, где настоящее условие ведёт к прошлому следствию.",
+    "Определять время по сигнальным словам now, today и yesterday."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Прошлое условие и настоящее следствие",
+      "p": "Если событие в прошлом изменило сегодняшнюю ситуацию, в придаточной части стоит Past Perfect, а в главной — would с инфинитивом без to. Слово now или today обычно сигнализирует, что результат относится к настоящему моменту.",
+      "formula": "If I had studied harder, I would be a doctor now. · If we had left earlier, we would be there by now."
+    },
+    {
+      "h": "Настоящее условие и прошлое следствие",
+      "p": "Характер человека или текущее обстоятельство могли повлиять на то, что случилось раньше. Тогда придаточная часть описывает общее условие в настоящем, а главная содержит would have с причастием прошедшего времени.",
+      "formula": "If he were more careful, he would not have lost the keys. · If she knew the rules, she would not have made that mistake."
+    },
+    {
+      "h": "Сигнальные слова",
+      "p": "Время следствия определяют не по форме условия, а по смыслу главной части. Наречия now, nowadays и at present указывают на настоящее, а yesterday, last year и then — на прошлое. Это помогает выбрать между would do и would have done.",
+      "table": {
+        "head": ["Условие", "Сигнал", "Следствие"],
+        "rows": [
+          ["If I had accepted the offer", "now", "I would live abroad now."],
+          ["If she were more organised", "yesterday", "she would not have missed the deadline."],
+          ["If he had listened", "at present", "he would know the answer."]
+        ]
+      }
+    },
+    {
+      "h": "Подразумеваемое условие",
+      "p": "Условие часто не выражается прямо, а восстанавливается из предыдущего текста. Главная часть с would или would have работает как самостоятельный контрфактический вывод; союз but вводит реальное препятствие, объясняющее, почему событие не произошло.",
+      "formula": "I would be rich now if I had invested. · He would have passed, but he was ill."
+    }
+  ],
+  "examples": [
+    {"en": "If I had taken that job, I would live abroad now.", "ru": "Если бы я принял ту работу, сейчас я жил бы за границей."},
+    {"en": "If she were more organised, she would not have missed the deadline.", "ru": "Если бы она была более организованной, она бы не сорвала срок."},
+    {"en": "Had he listened, he would know the answer.", "ru": "Послушай он, он бы знал ответ."},
+    {"en": "I would be upset now if you had not told me.", "ru": "Я бы сейчас расстроился, если бы ты мне не сказал."},
+    {"en": "If we had left earlier, we would be there by now.", "ru": "Если бы мы уехали раньше, мы были бы уже там."}
+  ],
+  "traps": [
+    {"bad": "If I had studied harder, I would have been a doctor now.", "good": "If I had studied harder, I would be a doctor now.", "why": "Сигнал now требует настоящего следствия: would be, а не would have been."},
+    {"bad": "If he was more careful, he would not have broken the vase.", "good": "If he were more careful, he would not have broken the vase.", "why": "Нереальное условие о свойстве человека выражается через were."},
+    {"bad": "If you had told me, I would know it yesterday.", "good": "If you had told me, I would have known it yesterday.", "why": "Слово yesterday относится к прошлому, поэтому в главной части нужен перфект."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "If she had practised more, she ___ now.", "options": ["would play", "would have played", "plays"], "a": 0, "why": "Слово now указывает на настоящее следствие прошедшего условия."},
+    {"type": "choice", "q": "If he ___ so careless, he would not have broken the vase.", "options": ["were", "had been", "is"], "a": 0, "why": "Условие описывает нереальное свойство в настоящем, поэтому используется were."},
+    {"type": "gap", "q": "If I had slept well, I ___ tired now.", "a": ["would not be", "wouldn't be"], "why": "Прошлое условие ведёт к настоящему результату: would not be."},
+    {"type": "gap", "q": "We ___ there by now if we had left earlier.", "a": ["would be"], "why": "Фраза by now требует настоящего следствия."},
+    {"type": "translate", "q": "Переведите: Если бы он учился лучше, он бы сейчас работал врачом.", "a": ["If he had studied harder, he would be a doctor now"], "why": "Прошедшее условие и настоящее следствие образуют смешанное условие."},
+    {"type": "choice", "q": "If she ___ the truth now, she would have acted differently.", "options": ["knew", "had known", "knows"], "a": 0, "why": "Условие относится к настоящему положению дел, а следствие — к прошлому."},
+    {"type": "gap", "q": "I would have called you if I ___ your number.", "a": ["had had"], "why": "Прошлое условие с have требует формы had had."},
+    {"type": "translate", "q": "Переведите: Если бы ты был осторожнее, ты бы не потерял ключи.", "a": ["If you were more careful, you would not have lost the keys"], "why": "Настоящее условие и прошлое следствие требуют were и would have."}
+  ]
+}

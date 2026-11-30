@@ -1,0 +1,66 @@
+{
+  "n": "adv053",
+  "id": "adv053",
+  "level": "C2",
+  "module": "c2-front",
+  "title": "Инверсия после so, such и в сравнениях",
+  "en": "so/such inversion",
+  "summary": "Конструкции с so и such могут вызывать инверсию, когда степень качества выносится в начало ради усиления.",
+  "can_do": [
+    "Строить инверсию после so + прилагательное и such + именная группа.",
+    "Использовать so и neither/nor для краткого согласия с инверсией.",
+    "Различать усилительную инверсию от обычного порядка слов."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "So + прилагательное в начале",
+      "p": "Когда прилагательное с so выносится в начало, предложение часто получает инверсию: вспомогательный глагол стоит перед подлежащим. Этот приём подчёркивает степень качества и делает речь более выразительной. После такой части обычно следует that-клауза с результатом.",
+      "formula": "So intense was the heat that we stopped working. · So rare is this error that few engineers recognize it."
+    },
+    {
+      "h": "Such + именная группа в начале",
+      "p": "С such в начале предложения инверсия тоже возможна, особенно когда именная группа описывает степень или качество. Конструкция звучит литературно и формально. Важно сохранить существительное после such и не потерять связку be или другой вспомогательный глагол.",
+      "table": {
+        "head": ["Начало", "Инверсия", "Результат"],
+        "rows": [
+          ["So loud", "So loud was the noise", "that nobody could think."],
+          ["Such", "Such was his confidence", "that no one questioned him."],
+          ["So quickly", "So quickly did she respond", "that the issue was solved."]
+        ]
+      }
+    },
+    {
+      "h": "Краткое согласие: so do I, neither do I",
+      "p": "Инверсия используется и в коротких ответах согласия. So + вспомогательный глагол + подлежащее подтверждает утвердительное высказывание, а neither или nor + вспомогательный глагол + подлежащее подтверждает отрицательное. Вспомогательный глагол должен соответствовать времени и форме исходного предложения.",
+      "formula": "She enjoys hiking, and so do I. · He didn't object, and neither did we."
+    },
+    {
+      "h": "So в сравнительных и следственных конструкциях",
+      "p": "Не каждое so в начале даёт инверсию. В сравнении as ... so иногда сохраняется обычный порядок, особенно в менее формальном стиле. Инверсия уместна, когда говорящий хочет выделить степень, внезапность или силу впечатления, а не просто соединить две мысли.",
+      "formula": "So convincing was her argument that the board agreed. · I was tired, and so was everyone else."
+    }
+  ],
+  "examples": [
+    {"en": "So sudden was the change that no one reacted in time.", "ru": "Перемена была настолько внезапной, что никто не успел отреагировать."},
+    {"en": "Such was the demand that tickets sold out in minutes.", "ru": "Спрос был таким, что билеты распродали за минуты."},
+    {"en": "So complex did the problem become that we paused the project.", "ru": "Проблема стала настолько сложной, что мы приостановили проект."},
+    {"en": "They were exhausted, and so were we.", "ru": "Они были измотаны, и мы тоже."},
+    {"en": "She has never been there, and neither have I.", "ru": "Она там никогда не была, и я тоже."}
+  ],
+  "traps": [
+    {"bad": "So intense the heat was that we stopped working.", "good": "So intense was the heat that we stopped working.", "why": "После вынесенного so + прилагательное перед подлежащим ставится глагол."},
+    {"bad": "She enjoys hiking, and so I do.", "good": "She enjoys hiking, and so do I.", "why": "В кратком согласии с so используется инверсия: so + вспомогательный глагол + подлежащее."},
+    {"bad": "He didn't object, and neither we did.", "good": "He didn't object, and neither did we.", "why": "После neither в кратком согласии вспомогательный глагол стоит перед подлежащим."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "So convincing ___ her argument that everyone agreed.", "options": ["her argument was", "was her argument", "did her argument"], "a": 1, "why": "После so + прилагательное в начале нужна инверсия с глаголом be: was her argument."},
+    {"type": "choice", "q": "I haven't read the report, and neither ___ my colleague.", "options": ["has", "did", "have"], "a": 0, "why": "Исходное предложение в Present Perfect, поэтому в кратком отрицательном согласии нужен has."},
+    {"type": "gap", "q": "Such ___ the confusion that the meeting was postponed.", "a": ["was"], "why": "После such в начале предложения используется инверсия с глаголом be: Such was the confusion."},
+    {"type": "gap", "q": "So quickly ___ the situation change that we had no time to react.", "a": ["did"], "why": "При вынесении so quickly в формальной инверсии используется вспомогательный глагол did."},
+    {"type": "translate", "q": "Переведите: Настолько сильным был шум, что мы не слышали друг друга.", "a": ["So loud was the noise that we could not hear each other"], "why": "So + прилагательное в начале требует инверсии: was the noise."},
+    {"type": "choice", "q": "They wanted to leave early, and so ___ we.", "options": ["did", "were", "had"], "a": 0, "why": "Краткое согласие с Past Simple строится через did: so did we."},
+    {"type": "gap", "q": "He has never admitted his mistake, and nor ___ his partner.", "a": ["has"], "why": "Краткое отрицательное согласие с Present Perfect: nor has his partner."},
+    {"type": "translate", "q": "Переведите: Такова была его уверенность, что никто не спорил.", "a": ["Such was his confidence that nobody argued"], "why": "Such в начале предложения даёт инверсию: Such was his confidence."}
+  ]
+}

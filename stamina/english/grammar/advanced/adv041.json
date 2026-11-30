@@ -1,0 +1,66 @@
+{
+  "n": "adv041",
+  "id": "adv041",
+  "level": "C1",
+  "module": "c1-report",
+  "title": "Модальное предположение: may, might, must",
+  "en": "speculation",
+  "summary": "Насколько уверен говорящий в том, что происходит или может произойти: may, might, must и отрицательный вывод.",
+  "can_do": [
+    "Различать возможное и почти несомненное с помощью may, might и must.",
+    "Строить отрицательный вывод с can't, а не с mustn't.",
+    "Выбирать модальный глагол по силе доказательств и контексту."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Степень уверенности",
+      "p": "Модальные глаголы показывают, насколько говорящий верит в утверждение. May и might описывают возможное положение дел, must выражает вывод, который почти не вызывает сомнений, а can't — уверенное отрицание. После всех этих глаголов стоит инфинитив без частицы to.",
+      "formula": "She may be at home. · He must know the answer. · That can't be true."
+    },
+    {
+      "h": "May или might",
+      "p": "Оба глагола передают возможность, но might чаще звучит менее уверенно и уместнее для отдалённого будущего. May нередко указывает на реальную, допустимую возможность и звучит чуть более формально. Разница небольшая, поэтому choice часто зависит от того, насколько осторожным хочет быть говорящий.",
+      "table": {
+        "head": ["Глагол", "Сила утверждения", "Пример"],
+        "rows": [
+          ["may", "возможно", "They may still be waiting."],
+          ["might", "менее уверенно", "They might still be waiting."],
+          ["must", "почти наверняка", "They must be waiting."]
+        ]
+      }
+    },
+    {
+      "h": "Must как логический вывод",
+      "p": "В значении предположения must означаёт не обязанность, а вывод из известных фактов: свет включён, значит, кто-то дома. Такой вывод опирается на доказательства, а не на приказ. Для отрицательного вывода используется can't или couldn't, а не mustn't, которое означает запрет.",
+      "formula": "The lights are on, so someone must be inside. · That can't be his coat."
+    },
+    {
+      "h": "Настоящее, будущее и прошлое",
+      "p": "Для настоящего и будущего предположения модальный глагол сочетается с базовой формой глагола: it might rain later. Когда речь идёт о прошлом, после модального глагола появляется have и причастие прошедшего времени; этому посвящён следующий урок. Выбор времени определяет форму, а не степень уверенности.",
+      "formula": "It might rain later. · The train may be delayed."
+    }
+  ],
+  "examples": [
+    {"en": "She may be at the station already.", "ru": "Она уже может быть на вокзале."},
+    {"en": "He must be tired after the long flight.", "ru": "Он наверняка устал после долгого перелёта."},
+    {"en": "That cannot be the right address.", "ru": "Это не может быть правильный адрес."},
+    {"en": "The package might arrive tomorrow.", "ru": "Посылка может прийти завтра."},
+    {"en": "They might still be at work.", "ru": "Они могут всё ещё быть на работе."}
+  ],
+  "traps": [
+    {"bad": "He must to be at home.", "good": "He must be at home.", "why": "После модального глагола используется инфинитив без to."},
+    {"bad": "This mustn't be true.", "good": "This can't be true.", "why": "Отрицательный вывод передаётся can't; mustn't означает запрет."},
+    {"bad": "She might is late.", "good": "She might be late.", "why": "После might ставится базовая форма глагола, а не форма is."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The lights are on, so someone ___ inside.", "options": ["must be", "must to be", "must is"], "a": 0, "why": "Вывод из факта передаётся конструкцией must + базовая форма глагола."},
+    {"type": "choice", "q": "This ___ be the right address: the number is different.", "options": ["mustn't", "can't", "doesn't"], "a": 1, "why": "Уверенное отрицание передаётся can't, а не mustn't."},
+    {"type": "gap", "q": "The train ___ be delayed; the signal is red.", "a": ["may", "might"], "why": "Реальную возможность передают may или might."},
+    {"type": "gap", "q": "Her coat is here, so she ___ be nearby.", "a": ["must"], "why": "Есть доказательство, поэтому используется уверенный вывод must."},
+    {"type": "translate", "q": "Переведите: Он наверняка знает ответ.", "a": ["He must know the answer"], "why": "Слово наверняка показывает вывод, а не обязанность."},
+    {"type": "choice", "q": "It ___ rain later, so take an umbrella.", "options": ["might", "must", "is"], "a": 0, "why": "Речь о возможном будущем, уместно might."},
+    {"type": "gap", "q": "They ___ still be waiting at the station.", "a": ["may", "might"], "why": "Оба глагола передают осторожное предположение о настоящем."},
+    {"type": "translate", "q": "Переведите: Это не может быть правдой.", "a": ["That can't be true", "This can't be true"], "why": "Для отрицательного вывода используется can't."}
+  ]
+}

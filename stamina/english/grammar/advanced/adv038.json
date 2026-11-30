@@ -1,0 +1,66 @@
+{
+  "n": "adv038",
+  "id": "adv038",
+  "level": "C1",
+  "module": "c1-clauses",
+  "title": "Определительные клаузы: кто и что именно",
+  "en": "relative clauses at C1",
+  "summary": "Как выбрать местоименное слово, отличить определяющую клаузу от поясняющей и сократить её до причастного оборота.",
+  "can_do": [
+    "Различать определяющие и неопределяющие клаузы по запятым.",
+    "Выбирать между who, which, that, whose и whom.",
+    "Сокращать клаузу до причастия или прилагательного.",
+    "Относить which и as ко всему предыдущему предложению."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Определяющая и поясняющая клауза",
+      "p": "Определяющая клауза уточняет, о каком именно предмете речь, и пишется без запятых. Поясняющая клауза добавляет попутную информацию к уже известному существительному и выделяется запятыми. В поясняющей клаузе нельзя использовать местоимение that.",
+      "formula": "The man who lives next door is a doctor. · My brother, who lives in Leeds, is visiting."
+    },
+    {
+      "h": "Выбор местоимения",
+      "p": "О человеке обычно говорят who, о предмете или животном — which или that. Форма whose показывает принадлежность и работает и с людьми, и с предметами. В официальной речи после предлога используют whom или which, а предлог часто выносят перед местоимением.",
+      "formula": "The colleague with whom I work is leaving. · The house whose roof was damaged is empty."
+    },
+    {
+      "h": "Сокращение клаузы",
+      "p": "Определительную клаузу можно сжать, если она содержит причастие, прилагательное или короткую именную группу. При сокращении исчезают относительное местоимение и вспомогательный глагол be. Полную клаузу сохраняют, когда важно указать время, модальность или точный предикат.",
+      "table": {
+        "head": ["Полная клауза", "Сокращённый вариант"],
+        "rows": [
+          ["Students who are interested in the course should apply.", "Students interested in the course should apply."],
+          ["The books which were written by her are popular.", "The books written by her are popular."]
+        ]
+      }
+    },
+    {
+      "h": "Клауза обо всём предложении",
+      "p": "Местоимение which в начале такой клаузы относится не к одному существительному, а ко всей предыдущей мысли. Союз as делает то же, но добавляет оттенок предвиденного результата и часто стоит в начале фразы. Запятая перед такой клаузой обязательна.",
+      "formula": "He was late, which annoyed everyone. · As we expected, the plan worked."
+    }
+  ],
+  "examples": [
+    {"en": "The man who lives next door is a doctor.", "ru": "Человек, живущий по соседству, врач."},
+    {"en": "My brother, who lives in Leeds, is visiting.", "ru": "Мой брат, который живёт в Лидсе, в гостях."},
+    {"en": "The report that you sent was useful.", "ru": "Отчёт, который ты прислал, оказался полезным."},
+    {"en": "The house whose roof was damaged is empty.", "ru": "Дом, у которого повреждена крыша, пустует."},
+    {"en": "He forgot his passport, which caused a delay.", "ru": "Он забыл паспорт, что вызвало задержку."}
+  ],
+  "traps": [
+    {"bad": "My brother, that lives in Leeds, is visiting.", "good": "My brother, who lives in Leeds, is visiting.", "why": "В неопределяющей клаузе, выделенной запятыми, местоимение that не употребляется."},
+    {"bad": "The man which lives next door is a doctor.", "good": "The man who lives next door is a doctor.", "why": "О человеке говорят who, а не which."},
+    {"bad": "The report who you sent was useful.", "good": "The report that you sent was useful.", "why": "О предмете говорят which или that, но не who."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The house ___ roof was damaged is empty.", "options": ["which", "whose", "who"], "a": 1, "why": "Принадлежность передаётся местоимением whose."},
+    {"type": "choice", "q": "My sister, ___ works in Rome, is here.", "options": ["that", "which", "who"], "a": 2, "why": "Поясняющая клауза о человеке требует who, а не that."},
+    {"type": "gap", "q": "He forgot his passport, ___ caused a delay.", "a": ["which"], "why": "Which относится ко всей предыдущей клаузе, а не к отдельному существительному."},
+    {"type": "gap", "q": "Students ___ in the course should apply.", "a": ["interested"], "why": "Клауза сокращена: исчезли who are, осталось прилагательное."},
+    {"type": "translate", "q": "Переведите: Коллега, с которым я работаю, уезжает.", "a": ["The colleague with whom I work is leaving", "The colleague I work with is leaving"], "why": "Официальный вариант сохраняет предлог перед whom, разговорный переносит его в конец."},
+    {"type": "choice", "q": "___ we expected, the plan worked.", "options": ["As", "Which", "That"], "a": 0, "why": "Союз as относится ко всей клаузе и допускает смысл как мы и ожидали."},
+    {"type": "gap", "q": "The book ___ I told you about is here.", "a": ["that", "which"], "why": "Предмет в определяющей клаузе передаётся that или which."},
+    {"type": "translate", "q": "Переведите: Письмо, которое я написал вчера, уже отправлено.", "a": ["The letter I wrote yesterday has already been sent", "The letter that I wrote yesterday has already been sent"], "why": "В определяющей клаузе местоимение-объект можно опустить или сохранить that."}
+  ]
+}

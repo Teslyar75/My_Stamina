@@ -1,0 +1,66 @@
+{
+  "n": "adv079",
+  "id": "adv079",
+  "level": "C2",
+  "module": "c2-nonfinite",
+  "title": "Висячие причастные обороты",
+  "en": "dangling modifiers",
+  "summary": "Причастный оборот должен относиться к подлежащему главного предложения; иначе возникает комичная или опасная двусмысленность.",
+  "can_do": [
+    "Находить висячие причастные обороты в тексте.",
+    "Перестраивать предложение так, чтобы оборот имел хозяина.",
+    "Использовать абсолютные конструкции, когда подлежащие разные."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Что такое висячий оборот",
+      "p": "Причастие в начале предложения автоматически связывается с первым подлежащим, которое встретит читатель. Если это подлежащее не совершает действие, возникает висячий оборот. Исправить его можно, заменив оборот полной клаузой или изменив подлежащее.",
+      "formula": "Walking home, the rain started. · Walking home, I got wet."
+    },
+    {
+      "h": "Типичные источники ошибки",
+      "p": "Чаще всего ошибка появляется при механическом сокращении клаузы с другим подлежащим. Автор думает об одном участнике, а пишет предложение о другом. Проверка проста: нужно спросить, кто именно совершает действие, выраженное причастием.",
+      "formula": "Driving too fast, the car skidded. · Looking out of the window, the mountains amazed us."
+    },
+    {
+      "h": "Способы исправления",
+      "p": "Есть три надёжных способа исправить висячий оборот: вернуть исполнителю роль подлежащего, раскрыть клаузу целиком или использовать абсолютную конструкцию. Ниже показано, как меняется предложение при каждом из этих подходов.",
+      "table": {
+        "head": ["Problem", "Fix", "По-русски"],
+        "rows": [
+          ["Walking in, the cat slept", "Walking in, I saw the cat sleeping", "подлежащее стало человеком"],
+          ["Closed at six, we left the shop", "Closed at six, the shop was empty", "подлежащее стало магазином"],
+          ["Having finished, the bell rang", "Having finished, we left", "действие возвращено исполнителю"]
+        ]
+      }
+    },
+    {
+      "h": "Абсолютные конструкции",
+      "p": "Если у причастия должно быть собственное подлежащее, используют абсолютную конструкцию с существительным или местоимением перед причастием. Она допустима и стилистически оправдана, но отличается от обычного висячего оборота. В официальной письменной речи такой оборот допустим, если он не создаёт двусмысленности.",
+      "formula": "The meeting over, everyone left. · Weather permitting, we will sail."
+    }
+  ],
+  "examples": [
+    {"en": "Walking home, I was caught in the rain.", "ru": "Возвращаясь домой, я попал под дождь."},
+    {"en": "The meeting over, the guests went home.", "ru": "После окончания собрания гости разошлись по домам."},
+    {"en": "Having checked the map, we chose a path.", "ru": "Проверив карту, мы выбрали тропу."},
+    {"en": "Driving too fast, he lost control.", "ru": "Из-за слишком быстрой езды он потерял управление."},
+    {"en": "Weather permitting, the match will take place.", "ru": "Если погода позволит, матч состоится."}
+  ],
+  "traps": [
+    {"bad": "Entering the hall, the music was too loud.", "good": "Entering the hall, I found the music too loud.", "why": "Причастие entering относится к человеку, который вошёл, а не к музыке."},
+    {"bad": "Having finished the work, the lights were turned off.", "good": "Having finished the work, we turned off the lights.", "why": "Работу завершили люди, поэтому подлежащее должно быть we."},
+    {"bad": "Being a rainy day, we stayed inside.", "good": "As it was a rainy day, we stayed inside.", "why": "Безличное выражение не может быть подлежащим оборота Being a rainy day."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "___ the room, I noticed the noise.", "options": ["Entering", "Entered", "To enter"], "a": 0, "why": "Я вошёл в комнату, поэтому present participle Entering согласуется с подлежащим I."},
+    {"type": "choice", "q": "The lights were turned off. ___ the work, we left.", "options": ["Having finished", "Having been finished", "Finishing"], "a": 0, "why": "Мы завершили работу, поэтому подлежащее we согласуется с Having finished."},
+    {"type": "gap", "q": "___ in the rain, we decided to go home.", "a": ["Walking"], "why": "Именно мы шли под дождём, поэтому причастие согласуется с we."},
+    {"type": "gap", "q": "___ the map, we found the right path.", "a": ["Having checked"], "why": "Проверка карты предшествовала выбору пути, поэтому используется Having checked."},
+    {"type": "translate", "q": "Переведите: Войдя в зал, я увидел пустые стулья.", "a": ["Entering the hall, I saw empty chairs"], "why": "Причастие Entering согласуется с подлежащим I."},
+    {"type": "choice", "q": "___ a rainy day, we stayed at home.", "options": ["Being", "It being", "As"], "a": 1, "why": "Абсолютная конструкция требует собственного подлежащего it: it being a rainy day."},
+    {"type": "gap", "q": "Weather ___, we will leave at dawn.", "a": ["permitting"], "why": "Абсолютная конструкция weather permitting означает при условии хорошей погоды."},
+    {"type": "translate", "q": "Переведите: Прочитав письмо, она позвонила мне.", "a": ["Having read the letter, she called me"], "why": "Чтение предшествовало звонку, поэтому используется перфектное причастие Having read."}
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "n": "adv087",
+  "id": "adv087",
+  "level": "C2",
+  "module": "c2-stance",
+  "title": "Уверенность и усилители",
+  "en": "boosters",
+  "summary": "Усилители подтверждают позицию автора и показывают, что он считает свой вывод несомненным.",
+  "can_do": [
+    "Использовать clearly, undoubtedly и in fact для усиления.",
+    "Ставить наречие в нужную позицию в предложении.",
+    "Строить конструкции there is no doubt that и эмфатическое do."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Смысл усилителей",
+      "p": "Если хеджирование снижает категоричность, усилители делают утверждение более решительным. Слова clearly, obviously, undoubtedly и certainly указывают: автор располагает достаточными основаниями и ждёт согласия читателя. Их уместно применять тогда, когда доводы действительно сильны.",
+      "formula": "Clearly, the policy failed. · The results are undoubtedly reliable."
+    },
+    {
+      "h": "Позиция наречия",
+      "p": "Наречие-усилитель может стоять перед сказуемым, после глагола-связки или в начале предложения как комментарий ко всему высказыванию. Перестановка меняет акцент: в начале предложения оценивается весь факт, а перед прилагательным — только его степень.",
+      "table": {
+        "head": ["Позиция", "Пример", "Акцент"],
+        "rows": [
+          ["в начале", "Clearly, the answer is wrong.", "оценка всего утверждения"],
+          ["перед прилагательным", "The answer is clearly wrong.", "степень неверности"],
+          ["перед глаголом", "He clearly understood the rule.", "степень уверенности"]
+        ]
+      }
+    },
+    {
+      "h": "Конструкции уверенности",
+      "p": "Для выражения полной уверенности используют there is no doubt that и it is evident that. Такие обороты вводят факт как не требующий дополнительной проверки. Они особенно часты в заключительной части аргументации, где автор подводит итог.",
+      "formula": "There is no doubt that the data are sound. · It is evident that the method works."
+    },
+    {
+      "h": "Усиление через эмфазу и инверсию",
+      "p": "Эмфатическое do подчёркивает, что действие всё же произошло, а отрицательная инверсия в начале предложения придаёт высказыванию торжественность и силу. Это самостоятельные средства позиции автора, а не просто замена наречия.",
+      "formula": "He did finish the project on time. · Never have we seen such results."
+    }
+  ],
+  "examples": [
+    {"en": "The results are clearly inconsistent.", "ru": "Результаты явно противоречивы."},
+    {"en": "Undoubtedly, the new method saves time.", "ru": "Несомненно, новый метод экономит время."},
+    {"en": "There is no doubt that the figures are accurate.", "ru": "Нет сомнений, что цифры точны."},
+    {"en": "He did finish the project on time.", "ru": "Он всё-таки закончил проект вовремя."},
+    {"en": "In fact, the effect was even stronger.", "ru": "Фактически эффект был даже сильнее."}
+  ],
+  "traps": [
+    {"bad": "The results are clear inconsistent.", "good": "The results are clearly inconsistent.", "why": "Перед прилагательным нужно наречие clearly, а не прилагательное clear."},
+    {"bad": "Undoubted, the theory holds.", "good": "Undoubtedly, the theory holds.", "why": "Вводное слово в начале предложения имеет форму наречия."},
+    {"bad": "There is no doubt of that the data are reliable.", "good": "There is no doubt that the data are reliable.", "why": "После no doubt используется союз that без предлога."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The conclusion is ___ wrong.", "options": ["clearly", "clear", "clarity"], "a": 0, "why": "Степень прилагательного выражается наречием clearly."},
+    {"type": "choice", "q": "___, the new policy has failed.", "options": ["Undoubtedly", "Undoubted", "Doubtfully"], "a": 0, "why": "Вводное слово в начале предложения стоит в форме наречия."},
+    {"type": "gap", "q": "___ is no doubt that the results are valid.", "a": ["There"], "why": "Устойчивая конструкция there is no doubt that вводит несомненный вывод."},
+    {"type": "gap", "q": "He ___ finish the task on time.", "a": ["did"], "why": "Эмфатическое do подчёркивает, что действие действительно произошло."},
+    {"type": "translate", "q": "Переведите: Несомненно, это лучший вариант.", "a": ["Undoubtedly, this is the best option"], "why": "Вводное наречие выражает полную уверенность автора."},
+    {"type": "choice", "q": "In fact, the difference ___ even greater.", "options": ["was", "were", "has"], "a": 0, "why": "Подлежащее the difference в единственном числе требует was."},
+    {"type": "gap", "q": "The evidence is ___ convincing.", "a": ["highly"], "why": "Наречие highly усиливает прилагательное convincing."},
+    {"type": "translate", "q": "Переведите: Явно, что ответ неверен.", "a": ["Clearly, the answer is wrong"], "why": "Наречие в начале предложения выражает уверенность в целом факте."}
+  ]
+}

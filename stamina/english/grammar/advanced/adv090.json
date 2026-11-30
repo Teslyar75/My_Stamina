@@ -1,0 +1,66 @@
+{
+  "n": "adv090",
+  "id": "adv090",
+  "level": "C2",
+  "module": "c2-stance",
+  "title": "Уступка и контраргумент",
+  "en": "concession at C2",
+  "summary": "Уступка признаёт силу чужой позиции перед возражением и делает итоговый аргумент более убедительным.",
+  "can_do": [
+    "Строить уступку с although, while и even though.",
+    "Использовать инверсию при вынесении прилагательного.",
+    "Связывать уступку и контраргумент с however, nevertheless и yet."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Признание перед возражением",
+      "p": "Уступка сначала соглашается с частью чужой позиции, а затем вводит собственный довод. Союзы although, though, even though и while показывают, что говорящий видит обе стороны. Такой приём делает аргумент честнее и снижает ощущение давления на читателя.",
+      "formula": "Although the sample was small, the results were consistent. · While the data are limited, the trend is clear."
+    },
+    {
+      "h": "Вынесение и инверсия",
+      "p": "В книжной речи прилагательное или наречие можно вынести в начало и построить инверсию: Small as the study is, it offers useful insights. Такая конструкция усиливает уступку и придаёт фразе торжественность. Аналогично работают вводные слова Admittedly и Granted.",
+      "table": {
+        "head": ["Обычная форма", "С вынесением", "Смысл"],
+        "rows": [
+          ["Although the study is small", "Small as the study is", "уступка через инверсию"],
+          ["It is true that the method is old", "Granted, the method is old", "признание факта"],
+          ["The data are limited", "Admittedly, the data are limited", "честное ограничение"]
+        ]
+      }
+    },
+    {
+      "h": "Поворот к контраргументу",
+      "p": "После уступки нужен сигнал поворота: however, nevertheless, nonetheless, yet или still. Эти слова различаются силой и стилем: nevertheless звучит книжнее, yet проще и короче. В письменной речи они обычно отделяются точкой с запятой или точкой.",
+      "formula": "The method is costly; nevertheless, it is accurate. · The claim is plausible, yet the evidence is thin."
+    },
+    {
+      "h": "Полный аргумент",
+      "p": "Убедительный фрагмент включает три шага: уступку, поворот и вывод. Сначала автор признаёт ограниченность данных, затем указывает на более важный довод и в конце формулирует позицию. Такая структура особенно полезна в эссе и научной дискуссии.",
+      "formula": "Admittedly, the sample is small; nevertheless, the result is significant. · I agree with the aim, but I question the method."
+    }
+  ],
+  "examples": [
+    {"en": "Although the sample was small, the results were consistent.", "ru": "Хотя выборка была небольшой, результаты были согласованными."},
+    {"en": "Admittedly, the method is expensive; nevertheless, it is reliable.", "ru": "Признаем, метод дорог; тем не менее он надёжен."},
+    {"en": "Small as the study is, it offers useful insights.", "ru": "Несмотря на небольшой масштаб, исследование даёт полезные выводы."},
+    {"en": "The argument is plausible, but the evidence is thin.", "ru": "Аргумент правдоподобен, но доказательная база слаба."},
+    {"en": "While I agree with the aim, I question the method.", "ru": "Я согласен с целью, но сомневаюсь в методе."}
+  ],
+  "traps": [
+    {"bad": "Although the sample was small, but the results were clear.", "good": "Although the sample was small, the results were clear.", "why": "Союз although уже выражает уступку, поэтому but в той же клаузе лишний."},
+    {"bad": "Despite the sample was small, the results were clear.", "good": "Despite the small sample, the results were clear.", "why": "После despite используется именная группа, а не придаточное с глаголом."},
+    {"bad": "Admittedly, the method is expensive, however it works.", "good": "Admittedly, the method is expensive; nevertheless, it works.", "why": "Для сильного поворота после уступки нужен nevertheless и правильная пунктуация."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "___ the sample was small, the effect was clear.", "options": ["Although", "Despite", "However"], "a": 0, "why": "Перед придаточным с глаголом используется союз although."},
+    {"type": "choice", "q": "The method is old; ___, it is still reliable.", "options": ["nevertheless", "although", "despite"], "a": 0, "why": "После точки с запятой нужен контраргумент с nevertheless."},
+    {"type": "gap", "q": "___ as the study is, it offers useful insights.", "a": ["Small"], "why": "Инверсия при уступке строится по модели Small as it is."},
+    {"type": "gap", "q": "___, the data are limited; even so, the trend is convincing.", "a": ["Admittedly"], "why": "Admittedly вводит честное признание ограничения."},
+    {"type": "translate", "q": "Переведите: Хотя метод дорог, он точен.", "a": ["Although the method is expensive, it is accurate"], "why": "Уступка с although не требует дополнительного союза but."},
+    {"type": "choice", "q": "The argument is plausible, ___ the evidence is thin.", "options": ["but", "although", "however"], "a": 0, "why": "Противопоставление внутри одного предложения вводится союзом but."},
+    {"type": "gap", "q": "I agree with the aim, ___ I question the method.", "a": ["but"], "why": "Сочинительный союз but соединяет уступку и сомнение."},
+    {"type": "translate", "q": "Переведите: Признаю, выборка мала, тем не менее результат значим.", "a": ["Admittedly, the sample is small; nevertheless, the result is significant"], "why": "Сочетание Admittedly и nevertheless передаёт уступку и контраргумент."}
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "n": "adv081",
+  "id": "adv081",
+  "level": "C2",
+  "module": "c2-modality",
+  "title": "Модальные перфекты и контрфакты",
+  "en": "modal perfect counterfactuals",
+  "summary": "Модальные глаголы с перфектной инфинитивной формой описывают нереализованные возможности, сожаления и гипотетические действия в прошлом.",
+  "can_do": [
+    "Различать сожаление, укор и нереализованную возможность.",
+    "Строить модальный перфект и использовать его с условиями третьего типа.",
+    "Выбирать между should have, could have, might have и would have."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Форма модального перфекта",
+      "p": "После модального глагола используется неизменяемая форма have и причастие прошедшего времени. Такая конструкция всегда относится к прошлому: она оценивает действие, которое могло произойти, но по тем или иным причинам не произошло или осталось под вопросом.",
+      "formula": "He might have missed the train. · She could have told us earlier."
+    },
+    {
+      "h": "Степень гипотетичности",
+      "p": "Выбор модального глагола показывает, насколько реальным представляется альтернативный исход. Could have подчёркивает доступную возможность, might have — самую слабую вероятность, would have — ожидаемый результат при выполнении условия.",
+      "table": {
+        "head": ["Форма", "Смысл", "Пример"],
+        "rows": [
+          ["could have done", "было шансов сделать", "He could have won the race."],
+          ["might have done", "возможно, сделал", "They might have gone home."],
+          ["would have done", "сделал бы при условии", "I would have come earlier."]
+        ]
+      }
+    },
+    {
+      "h": "Укор и ненужное действие",
+      "p": "Should have и ought to have выражают укор или сожаление о том, что не было сделано. Напротив, needn't have означает, что действие было совершено, но необходимости в нём не было. Эти два смысла часто путают, хотя они противоположны.",
+      "formula": "You should have apologised. · She needn't have bought so much food."
+    },
+    {
+      "h": "Подразумеваемое условие",
+      "p": "В предложении с would have условие может не называться прямо: оно восстанавливается из контекста или следующих предложений с but. Такая конструкция работает как вторая часть условного предложения третьего типа и передаёт контрфактический результат.",
+      "formula": "I would have helped, but I was ill. · We would have arrived sooner, but the road was closed."
+    }
+  ],
+  "examples": [
+    {"en": "He could have passed if he had prepared.", "ru": "Он мог бы сдать, если бы подготовился."},
+    {"en": "They might have got lost in the forest.", "ru": "Возможно, они заблудились в лесу."},
+    {"en": "I should have called you yesterday.", "ru": "Мне надо было позвонить тебе вчера."},
+    {"en": "She needn't have bought so much food.", "ru": "Ей не нужно было покупать столько еды."},
+    {"en": "We would have arrived sooner, but the road was closed.", "ru": "Мы прибыли бы раньше, но дорога была закрыта."}
+  ],
+  "traps": [
+    {"bad": "He must have told me earlier.", "good": "He should have told me earlier.", "why": "Must have передаёт вывод о прошлом, а здесь нужен укор: следовало сказать раньше."},
+    {"bad": "If I knew, I would have helped.", "good": "If I had known, I would have helped.", "why": "В третьем типе условия обе части относятся к прошлому: Past Perfect и would have."},
+    {"bad": "She would has come.", "good": "She would have come.", "why": "После модального глагола форма have никогда не изменяется: would have, не would has."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "I ___ you about the meeting, but I forgot.", "options": ["should have told", "should tell", "should had told"], "a": 0, "why": "Русский смысл «следовало сказать, но не сделал» передаётся should have + причастие."},
+    {"type": "choice", "q": "They are not here yet; they ___ the bus.", "options": ["might have missed", "might miss", "must miss"], "a": 0, "why": "Речь о возможном прошлом событии, поэтому используется might have missed."},
+    {"type": "gap", "q": "If she had asked, I ___ her.", "a": ["would have helped"], "why": "В третьем типе условия следствие выражается через would have + причастие."},
+    {"type": "gap", "q": "You ___ worry; everything was fine.", "a": ["needn't have"], "why": "Действие было совершено, но необходимости в нём не было: needn't have."},
+    {"type": "translate", "q": "Переведите: Он мог бы прийти, но был болен.", "a": ["He could have come, but he was ill"], "why": "Нереализованная возможность в прошлом передаётся could have."},
+    {"type": "choice", "q": "She ___ have been at the party; nobody saw her.", "options": ["cannot", "must", "should"], "a": 0, "why": "Отрицательный вывод о прошлом строится с cannot have + причастие."},
+    {"type": "gap", "q": "I ___ have bought this coat; it is too warm.", "a": ["shouldn't", "should not"], "why": "Здесь укор по поводу совершённой покупки: should not have bought."},
+    {"type": "translate", "q": "Переведите: Тебе следовало позвонить вчера.", "a": ["You should have called yesterday"], "why": "Сожаление о несовершённом действии выражается через should have."}
+  ]
+}

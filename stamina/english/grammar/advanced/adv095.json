@@ -1,0 +1,66 @@
+{
+  "n": "adv095",
+  "id": "adv095",
+  "level": "C1",
+  "module": "c1-extra",
+  "title": "Клаузы с unless, provided, as long as",
+  "en": "conditional conjunctions",
+  "summary": "Условные союзы с оттенками: unless, provided that, as long as, in case и supposing — без двойного отрицания.",
+  "can_do": [
+    "Заменять if not на unless без потери смысла.",
+    "Выбирать между provided that и as long as.",
+    "Отличать in case от обычного if."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Unless как если не",
+      "p": "Союз unless уже содержит отрицание и означает if not. Поэтому рядом с ним нельзя ставить ещё одно not и нельзя добавлять if: получится двойное отрицание или грамматически избыточная конструкция. В остальном время в придаточном условия выбирается по общему правилу.",
+      "formula": "Unless you leave now, you will miss the train. · I will not come unless you call me."
+    },
+    {
+      "h": "Provided и providing",
+      "p": "Союзы provided that и providing that подчёркивают, что условие является договорённостью или разрешением. Клауза с таким союзом часто стоит перед главной и звучит более официально, чем обычное if.",
+      "formula": "Provided that you pay online, delivery is free. · We can start provided everyone is ready."
+    },
+    {
+      "h": "As long as и срок действия условия",
+      "p": "As long as и so long as показывают, что главная клауза верна, пока выполняется условие. Союз может переводиться как пока или при условии, если только; в разговорной речи он заменяет более жёсткое provided.",
+      "table": {
+        "head": ["Союз", "Оттенок", "Пример"],
+        "rows": [
+          ["unless", "если не", "Unless you hurry, you will be late"],
+          ["provided that", "при условии", "Provided that you agree, we will sign"],
+          ["as long as", "пока выполняется", "As long as you are here, I feel safe"]
+        ]
+      }
+    },
+    {
+      "h": "In case, supposing и даже если",
+      "p": "In case указывает на предосторожность и переводится как на случай если, а не как просто если. Supposing и assuming вводят предположение, а even if подчёркивает, что результат сохранится даже при противоположном условии.",
+      "formula": "Take an umbrella in case it rains. · Supposing he refuses, what will we do?"
+    }
+  ],
+  "examples": [
+    {"en": "Unless you leave now, you will miss the train.", "ru": "Если не уедешь сейчас, опоздаешь на поезд."},
+    {"en": "Provided that you pay online, delivery is free.", "ru": "При оплате онлайн доставка бесплатна."},
+    {"en": "As long as you are here, I feel safe.", "ru": "Пока ты здесь, я спокоен."},
+    {"en": "Take an umbrella in case it rains.", "ru": "Возьми зонт на случай дождя."},
+    {"en": "Supposing he refuses, what will we do?", "ru": "Предположим, он откажется, что мы сделаем?"}
+  ],
+  "traps": [
+    {"bad": "Unless if you hurry, you will be late.", "good": "Unless you hurry, you will be late.", "why": "Unless уже означает если не, поэтому if перед ним избыточен."},
+    {"bad": "Unless you don't hurry, you will be late.", "good": "Unless you hurry, you will be late.", "why": "Дополнительное not создаёт двойное отрицание и меняет смысл."},
+    {"bad": "Provided you will pay, we will deliver.", "good": "Provided you pay, we will deliver.", "why": "В придаточном условия будущее время заменяется настоящим."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "___ you hurry, you will miss the bus.", "options": ["Unless", "If", "Provided"], "a": 0, "why": "Смысл если не передаётся союзом unless."},
+    {"type": "choice", "q": "We can go out ___ it doesn't rain.", "options": ["provided that", "unless", "as long"], "a": 0, "why": "Provided that вводит условие договорённости; остальные варианты требуют другой формы."},
+    {"type": "gap", "q": "Take your passport ___ you need it.", "a": ["in case"], "why": "Союз in case означает на случай если."},
+    {"type": "gap", "q": "You can stay as long ___ you like.", "a": ["as"], "why": "Устойчивый союз as long as."},
+    {"type": "translate", "q": "Переведите: Если вы не позвоните, мы уедем без вас.", "a": ["Unless you call, we will leave without you"], "why": "Unless заменяет if not без второго отрицания."},
+    {"type": "choice", "q": "___ that the weather is fine, we will start at nine.", "options": ["Provided", "Unless", "In case"], "a": 0, "why": "Фраза provided that означает при условии, что."},
+    {"type": "gap", "q": "Supposing she ___ the offer, what will you do?", "a": ["refuses"], "why": "После supposing придаточное условия использует настоящее время."},
+    {"type": "translate", "q": "Переведите: Я помогу, если только ты закончишь вовремя.", "a": ["I will help you as long as you finish on time", "I will help you provided you finish on time"], "why": "Условие с оттенком если только выражено через as long as или provided."}
+  ]
+}

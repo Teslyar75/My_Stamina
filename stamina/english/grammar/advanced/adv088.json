@@ -1,0 +1,66 @@
+{
+  "n": "adv088",
+  "id": "adv088",
+  "level": "C2",
+  "module": "c2-stance",
+  "title": "Оценка и комментарий автора",
+  "en": "evaluative language",
+  "summary": "Оценочная лексика и вводные комментарии показывают отношение автора к материалу, а не только передают факты.",
+  "can_do": [
+    "Отличать фактическое описание от оценки.",
+    "Использовать it is worrying that и what is striking is that.",
+    "Вводить комментарий автора с помощью arguably, sadly и fortunately."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Оценка рядом с фактом",
+      "p": "Одно и то же наблюдение можно передать нейтрально или с оценкой. Прилагательные fascinating, flawed, convincing и questionable не добавляют новой информации, но сообщают, как автор относится к материалу. В академическом тексте оценка должна быть обоснованной.",
+      "formula": "The study offers a fascinating account. · The method seems flawed."
+    },
+    {
+      "h": "Оценочные конструкции",
+      "p": "Часто оценка выносится в отдельную рамку: it is remarkable that, it is worrying that, what is striking is that. Такая конструкция позволяет сначала оценить факт, а затем сформулировать его нейтрально. После it is используется прилагательное, а не наречие.",
+      "table": {
+        "head": ["Конструкция", "Оценка", "Пример"],
+        "rows": [
+          ["it is worrying that", "тревога", "It is worrying that the effect was ignored."],
+          ["what is striking is", "поражение", "What is striking is the speed of the change."],
+          ["it is remarkable that", "удивление", "It is remarkable that the result persisted."]
+        ]
+      }
+    },
+    {
+      "h": "Комментарий внутри предложения",
+      "p": "Вводные слова arguably, interestingly, unfortunately и sadly выражают позицию автора ко всему высказыванию. Они отделяются запятыми и могут стоять в начале, в середине или в конце предложения. Такой комментарий не меняет фактов, но меняет тон.",
+      "formula": "The results, unfortunately, were inconclusive. · Arguably, the sample was too small."
+    },
+    {
+      "h": "Обоснованность оценки",
+      "p": "Оценка убеждает только тогда, когда за ней следуют доводы. Сильное прилагательное без доказательств выглядит как голословное утверждение. Поэтому оценочное слово обычно сочетают с конкретной деталью или с модальным смягчением.",
+      "formula": "The argument is convincing, though the evidence is thin. · The report gives a remarkably clear account."
+    }
+  ],
+  "examples": [
+    {"en": "The report gives a remarkably clear account of the problem.", "ru": "В отчёте удивительно ясно описана проблема."},
+    {"en": "It is worrying that the effect was ignored.", "ru": "Вызывает тревогу, что эффект проигнорировали."},
+    {"en": "The argument is convincing, though the evidence is thin.", "ru": "Аргумент убедителен, хотя доказательная база слаба."},
+    {"en": "Interestingly, the pattern repeats in all groups.", "ru": "Интересно, что закономерность повторяется во всех группах."},
+    {"en": "What is striking is the speed of the change.", "ru": "Поразительна скорость изменений."}
+  ],
+  "traps": [
+    {"bad": "The study is very interesting.", "good": "The study offers a fascinating account of the issue.", "why": "Конкретное оценочное слово точнее, чем сочетание very с общим прилагательным."},
+    {"bad": "It is worry that the data are missing.", "good": "It is worrying that the data are missing.", "why": "После it is нужно прилагательное worrying, а не существительное."},
+    {"bad": "The results, unfortunately they were inconclusive.", "good": "The results, unfortunately, were inconclusive.", "why": "Вводное слово выделяется запятыми и не требует повторного подлежащего."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "It is ___ that the sample was too small.", "options": ["worrying", "worry", "worriedly"], "a": 0, "why": "После it is используется прилагательное, оценивающее ситуацию."},
+    {"type": "choice", "q": "The argument is ___, but the evidence is weak.", "options": ["convincing", "convincingly", "convince"], "a": 0, "why": "После связки is нужно прилагательное для характеристики аргумента."},
+    {"type": "gap", "q": "___, the pattern repeats in every group.", "a": ["Interestingly"], "why": "Вводное наречие в начале предложения комментирует весь факт."},
+    {"type": "gap", "q": "What ___ striking is the speed of the change.", "a": ["is"], "why": "В конструкции what is striking после what стоит глагол-связка is."},
+    {"type": "translate", "q": "Переведите: Вызывает тревогу, что данные отсутствуют.", "a": ["It is worrying that the data are missing"], "why": "Оценочная конструкция it is worrying that передаёт отношение автора."},
+    {"type": "choice", "q": "The report offers a ___ clear account.", "options": ["remarkably", "remarkable", "remark"], "a": 0, "why": "Наречие remarkably усиливает прилагательное clear."},
+    {"type": "gap", "q": "The method seems ___.", "a": ["flawed"], "why": "После seem стоит прилагательное, оценивающее метод."},
+    {"type": "translate", "q": "Переведите: Поразительна скорость перемен.", "a": ["What is striking is the speed of the change"], "why": "Конструкция what is striking is выделяет оценку."}
+  ]
+}

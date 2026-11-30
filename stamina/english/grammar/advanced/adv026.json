@@ -1,0 +1,66 @@
+{
+  "n": "adv026",
+  "id": "adv026",
+  "level": "C1",
+  "module": "c1-nouns",
+  "title": "Кванторы: some, any, many, much",
+  "en": "quantifiers",
+  "summary": "Как выбрать квантор для исчисляемых и неисчисляемых существительных и не спутать few с a few, little с a little.",
+  "can_do": [
+    "Различать some и any в утверждениях, вопросах и предложениях.",
+    "Выбирать many, much и a lot of под существительное.",
+    "Понимать разницу между few и a few, little и a little."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Some и any",
+      "p": "Some обычно появляется в утвердительных клаузах, а также в вежливых просьбах и предложениях: Would you like some tea? Any типично для вопросов и отрицаний: Is there any milk?, There isn't any milk. В значении любой свободный выбор выражается именно any: You can take any seat.",
+      "formula": "Would you like some tea? · There isn't any milk left."
+    },
+    {
+      "h": "Many, much и a lot of",
+      "p": "Many используется с исчисляемыми существительными во множественном числе, much — с неисчисляемыми. В разговорных утвердительных клаузах чаще говорят a lot of для обоих типов. В вопросах и отрицаниях обычны many и much, при этом форма How much определяет неисчисляемое существительное.",
+      "table": {
+        "head": ["Существительное", "Квантор", "Пример"],
+        "rows": [
+          ["Исчисляемое, множественное", "many", "How many books did you buy?"],
+          ["Неисчисляемое", "much", "How much money do you have?"],
+          ["Любое, разговорное", "a lot of", "We have a lot of time"]
+        ]
+      }
+    },
+    {
+      "h": "Few и little",
+      "p": "Few и little передают почти отрицательное значение: очень мало. A few и a little означают небольшое, но достаточное количество. Few сочетается с исчисляемыми, little — с неисчисляемыми, поэтому фраза a few milk невозможна: нужно a little milk.",
+      "formula": "Few people came. · A few people came. · A little sugar would help."
+    },
+    {
+      "h": "Most и most of",
+      "p": "Без of слово most обобщает группу в целом: most people, most cars. С most of речь идёт о конкретной уже известной группе: most of the guests, most of them. После most of с местоимениями форма всегда одна и та же, а с существительным нужно детерминант: most of the tickets, но не most of tickets.",
+      "formula": "Most people enjoy music. · Most of the guests arrived on time."
+    }
+  ],
+  "examples": [
+    {"en": "Would you like some tea?", "ru": "Хочешь чаю?"},
+    {"en": "There isn't any milk left.", "ru": "Молока больше нет."},
+    {"en": "Few students understood the question.", "ru": "Мало кто из студентов понял вопрос."},
+    {"en": "A little sugar would help.", "ru": "Немного сахара помогло бы."},
+    {"en": "Most of the guests arrived on time.", "ru": "Большинство гостей прибыло вовремя."}
+  ],
+  "traps": [
+    {"bad": "How much books did you buy?", "good": "How many books did you buy?", "why": "Books исчисляемое существительное во множественном числе, поэтому many."},
+    {"bad": "There are a few milk in the fridge.", "good": "There is a little milk in the fridge.", "why": "Milk неисчисляемое, поэтому используется a little и глагол is."},
+    {"bad": "Most of people enjoy music.", "good": "Most people enjoy music.", "why": "Перед обобщённым существительным most используется без of."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "How ___ books did you buy?", "options": ["much", "many", "a lot"], "a": 1, "why": "Books исчисляемое, поэтому вопрос строится с many."},
+    {"type": "choice", "q": "Would you like ___ tea?", "options": ["some", "any", "many"], "a": 0, "why": "Вежливое предложение использует some, а не any."},
+    {"type": "gap", "q": "There isn't ___ milk left.", "a": ["any"], "why": "В отрицательной клаузе с неисчисляемым существительным используется any."},
+    {"type": "gap", "q": "There is ___ time left, so hurry.", "a": ["little"], "why": "Little показывает, что времени почти не осталось."},
+    {"type": "translate", "q": "Переведите: Большинство гостей пришло вовремя.", "a": ["Most of the guests arrived on time"], "why": "Речь о конкретной группе гостей, поэтому most of the."},
+    {"type": "choice", "q": "___ sugar would help.", "options": ["A few", "A little", "Many"], "a": 1, "why": "Sugar неисчисляемое, поэтому a little."},
+    {"type": "gap", "q": "___ of the tickets were sold.", "a": ["Most"], "why": "Most of the tickets означает большинство конкретных билетов."},
+    {"type": "translate", "q": "Переведите: Сколько денег у тебя есть?", "a": ["How much money do you have"], "why": "Money неисчисляемое, поэтому вопрос с how much."}
+  ]
+}

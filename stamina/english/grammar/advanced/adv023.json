@@ -1,0 +1,66 @@
+{
+  "n": "adv023",
+  "id": "adv023",
+  "level": "C1",
+  "module": "c1-structure",
+  "title": "Отрицание: not, no и вспомогательные глаголы",
+  "en": "negation",
+  "summary": "Где ставится not, как работают no, none и neither и почему в стандартном английском не бывает двойного отрицания.",
+  "can_do": [
+    "Образовывать отрицание с вспомогательным глаголом и do.",
+    "Различать no + существительное и not any.",
+    "Понимать отрицательные наречия и отвечать на отрицательные вопросы."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Позиция not",
+      "p": "Частица not ставится после первого вспомогательного глагола или после глагола be. Если в клаузе нет вспомогательного глагола, появляется do в нужной форме, а смысловой глагол остаётся в начальной форме. Поэтому нельзя сказать He don't like или I didn't saw: вспомогательный глагол уже взят на себя показатель времени.",
+      "formula": "She is not ready. · He does not smoke. · I did not see him."
+    },
+    {
+      "h": "No, none, neither",
+      "p": "Отрицательное местоимение no сочетается с существительным: no milk, no tickets. С местоимениями и после предлога of используют none of и neither of; последнее означает ни тот, ни другой из двух. Конструкция there is no заменяет there isn't any и звучит более обобщённо.",
+      "table": {
+        "head": ["Утверждение", "Отрицание"],
+        "rows": [
+          ["There is some milk", "There is no milk"],
+          ["Both answers work", "Neither answer works"],
+          ["All of them came", "None of them came"]
+        ]
+      }
+    },
+    {
+      "h": "Отрицательные наречия",
+      "p": "Слова never, hardly, rarely, seldom и barely уже несут отрицание, поэтому вторая отрицательная частица в той же клаузе не нужна. Фраза I have never seen it стандартна, а I haven't never seen it считается двойным отрицанием. После hardly подразумевается почти никогда, поэтому ещё одно отрицание избыточно.",
+      "formula": "I have never seen it. · Hardly anyone came to the meeting."
+    },
+    {
+      "h": "Отрицательные вопросы",
+      "p": "Вопрос с not передаёт удивление, ожидание или упрёк: Didn't you lock the door? Отвечают при этом по реальному положению дел. Если дверь была заперта, говорят Yes, I did; если нет — No, I didn't. Форма вопроса не подсказывает ответ, и путаница здесь одна из самых частых.",
+      "formula": "Didn't he apologize to you? Yes, he did. · Isn't she here yet? No, she isn't."
+    }
+  ],
+  "examples": [
+    {"en": "She is not interested in the offer.", "ru": "Она не заинтересована в предложении."},
+    {"en": "There is no milk left in the fridge.", "ru": "В холодильнике молока не осталось."},
+    {"en": "None of the passengers was injured.", "ru": "Ни один из пассажиров не пострадал."},
+    {"en": "I have never heard such a strange excuse.", "ru": "Я никогда не слышал такого странного оправдания."},
+    {"en": "Didn't he apologize to you?", "ru": "Разве он не извинился перед тобой?"}
+  ],
+  "traps": [
+    {"bad": "He don't like coffee.", "good": "He doesn't like coffee.", "why": "В Present Simple с he нужна форма doesn't, а смысловой глагол остаётся без -s."},
+    {"bad": "There isn't no milk left.", "good": "There is no milk left.", "why": "Два отрицания в одной клаузе в стандартном английском не допускаются."},
+    {"bad": "I didn't saw him.", "good": "I didn't see him.", "why": "После did используется начальная форма глагола."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "He ___ like coffee.", "options": ["don't", "doesn't", "isn't"], "a": 1, "why": "Подлежащее he требует doesn't в Present Simple."},
+    {"type": "choice", "q": "There ___ no tickets left.", "options": ["are", "is", "isn't"], "a": 0, "why": "Tickets во множественном числе, и no уже даёт отрицание."},
+    {"type": "gap", "q": "I have ___ seen such a strange excuse.", "a": ["never"], "why": "Never само по себе отрицает сказуемое, вторая частица не нужна."},
+    {"type": "gap", "q": "___ of the passengers was injured.", "a": ["None"], "why": "None of используется при отрицании группы и сочетается с единственным числом."},
+    {"type": "translate", "q": "Переведите: Он никогда не опаздывает.", "a": ["He is never late"], "why": "Наречие never ставится после глагола be."},
+    {"type": "choice", "q": "You didn't call me, ___?", "options": ["did you", "didn't you", "do you"], "a": 0, "why": "После отрицательной клаузы разделительный вопрос утвердительный."},
+    {"type": "gap", "q": "She does not smoke, ___ she?", "a": ["does"], "why": "Разделительный вопрос повторяет вспомогательный глагол does."},
+    {"type": "translate", "q": "Переведите: В холодильнике молока нет.", "a": ["There is no milk in the fridge"], "why": "Конструкция there is no заменяет there isn't any."}
+  ]
+}

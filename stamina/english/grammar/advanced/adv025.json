@@ -1,0 +1,66 @@
+{
+  "n": "adv025",
+  "id": "adv025",
+  "level": "C1",
+  "module": "c1-nouns",
+  "title": "Детерминанты и притязательные формы",
+  "en": "determiners",
+  "summary": "Порядок слов перед существительным, указательные и притязательные детерминанты, а также конструкции с friend of mine.",
+  "can_do": [
+    "Соблюдать порядок детерминантов в именной группе.",
+    "Различать my и mine, that и those.",
+    "Использовать двойную притязательную конструкцию."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Порядок детерминантов",
+      "p": "Перед существительным могут стоять несколько слов, и их порядок закреплён. Сначала идут всеобщие слова all, both и half, затем центральные детерминанты the, a, this и my, после них — числительные и слова вроде many, few, last. Нарушение порядка сразу выдаёт неестественную речь.",
+      "table": {
+        "head": ["Перед существительным", "Центральный", "После"],
+        "rows": [
+          ["All", "the", "tickets"],
+          ["Both", "my", "brothers"],
+          ["Half", "the", "cake"]
+        ]
+      }
+    },
+    {
+      "h": "Указательные слова",
+      "p": "This и these указывают на близкое или уже упомянутое в речи, that и those — на более далёкое или предшествующее. Когда после указательного слова стоит another или one, оно работает как местоимение: this one, those ones. В сравнении обычно выбирают that для единственного числа и those для множественного.",
+      "formula": "This offer is better than that one. · These shoes are too tight."
+    },
+    {
+      "h": "Притязательные формы",
+      "p": "Притязательные детерминанты my, your, his стоят перед существительным, а самостоятельные формы mine, yours, his заменяют всю группу. Конструкция a friend of mine показывает, что речь идёт об одном из моих друзей; после of можно использовать и притязательную форму существительного: a friend of my father's.",
+      "formula": "A colleague of mine offered to help. · The car outside is mine."
+    },
+    {
+      "h": "Вопросительные детерминанты",
+      "p": "Whose, which и what могут стоять перед существительным и работать как детерминанты: Whose umbrella is this?, Which route did you choose? Без существительного это уже вопросительные местоимения. В определительных клаузах whose связывает существительное с его обладателем и не зависит от числа.",
+      "formula": "Whose umbrella is this? · The writer whose book won the prize came today."
+    }
+  ],
+  "examples": [
+    {"en": "All the tickets were sold by noon.", "ru": "Все билеты были проданы к полудню."},
+    {"en": "This offer is better than that one.", "ru": "Это предложение лучше, чем то."},
+    {"en": "A colleague of mine offered to help.", "ru": "Один из моих коллег предложил помощь."},
+    {"en": "Whose umbrella is this?", "ru": "Чей это зонт?"},
+    {"en": "Both my brothers live abroad.", "ru": "Оба моих брата живут за границей."}
+  ],
+  "traps": [
+    {"bad": "A friend of me called yesterday.", "good": "A friend of mine called yesterday.", "why": "После of нужна самостоятельная притязательная форма mine."},
+    {"bad": "All them tickets were sold.", "good": "All the tickets were sold.", "why": "После all используется детерминант the, а не объектная форма them."},
+    {"bad": "This shoes are too tight.", "good": "These shoes are too tight.", "why": "С существительным во множественном числе используется these."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "___ the tickets were sold by noon.", "options": ["All", "Both of", "Every"], "a": 0, "why": "All the tickets — правильный порядок всеобщего и центрального детерминанта."},
+    {"type": "choice", "q": "A colleague ___ offered to help.", "options": ["of mine", "of me", "of my"], "a": 0, "why": "Конструкция a colleague of mine использует самостоятельную притязательную форму."},
+    {"type": "gap", "q": "___ umbrella is this?", "a": ["Whose"], "why": "Вопрос о владельце строится с whose."},
+    {"type": "gap", "q": "___ shoes are too tight.", "a": ["These"], "why": "Shoes во множественном числе, поэтому these."},
+    {"type": "translate", "q": "Переведите: Оба моих брата живут за границей.", "a": ["Both my brothers live abroad"], "why": "Both стоит перед притязательным детерминантом my."},
+    {"type": "choice", "q": "I liked this design more than ___ one.", "options": ["that", "those", "these"], "a": 0, "why": "Для единственного числа в сравнении используется that one."},
+    {"type": "gap", "q": "Half ___ cake was left.", "a": ["the"], "why": "Порядок детерминантов: half перед определённым артиклем."},
+    {"type": "translate", "q": "Переведите: Это предложение лучше, чем то.", "a": ["This offer is better than that one"], "why": "В сравнении указательное слово заменяется на that one."}
+  ]
+}

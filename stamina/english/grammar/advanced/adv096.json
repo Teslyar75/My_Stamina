@@ -1,0 +1,66 @@
+{
+  "n": "adv096",
+  "id": "adv096",
+  "level": "C1",
+  "module": "c1-extra",
+  "title": "Координация и сочинение клауз",
+  "en": "coordination of clauses",
+  "summary": "Сочинительные союзы, парные конструкции и эллипсис при соединении клауз, а также инверсия после not only.",
+  "can_do": [
+    "Соединять клаузы с and, but, or и so.",
+    "Правильно согласовывать сказуемое при both и neither nor.",
+    "Обнаруживать инверсию после not only в начале предложения."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Равноправные части предложения",
+      "p": "Сочинительные союзы and, but, or и so соединяют части, равные по смыслу. Перед союзом, который связывает две полные клаузы с отдельными подлежащими, обычно ставится запятая; при одном подлежащем и двух сказуемых запятая часто не нужна.",
+      "formula": "He opened the door and walked into the room. · I wanted to come, but I was ill."
+    },
+    {
+      "h": "Парные союзы и число сказуемого",
+      "p": "Конструкции both and и not only but also требуют множественного сказуемого, если соединяют разных лиц или предметы. При either or и neither nor число определяется частью, расположенной ближе к глаголу; это правило особенно важно в длинных предложениях.",
+      "table": {
+        "head": ["Союз", "Число сказуемого", "Пример"],
+        "rows": [
+          ["both and", "множественное", "Both the teacher and the students were ready"],
+          ["either or", "по ближайшей части", "Either you or he knows the answer"],
+          ["neither nor", "по ближайшей части", "Neither the manager nor the assistants know"]
+        ]
+      }
+    },
+    {
+      "h": "Пропуск повторов при сочинении",
+      "p": "Если обе части имеют общее подлежащее или вспомогательный глагол, повтор можно опустить. Это делает речь естественнее, но требует внимания: пропущенный auxiliary должен подходить обеим частям по времени и модальному значению.",
+      "formula": "She can sing and dance. · I went to the shop and bought some bread."
+    },
+    {
+      "h": "Ограничения сочинения",
+      "p": "Выражения as well as, together with и rather than не являются полноценными сочинительными союзами: сказуемое согласуется с первым подлежащим. Если not only выносится в начало клаузы, вспомогательный глагол переходит перед подлежащим.",
+      "formula": "The manager, as well as the staff, was informed. · Not only does she sing, but she also plays the piano."
+    }
+  ],
+  "examples": [
+    {"en": "He opened the door and walked into the room.", "ru": "Он открыл дверь и вошёл в комнату."},
+    {"en": "I wanted to come, but I was ill.", "ru": "Я хотел прийти, но заболел."},
+    {"en": "Neither the manager nor the assistants know the answer.", "ru": "Ни менеджер, ни помощники не знают ответа."},
+    {"en": "She not only sings but also plays the piano.", "ru": "Она не только поёт, но и играет на пианино."},
+    {"en": "The director, as well as the teachers, was informed.", "ru": "Директор, как и учителя, был проинформирован."}
+  ],
+  "traps": [
+    {"bad": "Not only she sings but also plays the piano.", "good": "Not only does she sing but she also plays the piano.", "why": "При вынесении not only в начало клаузы вспомогательный глагол ставится перед подлежащим."},
+    {"bad": "Both the manager and the assistants was informed.", "good": "Both the manager and the assistants were informed.", "why": "Both and соединяет двух человек, поэтому сказуемое множественного числа."},
+    {"bad": "The manager as well as the assistants were informed.", "good": "The manager, as well as the assistants, was informed.", "why": "As well as не делает подлежащие сочинёнными, глагол согласуется с manager."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "Not only ___ the report, but she also edited it.", "options": ["she wrote", "did she write", "wrote she"], "a": 1, "why": "После not only в начале клаузы происходит инверсия."},
+    {"type": "choice", "q": "Neither the manager nor the assistants ___ the answer.", "options": ["know", "knows", "is knowing"], "a": 0, "why": "При neither nor число определяется ближайшим к глаголу подлежащим — assistants."},
+    {"type": "gap", "q": "Both the teacher and the students ___ ready when we arrived.", "a": ["were"], "why": "Both and требует множественного числа сказуемого."},
+    {"type": "gap", "q": "I wanted to stay, ___ it started to rain.", "a": ["but"], "why": "Союз but соединяет клаузы с противоположным смыслом."},
+    {"type": "translate", "q": "Переведите: Он не только пишет, но и редактирует тексты.", "a": ["He not only writes but also edits texts"], "why": "Парный союз not only but also соединяет два сказуемых."},
+    {"type": "choice", "q": "The director, as well as the teachers, ___ invited.", "options": ["was", "were", "are"], "a": 0, "why": "As well as не сочиняет подлежащие, глагол согласуется с director."},
+    {"type": "gap", "q": "She can sing and ___ the guitar.", "a": ["play"], "why": "Вспомогательный глагол can не повторяется во второй части."},
+    {"type": "translate", "q": "Переведите: Либо ты, либо я должен идти.", "a": ["Either you or I have to go", "Either you or I am to go"], "why": "При either or сказуемое согласуется с ближайшей частью — I."}
+  ]
+}

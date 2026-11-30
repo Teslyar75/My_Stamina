@@ -1,0 +1,66 @@
+{
+  "n": "adv022",
+  "id": "adv022",
+  "level": "C1",
+  "module": "c1-structure",
+  "title": "Вопросы: порядок, do и короткие ответы",
+  "en": "questions and auxiliaries",
+  "summary": "Порядок слов в вопросах, когда нужна do-поддержка, вопросы с who и what и короткие ответы с тем же вспомогательным глаголом.",
+  "can_do": [
+    "Ставить вспомогательный глагол перед подлежащим.",
+    "Различать вопрос о подлежащем и вопрос о дополнении.",
+    "Строить короткие ответы и разделительные вопросы."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Порядок слов в вопросе",
+      "p": "В обычном вопросе вспомогательный глагол стоит перед подлежащим, а смысловой глагол остаётся после него в начальной форме. Если подлежащим является сам вопросительный глагол Who или What, порядок остаётся повествовательным и вспомогательный глагол не нужен. Сравните два типа: Who called you? и Who did you call?",
+      "formula": "Who called you yesterday? · Who did you call yesterday?"
+    },
+    {
+      "h": "Когда нужна do-поддержка",
+      "p": "Если в повествовательном предложении нет вспомогательного глагола или глагола be, вопрос образуется с помощью do, does или did. Смысловой глагол при этом теряет окончание и не принимает -s: Did she go home?, а не Did she went home? В Present Simple форма do зависит от подлежащего.",
+      "table": {
+        "head": ["Утверждение", "Вопрос", "Короткий ответ"],
+        "rows": [
+          ["She works here", "Does she work here?", "Yes, she does"],
+          ["They arrived late", "Did they arrive late?", "No, they didn't"],
+          ["He is a doctor", "Is he a doctor?", "Yes, he is"]
+        ]
+      }
+    },
+    {
+      "h": "Короткие ответы",
+      "p": "В коротком ответе повторяется тот вспомогательный глагол, который стоит в вопросе; смысловой глагол не повторяется. Ответ Yes, I do или No, she hasn't звучит естественно, а Yes, I do like it уже избыточно, если только говорящий не делает ударение. При отрицательном вопросе отвечают по факту, а не по форме вопроса.",
+      "formula": "Have you finished? Yes, I have. · Didn't you lock the door? No, I didn't."
+    },
+    {
+      "h": "Вопросы с предлогом и разделительные вопросы",
+      "p": "В разговорной речи предлог в вопросе часто остаётся в конце: What did he apologize for? Формальный вариант с предлогом перед whom звучит более книжно. Разделительный вопрос строится от главной клаузы: если она утвердительная, хвост отрицательный, и наоборот; вышедшие из моды формы вроде isn't it после don't не подходят.",
+      "formula": "What did he apologize for? · He doesn't drive, does he?"
+    }
+  ],
+  "examples": [
+    {"en": "Who did you invite to the meeting?", "ru": "Кого ты пригласил на встречу?"},
+    {"en": "Who called you yesterday?", "ru": "Кто звонил тебе вчера?"},
+    {"en": "She doesn't drive, does she?", "ru": "Она не водит машину, верно?"},
+    {"en": "Why haven't they replied yet?", "ru": "Почему они ещё не ответили?"},
+    {"en": "What did he apologize for?", "ru": "За что он извинился?"}
+  ],
+  "traps": [
+    {"bad": "Who did called you?", "good": "Who called you?", "why": "Когда who является подлежащим, вспомогательный глагол не нужен и порядок слов не меняется."},
+    {"bad": "Did she went home?", "good": "Did she go home?", "why": "После did используется начальная форма глагола, а не прошедшее время."},
+    {"bad": "He doesn't like it, isn't he?", "good": "He doesn't like it, does he?", "why": "Разделительный вопрос повторяет вспомогательный глагол главной клаузы."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "___ you ever tried skiing?", "options": ["Have", "Did", "Are"], "a": 0, "why": "Present Perfect образуется с Have перед подлежащим."},
+    {"type": "choice", "q": "Who ___ the window?", "options": ["did break", "broke", "did broke"], "a": 1, "why": "Who является подлежащим, поэтому do-поддержка не нужна."},
+    {"type": "gap", "q": "___ she working late again?", "a": ["Is"], "why": "Длительная форма требует глагола be перед подлежащим."},
+    {"type": "gap", "q": "He doesn't drive, ___ he?", "a": ["does"], "why": "Разделительный вопрос повторяет вспомогательный глагол does."},
+    {"type": "translate", "q": "Переведите: Почему они ещё не ответили?", "a": ["Why haven't they replied yet"], "why": "Вопрос в Present Perfect: вспомогательное haven't стоит перед подлежащим."},
+    {"type": "choice", "q": "What ___ he apologize for yesterday?", "options": ["did", "was", "is"], "a": 0, "why": "Глагол apologize требует do-поддержки в простом прошедшем времени."},
+    {"type": "gap", "q": "You can't swim, ___ you?", "a": ["can"], "why": "После отрицательной клаузы разделительный вопрос утвердительный."},
+    {"type": "translate", "q": "Переведите: Кто звонил тебе вчера?", "a": ["Who called you yesterday"], "why": "Who — подлежащее, поэтому порядок слов как в утверждении."}
+  ]
+}

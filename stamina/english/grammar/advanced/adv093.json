@@ -1,0 +1,66 @@
+{
+  "n": "adv093",
+  "id": "adv093",
+  "level": "C1",
+  "module": "c1-extra",
+  "title": "Отрицательные формы инфинитива и герундия",
+  "en": "negative infinitive and gerund",
+  "summary": "Правильное место not и never при инфинитиве и герундии, в том числе после предлогов и в начале клаузы.",
+  "can_do": [
+    "Ставить not перед to в отрицательном инфинитиве.",
+    "Использовать not и never с герундием после предлогов.",
+    "Начинать клаузу с Not knowing или Never having heard."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Отрицание при инфинитиве",
+      "p": "Частица not ставится перед to, а не после него: decided not to go, asked me not to call. Если отрицание выражается словом never, оно занимает ту же позицию и придаёт фразе более категоричный характер, чем обычное not.",
+      "formula": "She asked us not to leave. · He promised never to lie again."
+    },
+    {
+      "h": "Отрицание при герундии",
+      "p": "После предлога, а также после глаголов вроде apologise for, regret и avoid отрицание ставится перед герундием: for not answering, not telling anyone. Форма не меняется при присоединении not — это остаётся та же герундиальная конструкция.",
+      "formula": "He apologised for not calling earlier. · I regret not telling you the truth."
+    },
+    {
+      "h": "Герундий в начале клаузы",
+      "p": "Когда отрицание выносится в начало предложения, оно относится ко всему действию и соединяется с причастием или герундием. Такая рамка показывает причину последующего решения и звучит более книжно, чем обычная клауза с because.",
+      "table": {
+        "head": ["Форма", "Пример", "Смысл"],
+        "rows": [
+          ["Not knowing", "Not knowing what to say, she stayed silent", "Причина в настоящем"],
+          ["Not having heard", "Not having heard from him, I waited", "Причина в прошлом"],
+          ["Never having been", "Never having been abroad, he was curious", "Опыт отсутствовал"]
+        ]
+      }
+    },
+    {
+      "h": "Частые исключения и нюансы",
+      "p": "В фразе It is not easy to understand отрицание относится к прилагательному, а не к инфинитиву, поэтому смысл остаётся утвердительным относительно самого действия. В конструкции can't help laughing отрицание приходится на модальный глагол, а после help сохраняется герундий.",
+      "formula": "It is not easy to admit a mistake. · I could not help laughing."
+    }
+  ],
+  "examples": [
+    {"en": "She asked us not to leave before six.", "ru": "Она попросила нас не уходить до шести."},
+    {"en": "He apologised for not calling earlier.", "ru": "Он извинился, что не позвонил раньше."},
+    {"en": "Not knowing the answer, I kept quiet.", "ru": "Не зная ответа, я молчал."},
+    {"en": "I decided not to say anything.", "ru": "Я решил ничего не говорить."},
+    {"en": "There is no denying the progress she has made.", "ru": "Нельзя отрицать её прогресс."}
+  ],
+  "traps": [
+    {"bad": "She asked us to not leave.", "good": "She asked us not to leave.", "why": "Отрицательная частица ставится перед инфинитивной частицей to."},
+    {"bad": "He apologised for not call.", "good": "He apologised for not calling.", "why": "После предлога for употребляется герундий."},
+    {"bad": "Not to know what to do, she waited.", "good": "Not knowing what to do, she waited.", "why": "Обстоятельство причины в начале клаузы выражается причастием, а не инфинитивом."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "He told me ___ the door.", "options": ["not to open", "to not open", "not opening"], "a": 0, "why": "Отрицание при инфинитиве ставится перед to."},
+    {"type": "choice", "q": "She apologised for ___ late.", "options": ["not be", "not being", "to not be"], "a": 1, "why": "После for нужен герундий с отрицанием перед ним."},
+    {"type": "gap", "q": "I decided ___ anything.", "a": ["not to say"], "why": "Глагол decide принимает инфинитив, отрицание ставится перед to."},
+    {"type": "gap", "q": "___ what to say, he remained silent.", "a": ["Not knowing"], "why": "Причина в начале клаузы выражена причастием с not."},
+    {"type": "translate", "q": "Переведите: Она попросила меня не опаздывать.", "a": ["She asked me not to be late"], "why": "Просьба с инфинитивом: not ставится перед to."},
+    {"type": "choice", "q": "It is important ___ your passport.", "options": ["not to lose", "to not lose", "not losing"], "a": 0, "why": "После it is important используется инфинитив с not перед to."},
+    {"type": "gap", "q": "He promised never ___ again.", "a": ["to lie"], "why": "Never при инфинитиве стоит перед to."},
+    {"type": "translate", "q": "Переведите: Я пожалел, что не рассказал ей правду.", "a": ["I regretted not telling her the truth", "I regret not telling her the truth"], "why": "После regret нужен герундий, отрицание ставится перед ним."}
+  ]
+}

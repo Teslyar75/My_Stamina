@@ -1,0 +1,66 @@
+{
+  "n": "adv068",
+  "id": "adv068",
+  "level": "C2",
+  "module": "c2-reference",
+  "title": "Местоименные отсылки между предложениями",
+  "en": "cross-sentence reference",
+  "summary": "Как понять, на что указывают местоимения в следующем предложении.",
+  "can_do": [
+    "Определять источник отсылки личного местоимения в соседнем предложении.",
+    "Использовать указательные слова для отсылки ко всему высказыванию.",
+    "Различать отсылку к тому же предмету и к другому экземпляру."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Личные местоимения и цепочка",
+      "p": "Местоимения связывают соседние предложения и позволяют не повторять уже названное существительное. Читатель ищет ближайшее подходящее существительное, поэтому если в предыдущем предложении два одинаково возможных кандидата, отсылка становится неясной и её заменяют повтором имени.",
+      "formula": "I met Anna. She was busy. · The files arrived. They were useful."
+    },
+    {
+      "h": "Отсылка ко всему высказыванию",
+      "p": "Указательные слова в роли подлежащего могут заменять не отдельное существительное, а всё предыдущее утверждение. Такая отсылка полезна, когда нужно оценить или объяснить результат события; личное местоимение для этой цели подходит не всегда.",
+      "formula": "He missed the train. This upset him. · The plan failed. That surprised us."
+    },
+    {
+      "h": "Тот же предмет или другой экземпляр",
+      "p": "Личное местоимение указывает на уже известный предмет, а заменительное слово one — на другой экземпляр того же типа. Если речь о нескольких предметах, используется форма множественного числа; этот выбор часто решает смысл всего продолжения.",
+      "table": {
+        "head": ["Ситуация", "Слово", "Пример"],
+        "rows": [
+          ["тот же предмет", "it", "I bought a pen and lost it"],
+          ["другой экземпляр", "one", "I bought a pen and then a new one"],
+          ["другие экземпляры", "ones", "My keys are lost; I bought new ones"]
+        ]
+      }
+    },
+    {
+      "h": "Первый и последний из двух",
+      "p": "Когда в предыдущем предложении названы два человека или варианта, для точной отсылки помогают слова первый и последний из них. Они снимают неопределенность и показывают, к какому именно элементу относится следующее утверждение.",
+      "formula": "The former was upset. · We compared two plans; the latter was cheaper."
+    }
+  ],
+  "examples": [
+    {"en": "I lost my pen and bought a new one.", "ru": "Я потерял ручку и купил новую."},
+    {"en": "He missed the train. This upset him.", "ru": "Он опоздал на поезд. Это его расстроило."},
+    {"en": "Anna called Maria, and the latter was pleased.", "ru": "Анна позвонила Марии, и та была рада."},
+    {"en": "My keys are gone; I bought new ones.", "ru": "Мои ключи пропали; я купил новые."},
+    {"en": "The plan failed. That surprised everyone.", "ru": "План провалился. Это удивило всех."}
+  ],
+  "traps": [
+    {"bad": "I lost my pen and bought it.", "good": "I lost my pen and bought a new one.", "why": "Местоимение it указывает на ту же ручку; новый экземпляр передаётся словом one."},
+    {"bad": "John called Peter. He was upset.", "good": "John called Peter. John was upset.", "why": "Неясно, кто именно расстроился; повтор имени устраняет двусмысленность."},
+    {"bad": "He failed the exam. It made him angry.", "good": "He failed the exam. This made him angry.", "why": "This относится ко всему предыдущему утверждению, а it обычно к конкретному существительному."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "My phone broke, so I bought ___.", "options": ["a new one", "a new it", "new one"], "a": 0, "why": "Речь о другом экземпляре того же типа, поэтому нужно a new one."},
+    {"type": "choice", "q": "The manager spoke to the client. ___ was unhappy with the delay.", "options": ["The client", "He", "It"], "a": 0, "why": "Местоимение he неоднозначно, поэтому неясность устраняется повтором имени."},
+    {"type": "gap", "q": "She arrived late. ___ annoyed the teacher.", "a": ["This"], "why": "Указательное слово относится ко всему предыдущему утверждению."},
+    {"type": "gap", "q": "We considered two options. The ___ was cheaper.", "a": ["latter"], "why": "Из двух вариантов последний обозначается словом the latter."},
+    {"type": "translate", "q": "Переведите: Я потерял ключи и купил новые.", "a": ["I lost my keys and bought new ones"], "why": "Другие экземпляры ключей передаются формой ones."},
+    {"type": "choice", "q": "This book is mine; ___ on the table is yours.", "options": ["the one", "the it", "one"], "a": 0, "why": "the one заменяет существительное с определённым артиклем и уточнением."},
+    {"type": "gap", "q": "The scheme was expensive. ___ worried the committee.", "a": ["This"], "why": "Отсылка ко всему предыдущему высказыванию оформляется указательным словом."},
+    {"type": "translate", "q": "Переведите: Анна позвонила Марии, и та была рада.", "a": ["Anna called Maria, and the latter was pleased", "Anna called Maria, and Maria was pleased"], "why": "Из двух имён второе передаётся словом the latter или повтором имени."}
+  ]
+}
