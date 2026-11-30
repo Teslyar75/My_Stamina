@@ -640,7 +640,7 @@ Problems: полный прогон `pytest tests/` на этом стенде �
 Goal: продолжить английскую грамматику после синего Мёрфи — отдельная книга C1 с оригинальными формулировками и заданиями по темам М. Хьюингса; каталог `u###` и весь остальной интерфейс не трогать.
 
 Done:
-- Ветка `agent/pickle/advanced-grammar-c1` от `96be1e7`; разведка `978064f`, план `plans/PLAN-2026-11-30-ADVANCED-GRAMMAR-C1.md` (`0810fea`), каталог и контент `f61413a`.
+- Чистая ветка `agent/pickle/advanced-grammar-c1-clean` от `origin/master` (`726efe3`); разведка `729592c`, план `plans/PLAN-2026-11-30-ADVANCED-GRAMMAR-C1.md` (`770e478`), каталог и контент `bbe3aef`, вкладки и прогресс `5303f12`.
 - `stamina/english/grammar/advanced.py` + `advanced/index.json` + `advanced/adv001.json`…`adv010.json`: 10 уроков C1 по последовательности тем Хьюингса. Формулировки и упражнения оригинальные, дословный текст книги не используется; в каждом уроке есть указание на источник тем. Проверка ответов переиспользует правила Мёрфи (`ä ≠ ae`, `ß ≠ ss` и т.п.).
 - `tools/advanced_grammar_check.py`: валидатор нового каталога; `tests/test_english_advanced_grammar.py` — 25 проверок каталога, контента и атрибуции.
 - `stamina/english/progress.py`: ключи уроков `adv001`…`adv010` идут рядом с числовыми ключами Мёрфи (`_grammar_key`), не коллидируют; XP за урок записывается один раз.
@@ -649,6 +649,8 @@ Done:
 
 Проверено: 29 затронутых тестов зелёные; `tools/advanced_grammar_check.py` — 10/10 уроков, 0 ошибок; `tools/i18n_check.py` — 3220/3220 переведено, 0 ошибок подстановки; `ci_gate --only contrast --only i18n --only dep` — все exit 0. Полный `unittest discover` на актуальном `origin/master` (`726efe3`) с правками — 1323 теста, 9 падений вне правок: 6 воспроизведены на чистом master (3 `test_keynav`, 2 `test_orion` — латинская `A` в «ЭВОЛЮЦИЯ ХАРАКТEPA», `test_requirements_content_unchanged`), 3 — флаковый GUI только при полном прогоне (`test_docs_fixes`, `test_match_readout`), изолированно зелёные.
 
-Next: показать срез пилоту; после одобрения запушить ветку и открыть PR. Затем C2 в том же каталоге; позже адаптировать `st-web-reference/backend/app/grammar_data.py` (сейчас glob `^u(\d{3})\.json$`) и клиенты перед показом в вебе/мобильном.
+Отправлено: ветка `agent/pickle/advanced-grammar-c1-clean` → `origin`, PR #73 в `master`. Старый PR #72 закрыт: он был основан на неслитом коммите `96be1e7` и тянул чужой fix немецкого fallback’а; force push не делался.
+
+Next: дождаться слияния PR #73, затем C2 в том же каталоге; позже адаптировать `st-web-reference/backend/app/grammar_data.py` (сейчас glob `^u(\d{3})\.json$`) и клиенты перед показом в вебе/мобильном.
 
 Problems: нет. Дословное воспроизведение книг Кембриджа не делается без лицензии.

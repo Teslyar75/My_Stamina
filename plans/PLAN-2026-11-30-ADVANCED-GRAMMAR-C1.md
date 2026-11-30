@@ -1,6 +1,6 @@
 # Advanced Grammar in Use continuation for English (C1, then C2)
 
-**Status (2026-11-30):** recon (`978064f`), executable plan (`0810fea`), catalog/content (`f61413a`) and desktop wiring (step 3) are done. Next: step 4, handoff/review; push and open PR only after the owner's go-ahead. Work happens in worktree `D:\tmp\.wt\st-terra-advanced-grammar`, branch `agent/pickle/advanced-grammar-c1`.
+**Status (2026-11-30):** all four steps are done on the clean branch `agent/pickle/advanced-grammar-c1-clean` from `origin/master` (`726efe3`); PR #73 is open, the earlier PR #72 was closed because it carried an unrelated unmerged commit. Next: merge, then C2. Work happens in worktree `D:\tmp\.wt\st-terra-advanced-grammar`.
 
 ## Decisions
 
@@ -20,10 +20,10 @@
 
 Each step is one commit plus a gate. Base gate: `python -m unittest discover -s tests`. When i18n/skins/dependencies are touched, also `python tools/i18n_check.py` and `python tools/ci_gate.py --only contrast --only i18n --only dep`. Content steps also run `python tools/grammar_lessons_check.py` and the new Advanced validator.
 
-1. **RECON — done** (`978064f`): map catalog, gating, UI entry points, web-server compatibility. Output `ops/advanced-grammar-c1-2026-11-30/RECON.md`. No code changes.
-2. **Catalog and content — done:** added `stamina/english/grammar/advanced.py` (own index/cache/loaders, reuse Murphy answer checks), `advanced/index.json`, `advanced/adv001.json`…`adv010.json` (10 original C1 lessons by Hewings topic sequence), `tools/advanced_grammar_check.py`, `tests/test_english_advanced_grammar.py`. Gate passed: 25 targeted tests, Advanced validator 0 errors. Note: the old Murphy validator reports 12 pre-existing content complaints in `u213/u217/u218/u222/u227/u233/u235/u238/u239/u240/u244/u248`; they were not introduced here and are out of scope.
-3. **Desktop wiring — done:** `progress.py` accepts string keys via `_grammar_key` (numeric Murphy keys unchanged); `pages_grammar.py` is a two-source facade with `murphy` / `advanced` `SourceTab`s and delegates catalog calls to the selected library; 2 i18n keys translated into all 7 locales; `tests/test_english_advanced_ui.py` covers tabs, C1 list/lesson, GUI switching and progress-key isolation. Gate: 29 targeted tests, i18n check 3220/3220, ci_gate all exit 0. Full unittest: 1323 tests, 9 unrelated failures (6 reproduced on clean origin/master, 3 full-suite GUI flakiness).
-4. **Handoff and review:** update `docs/HANDOFF.md` with what shipped and what stays deferred; push branch and open PR only after the owner's go-ahead. Gate: full unittest + ci_gate on the final diff.
+1. **RECON — done** (`729592c`): map catalog, gating, UI entry points, web-server compatibility. Output `ops/advanced-grammar-c1-2026-11-30/RECON.md`. No code changes.
+2. **Catalog and content — done** (`bbe3aef`): added `stamina/english/grammar/advanced.py` (own index/cache/loaders, reuse Murphy answer checks), `advanced/index.json`, `advanced/adv001.json`…`adv010.json` (10 original C1 lessons by Hewings topic sequence), `tools/advanced_grammar_check.py`, `tests/test_english_advanced_grammar.py`. Gate passed: 25 targeted tests, Advanced validator 0 errors. Note: the old Murphy validator reports 12 pre-existing content complaints in `u213/u217/u218/u222/u227/u233/u235/u238/u239/u240/u244/u248`; they were not introduced here and are out of scope.
+3. **Desktop wiring — done** (`5303f12`): `progress.py` accepts string keys via `_grammar_key` (numeric Murphy keys unchanged); `pages_grammar.py` is a two-source facade with `murphy` / `advanced` `SourceTab`s and delegates catalog calls to the selected library; 2 i18n keys translated into all 7 locales; `tests/test_english_advanced_ui.py` covers tabs, C1 list/lesson, GUI switching and progress-key isolation. Gate: 29 targeted tests, i18n check 3220/3220, ci_gate all exit 0. Full unittest: 1323 tests, 9 unrelated failures (6 reproduced on clean origin/master, 3 full-suite GUI flakiness).
+4. **Handoff and review — done:** `docs/HANDOFF.md` updated with what shipped and what stays deferred; clean branch pushed and PR #73 opened after the owner's go-ahead. Gate: full unittest + ci_gate on the final diff.
 
 ## Deferred after this slice
 
