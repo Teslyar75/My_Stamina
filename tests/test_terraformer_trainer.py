@@ -635,8 +635,8 @@ class TrainerI18nTest(unittest.TestCase):
                 self.assertTrue(table.get(k), (lang, k))
 
 
-class TextureTest(unittest.TestCase):
-    """Тесты процедурных текстур (TrainerGame._ensure_textures)."""
+class IsoRenderTest(unittest.TestCase):
+    """Новый 2.5D-вид: рельеф с юбками, глубина, ретикл, панорама."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -666,19 +666,22 @@ class TextureTest(unittest.TestCase):
         p = pilots.create("Tester")
         pilots.activate(p["id"])
 
+        from stamina.lounge import iso
         from stamina.lounge.screen import GAMES
         from stamina.lounge.trainer import TrainerGame
 
+        self.iso = iso
         self.assertIn("trainer", [g["id"] for g in GAMES])
         self.game = TrainerGame(self.root, on_back=lambda: None, app=None)
         self.game.pack(fill=tk.BOTH, expand=True)
         self.root.update()
-        
-        # Настройка для тестов текстур
-        self.game.camera = Camera(20, 20)
-        self.game.camera.cx, self.game.camera.cy = 10.0, 10.0
+
+        self.game.camera = Camera(24, 18)
+        self.game.camera.cx, self.game.camera.cy = 12.0, 9.0
+        self.game.camera.follow = False
         self.game._iso_view = True
         self.game._iso_zoom = 1.0
+        self.canvas = self.game.canvas
 
     def tearDown(self) -> None:
         try:
@@ -693,73 +696,186 @@ class TextureTest(unittest.TestCase):
         pilots.reset_root()
         self.tmp.cleanup()
 
-    def test_ensure_textures_creates_photoimages(self) -> None:
-        """После _ensure_textures в _texture_photos есть sand, rock, spice как ImageTk.PhotoImage."""
-        from PIL import ImageTk
-        
-        hw, hh = 32.0, 20.0  # tile metrics for zoom=1.0
-        self.game._ensure_textures(hw, hh)
-        
-        self.assertIn("sand", self.game._texture_photos)
-        self.assertIn("rock", self.game._texture_photos)
-        self.assertIn("spice", self.game._texture_photos)
-        
-        for name in ("sand", "rock", "spice"):
-            img = self.game._texture_photos[name]
-            self.assertIsInstance(img, ImageTk.PhotoImage, f"{name} is not ImageTk.PhotoImage")
-            self.assertGreater(img.width(), 0, f"{name} has zero width")
-            self.assertGreater(img.height(), 0, f"{name} has zero height")
+    # -- помощники -------------------------------------------------------------
+    def _size(self) -> tuple[int, int]:
+        c = self.canvas
+        return max(c.winfo_width(), 10), max(c.winfo_height(), 10)
 
-    def test_texture_has_pixel_variance(self) -> None:
-        """Текстура не сплошного цвета — есть вариация пикселей."""
-        from PIL import Image
-        
-        hw, hh = 32.0, 20.0
-        self.game._ensure_textures(hw, hh)
-        
-        # Проверяем исходные PIL-картинки в _textures
-        for name in ("sand", "rock", "spice"):
-            img = self.game._textures[name]
-            self.assertIsInstance(img, Image.Image, f"{name} texture not PIL Image")
-            # Конвертируем в список пикселей и проверяем, что не все одинаковые
-            pixels = list(img.getdata())
-            self.assertGreater(len(pixels), 0)
-            first = pixels[0]
-            # Для sand/rock/spice должны быть вариации (не все пиксели == first)
-            different = sum(1 for p in pixels if p != first)
-            self.assertGreater(different, len(pixels) // 100,
-                f"{name} texture appears flat (only {different}/{len(pixels)} varied)")
+    def _metrics(self):
+        w, h = self._size()
+        return w, h, self.game._iso_metrics(w, h)
 
-    def test_same_zoom_reuses_cache(self) -> None:
-        """Одинаковые (hw, hh) сохраняют ключ кэша (текстуры не пересоздаются)."""
-        hw, hh = 32.0, 20.0
-        self.game._ensure_textures(hw, hh)
-        key1 = self.game._texture_cache_key
-        sand_id1 = id(self.game._texture_photos["sand"])
-        
-        # Повторный вызов с теми же размерами
-        self.game._ensure_textures(hw, hh)
-        key2 = self.game._texture_cache_key
-        sand_id2 = id(self.game._texture_photos["sand"])
-        
-        self.assertEqual(key1, key2, "Cache key changed for same hw/hh")
-        self.assertEqual(sand_id1, sand_id2, "Texture object recreated for same hw/hh")
+    def _flat(self, x: int, y: int) -> None:
+        """Ровнять клетку и её передних соседей — чтобы склон был предсказуем."""
+        model = self.game.model
+        for gx, gy in ((x, y), (x + 1, y), (x, y + 1)):
+            if 0 <= gx < model.w and 0 <= gy < model.h:
+                model.elev[gy][gx] = 0.0
+                model.dug[gy][gx] = 0
 
-    def test_different_zoom_rebuilds_textures(self) -> None:
-        """Разный зум (hw, hh) пересоздаёт текстуры."""
-        hw1, hh1 = 32.0, 20.0
-        self.game._ensure_textures(hw1, hh1)
-        key1 = self.game._texture_cache_key
-        sand_id1 = id(self.game._texture_photos["sand"])
-        
-        # Другой зум -> другие hw/hh
-        hw2, hh2 = 40.0, 25.0
-        self.game._ensure_textures(hw2, hh2)
-        key2 = self.game._texture_cache_key
-        sand_id2 = id(self.game._texture_photos["sand"])
-        
-        self.assertNotEqual(key1, key2, "Cache key same for different hw/hh")
-        self.assertNotEqual(sand_id1, sand_id2, "Texture object not recreated for different zoom")
+    # -- проверки --------------------------------------------------------------
+    def test_redraw_draws_terrain(self) -> None:
+        self.game.redraw()
+        self.root.update()
+        self.assertTrue(self.canvas.find_withtag("map"), "нет ромбов карты")
+
+    def test_metrics_scale_with_zoom(self) -> None:
+        m1 = self.game._iso_metrics(900, 600)
+        self.game._iso_zoom = 2.0
+        m2 = self.game._iso_metrics(900, 600)
+        self.assertAlmostEqual(m2.hw / m1.hw, 2.0, places=3)
+        self.assertAlmostEqual(m2.hh / m1.hh, 2.0, places=3)
+        self.assertAlmostEqual(m2.elev_px / m1.elev_px, 2.0, places=3)
+
+    def test_world_to_screen_round_trip_on_surface(self) -> None:
+        _w, _h, m = self._metrics()
+        for elev in (0.0, 1.4, -2.1):
+            sx, sy = self.iso.world_to_screen(7.25, 9.5, elev, m)
+            gx, gy = self.iso.screen_to_world_at_elev(sx, sy, elev, m)
+            self.assertAlmostEqual(gx, 7.25, places=6)
+            self.assertAlmostEqual(gy, 9.5, places=6)
+
+    def test_hill_is_above_and_has_wall(self) -> None:
+        model = self.game.model
+        self._flat(6, 6)
+        model.elev[6][6] = 3.0
+        _w, _h, m = self._metrics()
+        flat_y = self.iso.world_to_screen(6, 6, 0.0, m)[1]
+        hill_y = self.iso.world_to_screen(6, 6, 3.0, m)[1]
+        self.assertLess(hill_y, flat_y, "холм должен быть выше на экране")
+        self.assertGreater(self.iso.wall_drop(model, 6, 6), 2.0,
+                           "у холма должна быть юбка склона")
+        self.assertEqual(self.iso.wall_drop(model, 7, 6), 0.0,
+                         "плоская клетка не тянет стену вверх")
+
+    def test_dig_lowers_surface(self) -> None:
+        model = self.game.model
+        x, y = model.robot
+        before = self.iso.surface_elev(model, x, y)
+        self.assertEqual(model.dig_at(x, y), "ok")
+        after = self.iso.surface_elev(model, x, y)
+        self.assertLess(after, before, "копка должна опускать поверхность")
+
+    def test_pick_returns_cell_under_cursor(self) -> None:
+        model = self.game.model
+        self._flat(5, 4)
+        self.game.redraw()
+        self.root.update()
+        w, h, m = self._metrics()
+        elev = self.iso.surface_elev(model, 5, 4)
+        sx, sy = self.iso.world_to_screen(5, 4, elev, m)
+        self.assertEqual(self.game._cell_at(sx, sy, w, h), (5, 4))
+
+    def test_reticle_follows_hover(self) -> None:
+        model = self.game.model
+        self._flat(5, 4)
+        self.game.redraw()
+        self.root.update()
+        w, h, m = self._metrics()
+        sx, sy = self.iso.world_to_screen(5, 4, self.iso.surface_elev(model, 5, 4), m)
+        self.game._last_mouse = (int(round(sx)), int(round(sy)))
+        self.game._update_iso_hover()
+        self.assertEqual(self.game._hover_cell, (5, 4))
+        self.assertTrue(self.canvas.find_withtag("reticle"), "нет ретикла")
+
+    def test_mmb_drag_pans_camera(self) -> None:
+        cam = self.game.camera
+        cam.follow = False
+        before = (cam.cx, cam.cy)
+
+        class _Ev:
+            x = 400
+            y = 300
+
+        self.game._on_mmb_down(_Ev())
+        _Ev.x, _Ev.y = 460, 340
+        self.game._on_mmb_drag(_Ev())
+        self.game._on_mmb_up(_Ev())
+        self.assertNotEqual((cam.cx, cam.cy), before, "камера не поехала")
+
+    def test_redraw_keeps_map_without_textures(self) -> None:
+        self.game.redraw()
+        self.root.update()
+        self.assertFalse(hasattr(self.game, "_ensure_textures"),
+                         "старые текстуры должны быть удалены")
+        self.assertFalse(hasattr(self.game, "_texture_photos"))
+
+    # -- модели наших терраформеров -------------------------------------------
+    def test_every_level_has_our_robot_model(self) -> None:
+        from stamina import terraformer_models as tm
+        from stamina.lounge.trainer import robot_id_for_level
+        for robot in tm.ROBOTS:
+            self.assertEqual(robot_id_for_level(robot.name), robot.id, robot.name)
+        self.assertIsNone(robot_id_for_level("Z9"))
+
+    def _place_main_unit_in_view(self):
+        """Юнит в центре видимой области: иначе он честно отсекается."""
+        model = self.game.model
+        unit = model.main_unit
+        unit.x, unit.y = 12, 9
+        self.game.model.robot = [12, 9]
+        for gy in range(8, 11):
+            for gx in range(11, 14):
+                model.explored.add((gx, gy))
+        self._flat(12, 9)
+        return unit
+
+    def test_unit_drawn_as_model_sprite(self) -> None:
+        self._place_main_unit_in_view()
+        self.game._warm_unit_sprites()
+        self.game.redraw()
+        self.root.update()
+        images = [i for i in self.canvas.find_all()
+                  if self.canvas.type(i) == "image"
+                  and "unit" in self.canvas.gettags(i)]
+        self.assertTrue(images, "юнит должен рисоваться иконкой модели")
+        unit = self.game.model.units[0]
+        h = self.game._sprite_height(self.iso.ELEV_PX * self.game._iso_zoom)
+        first = self.game._unit_sprite(unit.level, h)
+        self.assertIsNotNone(first)
+        self.assertIs(self.game._unit_sprite(unit.level, h), first,
+                      "иконка должна кэшироваться")
+
+    def test_unit_falls_back_to_polygon_without_models(self) -> None:
+        from stamina.lounge import trainer as tr
+
+        self._place_main_unit_in_view()
+        saved = tr._tm
+        try:
+            tr._tm = None
+            self.game._unit_sprites.clear()
+            self.game._sprite_masters.clear()
+            self.game.redraw()
+            self.root.update()
+            images = [i for i in self.canvas.find_all()
+                      if self.canvas.type(i) == "image"
+                      and "unit" in self.canvas.gettags(i)]
+            self.assertFalse(images, "без Pillow/моделей иконок быть не должно")
+            self.assertTrue(self.canvas.find_withtag("unit"),
+                            "запасной корпус юнита должен остаться")
+        finally:
+            tr._tm = saved
+            self.game._unit_sprites.clear()
+            self.game._sprite_masters.clear()
+
+    def test_minimap_background_is_cached(self) -> None:
+        w, h = self._size()
+        self.game._draw_minimap(w, h)
+        first = self.game._minimap_bg
+        first_key = self.game._minimap_bg_key
+        self.assertIsNotNone(first)
+        self.game._draw_minimap(w, h)
+        self.assertIs(self.game._minimap_bg, first, "фон не должен пересобираться")
+        model = self.game.model
+        x, y = model.robot
+        model.dug[y][x] = max(1, model.dug[y][x])
+        model.explored.discard((x, y))
+        try:
+            self.game._draw_minimap(w, h)
+            self.assertNotEqual(self.game._minimap_bg_key, first_key,
+                                "после копки/разведки фон обновляется")
+        finally:
+            model.explored.add((x, y))
 
 
 if __name__ == "__main__":

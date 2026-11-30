@@ -1,342 +1,320 @@
-"""Isometric projection helpers for terraformer map rendering."""
+"""Изометрическая проекция карты терраформера (2.5D).
+
+Идея взята из прототипа «remix»: настоящий рельеф с высотами и юбками склонов,
+единый порядок отрисовки (painter's algorithm по ``gx + gy``), выбор клетки
+с учётом высоты и зум с якорем на видимой поверхности.
+
+Координаты мира — клетки (центр клетки ``(gx, gy)``), высота ``elev`` — в
+«слоях» gz.  Экран:
+
+    sx = ox + (gx - gy) * hw
+    sy = oy + (gx + gy) * hh - elev * elev_px
+
+Здесь ``hw``/``hh`` — половины диагоналей ромба, ``elev_px`` — пикселей на
+единицу высоты.  Камера общая с плоским видом: ``cam.cx, cam.cy`` — клетка в
+центре экрана.
+"""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Optional
 import math
+from dataclasses import dataclass
+from typing import Optional, Protocol
 
 from stamina.terraformer_trainer import Camera
 
 
-ISO_RATIO = 0.62          # вертикальный угол камеры (h/w = 0.62 вместо 0.5)
-TILE_W = 64               # ширина ромба (вертикальная диагональ)
-TILE_H = int(TILE_W * ISO_RATIO)  # высота ромба = ширина * ISO_RATIO
+ISO_RATIO = 0.6                 # высота ромба / ширина
+BASE_TILE_W = 54.0              # ширина ромба на экране при zoom = 1
+ELEV_PX = 12.0                  # пикселей на единицу высоты при zoom = 1
+DIG_DROP = 0.85                 # на сколько слоёв проседает клетка за копку
+EDGE_DROP = 1.6                 # толщина плиты на краю карты, в слоях
+MIN_ELEV = -6.0                 # нижняя граница для стенок (страховка)
 
-# ─── zoom constants (match Camera) ──────────────────────────────────────────
+# ─── зум (совпадает с Camera) ────────────────────────────────────────────────
 ZOOM_MIN = 0.5
 ZOOM_MAX = 3.0
 ZOOM_STEP = 1.25
 
 
+class TerrainLike(Protocol):
+    """Минимум, который нужен геометрии от модели карты."""
+
+    w: int
+    h: int
+    dug: list[list[int]]
+
+    def elevation_at(self, x: int, y: int) -> float: ...
+
+
 @dataclass(frozen=True)
 class TileMetrics:
-    """Precomputed metrics for a given zoom level."""
+    """Предвычисленные метрики проекции для текущего зума."""
+
     hw: float
     hh: float
+    elev_px: float
     ox: float
     oy: float
+    zoom: float = 1.0
 
+
+# ─── проекция ────────────────────────────────────────────────────────────────
 
 def tile_metrics(zoom: float, canvas_w: int, canvas_h: int, cam: Camera) -> TileMetrics:
+    """Половины диагоналей ромба и экранное начало координат.
+
+    Начало выбрано так, чтобы центр камеры ``(cam.cx, cam.cy)`` на нулевой
+    высоте попал ровно в центр холста.
     """
-    Compute half-width, half-height and screen origin for isometric projection.
-
-    The origin (ox, oy) is chosen so that the camera's world center (cam.cx, cam.cy)
-    maps to the canvas center.
-    """
-    hw = (TILE_W / 2) * zoom
-    hh = (TILE_W * ISO_RATIO / 2) * zoom
-
-    ox = canvas_w / 2 - (cam.cx - cam.cy) * hw
-    oy = canvas_h / 2 - (cam.cx + cam.cy) * hh
-
-    return TileMetrics(hw=hw, hh=hh, ox=ox, oy=oy)
+    zoom = max(0.05, float(zoom))
+    hw = BASE_TILE_W * 0.5 * zoom
+    hh = BASE_TILE_W * ISO_RATIO * 0.5 * zoom
+    ox = canvas_w / 2.0 - (cam.cx - cam.cy) * hw
+    oy = canvas_h / 2.0 - (cam.cx + cam.cy) * hh
+    return TileMetrics(hw=hw, hh=hh, elev_px=ELEV_PX * zoom, ox=ox, oy=oy,
+                       zoom=zoom)
 
 
-def world_to_screen(gx: float, gy: float, gz: float, m: TileMetrics) -> tuple[float, float]:
-    """Convert grid (cell) coordinates to screen coordinates."""
-    sx = (gx - gy) * m.hw + m.ox
-    sy = (gx + gy) * m.hh - gz * m.hh * 2 + m.oy
+def world_to_screen(gx: float, gy: float, elev: float, m: TileMetrics) -> tuple[float, float]:
+    """Центр клетки (gx, gy) на высоте elev → пиксели экрана."""
+    sx = m.ox + (gx - gy) * m.hw
+    sy = m.oy + (gx + gy) * m.hh - elev * m.elev_px
     return sx, sy
 
 
 def screen_to_world(sx: float, sy: float, m: TileMetrics) -> tuple[float, float]:
+    """Обратная проекция на нулевую высоту (дробные координаты клетки)."""
+    return screen_to_world_at_elev(sx, sy, 0.0, m)
+
+
+def screen_to_world_at_elev(sx: float, sy: float, elev: float,
+                            m: TileMetrics) -> tuple[float, float]:
+    """Обратная проекция на плоскость заданной высоты."""
+    dx = (sx - m.ox) / m.hw
+    dy = (sy - m.oy + elev * m.elev_px) / m.hh
+    return (dx + dy) * 0.5, (dy - dx) * 0.5
+
+
+def tile_diamond(gx: int, gy: int, elev: float,
+                 m: TileMetrics) -> list[tuple[float, float]]:
+    """Четыре угла ромба клетки: верх, право, низ, лево."""
+    cx, cy = world_to_screen(gx, gy, elev, m)
+    return [
+        (cx, cy - m.hh),
+        (cx + m.hw, cy),
+        (cx, cy + m.hh),
+        (cx - m.hw, cy),
+    ]
+
+
+def tile_polygon(gx: int, gy: int, elev: float, m: TileMetrics) -> list[float]:
+    """Ромб клетки плоским списком из 8 координат (для Canvas)."""
+    return [v for p in tile_diamond(gx, gy, elev, m) for v in p]
+
+
+def block_faces(cx: float, cy: float, hw: float, hh: float,
+                height: float) -> tuple[list[float], list[float], list[float]]:
+    """Призма: верх, юго-западная и юго-восточная стены.
+
+    ``cx, cy`` — центр основания на экране, ``height`` — высота в пикселях.
     """
-    Inverse projection for ground level (gz=0).
-    Returns (gx, gy) in grid coordinates.
+    top = [
+        (cx, cy - hh - height),
+        (cx + hw, cy - height),
+        (cx, cy + hh - height),
+        (cx - hw, cy - height),
+    ]
+    sw = [
+        (cx - hw, cy - height),
+        (cx, cy + hh - height),
+        (cx, cy + hh),
+        (cx - hw, cy),
+    ]
+    se = [
+        (cx, cy + hh - height),
+        (cx + hw, cy - height),
+        (cx + hw, cy),
+        (cx, cy + hh),
+    ]
+    return ([v for p in top for v in p],
+            [v for p in sw for v in p],
+            [v for p in se for v in p])
+
+
+def wall_faces(gx: int, gy: int, elev: float, drop: float,
+               m: TileMetrics) -> tuple[list[float], list[float]]:
+    """Две видимые стены столбика: слева-снизу и справа-снизу."""
+    cx, cy = world_to_screen(gx, gy, elev, m)
+    hw, hh = m.hw, m.hh
+    dy = drop * m.elev_px
+    sw = [
+        cx - hw, cy,
+        cx, cy + hh,
+        cx, cy + hh + dy,
+        cx - hw, cy + dy,
+    ]
+    se = [
+        cx, cy + hh,
+        cx + hw, cy,
+        cx + hw, cy + dy,
+        cx, cy + hh + dy,
+    ]
+    return sw, se
+
+
+# ─── высота поверхности ──────────────────────────────────────────────────────
+
+def surface_elev(model: TerrainLike, x: int, y: int) -> float:
+    """Высота видимой поверхности клетки: рельеф минус выкопанные слои."""
+    if not (0 <= x < model.w and 0 <= y < model.h):
+        return 0.0
+    return model.elevation_at(x, y) - DIG_DROP * model.dug[y][x]
+
+
+def wall_drop(model: TerrainLike, x: int, y: int) -> float:
+    """Насколько пикселей тянется стена вниз до переднего соседа.
+
+    Видимые стены — южная и восточная.  Передние соседи рисуются позже и сами
+    закрывают низ стены, поэтому тянуть её до «дна мира» не нужно.
     """
-    dx = sx - m.ox
-    dy = sy - m.oy
-    gx = (dx / m.hw + dy / m.hh) / 2
-    gy = (dy / m.hh - dx / m.hw) / 2
-    return gx, gy
-
-
-def tile_polygon(gx: int, gy: int, gz: int, m: TileMetrics) -> list[float]:
-    """
-    Return the 8 screen coordinates (x0,y0,x1,y1,x2,y2,x3,y3) of the diamond
-    for cell (gx, gy) at height gz.
-    Order: top, right, bottom, left (clockwise from north).
-    """
-    # Top corner
-    x0, y0 = world_to_screen(gx, gy, gz + 1, m)
-    # Right corner
-    x1, y1 = world_to_screen(gx + 1, gy, gz + 1, m)
-    # Bottom corner
-    x2, y2 = world_to_screen(gx + 1, gy + 1, gz + 1, m)
-    # Left corner
-    x3, y3 = world_to_screen(gx, gy + 1, gz + 1, m)
-
-    return [x0, y0, x1, y1, x2, y2, x3, y3]
-
-
-def pick_tile(sx: float, sy: float, m: TileMetrics, w: int, h: int) -> Optional[tuple[int, int]]:
-    """
-    Convert screen coordinates to grid cell (gx, gy).
-    Returns None if outside map bounds.
-    Uses math.floor for correct handling of negative coordinates.
-    """
-    gx_f, gy_f = screen_to_world(sx, sy, m)
-    gx = math.floor(gx_f)
-    gy = math.floor(gy_f)
-
-    if 0 <= gx < w and 0 <= gy < h:
-        return gx, gy
-    return None
-
-
-def zoom_at(direction: int, sx: float, sy: float, canvas_w: int, canvas_h: int,
-            cam: Camera, zoom: float) -> float:
-    """
-    Zoom around a screen point (like Camera.zoom_at for flat view).
-    Returns the new zoom value.
-    Uses ISO_RATIO for correct isometric projection.
-    """
-    old_cell = (TILE_W / 2) * zoom
-    old_hh = (TILE_W * ISO_RATIO / 2) * zoom
-    # Screen to world before zoom
-    dx = sx - canvas_w / 2
-    dy = sy - canvas_h / 2
-    wx = cam.cx + (dx / old_cell - dy / old_hh) / 2
-    wy = cam.cy + (dx / old_cell + dy / old_hh) / 2
-
-    if direction < 0:
-        zoom = min(ZOOM_MAX, zoom * ZOOM_STEP)
-    elif direction > 0:
-        zoom = max(ZOOM_MIN, zoom / ZOOM_STEP)
-
-    new_cell = (TILE_W / 2) * zoom
-    new_hh = (TILE_W * ISO_RATIO / 2) * zoom
-    # Keep world point under cursor
-    cam.cx = wx - (dx / new_cell - dy / new_hh) / 2
-    cam.cy = wy - (dx / new_cell + dy / new_hh) / 2
-
-    return zoom
+    top = surface_elev(model, x, y)
+    front: list[float] = []
+    for nx, ny in ((x, y + 1), (x + 1, y)):
+        if 0 <= nx < model.w and 0 <= ny < model.h:
+            front.append(surface_elev(model, nx, ny))
+    bottom = min(front) if front else top - EDGE_DROP
+    return max(0.0, top - bottom)
 
 
 def visible_cell_bounds(m: TileMetrics, w: int, h: int, canvas_w: int, canvas_h: int,
-                        margin: int = 1) -> tuple[int, int, int, int]:
-    """
-    Return (min_gx, min_gy, max_gx, max_gy) of cells that intersect the viewport.
-    Includes a 1-cell margin by default for edge tiles.
-    """
-    # Four corners of the screen in world coords
+                        margin: int = 2) -> tuple[int, int, int, int]:
+    """Клетки, пересекающие экран: (min_gx, min_gy, max_gx, max_gy)."""
     corners = [
         screen_to_world(0, 0, m),
         screen_to_world(canvas_w, 0, m),
         screen_to_world(0, canvas_h, m),
         screen_to_world(canvas_w, canvas_h, m),
     ]
+    # высокие клетки рисуются выше своей клетки — берём запас по высоте
+    pad = margin + 3
     gxs = [c[0] for c in corners]
     gys = [c[1] for c in corners]
-
-    min_gx = max(0, math.floor(min(gxs)) - margin)
-    max_gx = min(w - 1, math.ceil(max(gxs)) + margin)
-    min_gy = max(0, math.floor(min(gys)) - margin)
-    max_gy = min(h - 1, math.ceil(max(gys)) + margin)
-
+    min_gx = max(0, math.floor(min(gxs)) - pad)
+    max_gx = min(w - 1, math.ceil(max(gxs)) + pad)
+    min_gy = max(0, math.floor(min(gys)) - pad)
+    max_gy = min(h - 1, math.ceil(max(gys)) + pad)
     return min_gx, min_gy, max_gx, max_gy
 
 
-def screen_to_world_at_gz(sx: float, sy: float, gz: float, m: TileMetrics) -> tuple[float, float]:
-    """
-    Inverse projection on a known gz plane.
-    Returns (gx, gy) in grid coordinates at the specified gz.
-    """
-    dy_prime = (sy - m.oy) + gz * m.hh * 2
-    dx = sx - m.ox
-    gx = (dx / m.hw + dy_prime / m.hh) / 2
-    gy = (dy_prime / m.hh - dx / m.hw) / 2
-    return gx, gy
+# ─── выбор клетки ────────────────────────────────────────────────────────────
+
+def point_in_polygon(px: float, py: float, poly: list[tuple[float, float]]) -> bool:
+    """Точка внутри выпуклого/вогнутого многоугольника (ray casting)."""
+    inside = False
+    n = len(poly)
+    if n < 3:
+        return False
+    j = n - 1
+    for i in range(n):
+        xi, yi = poly[i]
+        xj, yj = poly[j]
+        if (yi > py) != (yj > py):
+            x_cross = (xj - xi) * (py - yi) / ((yj - yi) or 1e-12) + xi
+            if px < x_cross:
+                inside = not inside
+        j = i
+    return inside
 
 
-def point_in_diamond(sx: float, sy: float, polygon: list[float]) -> bool:
-    """
-    Hit-test a screen point against an 8-coord top diamond.
-    Polygon order: top, right, bottom, left (clockwise from north).
-    """
-    x0, y0, x1, y1, x2, y2, x3, y3 = polygon
-    # Use winding number / point-in-polygon test for convex quadrilateral
-    # Check if point is on the same side of all edges
-    def cross(ax, ay, bx, by, cx, cy):
-        return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
-    
-    c1 = cross(x0, y0, x1, y1, sx, sy)
-    c2 = cross(x1, y1, x2, y2, sx, sy)
-    c2 = cross(x1, y1, x2, y2, sx, sy)
-    c3 = cross(x2, y2, x3, y3, sx, sy)
-    c4 = cross(x3, y3, x0, y0, sx, sy)
-    
-    # All same sign (or zero)
-    return (c1 >= 0 and c2 >= 0 and c3 >= 0 and c4 >= 0) or \
-           (c1 <= 0 and c2 <= 0 and c3 <= 0 and c4 <= 0)
+def _point_in_quad(px: float, py: float, quad: list[float]) -> bool:
+    """Быстрая проверка четырёхугольника из 8 координат."""
+    pts = [(quad[i], quad[i + 1]) for i in range(0, 8, 2)]
+    return point_in_polygon(px, py, pts)
 
 
-def pick_surface(sx: float, sy: float, m: TileMetrics, dug_grid: list[list[int]],
-                 map_w: int, map_h: int) -> Optional[tuple[int, int, int]]:
+def pick_surface(sx: float, sy: float, m: TileMetrics,
+                 model: TerrainLike, radius: int = 5
+                 ) -> Optional[tuple[int, int, float]]:
+    """Клетка и высота видимой поверхности под курсором.
+
+    Перебираем кандидатов в обратном порядке отрисовки (сначала ближние:
+    больше ``gx + gy``), поэтому попадание совпадает с тем, что нарисовано
+    поверх.  Высота учитывается: ромб высокого холма стоит на экране выше.
     """
-    Find the top-most terrain surface under the cursor.
-    
-    Returns (gx, gy, surface_gz) of the front-most hit, or None if no hit.
-    surface_gz is the gz of the drawn top face (terrain_gz(dug) + 1, matching tile_polygon).
-    """
-    # Start from gz=0 unprojection as seed
     gx_f, gy_f = screen_to_world(sx, sy, m)
-    seed_gx = math.floor(gx_f)
-    seed_gy = math.floor(gy_f)
-    
-    # Search in a neighborhood around the seed
-    # Iterate front-to-back: higher gx+gy first (closer to camera in isometric)
-    candidates = []
-    radius = 3
-    for gy in range(seed_gy - radius, seed_gy + radius + 1):
-        for gx in range(seed_gx - radius, seed_gx + radius + 1):
-            if 0 <= gx < map_w and 0 <= gy < map_h:
-                candidates.append((gx, gy))
-    
-    # Sort front-to-back: higher gx+gy first (closer to camera)
-    candidates.sort(key=lambda c: -(c[0] + c[1]))
-    
+    cx, cy = int(math.floor(gx_f)), int(math.floor(gy_f))
+    candidates: list[tuple[int, int]] = []
+    for gy in range(max(0, cy - radius), min(model.h, cy + radius + 1)):
+        for gx in range(max(0, cx - radius), min(model.w, cx + radius + 1)):
+            candidates.append((gx, gy))
+    candidates.sort(key=lambda c: (c[0] + c[1], c[0]), reverse=True)
+
     for gx, gy in candidates:
-        dug = dug_grid[gy][gx]
-        surface_gz = terrain_gz(dug)  # This is the ground level
-        top_gz = surface_gz + 1       # tile_polygon draws top at gz+1
-        
-        # Build the SAME top diamond the renderer draws
-        poly = tile_polygon(gx, gy, surface_gz, m)
-        
-        if point_in_diamond(sx, sy, poly):
-            return gx, gy, top_gz
-    
+        elev = surface_elev(model, gx, gy)
+        if point_in_polygon(sx, sy, tile_diamond(gx, gy, elev, m)):
+            return gx, gy, elev
     return None
 
 
+def pick_cell(sx: float, sy: float, m: TileMetrics,
+              model: TerrainLike) -> Optional[tuple[int, int]]:
+    """Как pick_surface, но без высоты — для кликов и выделения."""
+    hit = pick_surface(sx, sy, m, model)
+    if hit is None:
+        return None
+    return hit[0], hit[1]
+
+
+# ─── глубина и камера ────────────────────────────────────────────────────────
+
+def depth_key(gx: float, gy: float, layer: int = 0,
+              sub: float = 0.0) -> tuple[float, int, float]:
+    """Ключ painter's algorithm: дальние (меньше gx + gy) рисуются первыми."""
+    return (gx + gy, layer, sub)
+
+
 def apply_zoom(direction: int, sx: float, sy: float, canvas_w: int, canvas_h: int,
-               cam: Camera, zoom: float, dug_grid: list[list[int]] | None = None,
-               map_w: int = 0, map_h: int = 0) -> float:
+               cam: Camera, zoom: float,
+               model: Optional[TerrainLike] = None) -> float:
+    """Ctrl+колесо: масштаб с якорем на видимой поверхности под курсором.
+
+    Если модель передана, точка под курсором берётся вместе с высотой —
+    при зуме холм остаётся под мышью, а не «уезжает».
     """
-    Surface-aware zoom around a screen point for isometric view.
-    
-    If dug_grid is provided, anchors on the visible top surface under the cursor.
-    Otherwise falls back to gz=0 behavior (compatible with old zoom_at).
-    """
-    # Get current metrics
     m = tile_metrics(zoom, canvas_w, canvas_h, cam)
-    
-    # Find surface point to anchor on
-    if dug_grid is not None and map_w > 0 and map_h > 0:
-        hit = pick_surface(sx, sy, m, dug_grid, map_w, map_h)
+    anchor_elev = 0.0
+    anchor_gx, anchor_gy = screen_to_world(sx, sy, m)
+    if model is not None:
+        hit = pick_surface(sx, sy, m, model)
         if hit is not None:
-            gx, gy, surface_gz = hit
-            # Use exact world coordinates on the surface (not cell center)
-            anchor_gx, anchor_gy = screen_to_world_at_gz(sx, sy, surface_gz, m)
-            anchor_gz = surface_gz
-        else:
-            # Fallback to gz=0
-            anchor_gx, anchor_gy = screen_to_world(sx, sy, m)
-            anchor_gz = 0.0
-    else:
-        # Old behavior: gz=0
-        anchor_gx, anchor_gy = screen_to_world(sx, sy, m)
-        anchor_gz = 0.0
-    
-    # Compute the camera values that would keep this world point at the same screen position
-    # after zoom change. We solve for new cam.cx, cam.cy directly.
-    # 
-    # Screen position formulas:
-    # sx = (gx - gy) * hw + canvas_w/2 - (cx - cy) * hw
-    # sy = (gx + gy) * hh - gz * hh * 2 + canvas_h/2 - (cx + cy) * hh
-    #
-    # Solving for cx, cy:
-    # cx - cy = (gx - gy) + canvas_w/(2*hw) - sx/hw
-    # cx + cy = (gx + gy) - 2*gz + canvas_h/(2*hh) - sy/hh
-    
-    # Before zoom (current camera already satisfies this, but we compute target screen pos)
-    sx_target = sx
-    sy_target = sy
-    
-    # Apply zoom
+            hx, hy, anchor_elev = hit
+            anchor_gx, anchor_gy = screen_to_world_at_elev(sx, sy, anchor_elev, m)
+
     if direction < 0:
         zoom = min(ZOOM_MAX, zoom * ZOOM_STEP)
     elif direction > 0:
         zoom = max(ZOOM_MIN, zoom / ZOOM_STEP)
-    
-    # New metrics after zoom
-    hw_new = (TILE_W / 2) * zoom
-    hh_new = (TILE_W * ISO_RATIO / 2) * zoom
-    
-    # Compute new camera position to keep anchor point at same screen position
-    cx_minus_cy = (anchor_gx - anchor_gy) + canvas_w / (2 * hw_new) - sx_target / hw_new
-    cx_plus_cy = (anchor_gx + anchor_gy) - 2 * anchor_gz + canvas_h / (2 * hh_new) - sy_target / hh_new
-    
-    cam.cx = (cx_minus_cy + cx_plus_cy) / 2
-    cam.cy = (cx_plus_cy - cx_minus_cy) / 2
+
+    hw = BASE_TILE_W * 0.5 * zoom
+    hh = BASE_TILE_W * ISO_RATIO * 0.5 * zoom
+    elev_px = ELEV_PX * zoom
+    cx_minus_cy = (anchor_gx - anchor_gy) + (canvas_w / 2.0 - sx) / hw
+    cx_plus_cy = (anchor_gx + anchor_gy) + (canvas_h / 2.0 - sy - anchor_elev * elev_px) / hh
+    cam.cx = (cx_minus_cy + cx_plus_cy) * 0.5
+    cam.cy = (cx_plus_cy - cx_minus_cy) * 0.5
+    cam.follow = False
     cam._clamp()
-    
     return zoom
 
 
-def terrain_gz(dug: int) -> int:
-    """
-    Convert dug depth to isometric ground height (gz).
-
-    Ground surface is TOP at gz=0. Dug cells go DOWN (negative gz).
-    dug=0 (undug surface) -> gz=0
-    dug=1 (one layer down) -> gz=-1
-    dug=2 (two layers down) -> gz=-2
-    etc.
-    """
-    return -dug
+def pan_by_screen(m: TileMetrics, cam: Camera, dx_px: float, dy_px: float) -> None:
+    """Сдвинуть камеру так, чтобы картинка поехала за мышью на (dx, dy)."""
+    dgx = (dx_px / m.hw + dy_px / m.hh) * 0.5
+    dgy = (dy_px / m.hh - dx_px / m.hw) * 0.5
+    cam.pan(-dgx, -dgy)
 
 
-@dataclass(frozen=True)
-class PrismFaces:
-    """Polygons for an isometric prism (terrain column)."""
-    top: list[float]              # 8 coords: top diamond
-    sw: list[float]               # 8 coords: southwest side wall
-    se: list[float]               # 8 coords: southeast side wall
-
-
-def prism_faces(gx: int, gy: int, gz_top: int, gz_bottom: int, m: TileMetrics) -> PrismFaces:
-    """
-    Generate prism faces for a terrain column from gz_top down to gz_bottom.
-
-    gz_top: height of the top face (e.g., terrain_gz(dug))
-    gz_bottom: height of the bottom face (e.g., terrain_gz(dug) - 1 for a 1-layer-thick slab,
-               or a fixed bedrock depth like -8 for fully dug cells)
-
-    Returns top diamond + two visible side walls (SW and SE).
-    """
-    # Top face at gz_top
-    top = tile_polygon(gx, gy, gz_top, m)
-
-    # SW wall: connects left edge of top to left edge of bottom
-    # Left edge of top: corners 3 (left) and 0 (top) -> indices 6,7 and 0,1
-    # Left edge of bottom: corners at gz_bottom
-    x0_t, y0_t = world_to_screen(gx, gy, gz_top + 1, m)
-    x3_t, y3_t = world_to_screen(gx, gy + 1, gz_top + 1, m)
-    x0_b, y0_b = world_to_screen(gx, gy, gz_bottom + 1, m)
-    x3_b, y3_b = world_to_screen(gx, gy + 1, gz_bottom + 1, m)
-    # SW wall goes: top-left -> top-top -> bottom-top -> bottom-left (clockwise)
-    sw = [x3_t, y3_t, x0_t, y0_t, x0_b, y0_b, x3_b, y3_b]
-
-    # SE wall: connects top edge of top to top edge of bottom
-    # Top edge of top: corners 0 (top) and 1 (right) -> indices 0,1 and 2,3
-    # Top edge of bottom: corners at gz_bottom
-    x1_t, y1_t = world_to_screen(gx + 1, gy, gz_top + 1, m)
-    x1_b, y1_b = world_to_screen(gx + 1, gy, gz_bottom + 1, m)
-    # SE wall goes: top-top -> top-right -> bottom-right -> bottom-top (clockwise)
-    se = [x0_t, y0_t, x1_t, y1_t, x1_b, y1_b, x0_b, y0_b]
-
-    return PrismFaces(top=top, sw=sw, se=se)
+def camera_center_hint(m: TileMetrics, canvas_w: int, canvas_h: int) -> tuple[float, float]:
+    """Какая клетка сейчас в центре экрана (для проверок и панорамы)."""
+    return screen_to_world(canvas_w / 2.0, canvas_h / 2.0, m)

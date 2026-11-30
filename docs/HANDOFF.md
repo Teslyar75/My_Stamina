@@ -459,3 +459,48 @@ Problems: нет.
 
 ## Этап 3: большая карта, панорама, миникарта (27.11, `agent/orion/terraformer-s3-map`)
 - `MAP_SIZE` A1 64×40 … C2 100×60; `TrainerModel.for_level()` для новой смены (обычный `TrainerModel()` остаётся 40×24), стрелки/край/СКМ — панорама с зажимом, миникарта с кликом в плоском и изо-виде; `tests/test_terraformer_s3_map.py` (25), всего 197 passed, ruff чисто.
+
+## 2.5D заново по образцу remix-архива + наши модели на карте (30.11, `agent/orion/terraformer-iso-remix`)
+
+Goal: прежний псевдо-3D пилоту не понравился («наш вариант можешь сносить полностью»),
+нужен вид как в `remix-терраформер.zip`, а юниты — настоящие модели из отсека «Терраформер».
+
+Done:
+- `stamina/lounge/iso.py` переписан: проекция «центр клетки»
+  `sx = ox + (gx-gy)*hw`, `sy = oy + (gx+gy)*hh - elev*elev_px`; `TileMetrics`,
+  `world_to_screen`, `screen_to_world[_at_elev]`, ромбы, `block_faces`, `wall_faces`,
+  `surface_elev`, `wall_drop`, `visible_cell_bounds`, `pick_surface/pick_cell`,
+  `depth_key`, `apply_zoom` (якорь на видимой поверхности), `pan_by_screen`.
+- Рельеф в модели (`trainer.py` уровня модели): `ELEV_*`, fbm по сиду, ровная зона у базы,
+  копка опускает поверхность на `DIG_DROP` за слой; `elev`/`elev_shift` в blueprint
+  с обратной совместимостью, перенос рельефа при `_shift_world`.
+- Рендер painter's algorithm по `gx+gy`: ромбы, юбки склонов до минимума передних
+  соседей, `EDGE_DROP` у края, здания/юниты/червь/след в очереди своей клетки,
+  пути и ретикл сверху. Туман — одна плита на карту, неразведанные клетки не рисуются.
+- Юниты — спрайты наших терраформеров: `robot_id_for_level()` (`B1.1` → `b1_1`),
+  `terraformer_models.frame_polys(..., lod="low")` → PIL RGBA → `ImageTk.PhotoImage`,
+  кэш на `(robot_id, height_px)`, высота `elev_px * 3.2` (A1 ≈ 38 px), anchor `"s"`,
+  `_warm_unit_sprites()` при включении изо; без Pillow/моделей — прежний полигон.
+- Миникарта: фон (рельеф/копка) собирается в `PhotoImage` и кэшируется по сигнатуре
+  `(размер, шаг, len(explored), сумма dug)`; рамка вида, здания и отряд рисуются сверху.
+- Ввод в изо: `_cell_at()` — pick по видимой поверхности, рамка ЛКМ, СКМ/край —
+  `pan_by_screen`, зум через `apply_zoom` с учётом рельефа; копка/`redraw_cell`
+  в изо делают полный `redraw()`.
+
+Проверено:
+- `tests/test_terraformer_iso.py` (геометрия, юбки, pick, зум, панорама, blueprint,
+  рельеф), `IsoRenderTest` в `tests/test_terraformer_trainer.py` — добавлены проверки
+  «у каждого уровня есть наша модель», «юнит рисуется иконкой и кэшируется»,
+  «без моделей остаётся полигон», «фон миникарты кэшируется и обновляется».
+- Вместе с `test_terraformer_*` и `test_lounge_help` — 229 проверок зелёные; ruff чисто;
+  `ci_gate --only contrast --only dep` зелёный. `i18n_check` красный только из-за
+  унаследованного долга (alt_ui/app/…, не эти файлы).
+- Кадр 1200×760: A1 ≈ 20–22 мс на кадр (было 78), items 194; C2 100×60 — 8–13 мс
+  на разведанной зоне. Спрайт A1 печётся ~40 мс один раз, C2 ~110 мс, дальше кэш.
+- Снимки для глаз: `C:\Users\mi\AppData\Local\Temp\opencode\iso_all.png` (все 12 моделей
+  на карте) и `iso_shot3.png` (обычный вид с рельефом).
+
+Next: взгляд пилота на снимки; если вид принят — слияние в `master` (PR) и обычный выпуск.
+
+Problems: нет.
+

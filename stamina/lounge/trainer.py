@@ -38,9 +38,22 @@ from ..terraformer_trainer import (
 )
 from .. import terraformer_strategy as strategy
 from . import iso
-from .iso import terrain_gz, prism_faces, apply_zoom
 
 from .base import GameShell
+
+# Наши терраформеры из отсека «Терраформер»: имя уровня → id модели.
+try:                                        # без Tk и без побочных эффектов
+    from stamina import terraformer_models as _tm
+    _ROBOT_BY_NAME = {r.name: r.id for r in _tm.ROBOTS}
+except Exception:                            # noqa: BLE001 — игра работает и без моделей
+    _tm = None
+    _ROBOT_BY_NAME = {}
+
+
+def robot_id_for_level(level: str) -> str | None:
+    """'B1.1' → 'b1_1' (модель из отсека терраформеров)."""
+    return _ROBOT_BY_NAME.get(str(level))
+
 
 SOIL = "#7A4A2B"
 CLAY = "#B8860B"
@@ -51,7 +64,14 @@ TOAST_MS = 2600
 # Панорама камеры у края экрана: ширина полосы и шаг за такт.
 EDGE_MARGIN = 28
 EDGE_PAN_STEP = 1.0
+EDGE_PIXELS = 22          # шаг панорамы в пикселях для 2.5D
 EDGE_PAN_MS = 70
+# На сколько слоёв плита фундамента приподнимает то, что на ней стоит.
+BLOCK_LIFT = 0.34
+# Спрайт терраформера: чуть выше плитки, чтобы модель читалась издалека.
+SPRITE_ELEV_FACTOR = 3.2
+SPRITE_MIN_PX = 20
+SPRITE_MAX_PX = 132
 
 # keysym → действие; keycode (Windows) — запасной путь для русской раскладки
 # Стрелки — двигать выделенный отряд (путь A*), WASD — главного терраформера.
@@ -203,6 +223,12 @@ class TrainerGame(GameShell):
         self._last_mouse: tuple[int, int] = (0, 0)
         self._iso_view = False                # I: переключение плоский/изометрический вид
         self._iso_zoom = 1.0                  # отдельный зум для изометрии
+        self._minimap_bg = None                # фон миникарты (PhotoImage)
+        self._minimap_bg_key = None            # сигнатура фона
+        self._iso_last_metrics = None         # метрики последнего кадра 2.5D
+        self._hover_cell: tuple[int, int] | None = None
+        self._unit_sprites: dict[tuple[str, int], object] = {}   # иконки роверов
+        self._sprite_masters: dict[str, object] = {}             # RGBA-эталоны
         # миникарта и панорама у края
         self._minimap_rect: tuple[int, int, int, int] | None = None
         self._minimap_press = False
@@ -421,10 +447,10 @@ class TrainerGame(GameShell):
             if self._iso_view:
                 w = max(self.canvas.winfo_width(), 10)
                 h = max(self.canvas.winfo_height(), 10)
-                # Zoom around screen center
+                # зум держит точку под мышью на видимой поверхности
                 self._iso_zoom = iso.apply_zoom(-1, w / 2, h / 2, w, h,
                                                 self.camera, self._iso_zoom,
-                                                self.model.dug, self.model.w, self.model.h)
+                                                self.model)
             else:
                 self.camera.zoom_in()
             self.redraw()
@@ -432,10 +458,9 @@ class TrainerGame(GameShell):
             if self._iso_view:
                 w = max(self.canvas.winfo_width(), 10)
                 h = max(self.canvas.winfo_height(), 10)
-                # Zoom around screen center
                 self._iso_zoom = iso.apply_zoom(1, w / 2, h / 2, w, h,
                                                 self.camera, self._iso_zoom,
-                                                self.model.dug, self.model.w, self.model.h)
+                                                self.model)
             else:
                 self.camera.zoom_out()
             self.redraw()
@@ -454,6 +479,8 @@ class TrainerGame(GameShell):
         self._iso_view = not self._iso_view
         mode = _t("ИЗОМЕТРИЯ") if self._iso_view else _t("ПЛОСКИЙ ВИД")
         self.show_toast(_t("Вид: {0}").format(mode))
+        if self._iso_view:
+            self._warm_unit_sprites()
 
     @property
     def iso_view(self) -> bool:
@@ -518,7 +545,12 @@ class TrainerGame(GameShell):
             return 0, 0
         dx, dy = self.edge_pan_direction(mx, my, w, h, margin)
         if dx or dy:
-            self.camera.pan(dx * EDGE_PAN_STEP, dy * EDGE_PAN_STEP)
+            if self._iso_view:
+                m = iso.tile_metrics(self._iso_zoom, w, h, self.camera)
+                iso.pan_by_screen(m, self.camera, -dx * EDGE_PIXELS,
+                                  -dy * EDGE_PIXELS)
+            else:
+                self.camera.pan(dx * EDGE_PAN_STEP, dy * EDGE_PAN_STEP)
             self.redraw()
         return dx, dy
 
@@ -599,9 +631,13 @@ class TrainerGame(GameShell):
             except Exception:  # noqa: BLE001
                 pass
         self.camera.track(*self.model.robot)
-        # Redraw only the cells that were dug
-        for x, y in dug_cells:
-            self.redraw_cell(x, y)
+        if self._iso_view:
+            # 2.5D: ямка меняет рельеф и юбки соседей — рисуем кадр заново
+            self.redraw()
+        else:
+            # Redraw only the cells that were dug
+            for x, y in dug_cells:
+                self.redraw_cell(x, y)
         return result
 
     def do_place_block(self) -> tuple[bool, str]:
@@ -785,11 +821,10 @@ class TrainerGame(GameShell):
         if ctrl:
             # масштаб вокруг указателя мыши
             if self._iso_view:
-                self._iso_zoom = apply_zoom(direction,
+                self._iso_zoom = iso.apply_zoom(direction,
                     self._last_mouse[0] if x is None else x,
                     self._last_mouse[1] if y is None else y, w, h,
-                    self.camera, self._iso_zoom,
-                    self.model.dug, self.model.w, self.model.h)
+                    self.camera, self._iso_zoom, self.model)
             else:
                 self.camera.zoom_at(direction, self._last_mouse[0] if x is None else x,
                                     self._last_mouse[1] if y is None else y, w, h)
@@ -809,6 +844,22 @@ class TrainerGame(GameShell):
     def _on_motion(self, e: tk.Event) -> None:
         self._last_mouse = (int(e.x), int(e.y))
         self._update_edge_pan()
+        self._update_iso_hover()
+
+    # -- геометрия указателя ----------------------------------------------------
+    def _cell_at(self, sx: float, sy: float, w: int | None = None,
+                 h: int | None = None) -> tuple[int, int]:
+        """Экранная точка → клетка. В 2.5D учитывает высоту поверхности."""
+        w = max(self.canvas.winfo_width(), 10) if w is None else int(w)
+        h = max(self.canvas.winfo_height(), 10) if h is None else int(h)
+        if self._iso_view:
+            m = iso.tile_metrics(self._iso_zoom, w, h, self.camera)
+            hit = iso.pick_cell(sx, sy, m, self.model)
+            if hit is not None:
+                return hit
+            gx, gy = iso.screen_to_world(sx, sy, m)
+            return int(math.floor(gx)), int(math.floor(gy))
+        return self.camera.to_cell(sx, sy, w, h)
 
     # -- мышь: выделение рамкой и приказ --------------------------------
     def _on_rmb_down(self, e: tk.Event) -> str:
@@ -817,7 +868,7 @@ class TrainerGame(GameShell):
         w = max(self.canvas.winfo_width(), 10)
         h = max(self.canvas.winfo_height(), 10)
         self._rmb_start = (float(e.x), float(e.y))
-        self._rmb_cell = self.camera.to_cell(e.x, e.y, w, h)
+        self._rmb_cell = self._cell_at(e.x, e.y, w, h)
         return "break"
 
     def _on_rmb_drag(self, e: tk.Event) -> str:
@@ -863,7 +914,7 @@ class TrainerGame(GameShell):
             self._minimap_jump(e.x, e.y)
             return "break"
         self._lmb_start = (float(e.x), float(e.y))
-        self._lmb_cell = self.camera.to_cell(e.x, e.y, max(self.canvas.winfo_width(), 10), max(self.canvas.winfo_height(), 10))
+        self._lmb_cell = self._cell_at(e.x, e.y)
         self._lmb_box = None
         return "break"
 
@@ -898,13 +949,16 @@ class TrainerGame(GameShell):
         x0, y0 = start
         if abs(e.x - x0) + abs(e.y - y0) >= 6:
             # box select
-            ax, ay = self.camera.to_cell(x0, y0, w, h)
-            bx, by = self.camera.to_cell(e.x, e.y, w, h)
-            picked = self.model.select_rect(ax, ay, bx, by)
+            if self._iso_view:
+                picked = self._select_screen_rect(x0, y0, e.x, e.y, w, h)
+            else:
+                ax, ay = self.camera.to_cell(x0, y0, w, h)
+                bx, by = self.camera.to_cell(e.x, e.y, w, h)
+                picked = self.model.select_rect(ax, ay, bx, by)
             self.show_toast(_t("Выделено терраформеров: {0}").format(len(picked)))
         else:
             # LMB click - select unit or clear selection
-            tx, ty = self.camera.to_cell(e.x, e.y, w, h)
+            tx, ty = self._cell_at(e.x, e.y, w, h)
             if 0 <= tx < self.model.w and 0 <= ty < self.model.h:
                 unit = self.model.unit_at(tx, ty)
                 if unit is not None:
@@ -915,6 +969,21 @@ class TrainerGame(GameShell):
         self.redraw()
         return "break"
 
+    def _select_screen_rect(self, x0: float, y0: float, x1: float, y1: float,
+                            w: int, h: int) -> list:
+        """Рамка на экране → отряд (в 2.5D клетки ищутся по позициям роверов)."""
+        m = iso.tile_metrics(self._iso_zoom, w, h, self.camera)
+        lo_x, hi_x = min(x0, x1), max(x0, x1)
+        lo_y, hi_y = min(y0, y1), max(y0, y1)
+        picked = []
+        for u in self.model.units:
+            sx, sy = iso.world_to_screen(u.x, u.y,
+                                         iso.surface_elev(self.model, u.x, u.y), m)
+            if lo_x <= sx <= hi_x and lo_y <= sy <= hi_y + m.hh:
+                picked.append(u)
+        self.model.selected = {u.uid for u in picked}
+        return picked
+
     def _on_mmb_down(self, e: tk.Event) -> str:
         self._mmb_last = (float(e.x), float(e.y))
         return "break"
@@ -923,8 +992,14 @@ class TrainerGame(GameShell):
         if self._mmb_last is None:
             return ""
         lx, ly = self._mmb_last
-        cell = max(self.camera.cell_px(), 1.0)
-        self.camera.pan(-(e.x - lx) / cell, -(e.y - ly) / cell)
+        if self._iso_view:
+            w = max(self.canvas.winfo_width(), 10)
+            h = max(self.canvas.winfo_height(), 10)
+            m = iso.tile_metrics(self._iso_zoom, w, h, self.camera)
+            iso.pan_by_screen(m, self.camera, e.x - lx, e.y - ly)
+        else:
+            cell = max(self.camera.cell_px(), 1.0)
+            self.camera.pan(-(e.x - lx) / cell, -(e.y - ly) / cell)
         self._mmb_last = (float(e.x), float(e.y))
         self.redraw()
         return "break"
@@ -985,6 +1060,10 @@ class TrainerGame(GameShell):
     def redraw_cell(self, x: int, y: int) -> None:
         """Redraw a single cell at (x, y) in correct z-order:
         terrain → deposit → foundation/blueprint → fog tint → units."""
+        if self._iso_view:
+            # в 2.5D клетка — это столбик с юбками и то, что стоит сверху
+            self.redraw()
+            return
         c = self.canvas
         model = self.model
         cam = self.camera
@@ -2165,306 +2244,401 @@ class TrainerGame(GameShell):
         else:
             c.create_text(x, legend_y, text=_t("Доступно для строительства"), fill=GREEN, anchor="nw", font=theme.font(10, True), tags="gallery")
 
-    # -- изометрическая отрисовка -------------------------------------------------
+    # -- изометрическая отрисовка (2.5D) ------------------------------------------
+    def _iso_metrics(self, w: int, h: int) -> iso.TileMetrics:
+        return iso.tile_metrics(self._iso_zoom, w, h, self.camera)
+
     def _draw_iso(self, w: int, h: int) -> None:
-        """Отрисовка карты в изометрической проекции с питами (terrain prisms)."""
+        """Карта в 2.5D: рельеф с юбками склонов, роверы, здания, червь.
+
+        Порядок отрисовки — painter's algorithm по ``gx + gy``: дальние клетки
+        первыми, поэтому передний холм закрывает дальний, а всё, что стоит на
+        клетке, рисуется сразу после её поверхности.
+        """
+        model = self.model
+        m = self._iso_metrics(w, h)
+        self._iso_last_metrics = m
+        min_gx, min_gy, max_gx, max_gy = iso.visible_cell_bounds(
+            m, model.w, model.h, w, h)
+
+        visible = model.visible_cells()
+        self._iso_site = model.site_cells()
+        self._iso_blocks = set(model.blocks) | set(model.platform_blocks)
+        self._iso_buildings = {tuple(b.center): b for b in model.buildings}
+        self._iso_units: dict[tuple[int, int], list] = {}
+        for u in model.units:
+            self._iso_units.setdefault((u.x, u.y), []).append(u)
+
+        # клетка под курсором — по видимой поверхности
+        if self.overlay is None and not self.paused:
+            self._hover_cell = iso.pick_cell(self._last_mouse[0],
+                                             self._last_mouse[1], m, model)
+        else:
+            self._hover_cell = None
+
+        # туман: одна плита на всю карту вместо тысяч ромбов
+        self.canvas.create_polygon(*self._fog_plate(m), fill=BG, outline="",
+                                   tags="map")
+
+        # видимые диагонали (gx + gy) с запасом по высоте и по стенкам
+        edge = (w / 2.0) / m.hw + 1.0
+        pad_y = m.elev_px * 8.0
+        for total in range(min_gx + min_gy, max_gx + max_gy + 1):
+            row_y = m.oy + total * m.hh
+            if row_y < -pad_y or row_y > h + pad_y:
+                continue
+            lo_gx = max(min_gx, int(math.ceil((total - edge) / 2.0)))
+            hi_gx = min(max_gx, int(math.floor((total + edge) / 2.0)))
+            for gx in range(lo_gx, hi_gx + 1):
+                self._draw_iso_cell(gx, total - gx, m, visible)
+
+        self._draw_iso_paths(m)
+        self._draw_iso_links(m)
+        self._draw_hud(w, h, m)
+        self._draw_iso_reticle(m)
+
+    def _fog_plate(self, m: iso.TileMetrics) -> list[float]:
+        """Один ромб на всю карту: фон неразведанного под клетками."""
+        model = self.model
+        pts: list[float] = []
+        for gx, gy in ((-0.5, -0.5), (model.w - 0.5, -0.5),
+                       (model.w - 0.5, model.h - 0.5), (-0.5, model.h - 0.5)):
+            x, y = iso.world_to_screen(gx, gy, 0.0, m)
+            pts += [x, y]
+        return pts
+
+    def _draw_iso_cell(self, gx: int, gy: int, m: iso.TileMetrics,
+                       visible: set) -> None:
         c = self.canvas
         model = self.model
-        cam = self.camera
+        if (gx, gy) not in model.explored:
+            return                          # под ней уже лежит плита тумана
 
-        # вычисляем метрики тайла для текущего зума
-        m = iso.tile_metrics(self._iso_zoom, w, h, cam)
+        elev = iso.surface_elev(model, gx, gy)
+        dug = model.dug[gy][gx]
+        color = self._layer_color(dug)
+        if (gx, gy) not in visible:
+            color = blend(color, BG, 0.55)          # разведано, но не видно
+        if elev > 0.05:
+            color = blend(color, TEXT, min(0.16, elev * 0.09))
 
-        # видимые клетки с запасом
-        min_gx, min_gy, max_gx, max_gy = iso.visible_cell_bounds(m, model.w, model.h, w, h)
+        # юбки склонов: тянутся вниз до переднего соседа, он закроет остаток
+        drop = iso.wall_drop(model, gx, gy)
+        if drop > 0.02:
+            sw, se = iso.wall_faces(gx, gy, elev, drop, m)
+            c.create_polygon(*sw, fill=blend(color, BG, 0.42), outline="",
+                             tags="map")
+            c.create_polygon(*se, fill=blend(color, BG, 0.26), outline="",
+                             tags="map")
 
-        explored = model.explored
-        visible = model.visible_cells()
+        c.create_polygon(*iso.tile_polygon(gx, gy, elev, m), fill=color,
+                         outline=blend(color, BG2, 0.45), width=1, tags="map")
 
-        # цвета слоев (как в плоском виде)
-        layer_colors = [SOIL, CLAY, METAL, DUG_OUT]
+        if (gx, gy) in self._iso_blocks:
+            self._draw_iso_slab(gx, gy, elev, m)
+        if (gx, gy) in self._iso_site:
+            c.create_polygon(*iso.tile_polygon(gx, gy, elev + 0.03, m),
+                             fill="", outline=AMBER, dash=(3, 3), width=1,
+                             tags="map")
+        if (gx, gy) in model.finds and deposit_is_visible(model, gx, gy):
+            self._draw_iso_deposit(gx, gy, elev, m)
 
-        # процедурные текстуры (кэш на уровень зума)
-        self._ensure_textures(m.hw, m.hh)
+        self._draw_iso_standing(gx, gy, elev, m)
 
-        # рисуем тайлы как призмы: сначала дальние (y + x), потом ближние
-        # порядок: по диагоналям от левого-верхнего к правому-нижнему
-        for depth_sum in range(min_gx + min_gy, max_gx + max_gy + 1):
-            for gy in range(min_gy, max_gy + 1):
-                gx = depth_sum - gy
-                if not (min_gx <= gx <= max_gx):
-                    continue
+    def _draw_iso_slab(self, gx: int, gy: int, elev: float,
+                       m: iso.TileMetrics) -> None:
+        """Плита фундамента или платформы: низкая призма над поверхностью."""
+        c = self.canvas
+        cx, cy = iso.world_to_screen(gx, gy, elev, m)
+        top, sw, se = iso.block_faces(cx, cy, m.hw * 0.9, m.hh * 0.9,
+                                      max(2.0, m.elev_px * BLOCK_LIFT))
+        fill = blend(AMBER, TEXT, 0.3)
+        c.create_polygon(*sw, fill=blend(fill, BG, 0.4), outline="", tags="map")
+        c.create_polygon(*se, fill=blend(fill, BG, 0.22), outline="", tags="map")
+        c.create_polygon(*top, fill=fill, outline=AMBER, width=1, tags="map")
 
-                if (gx, gy) not in explored:
-                    # Туман войны: неразведанные клетки — сплошной черный ромб
-                    poly = iso.tile_polygon(gx, gy, 0, m)
-                    c.create_polygon(*poly, fill=BG, outline="", tags="map")
-                    continue
+    def _draw_iso_deposit(self, gx: int, gy: int, elev: float,
+                          m: iso.TileMetrics) -> None:
+        """Находка на поверхности: вода — лужа, остальное — кристалл."""
+        c = self.canvas
+        res, _layer = self.model.finds[(gx, gy)]
+        cx, cy = iso.world_to_screen(gx, gy, elev + 0.3, m)
+        if res == "water":
+            r = max(3.0, m.hw * 0.30)
+            c.create_oval(cx - r, cy - r * 0.55, cx + r, cy + r * 0.55,
+                          fill=SPRING, outline=TEXT, width=1, tags="map")
+            return
+        color = {"organic": GREEN, "stone": "#94A3B8", "iron": "#D08A5A",
+                 "quartz": CYAN}.get(res, GREEN)
+        r = max(2.5, m.hw * 0.22)
+        c.create_polygon(cx, cy - r, cx + r, cy, cx, cy + r, cx - r, cy,
+                         fill=color, outline=blend(color, BG, 0.45), width=1,
+                         tags="map")
 
-                dug = model.dug[gy][gx]
-                gz_top = terrain_gz(dug)
-                # цвет по глубине
-                base_color = layer_colors[min(dug, len(layer_colors) - 1)]
-                if (gx, gy) not in visible:
-                    base_color = blend(base_color, BG, 0.62)
+    def _draw_iso_standing(self, gx: int, gy: int, elev: float,
+                           m: iso.TileMetrics) -> None:
+        """Всё, что стоит на клетке, — в её очередь, по глубине."""
+        model = self.model
+        key = (gx, gy)
+        worm = model.worm
+        if worm.alive:
+            ttl = worm.trail.get(key)
+            if ttl:
+                self._draw_iso_trail(gx, gy, elev, ttl, m)
+        b = self._iso_buildings.get(key)
+        if b is not None:
+            self._draw_iso_building(b, m, elev)
+        for u in self._iso_units.get(key, ()):
+            self._draw_iso_unit(u, m, elev)
+        if worm.alive and (worm.x, worm.y) == key:
+            self._draw_iso_worm(worm, m, elev)
 
-                # Рисуем призму: верхняя грань + боковые стены SW/SE
-                # Для невыкопанных клеток (dug=0) gz_top=0, рисуем тонкую плиту
-                # Для выкопанных клеток (dug>0) gz_top < 0, рисуем стены вниз
-                # Полностью выкопанные (DUG_OUT) - темный пол дна ямы
-                if dug == 0:
-                    # Поверхность: тонкая плита толщиной 0.3
-                    faces = prism_faces(gx, gy, gz_top, gz_top - 1, m)
-                    c.create_polygon(*faces.sw, fill=blend(base_color, BG, 0.2), outline="", tags="map")
-                    c.create_polygon(*faces.se, fill=blend(base_color, BG, 0.1), outline="", tags="map")
-                    # Верхняя грань с текстурой песка
-                    if "sand" in self._texture_photos:
-                        cx, cy = iso.world_to_screen(gx + 0.5, gy + 0.5, gz_top, m)
-                        c.create_image(cx, cy, image=self._texture_photos["sand"], tags="map", anchor="center")
-                    else:
-                        c.create_polygon(*faces.top, fill=base_color, outline=blend(base_color, BG2, 0.45), tags="map")
-                elif dug < 8:  # частично выкопанные - призма до следующего слоя
-                    faces = prism_faces(gx, gy, gz_top, gz_top - 1, m)
-                    c.create_polygon(*faces.sw, fill=blend(base_color, BG, 0.3), outline="", tags="map")
-                    c.create_polygon(*faces.se, fill=blend(base_color, BG, 0.2), outline="", tags="map")
-                    # Верхняя грань с текстурой камня
-                    if "rock" in self._texture_photos:
-                        cx, cy = iso.world_to_screen(gx + 0.5, gy + 0.5, gz_top, m)
-                        c.create_image(cx, cy, image=self._texture_photos["rock"], tags="map", anchor="center")
-                    else:
-                        c.create_polygon(*faces.top, fill=base_color, outline=blend(base_color, BG2, 0.45), tags="map")
-                else:
-                    # Полностью выкопанная (dug >= 8) - темный пол дна ямы
-                    faces = prism_faces(gx, gy, gz_top, gz_top - 1, m)
-                    c.create_polygon(*faces.sw, fill=blend(DUG_OUT, BG, 0.4), outline="", tags="map")
-                    c.create_polygon(*faces.se, fill=blend(DUG_OUT, BG, 0.3), outline="", tags="map")
-                    c.create_polygon(*faces.top, fill=DUG_OUT, outline=blend(DUG_OUT, BG2, 0.45), tags="map")
+    def _building_color(self, b) -> str:
+        color = {
+            "shelter": GREEN, "greenhouse": GREEN, "energy_panel": AMBER,
+            "radar": CYAN, "refinery": AMBER, "habitat": TEXT,
+            "spire": CYAN, "core": AMBER,
+        }.get(getattr(b, "type", ""), GREEN)
+        return color if getattr(b, "built", True) else MUTED
 
-# открытые находки и находки на построенных платформах
-        for (x, y), (res, layer) in model.finds.items():
-            if not deposit_is_visible(model, x, y):
-                continue
-            if not (min_gx <= x <= max_gx and min_gy <= y <= max_gy):
-                continue
-            # центр верхней грани тайла на текущей поверхности (без +1)
-            gz = terrain_gz(model.dug[y][x])
-            cx, cy = iso.world_to_screen(x + 0.5, y + 0.5, gz, m)
-            if res == "water":
-                r = m.hw * 0.35
-                c.create_oval(cx - r, cy - r, cx + r, cy + r, fill=SPRING, outline=TEXT, width=1, tags="map")
-            else:
-                r = m.hw * 0.2
-                c.create_polygon(cx, cy - r, cx + r, cy, cx, cy + r, cx - r, cy,
-                                 fill=GREEN, outline="", tags="map")
+    def _draw_iso_building(self, b, m: iso.TileMetrics, elev: float) -> None:
+        """Здание — призма с акцентом; высота в этажах, каждый этаж — слой."""
+        c = self.canvas
+        color = self._building_color(b)
+        gx, gy = b.center
+        lift = BLOCK_LIFT if (gx, gy) in self._iso_blocks else 0.0
+        cx, cy = iso.world_to_screen(gx, gy, elev + lift, m)
+        height = m.elev_px * max(1, int(getattr(b, "height", 1) or 1)) * 0.95
+        top, sw, se = iso.block_faces(cx, cy, m.hw * 0.58, m.hh * 0.58, height)
+        c.create_polygon(*sw, fill=blend(color, BG, 0.48), outline="",
+                         tags="building")
+        c.create_polygon(*se, fill=blend(color, BG, 0.30), outline="",
+                         tags="building")
+        c.create_polygon(*top, fill=color, outline=blend(color, TEXT, 0.5),
+                         width=1, tags="building")
 
-        # стройплощадка
-        for x, y in model.site_cells():
-            if not (min_gx <= x <= max_gx and min_gy <= y <= max_gy):
-                continue
-            gz = terrain_gz(model.dug[y][x])
-            poly = iso.tile_polygon(x, y, gz, m)
-            c.create_polygon(*poly, outline=AMBER, dash=(3, 3), width=1, fill="", tags="map")
+        if getattr(b, "type", "") in ("energy_panel", "radar", "spire", "core"):
+            r = max(1.5, m.hw * 0.10)
+            c.create_oval(cx - r, cy - height - r, cx + r, cy - height + r,
+                          fill=blend(color, TEXT, 0.65), outline="",
+                          tags="building")
 
-        # блоки (фундамент + платформы) - рисуются на уровне поверхности + 1
-        block_fill = blend(AMBER, TEXT, 0.25)
-        for x, y in model.blocks:
-            if not (min_gx <= x <= max_gx and min_gy <= y <= max_gy):
-                continue
-            gz = terrain_gz(model.dug[y][x])
-            poly = iso.tile_polygon(x, y, gz + 1, m)
-            c.create_polygon(*poly, fill=block_fill, outline=AMBER, width=2, tags="map")
-        for x, y in model.platform_blocks:
-            if not (min_gx <= x <= max_gx and min_gy <= y <= max_gy):
-                continue
-            gz = terrain_gz(model.dug[y][x])
-            poly = iso.tile_polygon(x, y, gz + 1, m)
-            c.create_polygon(*poly, fill=block_fill, outline=AMBER, width=2, tags="map")
-
-        # граница поля (рамка из 4-х углов карты)
-        corners = [
-            iso.world_to_screen(0, 0, 0, m),
-            iso.world_to_screen(model.w, 0, 0, m),
-            iso.world_to_screen(model.w, model.h, 0, m),
-            iso.world_to_screen(0, model.h, 0, m),
-        ]
-        flat = [c for p in corners for c in p]
-        c.create_polygon(*flat, outline=LINE, width=2, fill="", tags="map")
-
-        # здания, червь, отряд
-        self._draw_buildings_iso(w, h, m)
-        self._draw_worm_iso(w, h, m)
-        self._draw_units_iso(w, h, m)
-
-        # HUD (переиспользуем существующий код панели)
-        self._draw_hud(w, h, m)
-
-    def _draw_buildings_iso(self, w: int, h: int, m: iso.TileMetrics) -> None:
-        """Здания в изометрии: настоящие призмы с правильными цветами."""
+    def _draw_iso_links(self, m: iso.TileMetrics) -> None:
+        """Пунктир связи зданий с ближайшим соседом или базой."""
         c = self.canvas
         model = self.model
         for b in model.buildings:
-            gz_ground = terrain_gz(model.dug[b.center[1]][b.center[0]])
-            cx, cy = iso.world_to_screen(b.center[0] + 0.5, b.center[1] + 0.5, gz_ground, m)
-            # проверка видимости
-            if cx < -m.hw * 4 or cy < -m.hh * 8 or cx > w + m.hw or cy > h + m.hh:
+            if not getattr(b, "connected", False):
                 continue
-            spec = strategy.STRUCTURES.get(b.type)
-            color = GREEN if b.built else MUTED
-
-            # Рисуем здание как призму: верхняя грань + боковые стены
-            # Высота здания в слоях (gz)
-            building_height = max(1, b.height)
-            gz_top = gz_ground + building_height
-
-            # Используем prism_faces для построения призмы
-            faces = prism_faces(b.center[0], b.center[1], gz_top, gz_ground, m)
-
-            # Верхняя грань (крыша)
-            c.create_polygon(*faces.top, fill=color, outline=blend(color, TEXT, 0.5), width=1, tags="building")
-            # Боковые стены
-            c.create_polygon(*faces.sw, fill=blend(color, BG, 0.3), outline="", tags="building")
-            c.create_polygon(*faces.se, fill=blend(color, BG, 0.2), outline="", tags="building")
-
-            # Метка высоты
-            c.create_text(cx, cy - m.hh * (building_height + 0.3), text=f"h{b.height}", fill=BG, tags="building",
-                          font=theme.font(max(6, int(m.hw * 0.15)), True))
-
-            if b.connected:
-                best = None
-                for other in model.buildings + [None]:
-                    ox, oy = (other.center if other is not None else model.site[:2])
-                    if (ox, oy) == tuple(b.center):
-                        continue
-                    d = abs(ox - b.center[0]) + abs(oy - b.center[1])
-                    if best is None or d < best[0]:
-                        best = (d, ox, oy)
-                if best:
-                    ox, oy = iso.world_to_screen(best[1] + 0.5, best[2] + 0.5,
-                                                  terrain_gz(model.dug[best[2]][best[1]]), m)
-                    c.create_line(cx, cy - m.hh * 0.3, ox, oy - m.hh * 0.3,
-                                  fill=blend(GREEN, BG, 0.35), width=1, dash=(1, 3), tags="building")
-
-    def _draw_worm_iso(self, w: int, h: int, m: iso.TileMetrics) -> None:
-            """След червя и червь в изометрии."""
-            c = self.canvas
-            worm = self.model.worm
-            if not worm.alive:
-                return
-            for (x, y), ttl in worm.trail.items():
-                if not self.model.is_explored(x, y):
+            best = None
+            for other in model.buildings:
+                if other is b:
                     continue
-                # Используем terrain_gz(dug) (как у юнитов) — верхняя видимая поверхность
-                gz_surface = terrain_gz(self.model.dug[y][x])
-                cx, cy = iso.world_to_screen(x + 0.5, y + 0.5, gz_surface, m)
-                fade = max(0.15, min(1.0, ttl / max(1, strategy.WORM_TRAIL_TTL)))
-                r = m.hw * 0.35
-                c.create_oval(cx - r, cy - r, cx + r, cy + r,
-                              fill=blend("#C79A4A", BG, 1.0 - fade), outline="", tags="worm")
-            gz_surface = terrain_gz(self.model.dug[worm.y][worm.x])
-            cx, cy = iso.world_to_screen(worm.x + 0.5, worm.y + 0.5, gz_surface, m)
-            r = m.hw * 0.4
-            c.create_oval(cx - r, cy - r, cx + r, cy + r,
-                          fill=blend("#C79A4A", BG, 0.25), outline=AMBER, width=2, tags="worm")
-            c.create_text(cx, cy, text="≈", fill=BG, tags="worm",
-                          font=theme.font(max(8, int(m.hw * 0.3)), True))
+                d = abs(other.center[0] - b.center[0]) + abs(other.center[1] - b.center[1])
+                if best is None or d < best[0]:
+                    best = (d, other.center)
+            target = best[1] if best else tuple(model.site[:2])
+            ax, ay = iso.world_to_screen(b.center[0], b.center[1],
+                                         iso.surface_elev(model, *b.center) + 0.05, m)
+            bx, by = iso.world_to_screen(target[0], target[1],
+                                         iso.surface_elev(model, *target) + 0.05, m)
+            c.create_line(ax, ay, bx, by, fill=blend(GREEN, BG, 0.35),
+                          width=1, dash=(1, 3), tags="building")
 
-    def _draw_units_iso(self, w: int, h: int, m: iso.TileMetrics) -> None:
-        """Отряд в изометрии: яркоте только у выделенных/наведённых, тень для закрепления."""
+    def _draw_iso_paths(self, m: iso.TileMetrics) -> None:
+        """Маршруты отряда: пунктир по центрам клеток на их поверхности."""
         c = self.canvas
-        # Определяем наведённый юнит (под курсором)
-        hovered_uid = None
-        if hasattr(self, "_last_mouse"):
-            mx, my = self._last_mouse
-            gx, gy = self.camera.to_cell(mx, my, w, h)
-            if 0 <= gx < self.model.w and 0 <= gy < self.model.h:
-                u = self.model.unit_at(gx, gy)
-                if u:
-                    hovered_uid = u.uid
+        model = self.model
+        for u in model.units:
+            if not u.path and not u.target:
+                continue
+            cells: list[tuple[int, int]] = [(u.x, u.y)]
+            cells.extend(u.path[:14])
+            if u.target and tuple(cells[-1]) != tuple(u.target):
+                cells.append(tuple(u.target))
+            pts: list[float] = []
+            for x, y in cells:
+                if not (0 <= x < model.w and 0 <= y < model.h):
+                    continue
+                sx, sy = iso.world_to_screen(x, y,
+                                             iso.surface_elev(model, x, y) + 0.05, m)
+                pts += [sx, sy]
+            if len(pts) >= 4:
+                c.create_line(*pts, fill=blend(self._unit_color(u.level), TEXT, 0.2),
+                              width=1, dash=(2, 4), tags=("path", "unit"))
 
-        # Сначала рисуем тени всех юнитов (под ними)
+    # -- спрайты терраформеров --------------------------------------------------
+    @staticmethod
+    def _sprite_height(elev_px: float) -> int:
+        """Высота иконки на экране по высоте слоя рельефа."""
+        return max(SPRITE_MIN_PX,
+                   min(SPRITE_MAX_PX, int(round(elev_px * SPRITE_ELEV_FACTOR))))
+
+    def _sprite_master(self, robot_id: str):
+        """RGBA-эталон робота из отсека «Терраформер» (рисуется один раз)."""
+        cached = self._sprite_masters.get(robot_id)
+        if cached is not None:
+            return cached or None
+        if _tm is None:
+            self._sprite_masters[robot_id] = False
+            return None
+        try:
+            from PIL import Image, ImageDraw
+        except Exception:  # noqa: BLE001 — без Pillow остаётся запасной корпус
+            self._sprite_masters[robot_id] = False
+            return None
+        base = 160
+        try:
+            polys = _tm.frame_polys(robot_id, _tm.DEFAULT_YAW, _tm.DEFAULT_PITCH,
+                                    width=base, height=base, scale=0.46)
+        except Exception:  # noqa: BLE001
+            self._sprite_masters[robot_id] = False
+            return None
+        img = Image.new("RGBA", (base, base), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(img)
+        for coords, fill, outline in polys:
+            if len(coords) < 6:
+                continue
+            pts = [(coords[i], coords[i + 1]) for i in range(0, len(coords), 2)]
+            draw.polygon(pts, fill=fill, outline=outline)
+        box = img.getbbox()
+        if box:
+            img = img.crop(box)
+        self._sprite_masters[robot_id] = img
+        return img
+
+    def _unit_sprite(self, level: str, height_px: int):
+        """Иконка робота нужной высоты; кэш на (модель, размер)."""
+        rid = robot_id_for_level(level)
+        if rid is None:
+            return None
+        key = (rid, height_px)
+        if key in self._unit_sprites:
+            return self._unit_sprites[key] or None
+        master = self._sprite_master(rid)
+        if master is None:
+            self._unit_sprites[key] = False
+            return None
+        try:
+            from PIL import Image, ImageTk
+            width, height = master.size
+            new_w = max(1, int(round(width * height_px / float(height))))
+            scaled = master.resize((new_w, height_px), Image.Resampling.LANCZOS)
+            photo = ImageTk.PhotoImage(scaled, master=self.canvas)
+        except Exception:  # noqa: BLE001
+            self._unit_sprites[key] = False
+            return None
+        self._unit_sprites[key] = photo
+        return photo
+
+    def _warm_unit_sprites(self) -> None:
+        """Заранее испечь иконки отряда, чтобы первый кадр не тормозил."""
+        height = self._sprite_height(iso.ELEV_PX * self._iso_zoom)
         for u in self.model.units:
-            gz_ground = terrain_gz(self.model.dug[u.y][u.x])
-            cx, cy = iso.world_to_screen(u.x + 0.5, u.y + 0.5, gz_ground, m)
-            # Тень - эллипс на уровне земли (gz = terrain_gz(dug))
-            shadow_w = m.hw * 0.5
-            shadow_h = m.hh * 0.25
-            c.create_oval(cx - shadow_w, cy - shadow_h, cx + shadow_w, cy + shadow_h,
-                          fill=blend(BG, "#000000", 0.3), outline="", tags="unit")
+            try:
+                self._unit_sprite(u.level, height)
+            except Exception:  # noqa: BLE001
+                pass
 
-        # Затем сами юниты
-        for u in self.model.units:
-            gz_ground = terrain_gz(self.model.dug[u.y][u.x])
-            cx, cy = iso.world_to_screen(u.x + 0.5, u.y + 0.5, gz_ground, m)
-            body = m.hw * 0.55
-            color = self._unit_color(u.level)
-            is_selected = u.uid in self.model.selected
-            is_hovered = u.uid == hovered_uid
-            show_label = is_selected or is_hovered
+    def _draw_iso_unit(self, u, m: iso.TileMetrics, elev: float) -> None:
+        """Наш терраформер из отсека: спрайт модели, тень, кольцо, HP."""
+        c = self.canvas
+        z = max(0.4, m.zoom)
+        sx, sy = iso.world_to_screen(u.x, u.y, elev, m)
+        selected = u.uid in self.model.selected
+        hovered = self._hover_cell == (u.x, u.y)
+        base_y = sy + m.hh * 0.15
+        sprite_h = self._sprite_height(m.elev_px)
 
-            # Highlight for selected unit's cell: ground shadow ellipse + soft glow outline of top diamond
-            if is_selected:
-                # Ground shadow ellipse (already drawn above, but make it more prominent for selected)
-                shadow_w = m.hw * 0.6
-                shadow_h = m.hh * 0.3
-                c.create_oval(cx - shadow_w, cy - shadow_h, cx + shadow_w, cy + shadow_h,
-                              fill="", outline=GREEN, width=max(2, int(m.hw * 0.1)), tags="unit")
-                # Soft glow outline of top diamond
-                diamond = iso.tile_polygon(u.x, u.y, gz_ground, m)
-                c.create_polygon(*diamond, fill="", outline=GREEN, width=max(2, int(m.hw * 0.08)), tags="unit")
+        c.create_oval(sx - 11 * z, sy - 4 * z, sx + 11 * z, sy + 5 * z,
+                      fill=blend(BG, "#000000", 0.45), outline="", tags="unit")
+        if selected:
+            c.create_oval(sx - 14 * z, sy - 7 * z, sx + 14 * z, sy + 7 * z,
+                          outline=CYAN, width=2, tags="unit")
 
-            if is_selected:
-                r = m.hw * 0.6
-                c.create_oval(cx - r, cy - r, cx + r, cy + r,
-                              outline=GREEN, width=max(2, int(m.hw * 0.1)), tags="unit")
-            track_w = max(2.0, m.hw * 0.18)
-            c.create_rectangle(cx - m.hw * 0.15, cy - m.hh * 0.3,
-                               cx - m.hw * 0.15 + track_w, cy + m.hh * 0.3,
-                               fill=MUTED, outline="", tags="unit")
-            c.create_rectangle(cx + m.hw * 0.15 - track_w, cy - m.hh * 0.3,
-                               cx + m.hw * 0.15, cy + m.hh * 0.3,
-                               fill=MUTED, outline="", tags="unit")
-            c.create_rectangle(cx - body / 2, cy - body / 2, cx + body / 2, cy + body / 2,
-                               fill=color, outline=blend(color, TEXT, 0.35), tags="unit")
+        color = self._unit_color(u.level)
+        sprite = self._unit_sprite(u.level, sprite_h)
+        if sprite is not None:
+            c.create_image(sx, base_y, image=sprite, anchor="s", tags="unit")
+        else:
+            c.create_polygon(
+                sx, sy - 16 * z,
+                sx + 10 * z, sy - 10 * z,
+                sx + 8 * z, sy - 2 * z,
+                sx - 8 * z, sy - 2 * z,
+                sx - 10 * z, sy - 10 * z,
+                fill=color, outline=blend(color, BG, 0.55), width=1, tags="unit",
+            )
 
-            # Метка уровня — только для выделенных/наведённых, со смещением при кластеризации
-            if show_label:
-                label = u.level if len(u.level) <= 4 else u.level[:4]
-                # Проверяем кластеризацию: есть ли другие юниты в соседних клетках
-                offset_y = 0
-                for other in self.model.units:
-                    if other is u:
-                        continue
-                    if abs(other.x - u.x) <= 1 and abs(other.y - u.y) <= 1:
-                        offset_y -= m.hh * 0.5  # сдвигаем вверх
-                c.create_text(cx, cy - m.hh * 0.6 + offset_y, text=label, fill=BG, tags="unit",
-                              font=theme.font(max(6, int(m.hw * 0.18)), True, mono=True))
+        top = base_y - sprite_h
+        if u.hp < 100:
+            bar_w = 20 * z
+            c.create_rectangle(sx - bar_w / 2, top - 4 * z, sx + bar_w / 2, top - 1 * z,
+                               fill=BG, outline="", tags="unit")
+            c.create_rectangle(sx - bar_w / 2, top - 4 * z,
+                               sx - bar_w / 2 + bar_w * max(0, u.hp) / 100.0,
+                               top - 1 * z,
+                               fill=GREEN if u.hp > 40 else AMBER, outline="",
+                               tags="unit")
 
-            if u.hp < 100:
-                bar_w = m.hw * 0.7
-                x0 = cx - bar_w / 2
-                y0 = cy + m.hh * 0.4
-                c.create_rectangle(x0, y0, x0 + bar_w, y0 + max(2, m.hh * 0.1),
-                                   fill=BG, outline="", tags="unit")
-                c.create_rectangle(x0, y0, x0 + bar_w * max(0, u.hp) / 100.0,
-                                   y0 + max(2, m.hh * 0.1), fill=GREEN if u.hp > 40 else AMBER,
-                                   outline="", tags="unit")
-            if u.uid == self.model.main_unit.uid:
-                fx, fy = self.model.facing
-                c.create_line(cx, cy, cx + fx * m.hw * 0.5, cy + fy * m.hh * 0.5,
-                              fill=AMBER, width=max(2, int(m.hw * 0.15)), arrow="last",
-                              tags="unit")
-            if u.path:
-                points = [cx, cy]
-                for px_, py_ in u.path[::max(1, len(u.path) // 8)]:
-                    ax, ay = iso.world_to_screen(px_ + 0.5, py_ + 0.5,
-                                                  self.model.dug[py_][px_] + 1, m)
-                    points += [ax, ay]
-                if u.target:
-                    ax, ay = iso.world_to_screen(u.target[0] + 0.5, u.target[1] + 0.5,
-                                                  self.model.dug[u.target[1]][u.target[0]] + 1, m)
-                    points += [ax, ay]
-                if len(points) >= 4:
-                    c.create_line(*points, fill=color, width=1, dash=(2, 4), tags="unit")
+        if selected or hovered:
+            c.create_text(sx, top - 6 * z, text=u.level, fill=TEXT, tags="unit",
+                          font=theme.font(max(7, int(7 * z)), True, mono=True))
+
+        if u.uid == self.model.main_unit.uid:
+            fx, fy = self.model.facing
+            ex, ey = iso.world_to_screen(u.x + fx * 0.45, u.y + fy * 0.45, elev, m)
+            c.create_line(sx, base_y - 4 * z, ex, ey - 4 * z, fill=AMBER,
+                          width=max(2, int(2 * z)), arrow="last", tags="unit")
+
+    def _draw_iso_worm(self, worm, m: iso.TileMetrics, elev: float) -> None:
+        c = self.canvas
+        z = max(0.4, m.zoom)
+        sx, sy = iso.world_to_screen(worm.x, worm.y, elev, m)
+        c.create_oval(sx - 15 * z, sy - 6 * z, sx + 15 * z, sy + 6 * z,
+                      fill=blend("#450A0A", BG, 0.3),
+                      outline=blend("#DC2626", BG, 0.2), width=1, tags="worm")
+        c.create_oval(sx - 9 * z, sy - 18 * z, sx + 9 * z, sy,
+                      fill="#DC2626", outline="#FCA5A5", width=1, tags="worm")
+        c.create_oval(sx - 4 * z, sy - 14 * z, sx + 4 * z, sy - 8 * z,
+                      fill=AMBER, outline="", tags="worm")
+
+    def _draw_iso_trail(self, gx: int, gy: int, elev: float, ttl: int,
+                        m: iso.TileMetrics) -> None:
+        c = self.canvas
+        fade = max(0.15, min(1.0, ttl / max(1, strategy.WORM_TRAIL_TTL)))
+        cx, cy = iso.world_to_screen(gx, gy, elev + 0.02, m)
+        r = max(2.0, m.hw * 0.32)
+        c.create_oval(cx - r, cy - r * 0.5, cx + r, cy + r * 0.5,
+                      fill=blend("#C79A4A", BG, 1.0 - fade), outline="",
+                      tags="worm")
+
+    def _draw_iso_reticle(self, m: iso.TileMetrics) -> None:
+        """Ретикл под мышью: ромб по видимой поверхности клетки."""
+        cell = self._hover_cell
+        if cell is None:
+            return
+        gx, gy = cell
+        if not (0 <= gx < self.model.w and 0 <= gy < self.model.h):
+            return
+        elev = iso.surface_elev(self.model, gx, gy)
+        self.canvas.create_polygon(*iso.tile_polygon(gx, gy, elev + 0.02, m),
+                                   fill="", outline=CYAN, width=2, tags="reticle")
+
+    def _update_iso_hover(self) -> None:
+        """Пересчитать клетку под курсором и перерисовать только ретикл."""
+        if not self._iso_view or self.overlay is not None or self.paused:
+            return
+        w = max(self.canvas.winfo_width(), 10)
+        h = max(self.canvas.winfo_height(), 10)
+        m = self._iso_metrics(w, h)
+        cell = iso.pick_cell(self._last_mouse[0], self._last_mouse[1], m,
+                             self.model)
+        if cell == self._hover_cell:
+            return
+        self._hover_cell = cell
+        self.canvas.delete("reticle")
+        self._draw_iso_reticle(m)
 
     def _draw_hud(self, w: int, h: int, m: iso.TileMetrics) -> None:
         """HUD панель (верхняя левая) — как в плоском виде."""
@@ -2540,6 +2714,48 @@ class TrainerGame(GameShell):
         half_h = h / (2.0 * cell)
         return cam.cx - half_w, cam.cy - half_h, cam.cx + half_w, cam.cy + half_h
 
+    def _minimap_background(self, rect, step_x: int, step_y: int):
+        """Фон миникарты картинкой (кэш): 1000 прямоугольников Tk — дорого."""
+        model = self.model
+        try:
+            from PIL import Image, ImageDraw, ImageTk
+        except Exception:  # noqa: BLE001 — без Pillow рисуем как раньше
+            return None
+        x0, y0, x1, y1 = rect
+        iw = max(1, int(round(x1 - x0)))
+        ih = max(1, int(round(y1 - y0)))
+        explored = model.explored
+        dug_sum = sum(model.dug[gy][gx]
+                      for gy in range(0, model.h, step_y)
+                      for gx in range(0, model.w, step_x))
+        key = (iw, ih, step_x, step_y, len(explored), dug_sum)
+        if self._minimap_bg_key == key and self._minimap_bg is not None:
+            return self._minimap_bg
+        img = Image.new("RGB", (iw, ih), BG2)
+        draw = ImageDraw.Draw(img)
+        for gy in range(0, model.h, step_y):
+            for gx in range(0, model.w, step_x):
+                ax, ay = world_to_minimap(gx, gy, rect, model.w, model.h)
+                bx, by = world_to_minimap(gx + step_x, gy + step_y, rect,
+                                          model.w, model.h)
+                if (gx, gy) not in explored:
+                    fill = BG
+                else:
+                    fill = self._layer_color(model.dug[gy][gx])
+                    # рельеф виден и на миникарте: светлее — выше
+                    fill = blend(fill, TEXT,
+                                 min(0.22, max(0.0, model.elevation_at(gx, gy)) * 0.12))
+                draw.rectangle([int(ax - x0), int(ay - y0),
+                                max(int(ax - x0) + 1, int(bx - x0)),
+                                max(int(ay - y0) + 1, int(by - y0))], fill=fill)
+        try:
+            photo = ImageTk.PhotoImage(img, master=self.canvas)
+        except Exception:  # noqa: BLE001
+            return None
+        self._minimap_bg = photo
+        self._minimap_bg_key = key
+        return photo
+
     def _draw_minimap(self, w: int, h: int) -> None:
         """Полная карта в углу: рельеф, рамка вида, отряд и здания."""
         c = self.canvas
@@ -2555,18 +2771,24 @@ class TrainerGame(GameShell):
 
         step_x = max(1, math.ceil(model.w / 36))
         step_y = max(1, math.ceil(model.h / 28))
-        explored = model.explored
-        for gy in range(0, model.h, step_y):
-            for gx in range(0, model.w, step_x):
-                ax, ay = world_to_minimap(gx, gy, rect, model.w, model.h)
-                bx, by = world_to_minimap(gx + step_x, gy + step_y, rect,
-                                          model.w, model.h)
-                if (gx, gy) not in explored:
-                    fill = BG
-                else:
-                    fill = self._layer_color(model.dug[gy][gx])
-                c.create_rectangle(ax, ay, max(ax + 1, bx), max(ay + 1, by),
-                                   fill=fill, outline="", tags="minimap")
+        bg = self._minimap_background(rect, step_x, step_y)
+        if bg is not None:
+            c.create_image(x0, y0, image=bg, anchor="nw", tags="minimap")
+        else:
+            explored = model.explored
+            for gy in range(0, model.h, step_y):
+                for gx in range(0, model.w, step_x):
+                    ax, ay = world_to_minimap(gx, gy, rect, model.w, model.h)
+                    bx, by = world_to_minimap(gx + step_x, gy + step_y, rect,
+                                              model.w, model.h)
+                    if (gx, gy) not in explored:
+                        fill = BG
+                    else:
+                        fill = self._layer_color(model.dug[gy][gx])
+                        fill = blend(fill, TEXT,
+                                     min(0.22, max(0.0, model.elevation_at(gx, gy)) * 0.12))
+                    c.create_rectangle(ax, ay, max(ax + 1, bx), max(ay + 1, by),
+                                       fill=fill, outline="", tags="minimap")
 
         # рамка текущего вида
         vx0, vy0, vx1, vy1 = self._viewport_cells(w, h)
@@ -2614,104 +2836,3 @@ class TrainerGame(GameShell):
             self._draw_structures(w, h)
         elif self.paused:
             self.draw_overlay(_t("ПАУЗА"))
-
-    # -- процедурные текстуры --------------------------------------------------
-    def _ensure_textures(self, hw: float, hh: float) -> None:
-        """Создаёт/обновляет кэш процедурных текстур для заданного размера тайла.
-        Создаёт ромбовидные PhotoImage с прозрачностью за пределами верхней грани."""
-        key = (int(hw), int(hh))
-        if getattr(self, "_texture_cache_key", None) == key:
-            return
-        try:
-            from PIL import Image, ImageDraw, ImageFilter, ImageTk
-        except Exception:
-            self._textures = {}
-            self._texture_photos = {}
-            self._texture_cache_key = key
-            return
-
-        # Размер ромба: ширина = 2*hw, высота = 2*hh
-        # Делаем немного больше для качества
-        dw = max(16, int(hw * 2))
-        dh = max(16, int(hh * 2))
-        # Размер изображения с запасом
-        img_w = dw + 4
-        img_h = dh + 4
-        cx = img_w // 2
-        cy = img_h // 2
-
-        def make_diamond_mask(base_img: Image.Image) -> Image.Image:
-            """Наложить ромб-маску на базовую текстуру."""
-            mask = Image.new("L", (img_w, img_h), 0)
-            md = ImageDraw.Draw(mask)
-            # Ромб: top, right, bottom, left
-            md.polygon([
-                (cx, 2),           # top
-                (img_w - 2, cy),   # right
-                (cx, img_h - 2),   # bottom
-                (2, cy),           # left
-            ], fill=255)
-            # Применяем маску
-            result = base_img.resize((img_w, img_h), Image.Resampling.LANCZOS)
-            result.putalpha(mask)
-            return result
-
-        # Песок: шум бежевых оттенков (dug == 0)
-        tw = max(32, int(hw * 4))
-        th = max(32, int(hh * 4))
-        img_sand = Image.new("RGBA", (tw, th), (194, 160, 102, 255))
-        draw = ImageDraw.Draw(img_sand)
-        import random
-        rng = random.Random(42)
-        for _ in range(tw * th // 4):
-            x = rng.randrange(tw)
-            y = rng.randrange(th)
-            v = rng.randint(-20, 20)
-            c = max(0, min(255, 194 + v))
-            draw.point((x, y), fill=(c, max(0, min(255, 160 + v)), max(0, min(255, 102 + v)), 255))
-        sand_diamond = make_diamond_mask(img_sand)
-
-        # Камень: более темные, контрастные шумы (dug > 0 и dug < 8)
-        img_rock = Image.new("RGBA", (tw, th), (110, 110, 110, 255))
-        draw = ImageDraw.Draw(img_rock)
-        rng = random.Random(43)
-        for _ in range(tw * th // 3):
-            x = rng.randrange(tw)
-            y = rng.randrange(th)
-            v = rng.randint(-40, 40)
-            c = max(0, min(255, 110 + v))
-            draw.point((x, y), fill=(c, c, c, 255))
-        img_rock = img_rock.filter(ImageFilter.SMOOTH)
-        rock_diamond = make_diamond_mask(img_rock)
-
-        # Специя: красновато-оранжевые искры (есть специя в клетке)
-        img_spice = Image.new("RGBA", (tw, th), (200, 100, 30, 255))
-        draw = ImageDraw.Draw(img_spice)
-        rng = random.Random(44)
-        for _ in range(tw * th // 2):
-            x = rng.randrange(tw)
-            y = rng.randrange(th)
-            v = rng.randint(-30, 30)
-            r = max(0, min(255, 200 + v))
-            g = max(0, min(255, 100 + v))
-            b = max(0, min(255, 30 + v))
-            draw.point((x, y), fill=(r, g, b, 255))
-        spice_diamond = make_diamond_mask(img_spice)
-
-        # Конвертируем в PhotoImage через ImageTk (НЕ tk.PhotoImage(image=PIL))
-        try:
-            self._texture_photos = {
-                "sand": ImageTk.PhotoImage(sand_diamond),
-                "rock": ImageTk.PhotoImage(rock_diamond),
-                "spice": ImageTk.PhotoImage(spice_diamond),
-            }
-            self._textures = {
-                "sand": sand_diamond,
-                "rock": rock_diamond,
-                "spice": spice_diamond,
-            }
-        except Exception:
-            self._texture_photos = {}
-            self._textures = {}
-
-        self._texture_cache_key = key
