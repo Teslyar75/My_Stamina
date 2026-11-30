@@ -651,9 +651,9 @@ Done:
 
 Отправлено: ветка `agent/pickle/advanced-grammar-c1-clean` → `origin`, PR #73 в `master`. Старый PR #72 закрыт: он был основан на неслитом коммите `96be1e7` и тянул чужой fix немецкого fallback’а; force push не делался.
 
-Next: дождаться слияния PR #73, затем C2 в том же каталоге; позже адаптировать `st-web-reference/backend/app/grammar_data.py` (сейчас glob `^u(\d{3})\.json$`) и клиенты перед показом в вебе/мобильном.
+Next: PR #73 слит (`b689d73`); позже адаптировать `st-web-reference/backend/app/grammar_data.py` (сейчас glob `^u(\d{3})\.json$`) и клиенты перед показом в вебе/мобильном.
 
-Статус 30.11: PR #73 OPEN / MERGEABLE, фикс падений залит (`ea3670c`), `quality gate` перезапущен с `-n 4` и ждёт зелёных проверок. C2 PR не открывать до слияния #73.
+Статус 30.11: PR #73 **MERGED** `b689d73`, 7/7 проверок зелёные; авто-релиз поднял версию до `3.9.17` (`e4cd187`). C2 PR открывается после подтягивания master’а.
 
 Problems: нет. Дословное воспроизведение книг Кембриджа не делается без лицензии.
 
@@ -671,8 +671,38 @@ Done:
 
 Проверено: `tools/advanced_grammar_check.py` — 20/20 уроков, 0 ошибок; `unittest` двух целевых файлов — 14/14, OK; `ci_gate --only contrast --only i18n --only dep` — все exit 0. Полный `unittest discover` — 1323 теста, 6 падений из известного baseline (`test_docs_fixes`, два `test_match_readout`, два `test_orion`, `test_requirements_content_unchanged`); новых падений нет.
 
-Next: после слияния PR #73 подтянуть `origin/master` в ветку C2, открыть PR, затем адаптировать веб/мобильные загрузчики (сейчас видят только `u###`).
+Next: master `b689d73`/`e4cd187` подтянут и влит в ветку C2, PR открыт; затем адаптировать веб/мобильные загрузчики (сейчас видят только `u###`). C2 не мержить без отдельного разрешения пилота.
 
 Веб-этап: PR [#44](https://github.com/Teslyar75/Wed_Star_Typing_Version/pull/44) слит (`170a64d`), релиз [v0.4.0](https://github.com/Teslyar75/Wed_Star_Typing_Version/releases/tag/v0.4.0) опубликован; горячая правка `cc084cf` (`backend/.dockerignore`) уже в master. CI свежего HEAD 5/5 SUCCESS. Снимок 20 уроков лежит в `backend/app/data/english/grammar/advanced` со ссылкой на этот коммит `7252a27`. Мобильный этап отложен.
 
 Problems: нет.
+---
+
+## Quality gate: устранение падений тестов (30.11, ветка PR #73)
+
+Goal: сделать проверки PR #73 зелёными — убрать падения в тестах и уложить полный прогон в таймаут job.
+
+Done (fix):
+- `stamina/orion.py` — заголовок `[ЭВОЛЮЦИЯ ХАРАКТЕРA]` содержал латинскую `A`; исправлено на кириллицу. Два теста `test_orion` теперь проходят.
+- `tests/test_requirements_encoding.py` — ожидание списка зависимостей обновлено: `edge-tts` добавлен в `requirements.txt` раньше, тест отставал (4 → 5).
+- `tests/test_english_speech_std.py` — фейк кабины получил `_zen_target=lambda: None`; `_on_key` теперь не падает на отсутствии дзен-холста.
+- `tests/test_experienced_ui.py` — подмена `zen.handle_key` снимается вручную: `monkeypatch` делал `delattr` повторно после `del` в теле теста и давал ERROR в teardown.
+- `tests/test_living_space.py` — окно принудительно `deiconify()`, ожидание кадров 0.8 → 1.5 с: на CI `winfo_viewable()==0` уводил `_loop` в паузу.
+- `requirements-dev.txt` + `.github/workflows/quality-gate.yml` — `pytest-xdist`, тесты в 4 процессах (`-n 4`): одиночный прогон на hosted-раннере (~10 с на тест) не укладывался в 120/90 мин.
+- Второй заход в гейт: `-n 4` дал 3 падения `test_keynav` на Windows и 11 падений грамматики DE / `test_scroll_frame` на Linux. Причина — фокус Tk и геометрия окна: это ресурс экрана, общий для всех воркеров (`focus_force` одного процесса перехватывает окно другого). Вынесены в отдельные шаги одним процессом: `test_keynav.py`, `test_scroll_frame.py`, `test_languages_grammar_de.py`, `test_languages_grammar_de_ui.py`; остальные ~2200 тестов бегут в 4 процессах. Оба шага под Xvfb на Linux получают свой `-a` дисплей.
+
+- Третий заход: после разделения шагов в одноprocessном прогоне всплыли два хвоста: `test_grammar_left_bar_and_page_keys` на Linux (`assert 45 > 398` — урок ещё не дорисовался порциями) и `test_page_keys_survive_new_tk_after_destroy` на Windows (`tcl_findLibrary` при втором `Tk()` в процессе). Добавлен `_wait_lesson_ready()` в `tests/test_scroll_frame.py` и сброс `tk._default_root` перед созданием второго окна.
+
+Проверено локально: 8 целевых тестов зелёные (было 4 падения + ERROR в teardown), быстрые аудиты `ci_gate` зелёные, YAML гейта разбирается, `test_grammar_left_bar_and_page_keys` зелёный после ожидания порций. Два локальных падения Button-5 на этом Windows-столе воспроизводятся и вне xdist — окружение, не код PR; на CI эти тесты проходили.
+
+- Очередной заход (run `46350420519`): в параллельном шаге Ubuntu упали `test_living_space` (кадры), `test_match_readout` (высота) и `test_web_nav_port` (fullscreen/второй монитор), в Windows — `test_slideshow::test_shuffle_no_repeat_until_cycle_ends`. Три файла добавлены в одноprocessный шаг и в `--ignore` параллельного; slideshow-тест теперь сам задаёт `_current`, потому что `_reshuffle()` берет предыдущий кадр из `_current`, а не из последнего возвращённого `_pick_next()`. Коммит `7f678f6`, CI перезапущен run `46351908609`.
+
+- Пятый заход (run `46352012945`): в параллельном шаге Ubuntu упали `test_monitors` и `test_english_scanner_compact` (воркеры крашнулись), `test_timeline` (вертикальная лента 29 < 30) и `test_languages_grammar_es` (гонка за перерисовку урока). Все четыре файла — Tk/геометрия — добавлены в одноprocessный шаг и в `--ignore` параллельного. Локально одним процессом 49 тестов зелёные. Snapshot перед правкой: `snap-20261130-0633`.
+
+- Шестой заход (run `46354217725`): Windows и lint зелёные, упал один `test_languages_grammar_fr::test_lesson_intro_explains_goal_and_traps` — та же гонка порционного урока, что в ES. Чтобы не ловить по одному, в одноprocessный шаг перенесены все файлы `test_languages_grammar_*.py` (добавлены `fr` и `it`); локально 64 теста зелёные. Snapshot: `snap-20261130-0656`.
+
+Next: дождаться зелёных latest checks PR #73, сделать merge; после слияния подтянуть `origin/master` в C2-ветку и открыть её PR.
+
+Problems: полный `tests/` на hosted-раннере ранее отменялся по таймауту (120/90 мин), а не по красным тестам; после `-n 4` проявились гонки за фокус Tk — устранены разделением шагов; после разделения — хвосты по готовности порций, повторному Tk, кадрам/геометрии и недетерминированному порядку слайдов, исправлены.
+
+- Седьмой заход (run `46356561076`): 7/7 проверок зелёные, PR #73 слит в `master` коммитом `b689d73`, авто-релиз поднял версию до `e4cd187`. C2 PR открывается после подтягивания этого master’а.

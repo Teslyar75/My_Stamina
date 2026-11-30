@@ -59,6 +59,9 @@ class ControllerTest(unittest.TestCase):
             self.root = tk.Tk()
         except tk.TclError:
             self.skipTest("нет дисплея")
+        # На CI окно может остаться неотображённым, и LivingSpace._loop уходит
+        # в паузу по winfo_viewable() — кадры не успевают набраться за 0.8 с.
+        self.root.deiconify()
         self.root.geometry("500x400")
         self.host = tk.Frame(self.root, bg="black")
         self.host.pack(fill="both", expand=True)
@@ -84,7 +87,7 @@ class ControllerTest(unittest.TestCase):
     def test_attach_paints_glass_and_off_restores(self):
         live = ls.LivingSpace(self.root, self.host, "full")
         live.attach(self.scr)
-        self._pump(0.8)
+        self._pump(1.5)
         self.assertGreater(live.stats["frames"], 3)
         self.assertTrue(self.btn.glass)
         self.assertTrue(self.panel.find_withtag(live.TAG))

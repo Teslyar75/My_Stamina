@@ -192,6 +192,19 @@ def _pump(spread, root, seconds: float = 3.0) -> None:
     root.update()
 
 
+def _wait_lesson_ready(spread, root, seconds: float = 12.0) -> None:
+    """Дождаться порционной отрисовки урока: на CI Xvfb она идёт медленнее,
+    а _pump может вернуться раньше — по уже готовому списку уроков."""
+    import time
+    deadline = time.time() + seconds
+    right = spread._lesson_sf
+    while time.time() < deadline:
+        _pump(spread, root, 0.5)
+        root.update()
+        if right.canvas.winfo_height() > 1 and right.inner.winfo_height() > right.canvas.winfo_height():
+            return
+
+
 def test_grammar_left_bar_and_page_keys(root, tmp_path):
     """Немецкая грамматика: полоса списка видна; PgUp/PgDn/Home/End крутят урок, не поле ввода."""
     from stamina.languages.core.progress import LanguageProgress
@@ -208,9 +221,10 @@ def test_grammar_left_bar_and_page_keys(root, tmp_path):
         _pump(page.spread, root)
         assert page.level_lessons
         page._open_lesson(page.level_lessons[0])
-        _pump(page.spread, root, 4.0)
         spread = page.spread
         left, right = spread._list_sf, spread._lesson_sf
+        _pump(page.spread, root, 4.0)
+        _wait_lesson_ready(spread, root)
         root.update()
         assert left.inner.winfo_height() > 1
         # 18 уроков A1 в низкой колонке — полоса должна быть на экране
@@ -344,6 +358,9 @@ def test_page_keys_survive_new_tk_after_destroy(tmp_path):
         except tk.TclError:
             pass
 
+    # После destroy первого Tk tkinter всё ещё держит _default_root: в длинном
+    # одноprocessном прогоне второй Tk поднимался с invalid command "tcl_findLibrary".
+    tk._default_root = None
     r2 = tk.Tk()
     r2.geometry("900x500+0+0")
     r2.update()
