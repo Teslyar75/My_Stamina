@@ -674,7 +674,7 @@ Done (fix):
 
 Проверено локально: 8 целевых тестов зелёные (было 4 падения + ERROR в teardown), быстрые аудиты `ci_gate` зелёные, YAML гейта разбирается, `test_grammar_left_bar_and_page_keys` зелёный после ожидания порций. Два локальных падения Button-5 на этом Windows-столе воспроизводятся и вне xdist — окружение, не код PR; на CI эти тесты проходили.
 
-- Четвёртый заход (run `46350420519`): в параллельном шаге Ubuntu упали `test_living_space` (кадры), `test_match_readout` (высота) и `test_web_nav_port` (fullscreen/второй монитор), в Windows — `test_slideshow::test_shuffle_no_repeat_until_cycle_ends`. Три файла добавлены в одноprocessный шаг и в `--ignore` параллельного; slideshow-тест теперь сам задаёт `_current`, потому что `_reshuffle()` берет предыдущий кадр из `_current`, а не из последнего возвращённого `_pick_next()`. Коммит `7f678f6`, CI перезапущен run `46351908609`.
+- Очередной заход (run `46350420519`): в параллельном шаге Ubuntu упали `test_living_space` (кадры), `test_match_readout` (высота) и `test_web_nav_port` (fullscreen/второй монитор), в Windows — `test_slideshow::test_shuffle_no_repeat_until_cycle_ends`. Три файла добавлены в одноprocessный шаг и в `--ignore` параллельного; slideshow-тест теперь сам задаёт `_current`, потому что `_reshuffle()` берет предыдущий кадр из `_current`, а не из последнего возвращённого `_pick_next()`. Коммит `7f678f6`, CI перезапущен run `46351908609`.
 
 Next: дождаться зелёных latest checks PR #73, сделать merge; после слияния подтянуть `origin/master` в C2-ветку и открыть её PR.
 
