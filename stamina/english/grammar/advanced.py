@@ -1,10 +1,11 @@
-"""Продвинутая грамматика английского: 10 юнитов C1 по темам Advanced Grammar in Use.
+"""Продвинутая грамматика английского: 20 юнитов C1 и C2 по темам Advanced Grammar in Use.
 
 Это отдельная книга, а не продолжение нумерации Мёрфи: уроки лежат в
 ``lessons/advanced/advNNN.json`` и имеют строковые идентификаторы ``adv001``…
-``adv010``. Индекс читается один раз, уроки — по одному и кэшируются. Проверка
-ответов полностью повторяет мёрфиевскую (см. ``grammar.lessons``), чтобы
-поведение упражнений совпадало в обеих книгах.
+``adv020``. Уровни C1 и C2 — по десять уроков; навигация «назад/дальше» не
+переходит через границу уровней. Индекс читается один раз, уроки — по одному
+и кэшируются. Проверка ответов полностью повторяет мёрфиевскую
+(см. ``grammar.lessons``), чтобы поведение упражнений совпадало в обеих книгах.
 
 Формулировки правила, примеры и упражнения написаны заново; книга Хьюингса
 указана как источник тем, а не как объект дословного копирования.
@@ -21,7 +22,7 @@ from stamina.english.grammar import lessons as murphy
 
 DIR = Path(__file__).parent / "advanced"
 INDEX_PATH = DIR / "index.json"
-LEVELS = ("c1",)
+LEVELS = ("c1", "c2")
 _ID = re.compile(r"^adv\d{3}$")
 
 
@@ -111,10 +112,15 @@ def load_lesson(value: Any) -> dict[str, Any]:
 
 
 def neighbours(value: Any) -> tuple[str | None, str | None]:
-    ids = [str(u["n"]) for u in units()]
-    uid = unit_id(value)
+    """Соседние уроки того же уровня: C1 и C2 не смешиваются в навигации."""
+    info = unit_info(value)
+    if info is None:
+        return None, None
+    level = str(info.get("level") or "").lower()
+    ids = [str(u["n"]) for u in units()
+           if str(u.get("level") or "").lower() == level]
     try:
-        i = ids.index(uid)
+        i = ids.index(unit_id(value))
     except ValueError:
         return None, None
     return (ids[i - 1] if i > 0 else None, ids[i + 1] if i + 1 < len(ids) else None)

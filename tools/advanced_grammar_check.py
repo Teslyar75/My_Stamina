@@ -1,4 +1,4 @@
-"""Проверка курса Advanced Grammar in Use (C1): те же правила, что и у Мёрфи.
+"""Проверка курса Advanced Grammar in Use (C1 и C2): те же правила, что и у Мёрфи.
 
 python tools/advanced_grammar_check.py — проверить индекс и все написанные уроки.
 Код возврата 1, если есть ошибки. Урок без файла не считается ошибкой:
@@ -20,15 +20,28 @@ from grammar_lessons_check import check_lesson  # noqa: E402
 def main() -> int:
     problems: list[str] = []
     units = A.units()
-    if len(units) != 10:
-        problems.append(f"в индексе {len(units)} юнитов, ожидалось 10")
-    module_ids = {m["id"] for m in A.modules()}
+    if len(units) != 20:
+        problems.append(f"в индексе {len(units)} юнитов, ожидалось 20")
+    for level in A.LEVELS:
+        count = len(A.by_level(level))
+        if count != 10:
+            problems.append(f"уровень {level.upper()}: {count} юнитов, ожидалось 10")
+    modules = {m["id"]: m for m in A.modules()}
+    book = next((b for b in A.books() if b.get("id") == "advanced"), {})
+    if int(book.get("units") or 0) != len(units):
+        problems.append(f"в книге заявлено {book.get('units')} юнитов, в индексе {len(units)}")
+    if [str(x).upper() for x in book.get("levels") or []] != [x.upper() for x in A.LEVELS]:
+        problems.append(f"в книге указаны уровни {book.get('levels')!r}, ожидалось {A.LEVELS!r}")
     for u in units:
         uid = str(u["n"])
-        if str(u.get("level", "")).lower() != "c1":
-            problems.append(f"{uid}: уровень {u.get('level')!r}, ожидалось C1")
-        if u.get("module") not in module_ids:
+        level = str(u.get("level", "")).lower()
+        if level not in A.LEVELS:
+            problems.append(f"{uid}: уровень {u.get('level')!r}, ожидалось {A.LEVELS!r}")
+        module = modules.get(u.get("module"))
+        if module is None:
             problems.append(f"{uid}: нет модуля {u.get('module')!r}")
+        elif str(module.get("level") or "").lower() != level:
+            problems.append(f"{uid}: модуль {u.get('module')!r} другого уровня")
         problems.extend(f"{uid}: {e}" for e in check_lesson(uid, u, A))
         if A.lesson_exists(uid):
             lesson = A.load_lesson(uid)

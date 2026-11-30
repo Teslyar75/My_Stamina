@@ -1,0 +1,66 @@
+{
+  "n": "adv011",
+  "id": "adv011",
+  "level": "C2",
+  "module": "c2-focus",
+  "title": "Инверсия после отрицательных наречий",
+  "en": "negative inversion",
+  "summary": "Когда клауза начинается с Never, Rarely или Only then, вспомогательный глагол встаёт перед подлежащим; смысл и время не меняются.",
+  "can_do": [
+    "Распознавать наречие, которое требует инверсии клаузы.",
+    "Ставить вспомогательный глагол перед подлежащим, сохраняя время.",
+    "Отличать такую инверсию от вопросительного порядка слов."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Сдвиг вспомогательного глагола перед подлежащим",
+      "p": "Отрицательное или ограничительное наречие в начале клаузы меняет порядок слов: сначала идёт вспомогательный глагол, затем подлежащее, затем основная форма. Время при этом не меняется: Present Perfect остаётся Present Perfect, просто меняется положение have.",
+      "formula": "Never have I heard such a claim. · Only then did we understand the risk."
+    },
+    {
+      "h": "Какие начала включают сдвиг",
+      "p": "Инверсия появляется после Never, Rarely, Seldom, Hardly, Scarcely, Little, Not only и после фраз с Only, если они вынесены в начало. Обычный порядок возвращается, когда наречие стоит внутри клаузы.",
+      "table": {
+        "head": ["Начало клаузы", "Инверсия", "Обычный порядок"],
+        "rows": [
+          ["Never", "Never did he apologise.", "He never apologised."],
+          ["Rarely", "Rarely does she travel.", "She rarely travels."],
+          ["Only then", "Only then did we leave.", "We left only then."]
+        ]
+      }
+    },
+    {
+      "h": "Hardly и Scarcely",
+      "p": "После Hardly и Scarcely часто стоит Past Perfect с had перед подлежащим, а вторая часть клаузы вводится словом when или before. Это не два отдельных времени, а единая конструкция «едва… как…».",
+      "formula": "Hardly had the meeting started when the phone rang. · Scarcely had we arrived before it snowed."
+    },
+    {
+      "h": "Где инверсия запрещена",
+      "p": "Если отрицательное слово относится к подлежащему, порядок слов остаётся обычным: не происходит сдвига вспомогательного глагола. Сравните Never have I seen it и Nothing was said — во втором случае подлежащее уже отрицательное.",
+      "formula": "Nothing was said. · Never was a clearer answer given."
+    }
+  ],
+  "examples": [
+    {"en": "Never have I heard such a careless claim.", "ru": "Никогда я не слышал такого небрежного утверждения."},
+    {"en": "Rarely does the director visit the site.", "ru": "Директор редко бывает на объекте."},
+    {"en": "Only after the audit did the board act.", "ru": "Только после проверки совет директоров принял меры."},
+    {"en": "Hardly had we left when it began to rain.", "ru": "Едва мы ушли, как начался дождь."},
+    {"en": "Not only was the file late, but it was also wrong.", "ru": "Файл не только опоздал, но и был неверным."}
+  ],
+  "traps": [
+    {"bad": "Never I have heard such a claim.", "good": "Never have I heard such a claim.", "why": "Наречие в начале клаузы требует вспомогательного глагола перед подлежащим."},
+    {"bad": "Only then we understood the risk.", "good": "Only then did we understand the risk.", "why": "Only then в начале предложения выносит did перед подлежащим."},
+    {"bad": "Hardly the meeting had started when the phone rang.", "good": "Hardly had the meeting started when the phone rang.", "why": "В конструкции Hardly… when вспомогательный had стоит перед подлежащим."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "Never ___ such a careless report before.", "options": ["I have read", "have I read", "did I read"], "a": 1, "why": "Never в начале клаузы: вспомогательный have перед подлежащим I."},
+    {"type": "choice", "q": "Only after the audit ___ the truth.", "options": ["the board admitted", "did the board admit", "admitted the board"], "a": 1, "why": "Фраза Only after... вынесена в начало, поэтому нужен did перед подлежащим."},
+    {"type": "choice", "q": "Rarely ___ to the same conference twice.", "options": ["he goes", "does he go", "goes he"], "a": 1, "why": "Rarely требует вспомогательного does перед подлежащим."},
+    {"type": "gap", "q": "Hardly ___ the meeting started when the phone rang.", "a": ["had"], "why": "Hardly... when строится с Past Perfect: had перед подлежащим."},
+    {"type": "gap", "q": "Not only ___ late, but he also forgot the file.", "a": ["was he"], "why": "Not only в начале первой клаузы выносит was перед подлежащим."},
+    {"type": "translate", "q": "Переведите: Ни разу он не объяснил причину.", "a": ["Never did he explain the reason"], "why": "Never в начале клаузы выносит did перед подлежащим; основное глагольное слово — explain."},
+    {"type": "choice", "q": "Only then ___ that the data were wrong.", "options": ["we realised", "did we realise", "realised we"], "a": 1, "why": "Only then в начале предложения выносит вспомогательный глагол."},
+    {"type": "translate", "q": "Переведите: Едва мы вышли, как пошёл дождь.", "a": ["Hardly had we left when it began to rain"], "why": "Конструкция Hardly had... when... сохраняет Past Perfect в первой части."}
+  ]
+}

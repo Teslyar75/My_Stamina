@@ -1,0 +1,66 @@
+{
+  "n": "adv016",
+  "id": "adv016",
+  "level": "C2",
+  "module": "c2-detail",
+  "title": "Местоимения и отсылка: кто на кого указывает",
+  "en": "pronouns and reference",
+  "summary": "One, that, those, such и same заменяют уже упомянутое; точная отсылка важнее краткости.",
+  "can_do": [
+    "Выбирать one, that и those под число и тип отсылки.",
+    "Различать such и same при сравнении.",
+    "Понимать отсылку the former и the latter в длинном предложении."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "One и that для одного предмета",
+      "p": "Местоимение one заменяет исчисляемое существительное с неопределённым определением: I lost my pen and bought a new one. Слово that используют, когда после отсылки стоит определение с of или причастие: the price of this car is higher than that of the old model.",
+      "formula": "a new one · that of the old model"
+    },
+    {
+      "h": "Those и ones для группы",
+      "p": "Множественное число заменяют ones без определённого артикля и those с определением. Сравните: These chairs are comfortable; those near the window are better. Форма those может отсылать и к большей группе, если она уже названа.",
+      "table": {
+        "head": ["Отсылка", "Форма", "Пример"],
+        "rows": [
+          ["ед. число, неопределённое", "one", "I need a new one."],
+          ["ед. число, с of", "that", "that of the old model"],
+          ["мн. число, с определением", "those", "those near the window"]
+        ]
+      }
+    },
+    {
+      "h": "Such и same",
+      "p": "Such означает «такой же по типу», а same — «тот самый». A problem like this one можно заменить на such a problem, но если речь о конкретном предыдущем предмете, нужно the same one. Разница между ними важна для точности сообщения.",
+      "formula": "such a mistake · the same mistake"
+    },
+    {
+      "h": "The former и the latter",
+      "p": "Когда предыдущее предложение содержит два равноправных элемента, the former указывает на первый, the latter — на последний. В устной речи часто повторяют существительное; в письменной этой парой пользуются, чтобы не нагромождать повторы.",
+      "formula": "We compared the two plans; the former was cheaper, the latter was safer."
+    }
+  ],
+  "examples": [
+    {"en": "My old laptop broke, so I bought a new one.", "ru": "Мой старый ноутбук сломался, и я купил новый."},
+    {"en": "The price of this model is lower than that of the old one.", "ru": "Цена этой модели ниже, чем старой."},
+    {"en": "These seats are taken; those at the back are free.", "ru": "Эти места заняты; места в конце свободны."},
+    {"en": "He made the same mistake again.", "ru": "Он снова сделал ту же ошибку."},
+    {"en": "The former was cheaper, but the latter was safer.", "ru": "Первый был дешевле, но второй безопаснее."}
+  ],
+  "traps": [
+    {"bad": "I lost my pen and bought a new that.", "good": "I lost my pen and bought a new one.", "why": "Для замены неопределённого исчисляемого существительного используется one."},
+    {"bad": "The price of this model is lower than that one of the old.", "good": "The price of this model is lower than that of the old one.", "why": "После that стоит предлог of: that of the old one."},
+    {"bad": "We made such mistake again.", "good": "We made the same mistake again.", "why": "Речь о том же самом случае, поэтому нужно the same."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "My old laptop broke, so I bought a new ___.", "options": ["one", "that", "those"], "a": 0, "why": "A new one заменяет неопределённое исчисляемое существительное laptop."},
+    {"type": "choice", "q": "The price of this model is lower than ___ of the old one.", "options": ["one", "that", "those"], "a": 1, "why": "Отсылка к price с определением of строится как that of."},
+    {"type": "gap", "q": "These seats are taken; ___ at the back are free.", "a": ["those"], "why": "Those заменяет множественное число с последующим определением at the back."},
+    {"type": "gap", "q": "He made the ___ mistake again.", "a": ["same"], "why": "Речь о том же случае, поэтому используется the same."},
+    {"type": "translate", "q": "Переведите: Первый вариант был дешевле, второй — безопаснее.", "a": ["The former was cheaper, the latter was safer"], "why": "The former и the latter указывают на первый и последний из двух вариантов."},
+    {"type": "choice", "q": "This problem is serious; ___ of the two reports needs attention.", "options": ["both", "each", "either"], "a": 1, "why": "Each of the two reports перебирает отчёты по одному."},
+    {"type": "gap", "q": "Such behaviour is unacceptable in ___ a formal setting.", "a": ["such"], "why": "Конструкция such a + существительное показывает тип, а не конкретный предмет."},
+    {"type": "translate", "q": "Переведите: Мне нужна новая ручка, а не та же самая.", "a": ["I need a new pen, not the same one"], "why": "A new pen — другой предмет, the same one — тот же самый."}
+  ]
+}

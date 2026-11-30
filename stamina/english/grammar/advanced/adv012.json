@@ -1,0 +1,66 @@
+{
+  "n": "adv012",
+  "id": "adv012",
+  "level": "C2",
+  "module": "c2-focus",
+  "title": "Расщепление предложения: что именно важно",
+  "en": "cleft sentences",
+  "summary": "Конструкции It is … that и What … is … переносят акцент на нужную часть, не меняя факты и не добавляя новой информации.",
+  "can_do": [
+    "Выделить часть предложения, на которую нужно поставить ударение.",
+    "Построить расщепление с It is/was ... that/who.",
+    "Использовать What-клаузу, когда акцент на причине или проблеме."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Базовая модель It is … that",
+      "p": "Расщепление делит одно сообщение на две части: рамку It is/was и выделенный фрагмент. Остаток предложения вводится словом that, а для людей обычно who. Время рамки согласуется с временем исходного сообщения.",
+      "formula": "It was the manager who approved the change. · It is the timing that matters."
+    },
+    {
+      "h": "What-расщепление",
+      "p": "Когда нужно вынести вперёд проблему, причину или предмет обсуждения, используют клаузу с what. После неё обычно стоит форма be и выделенная часть; такая модель звучит объясняюще, а не просто констатирующе.",
+      "table": {
+        "head": ["What-клауза", "Выделенная часть", "Смысл"],
+        "rows": [
+          ["What worries me", "is the cost", "беспокоит именно стоимость"],
+          ["What changed", "was the deadline", "изменился именно срок"],
+          ["What we need", "is evidence", "нужны именно доказательства"]
+        ]
+      }
+    },
+    {
+      "h": "All и The thing",
+      "p": "Модели All ... is и The thing ... is работают почти как What-расщепление, но звучат разговорнее. После all и the thing часто опускают that: All I wanted was an answer. Главное — не превращать такую конструкцию в обычное придаточное предложение.",
+      "formula": "All he wanted was a clear answer. · The thing that bothered me was the tone."
+    },
+    {
+      "h": "Ограничение на информацию",
+      "p": "Расщепление уместно, когда выделяемый фрагмент уже известен слушателю или противопоставлен другому. Для совершенно новой информации обычный порядок слов естественнее; иначе ударение выглядит надуманным.",
+      "formula": "A letter arrived yesterday. · It was a letter that arrived yesterday, not a parcel."
+    }
+  ],
+  "examples": [
+    {"en": "It was the report that was published yesterday.", "ru": "Именно отчёт был опубликован вчера."},
+    {"en": "It is the cost, not the timing, that worries us.", "ru": "Нас беспокоит именно стоимость, а не срок."},
+    {"en": "What we need is a clear decision.", "ru": "Нам нужно ясное решение."},
+    {"en": "All I asked for was an explanation.", "ru": "Я просил только объяснения."},
+    {"en": "It was in 2019 that the policy changed.", "ru": "Именно в 2019 году политика изменилась."}
+  ],
+  "traps": [
+    {"bad": "It was the manager which approved the change.", "good": "It was the manager who approved the change.", "why": "Для людей в расщеплении обычно используется who."},
+    {"bad": "What worried us were the missing signatures.", "good": "What worried us was the missing signatures.", "why": "После What-клаузы в этой модели стоит форма was, согласованная с рамкой."},
+    {"bad": "It is the timing which matters here.", "good": "It is the timing that matters here.", "why": "В расщеплении It is ... that стандартная связка — that."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "It was the manager ___ approved the change.", "options": ["which", "who", "whom"], "a": 1, "why": "Выделенный фрагмент — человек, поэтому используется who."},
+    {"type": "choice", "q": "What worried us ___ the missing signatures.", "options": ["was", "were", "had"], "a": 0, "why": "Модель What ... was ...: выделенная часть стоит после формы be."},
+    {"type": "gap", "q": "It is the timing, not the cost, ___ matters here.", "a": ["that"], "why": "Расщепление с It is ... that выделяет именно timing."},
+    {"type": "gap", "q": "All ___ he wanted was a clear answer.", "a": ["that"], "why": "После All возможна клауза с that: All that he wanted."},
+    {"type": "translate", "q": "Переведите: Именно отчёт был опубликован вчера.", "a": ["It was the report that was published yesterday"], "why": "Расщепление It was ... that выделяет подлежащее report."},
+    {"type": "choice", "q": "It was in 2019 ___ the policy changed.", "options": ["when", "that", "which"], "a": 1, "why": "При расщеплении обстоятельства времени всё равно используется that."},
+    {"type": "translate", "q": "Переведите: Что меня беспокоит, так это сроки.", "a": ["What worries me is the timing"], "why": "What-клауза выносит проблему вперёд, после неё стоит is и выделенная часть."},
+    {"type": "gap", "q": "The thing ___ bothered him was the tone.", "a": ["that"], "why": "Определительная клауза после the thing вводится словом that."}
+  ]
+}

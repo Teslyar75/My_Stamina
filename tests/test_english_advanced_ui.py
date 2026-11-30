@@ -40,9 +40,12 @@ class SourceFacadeTest(unittest.TestCase):
 
         self.cat.select_source("advanced")
         self.assertEqual(self.cat.current_source_id(), "advanced")
-        self.assertEqual(list(self.cat.levels), ["c1"])
+        self.assertEqual(list(self.cat.levels), ["c1", "c2"])
         self.assertIn("Advanced Grammar in Use", self.cat.header_subtitle("c1"))
-        self.assertIn("10", self.cat.header_subtitle("c1"))
+        self.assertIn("Advanced Grammar in Use", self.cat.header_subtitle("c2"))
+        for level in ("c1", "c2"):
+            self.assertIn("10", self.cat.header_subtitle(level))
+            self.assertNotIn("20", self.cat.header_subtitle(level))
 
         self.cat.select_source("murphy")
         self.assertEqual(self.cat.current_source_id(), "murphy")
@@ -55,6 +58,14 @@ class SourceFacadeTest(unittest.TestCase):
         self.assertEqual([u["id"] for u in units], [f"adv{i:03d}" for i in range(1, 11)])
         self.assertEqual(self.cat.first_unit("c1"), "adv001")
         self.assertEqual(self.cat.level_of("adv001"), "c1")
+        self.assertIn("из 10", self.cat.hint_for_unit("adv001"))
+
+        c2 = [item for kind, item in self.cat.list_plan("c2") if kind == "unit"]
+        self.assertEqual([u["id"] for u in c2], [f"adv{i:03d}" for i in range(11, 21)])
+        self.assertEqual(self.cat.first_unit("c2"), "adv011")
+        self.assertEqual(self.cat.level_of("adv020"), "c2")
+        self.assertIn("из 10", self.cat.hint_for_unit("adv020"))
+        self.assertNotIn("Урок 20 из", self.cat.hint_for_unit("adv020"))
 
         lesson = self.cat.load_lesson("adv001")
         self.assertEqual(lesson["n"], "adv001")
@@ -64,21 +75,29 @@ class SourceFacadeTest(unittest.TestCase):
         self.assertTrue(answers)
         self.assertTrue(self.cat.gap_ok(answers[0], lesson["exercises"][0]))
 
+        c2_lesson = self.cat.load_lesson("adv020")
+        self.assertEqual(c2_lesson["level"], "C2")
+        self.assertIn("Хьюингс", c2_lesson["attribution"])
+        self.assertTrue(self.cat.lesson_answers(c2_lesson["exercises"][0]))
+        self.assertEqual(self.cat.neighbours("adv020"), ("adv019", None))
+
     def test_progress_keys_do_not_collide(self) -> None:
         p = self.ctx.progress
         self.assertTrue(p.grammar_mark("adv001", 8, 8))
         self.assertTrue(p.grammar_done("adv001"))
+        self.assertTrue(p.grammar_mark("adv020", 8, 8))
+        self.assertTrue(p.grammar_done("adv020"))
         self.assertFalse(p.grammar_done(1))
         self.assertTrue(p.grammar_mark(7, 8, 8))
         self.assertTrue(p.grammar_done(7))
-        self.assertEqual(set(p.grammar_units()), {"adv001", "7"})
+        self.assertEqual(set(p.grammar_units()), {"adv001", "adv020", "7"})
         self.assertEqual(p.grammar_unit("adv001")["ok"], 8)
         self.assertEqual(p.grammar_unit(7)["total"], 8)
         self.cat.select_source("advanced")
         self.assertTrue(self.cat.is_done("adv001"))
         self.assertTrue(self.cat.mark_complete("adv002", 8, 8))
         self.assertTrue(p.grammar_done("adv002"))
-        self.assertEqual(set(p.grammar_units()), {"adv001", "adv002", "7"})
+        self.assertEqual(set(p.grammar_units()), {"adv001", "adv002", "adv020", "7"})
 
 
 class GrammarPageSmokeTest(unittest.TestCase):
@@ -124,6 +143,14 @@ class GrammarPageSmokeTest(unittest.TestCase):
         self.assertEqual(self.page._data["n"], "adv001")
         self.assertIn("Хьюингс", self.page._data["attribution"])
         self.assertIn("Advanced Grammar in Use", self.page._book_lbl.cget("text"))
+
+        self.assertIn("c2", self.page._level_buttons)
+        self.page._level_buttons["c2"].invoke()
+        self._pump()
+        self.assertEqual(self.page._level, "c2")
+        self.assertEqual(self.page._unit, "adv011")
+        self.assertIn("adv011", self.page._rows)
+        self.assertEqual(self.page._data["n"], "adv011")
 
         self.page._source_buttons["murphy"].invoke()
         self._pump()

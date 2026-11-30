@@ -1,4 +1,4 @@
-"""Каталог Advanced Grammar in Use (C1): индекс, уроки, ответы, независимость от Мёрфи."""
+"""Каталог Advanced Grammar in Use (C1 и C2): индекс, уроки, ответы, независимость от Мёрфи."""
 from __future__ import annotations
 
 import json
@@ -15,29 +15,39 @@ from stamina.english.grammar import lessons as gl  # noqa: E402
 
 
 class AdvancedIndexTest(unittest.TestCase):
-    def test_index_has_ten_c1_units(self) -> None:
+    def test_index_has_twenty_units_in_two_levels(self) -> None:
         units = ag.units()
-        self.assertEqual(len(units), 10)
+        self.assertEqual(len(units), 20)
         self.assertEqual([str(u["n"]) for u in units],
-                         [f"adv{i:03d}" for i in range(1, 11)])
-        self.assertEqual({u["level"] for u in units}, {"C1"})
+                         [f"adv{i:03d}" for i in range(1, 21)])
+        self.assertEqual({u["level"] for u in units}, {"C1", "C2"})
+        self.assertEqual(ag.LEVELS, ("c1", "c2"))
+        for level in ag.LEVELS:
+            self.assertEqual(len(ag.by_level(level)), 10, level)
         self.assertTrue(all(isinstance(u["n"], str) for u in units))
 
     def test_modules_and_books(self) -> None:
-        ids = {m["id"] for m in ag.modules()}
+        modules = {m["id"]: m for m in ag.modules()}
         for u in ag.units():
-            self.assertIn(u["module"], ids, u["n"])
+            self.assertIn(u["module"], modules, u["n"])
+            self.assertEqual(str(modules[u["module"]]["level"]).upper(),
+                             str(u["level"]).upper(), u["n"])
             self.assertTrue(str(u["title"]).strip(), u["n"])
         book = ag.book_of("adv001")
         self.assertEqual(book["id"], "advanced")
-        self.assertEqual(int(book["units"]), 10)
+        self.assertEqual(int(book["units"]), 20)
+        self.assertEqual([str(x).upper() for x in book["levels"]], ["C1", "C2"])
+        self.assertEqual(ag.book_of("adv020")["id"], "advanced")
 
-    def test_neighbours_and_numbers(self) -> None:
+    def test_neighbours_stay_inside_level(self) -> None:
         self.assertEqual(ag.neighbours("adv001"), (None, "adv002"))
         self.assertEqual(ag.neighbours("adv010"), ("adv009", None))
+        self.assertEqual(ag.neighbours("adv011"), (None, "adv012"))
+        self.assertEqual(ag.neighbours("adv020"), ("adv019", None))
         self.assertEqual(ag.unit_number("adv010"), 10)
+        self.assertEqual(ag.unit_number("adv020"), 20)
         self.assertEqual(ag.first_unit(), "adv001")
-        self.assertEqual(ag.total(), 10)
+        self.assertEqual(ag.total(), 20)
 
     def test_murphy_catalog_untouched(self) -> None:
         self.assertEqual(gl.TOTAL_UNITS, 251)
@@ -51,7 +61,7 @@ class AdvancedContentTest(unittest.TestCase):
     def test_all_units_have_lessons(self) -> None:
         missing = [str(u["n"]) for u in ag.units() if not ag.lesson_exists(u["n"])]
         self.assertEqual(missing, [])
-        self.assertEqual(ag.available(), 10)
+        self.assertEqual(ag.available(), 20)
 
     def test_lesson_matches_index_and_has_credit(self) -> None:
         for u in ag.units():

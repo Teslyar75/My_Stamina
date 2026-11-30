@@ -1,0 +1,66 @@
+{
+  "n": "adv018",
+  "id": "adv018",
+  "level": "C2",
+  "module": "c2-voice",
+  "title": "Усечённые клаузы после союзов",
+  "en": "reduced clauses",
+  "summary": "После when, although, if, while и once подлежащее и форма be можно опустить, если они ясны из главной части.",
+  "can_do": [
+    "Узнавать усечённую клаузу по союзу и причастию.",
+    "Восстанавливать полную форму, чтобы проверить смысл.",
+    "Отличать усечение от пропуска подлежащего."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Союз и причастие",
+      "p": "Клаузу с подлежащим, совпадающим с подлежащим главной части, можно сжать: When I was asked... → When asked.... Опущенное подлежащее восстанавливается из главного предложения, поэтому усечение невозможно, если подлежащие разные.",
+      "formula": "When asked about the cost, he hesitated. · While working late, she missed the call."
+    },
+    {
+      "h": "Какие союзы это позволяют",
+      "p": "Чаще всего так усекают клаузы с when, while, once, although, though, if, unless, as if и as though. После них остаётся причастие, прилагательное или именная группа. Список союзов не расширяется за счёт because: после because усечение звучит неестественно.",
+      "table": {
+        "head": ["Полная форма", "Усечённая форма"],
+        "rows": [
+          ["Although he was tired", "Although tired"],
+          ["If this is necessary", "If necessary"],
+          ["Once it was completed", "Once completed"]
+        ]
+      }
+    },
+    {
+      "h": "Активный и пассивный залог",
+      "p": "Форма причастия зависит от отношения подлежащего к действию. When questioned by police, the witness stayed calm — подлежащее само подвергалось действию, поэтому используется Past Participle. When questioning the witness, the officer stayed calm — подлежащее само совершало действие, поэтому используется Present Participle.",
+      "formula": "When questioned, he was calm. · When questioning him, the officer was calm."
+    },
+    {
+      "h": "Опасная неясность",
+      "p": "Если усечённая клауза может отсылать к разным подлежащим, её лучше не использовать: в предложении с двумя участниками причастие может «прилипнуть» не к тому слову. В таком случае пишут полную клаузу или перестраивают фразу.",
+      "formula": "While the manager spoke, the translator took notes."
+    }
+  ],
+  "examples": [
+    {"en": "When asked about the cost, he hesitated.", "ru": "Когда его спросили о стоимости, он поколебался."},
+    {"en": "Although tired, she finished the report.", "ru": "Хотя она устала, она закончила отчёт."},
+    {"en": "If necessary, we can delay the meeting.", "ru": "Если необходимо, мы можем перенести встречу."},
+    {"en": "Once completed, the bridge will be opened.", "ru": "После завершения мост будет открыт."},
+    {"en": "While working late, he missed the last train.", "ru": "Работая допоздна, он пропустил последний поезд."}
+  ],
+  "traps": [
+    {"bad": "When asked about the cost, the cost worried him.", "good": "When asked about the cost, he hesitated.", "why": "Подлежащее усечённой клаузы должно совпадать с подлежащим главной части."},
+    {"bad": "Although was tired, she continued.", "good": "Although tired, she continued.", "why": "После союза при усечении остаётся прилагательное, без was."},
+    {"bad": "When questioning by police, he stayed calm.", "good": "When questioned by police, he stayed calm.", "why": "Подлежащее само подвергается действию, поэтому нужно причастие прошедшего времени."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "When ___ about the cost, he hesitated.", "options": ["asking", "asked", "asks"], "a": 1, "why": "Он сам был спрошен, поэтому используется причастие прошедшего времени."},
+    {"type": "choice", "q": "Although ___, she finished the report.", "options": ["tired", "was tired", "she tired"], "a": 0, "why": "После although при усечении остаётся прилагательное tired."},
+    {"type": "gap", "q": "If ___, we can delay the meeting.", "a": ["necessary"], "why": "Конструкция If necessary усекает клаузу If this is necessary."},
+    {"type": "gap", "q": "Once ___, the bridge will be opened.", "a": ["completed"], "why": "Мост был завершён, поэтому используется причастие completed."},
+    {"type": "translate", "q": "Переведите: Работая допоздна, он пропустил поезд.", "a": ["While working late, he missed the train"], "why": "While working late усекает клаузу While he was working late."},
+    {"type": "choice", "q": "When ___ the witness, the officer stayed calm.", "options": ["questioned", "questioning", "was questioning"], "a": 1, "why": "Офицер сам допрашивал свидетеля, поэтому нужно Present Participle."},
+    {"type": "gap", "q": "While the manager spoke, the translator ___ notes.", "a": ["took"], "why": "Подлежащие разные, поэтому клаузу нельзя усечь."},
+    {"type": "translate", "q": "Переведите: Если нужно, мы перенесём встречу.", "a": ["If necessary, we will delay the meeting"], "why": "Усечённая конструкция If necessary заменяет If this is necessary."}
+  ]
+}

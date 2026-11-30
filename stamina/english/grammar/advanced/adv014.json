@@ -1,0 +1,66 @@
+{
+  "n": "adv014",
+  "id": "adv014",
+  "level": "C2",
+  "module": "c2-compact",
+  "title": "Именные группы и отглагольные существительные",
+  "en": "nominalisation",
+  "summary": "Текст уровня C2 часто строится вокруг существительных: решение, рост, проверка — и длинных цепочек определений внутри именной группы.",
+  "can_do": [
+    "Превращать клаузу в именную группу без потери смысла.",
+    "Подбирать предлог после отглагольного существительного.",
+    "Читать длинную именную группу, выделяя ядро."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "От глагола к существительному",
+      "p": "Именная группа позволяет упаковать действие в предмет: decide становится decision, increase остаётся increase, analyse превращается в analysis. Такой стиль плотнее и обычнее для письменной речи, но требует точного предлога.",
+      "formula": "decide → decision · increase → increase · analyse → analysis"
+    },
+    {
+      "h": "Предлоги после существительного",
+      "p": "Отглагольные существительные часто удерживают тот предлог, который был у глагола: reason for, approach to, increase in, reaction to, success in. Неправильный предлог сразу делает фразу неестественной.",
+      "table": {
+        "head": ["Существительное", "Предлог", "Пример"],
+        "rows": [
+          ["the reason", "for", "the reason for the delay"],
+          ["the approach", "to", "an approach to teaching"],
+          ["the increase", "in", "an increase in prices"]
+        ]
+      }
+    },
+    {
+      "h": "Цепочка определений",
+      "p": "В длинной именной группе ядро находится в конце: the government's proposed new housing policy. Сначала идут определяющие слова, затем прилагательные, затем само существительное. При чтении нужно сначала найти ядро, а потом разобрать оценку и принадлежность.",
+      "formula": "the sharp rise in prices · the proposed new housing policy"
+    },
+    {
+      "h": "Перестройка клаузы",
+      "p": "Клаузу можно сжать, заменив сказуемое отглагольным существительным, а подлежащее — определением к нему: Prices rose sharply → the sharp rise in prices. Смысл сохраняется, но предложение становится частью более крупного обсуждения.",
+      "formula": "The committee reached a decision. → The committee's decision was final."
+    }
+  ],
+  "examples": [
+    {"en": "The committee reached a decision after three hours.", "ru": "Комитет принял решение после трёх часов."},
+    {"en": "There has been a sharp increase in fuel prices.", "ru": "Резко выросли цены на топливо."},
+    {"en": "The reason for the delay was never explained.", "ru": "Причина задержки так и не была объяснена."},
+    {"en": "His approach to teaching surprised the examiners.", "ru": "Его подход к преподаванию удивил экзаменаторов."},
+    {"en": "The new housing policy was criticised.", "ru": "Новая жилищная политика подверглась критике."}
+  ],
+  "traps": [
+    {"bad": "The reason of the delay was unclear.", "good": "The reason for the delay was unclear.", "why": "После reason используется предлог for."},
+    {"bad": "an approach of teaching", "good": "an approach to teaching", "why": "После approach в значении подхода используется to."},
+    {"bad": "The increase of prices worried analysts.", "good": "The increase in prices worried analysts.", "why": "Рост чего-либо передаётся конструкцией increase in."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The committee reached a ___ after three hours.", "options": ["decide", "decision", "decisive"], "a": 1, "why": "После reached a нужно существительное decision."},
+    {"type": "choice", "q": "There has been a sharp ___ in fuel prices.", "options": ["increase", "increased", "increasingly"], "a": 0, "why": "После a sharp стоит существительное increase с предлогом in."},
+    {"type": "gap", "q": "The reason ___ the delay was unclear.", "a": ["for"], "why": "Существительное reason требует предлога for."},
+    {"type": "gap", "q": "His approach ___ teaching surprised the examiners.", "a": ["to"], "why": "Подход к чему-му передаётся approach to."},
+    {"type": "translate", "q": "Переведите: Рост цен удивил аналитиков.", "a": ["The rise in prices surprised analysts"], "why": "Именная группа The rise in prices упаковывает действие 'цены выросли'."},
+    {"type": "choice", "q": "The ___ of the report made it hard to read.", "options": ["complex", "complexity", "complexly"], "a": 1, "why": "После The и перед of нужно существительное complexity."},
+    {"type": "gap", "q": "The proposal for ___ costs was rejected.", "a": ["reducing"], "why": "После предлога for используется герундий reducing."},
+    {"type": "translate", "q": "Переведите: Правило было изменено после проверки.", "a": ["The rule was changed after the review"], "why": "Существительное review заменяет клаузу 'проверка была проведена'."}
+  ]
+}
