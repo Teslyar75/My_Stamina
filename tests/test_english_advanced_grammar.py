@@ -49,9 +49,14 @@ class AdvancedIndexTest(unittest.TestCase):
         self.assertEqual(ag.neighbours("adv020"), ("adv019", "adv051"))
         self.assertEqual(ag.neighbours("adv090"), ("adv089", None))
         self.assertEqual(ag.neighbours("adv100"), ("adv099", None))
+        # Видимый счёт идёт с начала каждого уровня; ключи прогресса не меняются.
+        self.assertEqual(ag.unit_number("adv001"), 1)
         self.assertEqual(ag.unit_number("adv010"), 10)
-        self.assertEqual(ag.unit_number("adv020"), 20)
-        self.assertEqual(ag.unit_number("adv100"), 100)
+        self.assertEqual(ag.unit_number("adv021"), 11)
+        self.assertEqual(ag.unit_number("adv011"), 1)
+        self.assertEqual(ag.unit_number("adv020"), 10)
+        self.assertEqual(ag.unit_number("adv051"), 11)
+        self.assertEqual(ag.unit_number("adv100"), 50)
         self.assertEqual(ag.first_unit(), "adv001")
         self.assertEqual(ag.total(), 100)
 
