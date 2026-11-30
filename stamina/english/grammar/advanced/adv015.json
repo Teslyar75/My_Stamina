@@ -1,0 +1,66 @@
+{
+  "n": "adv015",
+  "id": "adv015",
+  "level": "C2",
+  "module": "c2-detail",
+  "title": "Детерминанты и кванторы: точный объём",
+  "en": "determiners and quantifiers",
+  "summary": "All, every, each, both, either, neither и enough различаются по объёму и структуре; ошибка меняет смысл, а не только стиль.",
+  "can_do": [
+    "Различать all, every и each по охвату предметов.",
+    "Выбирать both, either и neither для двух элементов.",
+    "Правильно строить конструкции с most of и enough."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "All, every, each",
+      "p": "All смотрит на группу как на единое целое и сочетается с существительным во множественном числе. Every и each перебирают элементы по одному и требуют единственного числа сказуемого. Поэтому Every student is here, но All students are here.",
+      "table": {
+        "head": ["Детерминант", "Структура", "Пример"],
+        "rows": [
+          ["all", "all + plural", "All students passed."],
+          ["every", "every + singular", "Every student passed."],
+          ["each", "each + singular", "Each student passed."]
+        ]
+      }
+    },
+    {
+      "h": "Both, either, neither",
+      "p": "Для двух предметов both означает «оба», either — «любой из двух», neither — «ни один из двух». После either и neither в конструкции с of сказуемое обычно единственного числа, если речь не идёт о двух отдельных предметах.",
+      "formula": "Both offers were rejected. · Neither offer was accepted. · Either answer is possible."
+    },
+    {
+      "h": "Most и most of",
+      "p": "Most без of обобщает класс: Most students need practice. Но most of требует определённого множества: most of the students in this group. Пропущенный артикль после of меняет конструкцию и делает фразу неточной.",
+      "formula": "Most reports are short. · Most of the reports are already checked."
+    },
+    {
+      "h": "Enough и позиция слова",
+      "p": "Enough перед существительным: enough time, enough evidence. После прилагательного и наречия enough ставится постфиксительно: good enough, quickly enough. Это один из немногих случаев, когда наречие стоит после определяемого слова.",
+      "formula": "We have enough time. · The answer is good enough."
+    }
+  ],
+  "examples": [
+    {"en": "All the students passed the test.", "ru": "Все студенты сдали тест."},
+    {"en": "Neither of the two offers was acceptable.", "ru": "Ни одно из двух предложений не было приемлемым."},
+    {"en": "Most of the reports have already been checked.", "ru": "Большинство отчётов уже проверено."},
+    {"en": "There wasn't enough time to finish the task.", "ru": "Не хватило времени, чтобы закончить задание."},
+    {"en": "Either seat is fine; take whichever you prefer.", "ru": "Любое место подходит; садитесь, какое хотите."}
+  ],
+  "traps": [
+    {"bad": "Every of the students passed.", "good": "All of the students passed.", "why": "Every не сочетается с of в таком значении; нужно All of."},
+    {"bad": "None of the two offers was accepted.", "good": "Neither of the two offers was accepted.", "why": "Для двух предметов используется neither, а не none."},
+    {"bad": "The task is enough easy.", "good": "The task is easy enough.", "why": "После прилагательного enough ставится следом: easy enough."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "___ the students passed the test.", "options": ["Every", "Each", "All"], "a": 2, "why": "Перед the students можно поставить All: All the students."},
+    {"type": "choice", "q": "___ of the two offers was acceptable.", "options": ["Neither", "None", "No"], "a": 0, "why": "Для двух предметов используется neither of."},
+    {"type": "gap", "q": "___ of the reports have already been checked.", "a": ["Most"], "why": "Конструкция most of the reports указывает на определённое множество."},
+    {"type": "gap", "q": "There wasn't ___ time to finish the task.", "a": ["enough"], "why": "Enough стоит перед существительным time."},
+    {"type": "translate", "q": "Переведите: Оба варианта были отклонены.", "a": ["Both options were rejected"], "why": "Для двух вариантов используется both + существительное во множественном числе."},
+    {"type": "choice", "q": "I enjoyed ___ the lectures, especially the last one.", "options": ["most of", "most", "the most of"], "a": 0, "why": "После most of стоит определённое множество: most of the lectures."},
+    {"type": "gap", "q": "You can take ___ seat you like.", "a": ["either"], "why": "Either перед существительным единственного числа означает «любой из двух»."},
+    {"type": "translate", "q": "Переведите: Ни один из ответов не был верным.", "a": ["None of the answers was correct"], "why": "Для группы более двух предметов используется none of."}
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "n": "adv013",
+  "id": "adv013",
+  "level": "C2",
+  "module": "c2-compact",
+  "title": "Пропуск и замена: говорим меньше, не теряя смысл",
+  "en": "ellipsis and substitution",
+  "summary": "Повторённую часть можно убрать или заменить словами do, so, one, those; главное — оставить слушателю ясный ориентир.",
+  "can_do": [
+    "Убирать повтор после вспомогательных глаголов.",
+    "Заменять повторённое существительное словами one и those.",
+    "Использовать do и so вместо целой клаузы."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Пропуск после вспомогательного глагола",
+      "p": "Во второй части предложения повторённую группу часто опускают, если она уже ясна из первой. Остаётся вспомогательный глагол или модальный глагол: She may leave, and he may too. Смысл восстанавливается из предыдущей клаузы.",
+      "formula": "I wanted to stay, but they didn't. · She passed, and he did too."
+    },
+    {
+      "h": "Замена целой клаузы",
+      "p": "Глагол do и местоимение so заменяют уже упомянутое действие или утверждение. Do сохраняет время и вид предыдущего глагола, а so обычно используется после глаголов мысли и речи.",
+      "table": {
+        "head": ["Полная форма", "Замена", "Когда уместно"],
+        "rows": [
+          ["I think it is fair.", "I think so.", "после think, hope, suppose"],
+          ["She checked the file.", "She did.", "повтор действия в прошедшем"],
+          ["He may complain.", "He may.", "после модального глагола"]
+        ]
+      }
+    },
+    {
+      "h": "One и those вместо существительного",
+      "p": "Местоимение one заменяет исчисляемое существительное единственного числа, а ones — множественного. Слово those используют, когда после него стоит определение, обычно с of или причастием: those on the shelf.",
+      "formula": "This file is an original; that one is a copy. · These files are originals; those on the shelf are copies."
+    },
+    {
+      "h": "Осторожно с неясной отсылкой",
+      "p": "Пропуск хорош только тогда, когда восстанавливаемая часть однозначна. Если рядом есть несколько похожих действий или предметов, лучше повторить ключевое слово: иначе слушатель не поймёт, что именно опущено.",
+      "formula": "He didn't call and didn't write. · He didn't call the client, and his assistant didn't either."
+    }
+  ],
+  "examples": [
+    {"en": "I think so, but the client may disagree.", "ru": "Я так думаю, но клиент может не согласиться."},
+    {"en": "She wanted to join, but he didn't want to.", "ru": "Она хотела присоединиться, но он не захотел."},
+    {"en": "This version is newer than that one.", "ru": "Эта версия новее, чем та."},
+    {"en": "The reports are here; those from June are missing.", "ru": "Отчёты здесь; июньские отсутствуют."},
+    {"en": "He didn't attend, nor did his assistant.", "ru": "Он не присутствовал, и его помощник тоже."}
+  ],
+  "traps": [
+    {"bad": "She wanted to come, but he didn't want.", "good": "She wanted to come, but he didn't want to.", "why": "После didn't want нужно сохранить инфинитивную частицу to."},
+    {"bad": "This file is better than that.", "good": "This file is better than that one.", "why": "Для замены исчисляемого существительного используется one."},
+    {"bad": "I think it, not he.", "good": "I think so, not he.", "why": "После think в такой модели используется so."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "She wanted to join the trip, but he didn't ___.", "options": ["want", "want to", "do"], "a": 1, "why": "После didn't want сохраняем инфинитивную частицу to."},
+    {"type": "choice", "q": "I think the deadline is fair, and ___ does the client.", "options": ["so", "such", "same"], "a": 0, "why": "Модель so does the client показывает согласие."},
+    {"type": "gap", "q": "He didn't attend, nor ___ his assistant.", "a": ["did"], "why": "После nor вспомогательный глагол ставится перед подлежащим."},
+    {"type": "gap", "q": "These files are originals; ___ on the shelf are copies.", "a": ["those"], "why": "Those заменяет файлы с последующим определением on the shelf."},
+    {"type": "translate", "q": "Переведите: Я думаю, что так и есть.", "a": ["I think so"], "why": "После think используется местоимение so вместо целой клаузы."},
+    {"type": "choice", "q": "Some students chose French; others ___ German.", "options": ["chose", "did", "were"], "a": 0, "why": "Во второй части сохранён тот же глагол chose, повтор допустим и ясен."},
+    {"type": "gap", "q": "I didn't check the figures, but Anna ___.", "a": ["did"], "why": "Did заменяет повторённое действие check the figures."},
+    {"type": "translate", "q": "Переведите: Она не пришла, и её брат тоже не пришёл.", "a": ["She didn't come, and her brother didn't either"], "why": "Отрицание во второй клаузе выражается конструкцией didn't either."}
+  ]
+}

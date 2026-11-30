@@ -33,6 +33,46 @@
       "about": "Логика между клаузами: причина, уступка, следствие и гипотеза.",
       "book": "advanced",
       "level": "C1"
+    },
+    {
+      "id": "c2-focus",
+      "title": "Акцент и порядок слов",
+      "en": "Focus and inversion",
+      "about": "Как выделить главное и изменить порядок без потери смысла.",
+      "book": "advanced",
+      "level": "C2"
+    },
+    {
+      "id": "c2-compact",
+      "title": "Сжатие и именные группы",
+      "en": "Ellipsis and nominalisation",
+      "about": "Как убрать повторы и упаковать действие в существительное.",
+      "book": "advanced",
+      "level": "C2"
+    },
+    {
+      "id": "c2-detail",
+      "title": "Точные слова и отсылки",
+      "en": "Determiners and reference",
+      "about": "Как выбрать детерминант и указать на уже сказанное.",
+      "book": "advanced",
+      "level": "C2"
+    },
+    {
+      "id": "c2-voice",
+      "title": "Косвенная речь и усечённые клаузы",
+      "en": "Reported speech and reduced clauses",
+      "about": "Как передать чужие слова и сжать придаточную клаузу.",
+      "book": "advanced",
+      "level": "C2"
+    },
+    {
+      "id": "c2-style",
+      "title": "Модальность и стиль",
+      "en": "Modality and register",
+      "about": "Как оценить вероятность и подобрать тон под ситуацию.",
+      "book": "advanced",
+      "level": "C2"
     }
   ],
   "units": [
@@ -45,15 +85,25 @@
     {"n": "adv007", "id": "adv007", "level": "C1", "module": "c1-voice", "title": "Пассив: кто делает и зачем", "en": "passives", "unit": 7, "book": "advanced"},
     {"n": "adv008", "id": "adv008", "level": "C1", "module": "c1-voice", "title": "Определительные придаточные", "en": "relative clauses", "unit": 8, "book": "advanced"},
     {"n": "adv009", "id": "adv009", "level": "C1", "module": "c1-link", "title": "Соединение клауз", "en": "linking clauses", "unit": 9, "book": "advanced"},
-    {"n": "adv010", "id": "adv010", "level": "C1", "module": "c1-link", "title": "Условные конструкции", "en": "conditionals", "unit": 10, "book": "advanced"}
+    {"n": "adv010", "id": "adv010", "level": "C1", "module": "c1-link", "title": "Условные конструкции", "en": "conditionals", "unit": 10, "book": "advanced"},
+    {"n": "adv011", "id": "adv011", "level": "C2", "module": "c2-focus", "title": "Инверсия после отрицательных наречий", "en": "negative inversion", "unit": 11, "book": "advanced"},
+    {"n": "adv012", "id": "adv012", "level": "C2", "module": "c2-focus", "title": "Расщепление предложения: что именно важно", "en": "cleft sentences", "unit": 12, "book": "advanced"},
+    {"n": "adv013", "id": "adv013", "level": "C2", "module": "c2-compact", "title": "Пропуск и замена: говорим меньше, не теряя смысл", "en": "ellipsis and substitution", "unit": 13, "book": "advanced"},
+    {"n": "adv014", "id": "adv014", "level": "C2", "module": "c2-compact", "title": "Именные группы и отглагольные существительные", "en": "nominalisation", "unit": 14, "book": "advanced"},
+    {"n": "adv015", "id": "adv015", "level": "C2", "module": "c2-detail", "title": "Детерминанты и кванторы: точный объём", "en": "determiners and quantifiers", "unit": 15, "book": "advanced"},
+    {"n": "adv016", "id": "adv016", "level": "C2", "module": "c2-detail", "title": "Местоимения и отсылка: кто на кого указывает", "en": "pronouns and reference", "unit": 16, "book": "advanced"},
+    {"n": "adv017", "id": "adv017", "level": "C2", "module": "c2-voice", "title": "Косвенная речь и сдвиг времени", "en": "reported speech and backshift", "unit": 17, "book": "advanced"},
+    {"n": "adv018", "id": "adv018", "level": "C2", "module": "c2-voice", "title": "Усечённые клаузы после союзов", "en": "reduced clauses", "unit": 18, "book": "advanced"},
+    {"n": "adv019", "id": "adv019", "level": "C2", "module": "c2-style", "title": "Модальные глаголы и предположение", "en": "modal speculation", "unit": 19, "book": "advanced"},
+    {"n": "adv020", "id": "adv020", "level": "C2", "module": "c2-style", "title": "Смягчение и регистр", "en": "hedging and register", "unit": 20, "book": "advanced"}
   ],
   "books": [
     {
       "id": "advanced",
       "title": "Advanced Grammar in Use",
       "en": "Martin Hewings · topics only",
-      "units": 10,
-      "levels": ["C1"],
+      "units": 20,
+      "levels": ["C1", "C2"],
       "source": "По темам Advanced Grammar in Use; формулировки и упражнения написаны заново."
     }
   ]

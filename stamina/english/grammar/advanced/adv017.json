@@ -1,0 +1,66 @@
+{
+  "n": "adv017",
+  "id": "adv017",
+  "level": "C2",
+  "module": "c2-voice",
+  "title": "Косвенная речь и сдвиг времени",
+  "en": "reported speech and backshift",
+  "summary": "После said и told времена обычно сдвигаются назад, а слова места и времени меняются вместе с точкой зрения говорящего.",
+  "can_do": [
+    "Сдвигать времена в косвенной речи, сохраняя смысл.",
+    "Менять местоимения и наречия места и времени.",
+    "Решать, когда сдвиг можно опустить."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Основной сдвиг времен",
+      "p": "После прошедшего глагола речи Present Simple становится Past Simple, Present Continuous — Past Continuous, Present Perfect — Past Perfect, а will — would. Этот сдвиг называется backshift: он показывает, что слова были сказаны раньше, и не обязательно означает, что информация перестала быть верной.",
+      "table": {
+        "head": ["Прямая речь", "Косвенная речь"],
+        "rows": [
+          ["I live here.", "She said she lived there."],
+          ["I am busy.", "He said he was busy."],
+          ["I have finished.", "They said they had finished."]
+        ]
+      }
+    },
+    {
+      "h": "Место и время",
+      "p": "Вместе со временем меняются слова, привязанные к моменту речи: here → there, now → then, today → that day, tomorrow → the next day, yesterday → the previous day. Без такой замены предложение звучит так, будто цитата произнесена сейчас.",
+      "formula": "I will call you tomorrow. → He said he would call me the next day."
+    },
+    {
+      "h": "Когда сдвиг не нужен",
+      "p": "Если сообщение остаётся актуальным и говорящий подчеркивает это, сдвиг можно опустить: The teacher said that water boils at 100°C. После настоящего времени в главной части сдвига тоже нет: She says she is ready. Выбор зависит от смысла, а не от длины предложения.",
+      "formula": "She says she is ready. · He said the train leaves at six."
+    },
+    {
+      "h": "Вопросы и просьбы",
+      "p": "Косвенный вопрос не содержит вопросительного порядка слов: He asked where I lived, не He asked where did I live. Просьбы и приказы передаются инфинитивом: She told us to leave, а отрицательные — not to leave. Вопросительный знак нужен только в прямой речи.",
+      "formula": "Where do you live? → He asked where I lived. · Don't wait. → She told us not to wait."
+    }
+  ],
+  "examples": [
+    {"en": "She said she had already left.", "ru": "Она сказала, что уже ушла."},
+    {"en": "He told me he would call the next day.", "ru": "Он сказал, что позвонит на следующий день."},
+    {"en": "They asked where we were staying.", "ru": "Они спросили, где мы остановились."},
+    {"en": "The guide said the museum opens at nine.", "ru": "Гид сказал, что музей открывается в девять."},
+    {"en": "She told us not to touch the equipment.", "ru": "Она велела нам не трогать оборудование."}
+  ],
+  "traps": [
+    {"bad": "He said he will call tomorrow.", "good": "He said he would call the next day.", "why": "После said будущее время сдвигается на would и меняется наречие времени."},
+    {"bad": "She asked where did I live.", "good": "She asked where I lived.", "why": "Косвенный вопрос использует порядок повествовательного предложения."},
+    {"bad": "He told us don't wait.", "good": "He told us not to wait.", "why": "Отрицательная просьба передаётся конструкцией told us not to."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "She said she ___ already left.", "options": ["has", "had", "have"], "a": 1, "why": "Present Perfect прямой речи сдвигается в Past Perfect."},
+    {"type": "choice", "q": "He told me he ___ call the next day.", "options": ["will", "would", "shall"], "a": 1, "why": "После told будущее время сдвигается: will → would."},
+    {"type": "gap", "q": "They asked where we ___ staying.", "a": ["were"], "why": "Косвенный вопрос сохраняет порядок подлежащего и сказуемого."},
+    {"type": "gap", "q": "She told us not ___ touch the equipment.", "a": ["to"], "why": "Отрицательная просьба строится как told us not to + инфинитив."},
+    {"type": "translate", "q": "Переведите: Он сказал, что живёт здесь.", "a": ["He said he lived there"], "why": "После said Present Simple сдвигается, а here заменяется на there."},
+    {"type": "choice", "q": "The teacher said that water ___ at 100°C.", "options": ["boils", "boiled", "would boil"], "a": 0, "why": "Постоянный факт можно оставить в настоящем времени."},
+    {"type": "gap", "q": "I will call you tomorrow. → He said he would call me the ___ day.", "a": ["next"], "why": "Tomorrow в косвенной речи заменяется на the next day."},
+    {"type": "translate", "q": "Переведите: Она спросила, где мы остановились.", "a": ["She asked where we were staying"], "why": "Косвенный вопрос не имеет вспомогательного глагола перед подлежащим."}
+  ]
+}

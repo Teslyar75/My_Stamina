@@ -1,0 +1,66 @@
+{
+  "n": "adv020",
+  "id": "adv020",
+  "level": "C2",
+  "module": "c2-style",
+  "title": "Смягчение и регистр",
+  "en": "hedging and register",
+  "summary": "Осторожные формулировки помогают заявить вывод без излишней категоричности и подобрать тон под ситуацию общения.",
+  "can_do": [
+    "Смягчать утверждение с помощью seem, tend и модальных глаголов.",
+    "Выбирать формальный или разговорный вариант.",
+    "Заменять категоричные слова на взвешенные."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Глаголы осторожности",
+      "p": "Глаголы seem, appear, tend и suggest позволяют представить наблюдение как вывод, а не как неопровержимый факт. После них обычно идёт инфинитив или клауза с that: The results seem to confirm the theory. Такая форма уместна в отчётах и научной речи.",
+      "table": {
+        "head": ["Категорично", "Осторожно"],
+        "rows": [
+          ["This proves the theory.", "This seems to confirm the theory."],
+          ["People prefer short answers.", "People tend to prefer short answers."],
+          ["The data show a decline.", "The data suggest a decline."]
+        ]
+      }
+    },
+    {
+      "h": "Наречия и вводные фразы",
+      "p": "Слова possibly, probably, generally, in many cases и it could be argued смягчают обобщение. Они ставятся перед глаголом или в начале предложения. Важно не нагромождать их: две оговорки в одном предложении уже затрудняют чтение.",
+      "formula": "This is probably the main reason. · It could be argued that the rule is too strict."
+    },
+    {
+      "h": "Формальный и разговорный регистр",
+      "p": "В формальной речи предпочтительны however, therefore, although и полные формы глаголов; в разговорной — but, so, anyway и сокращения. Нельзя смешивать крайности: формальный отчёт с get и kinda звучит так же странно, как деловая беседа с aforementioned.",
+      "formula": "Formal: However, the cost increased. · Informal: But the cost went up."
+    },
+    {
+      "h": "Где оговорка обязательна",
+      "p": "Если вывод построен на ограниченных данных, категоричная формулировка вводит читателя в заблуждение. В таком случае указывают источник наблюдения и степень уверенности: In our sample, the method appears to work. Оговорка относится к силе утверждения, а не к его ясности.",
+      "formula": "In our sample, the method appears to work."
+    }
+  ],
+  "examples": [
+    {"en": "The results seem to confirm the theory.", "ru": "Результаты, похоже, подтверждают теорию."},
+    {"en": "People tend to prefer short answers.", "ru": "Люди обычно предпочитают короткие ответы."},
+    {"en": "It could be argued that the rule is too strict.", "ru": "Можно утверждать, что правило слишком жёсткое."},
+    {"en": "However, the cost increased sharply.", "ru": "Однако затраты резко выросли."},
+    {"en": "In our sample, the method appears to work.", "ru": "В нашей выборке метод, похоже, работает."}
+  ],
+  "traps": [
+    {"bad": "This proves the theory in all cases.", "good": "This seems to confirm the theory.", "why": "Ограниченное наблюдение нельзя выдавать за всеобщее доказательство."},
+    {"bad": "People are tend to prefer short answers.", "good": "People tend to prefer short answers.", "why": "Глагол tend используется без вспомогательного be."},
+    {"bad": "It can be argued that the rule is too strict possibly.", "good": "It could be argued that the rule is too strict.", "why": "Вводная конструкция уже смягчает вывод; лишнее наречие не нужно."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The results ___ to confirm the theory.", "options": ["seem", "seems", "are seem"], "a": 0, "why": "Подлежащее results во множественном числе, поэтому глагол без -s."},
+    {"type": "choice", "q": "People ___ to prefer short answers.", "options": ["are tend", "tend", "tends"], "a": 1, "why": "Tend используется без вспомогательного глагола."},
+    {"type": "gap", "q": "___ could be argued that the rule is too strict.", "a": ["It"], "why": "Вводная конструкция It could be argued that смягчает утверждение."},
+    {"type": "gap", "q": "However, the cost ___ sharply.", "a": ["increased"], "why": "Формальный союз however не меняет структуру клаузы."},
+    {"type": "translate", "q": "Переведите: Данные указывают на снижение.", "a": ["The data suggest a decline"], "why": "Suggest смягчает вывод по сравнению с show."},
+    {"type": "choice", "q": "In formal writing, use ___ instead of 'but'.", "options": ["however", "anyway", "though"], "a": 0, "why": "However — формальный эквивалент but."},
+    {"type": "gap", "q": "In our sample, the method ___ to work.", "a": ["appears"], "why": "Appears to work показывает осторожный вывод на основе выборки."},
+    {"type": "translate", "q": "Переведите: Возможно, это главная причина.", "a": ["This is probably the main reason"], "why": "Наречие probably смягчает утверждение."}
+  ]
+}

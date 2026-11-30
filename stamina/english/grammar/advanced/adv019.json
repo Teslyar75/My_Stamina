@@ -1,0 +1,66 @@
+{
+  "n": "adv019",
+  "id": "adv019",
+  "level": "C2",
+  "module": "c2-style",
+  "title": "Модальные глаголы и предположение",
+  "en": "modal speculation",
+  "summary": "Must, may, might, can't и could помогают оценить уверенность говорящего; прошлое предположение строится с have + причастие.",
+  "can_do": [
+    "Выбирать модальный глагол по степени уверенности.",
+    "Строить предположение о прошлом.",
+    "Отличать вероятность от логического вывода."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Шкала уверенности",
+      "p": "Для настоящего момента must указывает на почти полную уверенность, may и might — возможное предположение, can't — уверенное отрицание. Выбор глагола говорит не о факте, а о том, насколько твёрдо говорящий в нём уверен на основе известных признаков.",
+      "table": {
+        "head": ["Глагол", "Смысл", "Пример"],
+        "rows": [
+          ["must", "почти наверняка", "He must be at home; his car is outside."],
+          ["may / might", "возможно", "She may be stuck in traffic."],
+          ["can't", "невозможно", "He can't be serious."]
+        ]
+      }
+    },
+    {
+      "h": "Предположение о прошлом",
+      "p": "После модального глагола ставится have и причастие прошедшего времени: must have left, may have forgotten, can't have seen. Форма относится к прошлому событию, а не к настоящему состоянию; смысл уверенности остаётся тем же.",
+      "formula": "He must have left early. · They may have missed the train."
+    },
+    {
+      "h": "Could, should и would",
+      "p": "Could указывает на слабую возможность, should — на ожидаемость по правилам или опыту, would — на типичное поведение или гипотетическую ситуацию. Эти глаголы мягче, чем must, и часто звучат как комментарий, а не как вывод.",
+      "formula": "This could be a mistake. · The train should be here by now."
+    },
+    {
+      "h": "Отрицание и вопросы",
+      "p": "Отрицательное предположение строится как can't have done, не mustn't have done: mustn't выражает запрет, а не сомнение. В вопросе модальный глагол выносится перед подлежащим: Could they have left already? Такая форма сохраняет смысл предположения.",
+      "formula": "He can't have said that. · Could she have forgotten the file?"
+    }
+  ],
+  "examples": [
+    {"en": "His car is outside, so he must be at home.", "ru": "Его машина снаружи, значит, он почти наверняка дома."},
+    {"en": "She may have missed the train.", "ru": "Возможно, она пропустила поезд."},
+    {"en": "He can't have said that.", "ru": "Он не мог такого сказать."},
+    {"en": "The report should be ready by now.", "ru": "Отчёт к настоящему моменту должен быть готов."},
+    {"en": "Could they have left already?", "ru": "Неужели они уже ушли?"}
+  ],
+  "traps": [
+    {"bad": "He mustn't have said that.", "good": "He can't have said that.", "why": "Для уверенного отрицательного вывода используется can't have done."},
+    {"bad": "She may has missed the train.", "good": "She may have missed the train.", "why": "После модального глагола ставится инфинитив have."},
+    {"bad": "He must left early.", "good": "He must have left early.", "why": "Предположение о прошлом строится как must have + причастие."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "His car is outside, so he ___ be at home.", "options": ["must", "can't", "might not"], "a": 0, "why": "Есть веское основание, поэтому выбирается must."},
+    {"type": "choice", "q": "She ___ have missed the train; there was a lot of traffic.", "options": ["mustn't", "may", "can't"], "a": 1, "why": "There was a lot of traffic — это возможное, но не обязательное объяснение."},
+    {"type": "gap", "q": "He can't ___ said that.", "a": ["have"], "why": "Отрицательное предположение о прошлом: can't have + причастие."},
+    {"type": "gap", "q": "Could they ___ left already?", "a": ["have"], "why": "В вопросе о прошлом модальный глагол сочетается с have."},
+    {"type": "translate", "q": "Переведите: Возможно, они забыли файл.", "a": ["They may have forgotten the file"], "why": "May have done выражает возможное объяснение прошлого события."},
+    {"type": "choice", "q": "The train ___ be here by now; it's usually on time.", "options": ["should", "mustn't", "can't"], "a": 0, "why": "Should описывает ожидаемость на основе обычного расписания."},
+    {"type": "gap", "q": "This ___ be a mistake; let's check the figures.", "a": ["could"], "why": "Could expresses слабое предположение, которое нужно проверить."},
+    {"type": "translate", "q": "Переведите: Он наверняка ушёл рано.", "a": ["He must have left early"], "why": "Уверенный вывод о прошлом передаётся конструкцией must have done."}
+  ]
+}

@@ -1,7 +1,7 @@
 """Вкладка «Грамматика» английского: две книги в одном каркасе.
 
 Вкладка «Мерфи A1–B2» — красная и синяя книги (``uNNN.json``), вкладка
-«Advanced Grammar in Use» — продолжение C1 (``advNNN.json``, отдельный каталог).
+«Advanced Grammar in Use» — уровни C1 и C2 (``advNNN.json``, отдельный каталог).
 Слева список уроков текущего уровня, справа урок: цель, правило, примеры,
 частые ошибки и упражнения с проверкой. Общий ``GrammarSpread`` не знает о
 книгах: эта страница только подключает нужный каталог и источники.
@@ -61,7 +61,11 @@ class EnglishGrammarCatalog:
         units = self._lib.by_level(level)
         book = self._lib.book_of(units[0]["n"]) if units else {}
         title = book.get("title") or "Essential Grammar in Use"
-        count = int(book.get("units") or 0)
+        if self._source == "advanced":
+            # В одной книге два уровня: показываем число уроков текущего, а не всей книги.
+            count = len(units)
+        else:
+            count = int(book.get("units") or 0)
         return "{} · {}".format(title, count) if count else title
 
     def progress_text(self) -> str:
@@ -163,6 +167,13 @@ class EnglishGrammarCatalog:
         return self._lib.neighbours(unit_id)
 
     def hint_for_unit(self, unit_id) -> str:
+        if self._source == "advanced":
+            # adv011 — это урок 1 из 10 уровня C2, а не 11 из 20.
+            units = self._lib.by_level(self.level_of(unit_id))
+            position = next((i for i, u in enumerate(units, 1)
+                             if str(u["n"]) == str(unit_id)), 0)
+            if position:
+                return _t("Урок {0} из {1}").format(position, len(units))
         return _t("Урок {0} из {1}").format(
             self._lib.unit_number(unit_id),
             int(self._lib.book_of(unit_id).get("units") or self._lib.total()))
