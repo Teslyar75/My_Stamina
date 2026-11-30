@@ -1,0 +1,66 @@
+{
+  "n": "adv063",
+  "id": "adv063",
+  "level": "C2",
+  "module": "c2-np",
+  "title": "Постмодификация: предлоги и клаузы",
+  "en": "postmodification",
+  "summary": "Что ставится после существительного и почему.",
+  "can_do": [
+    "Различать определения до и после существительного.",
+    "Присоединять предложные группы, инфинитивы и клаузы.",
+    "Выбирать постмодификатор, который не создаёт двусмысленности."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Две зоны именной группы",
+      "p": "Определения бывают препозитивными и постпозитивными. Отдельные прилагательные обычно стоят перед существительным, а длинные уточнения с предлогом, инфинитивом или целой клаузой естественно следуют за ним. Выбор зоны зависит от длины и от того, насколько тесно признак связан с предметом.",
+      "formula": "a wooden box · a box of old letters"
+    },
+    {
+      "h": "Предложная группа после существительного",
+      "p": "Предлог с дополнением отвечает на вопросы где, к кому, о чём и почему. Такая группа уточняет уже названный предмет и почти всегда стоит после него, потому что содержит новую информацию. Несколько предложных групп можно объединять, если каждая из них уточняет предлог предыдущей.",
+      "table": {
+        "head": ["Основа", "Постмодификатор", "Что уточняется"],
+        "rows": [
+          ["the letter", "on the table", "местонахождение"],
+          ["the book", "about modern art", "содержание"],
+          ["the meeting", "with the director", "участник"]
+        ]
+      }
+    },
+    {
+      "h": "Инфинитив и клауза после существительного",
+      "p": "После порядковых числительных, слов первый, последний и крайний часто идёт инфинитив: он показывает, кто или что совершило действие. Полноценная определительная клауза с who, which или that тоже стоит после существительного и называет признак, который трудно выразить одним прилагательным.",
+      "formula": "the first train to arrive · the people who applied"
+    },
+    {
+      "h": "Причастная постмодификация",
+      "p": "Причастный оборот сжимает определительную клаузу и сохраняет её смысл. Причастие настоящего времени показывает активное действие, прошедшее — пассивное или завершенное состояние. Такой оборот особенно удобен, когда нужно добавить к существительному предлог или наречие.",
+      "formula": "students interested in history · a letter written by her"
+    }
+  ],
+  "examples": [
+    {"en": "The letter on the table arrived this morning.", "ru": "Письмо на столе пришло сегодня утром."},
+    {"en": "She was the first person to notice the error.", "ru": "Она первая заметила ошибку."},
+    {"en": "The man in the black coat is our neighbour.", "ru": "Человек в чёрном пальто наш сосед."},
+    {"en": "Students interested in history can join the club.", "ru": "Студенты, интересующиеся историей, могут вступить в клуб."},
+    {"en": "The report written by the committee was published.", "ru": "Доклад, написанный комитетом, был опубликован."}
+  ],
+  "traps": [
+    {"bad": "the on the table book", "good": "the book on the table", "why": "Предложная группа с дополнением ставится после существительного, которое она уточняет."},
+    {"bad": "a students interested in history group", "good": "a group of students interested in history", "why": "Причастная клауза относится к students и следует за этим словом."},
+    {"bad": "the first woman won the prize", "good": "the first woman to win the prize", "why": "После порядкового определения используется инфинитив как постмодификатор."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The letter ___ arrived this morning.", "options": ["on the table", "the table on", "on table"], "a": 0, "why": "Место письма уточняется предложной группой после существительного."},
+    {"type": "choice", "q": "She was the first person ___ the problem.", "options": ["to notice", "notice", "noticing"], "a": 0, "why": "После first person обычно идёт инфинитив."},
+    {"type": "gap", "q": "The man ___ is our new neighbour.", "a": ["in the black coat", "wearing a black coat"], "why": "Описание внешности стоит после существительного."},
+    {"type": "gap", "q": "There are several issues ___ at the meeting.", "a": ["to discuss"], "why": "Инфинитив после существительного показывает предстоящее действие."},
+    {"type": "translate", "q": "Переведите: Приглашение на вечеринку пришло вчера.", "a": ["The invitation to the party arrived yesterday"], "why": "Предлог to с дополнением уточняет существительное после него."},
+    {"type": "choice", "q": "Students ___ can join the club.", "options": ["interested in linguistics", "interesting in linguistics", "interest in linguistics"], "a": 0, "why": "Заинтересованные студенты — interested; interesting означает интересный для других."},
+    {"type": "gap", "q": "The report ___ by the committee was published.", "a": ["written", "prepared"], "why": "Прошедшее причастие после существительного указывает на пассивное действие."},
+    {"type": "translate", "q": "Переведите: Человек в сером пальто ждёт вас.", "a": ["The man in the grey coat is waiting for you"], "why": "Предложная группа описания стоит после существительного."}
+  ]
+}

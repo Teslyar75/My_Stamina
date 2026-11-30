@@ -1,0 +1,60 @@
+{
+  "n": "adv035",
+  "id": "adv035",
+  "level": "C1",
+  "module": "c1-clauses",
+  "title": "Причина и следствие",
+  "en": "cause and result",
+  "summary": "Как связать причину и результат союзами и предлогами, а также построить конструкции so that и such that.",
+  "can_do": [
+    "Различать союзы because, since, as и предложные формы because of, due to.",
+    "Выражать результат с помощью so, therefore и as a result.",
+    "Употреблять so и such перед прилагательным или существительным.",
+    "Не смешивать следствие с целью в конструкции so that."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Союзы причины",
+      "p": "Because отвечает на вопрос почему и выделяет главную причину. Since и as вводят уже известное или менее важное объяснение и часто стоят в начале фразы. Союз for добавляет причину как замечание после основного утверждения и звучит более книжно.",
+      "formula": "Because the road was closed, we walked. · Since you are here, let us begin."
+    },
+    {
+      "h": "Следствие",
+      "p": "Союз so соединяет причину и результат в одном предложении. Наречия therefore, consequently и выражение as a result вводят результат отдельным предложением и требуют точки или точки с запятой. Важно не подменять союз so конструкцией цели so that.",
+      "formula": "The road was closed, so we took a bus. · The flight was cancelled; therefore we stayed home."
+    },
+    {
+      "h": "Предлоги причины",
+      "p": "После because of, due to, owing to и thanks to стоит существительное или герундий, но не финитная клауза. Due to и owing to звучат официально, thanks to указывает на благоприятную причину. С глагольной клаузой используют только союзы because, since или as.",
+      "formula": "The flight was cancelled because of snow. · Thanks to your help, we finished early."
+    },
+    {
+      "h": "Степень как причина результата",
+      "p": "Конструкции so ... that и such ... that показывают, что высокая степень признака привела к определённому результату. После so стоит прилагательное или наречие, после such — именная группа. В разговорной речи that иногда опускают, но в письменной его лучше сохранять.",
+      "formula": "It was so cold that the river froze. · It was such a long queue that we gave up."
+    }
+  ],
+  "examples": [
+    {"en": "The train was late because of heavy snow.", "ru": "Поезд задержался из-за сильного снега."},
+    {"en": "Since you are here, let us start the meeting.", "ru": "Раз вы здесь, давайте начнём собрание."},
+    {"en": "The road was closed, so we took a bus.", "ru": "Дорогу закрыли, поэтому мы сели на автобус."},
+    {"en": "It was so noisy that I could not sleep.", "ru": "Было так шумно, что я не мог уснуть."},
+    {"en": "The flight was cancelled due to a technical fault.", "ru": "Рейс отменили из-за технической неисправности."}
+  ],
+  "traps": [
+    {"bad": "The flight was cancelled because the bad weather.", "good": "The flight was cancelled because of the bad weather.", "why": "Перед именной группой нужен предлог because of, а не союз because."},
+    {"bad": "It was such cold that we stayed inside.", "good": "It was so cold that we stayed inside.", "why": "Перед прилагательным холодный используется so; such сочетается с существительным."},
+    {"bad": "He felt ill, so that he went home.", "good": "He felt ill, so he went home.", "why": "Союз so уже выражает следствие, а so that обычно вводит цель."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The match was cancelled ___ the rain.", "options": ["because", "because of", "since"], "a": 1, "why": "После предлога стоит именная группа the rain, поэтому because of."},
+    {"type": "choice", "q": "It was ___ a long wait that people began to complain.", "options": ["so", "such", "very"], "a": 1, "why": "Перед именной группой a long wait используется such."},
+    {"type": "gap", "q": "The shop was closed, ___ we went home.", "a": ["so"], "why": "Союз so вводит результат действия из первой части."},
+    {"type": "gap", "q": "___ you have no questions, we can begin.", "a": ["Since", "As"], "why": "Причина уже известна собеседникам, поэтому уместны Since или As."},
+    {"type": "translate", "q": "Переведите: Из-за забастовки поезд задержался.", "a": ["The train was delayed because of the strike"], "why": "Перед существительным причина выражается предлогом because of."},
+    {"type": "choice", "q": "The room was ___ dark that I could not read.", "options": ["so", "such", "too"], "a": 0, "why": "Перед прилагательным dark используется so ... that."},
+    {"type": "gap", "q": "The flight was delayed ___ to a technical fault.", "a": ["due"], "why": "Устойчивый предлог due to сочетается с именной группой."},
+    {"type": "translate", "q": "Переведите: Он заболел, поэтому остался дома.", "a": ["He fell ill, so he stayed at home"], "why": "Следствие вводится союзом so внутри одного предложения."}
+  ]
+}

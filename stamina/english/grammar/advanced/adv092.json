@@ -1,0 +1,66 @@
+{
+  "n": "adv092",
+  "id": "adv092",
+  "level": "C1",
+  "module": "c1-extra",
+  "title": "Глаголы восприятия и сложное дополнение",
+  "en": "perception verbs and complex objects",
+  "summary": "Как различать восприятие процесса и целого действия: see, hear, watch с инфинитивом, причастием и в пассиве.",
+  "can_do": [
+    "Различать I saw him cross и I saw him crossing.",
+    "Строить пассивные формы с to и без to после глаголов восприятия.",
+    "Выбирать форму дополнения после notice, hear и feel."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Процесс или завершённое действие",
+      "p": "После глаголов восприятия инфинитив без to показывает действие целиком, от начала до конца, а форма ing передаёт то, что происходило в момент наблюдения. Контекст часто сам подсказывает выбор: наречие вроде slowly или suddenly обычно требует причастия.",
+      "formula": "I saw him cross the road. · I saw him crossing the road slowly."
+    },
+    {
+      "h": "Инфинитив без to и возвращение to в пассиве",
+      "p": "В активной клаузе после see, hear, watch, notice, feel и observe инфинитив употребляется без частицы to. Когда ту же клаузу перестраивают в страдательный залог, to возвращается перед инфинитивом, а причастие сохраняется без изменений.",
+      "formula": "We heard her sing. · She was heard to sing. · She was heard singing."
+    },
+    {
+      "h": "Набор глаголов восприятия",
+      "p": "Глаголы listen to, look at и overhear тоже принимают сложное дополнение, но различаются по оттенку: listen to подчёркивает внимание, notice — внезапность, observe — наблюдение. Причастие прошедшего времени после таких глаголов показывает результат, который говорящий увидел или услышал.",
+      "table": {
+        "head": ["Глагол", "Оттенок", "Пример"],
+        "rows": [
+          ["watch", "наблюдать за процессом", "We watched the children playing outside"],
+          ["notice", "заметить что-то внезапно", "I noticed a man standing by the door"],
+          ["overhear", "услышать случайно", "She overheard them discussing the plan"]
+        ]
+      }
+    },
+    {
+      "h": "Пассив с причастием",
+      "p": "Пассивная конструкция позволяет уйти от конкретного наблюдателя и звучит более нейтрально, особенно в официальном отчёте. Сравнение двух форм помогает сохранить разницу: was seen to leave говорит о факте ухода, а was seen leaving — о том, что человек уходил в момент наблюдения.",
+      "formula": "He was seen to leave the building. · He was seen leaving the building at midnight."
+    }
+  ],
+  "examples": [
+    {"en": "I saw him cross the road and disappear.", "ru": "Я видел, как он перешёл улицу и исчез."},
+    {"en": "We watched the children playing in the garden.", "ru": "Мы смотрели, как дети играют в саду."},
+    {"en": "She was heard singing in the next room.", "ru": "Было слышно, как она поёт в соседней комнате."},
+    {"en": "I noticed a man standing by the entrance.", "ru": "Я заметил человека у входа."},
+    {"en": "Did you hear someone call my name?", "ru": "Ты слышал, кто-то позвал меня по имени?"}
+  ],
+  "traps": [
+    {"bad": "I saw him to cross the road.", "good": "I saw him cross the road.", "why": "После глаголов восприятия инфинитив в активной клаузе употребляется без to."},
+    {"bad": "He was seen enter the building.", "good": "He was seen to enter the building.", "why": "В страдательном залоге перед инфинитивом возвращается to."},
+    {"bad": "I heard her sing when I passed the door.", "good": "I heard her singing when I passed the door.", "why": "Речь о действии в момент прохода, поэтому нужна форма ing."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "I saw the boy ___ the tree.", "options": ["climb", "to climb", "climbed"], "a": 0, "why": "После see в активной клаузе инфинитив без to."},
+    {"type": "choice", "q": "She was heard ___ when I passed by.", "options": ["sing", "to sing", "singing"], "a": 2, "why": "Действие происходило в момент прохода, поэтому сохранена форма ing."},
+    {"type": "gap", "q": "We watched the sun slowly ___ behind the hills.", "a": ["setting"], "why": "Наречие slowly указывает на процесс, значит нужна форма ing."},
+    {"type": "gap", "q": "He was seen ___ the office at midnight.", "a": ["to leave"], "why": "Пассив с глаголом восприятия требует инфинитива с to."},
+    {"type": "translate", "q": "Переведите: Я слышал, как она пела, когда я проходил мимо.", "a": ["I heard her singing when I passed by"], "why": "В момент действия после hear употребляется форма ing."},
+    {"type": "choice", "q": "I noticed someone ___ near the door when I came in.", "options": ["stand", "to stand", "standing"], "a": 2, "why": "Notice с моментом наблюдения требует причастия."},
+    {"type": "gap", "q": "I saw the letter ___ on the table.", "a": ["lying"], "why": "Состояние предмета в момент наблюдения передаётся формой ing."},
+    {"type": "translate", "q": "Переведите: Мальчика видели, как он перешёл улицу.", "a": ["The boy was seen to cross the street"], "why": "Пассивный оборот с глаголом восприятия возвращает to перед инфинитивом."}
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "n": "adv033",
+  "id": "adv033",
+  "level": "C1",
+  "module": "c1-verbs",
+  "title": "Модальные глаголы: долженствование и разрешение",
+  "en": "modals of obligation",
+  "summary": "Разница между внутренним решением и внешним правилом, запретом и отсутствием необходимости, а также разные способы спросить разрешения.",
+  "can_do": [
+    "Различать must и have to по источнику обязательства.",
+    "Не путать запрет must not с отсутствием необходимости do not have to.",
+    "Давать мягкие рекомендации с should и ought to.",
+    "Просить и давать разрешение с can, may и be allowed to."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Must и have to",
+      "p": "Must выражает жёсткое убеждение говорящего или его личное решение, а have to передаёт обязательство, наложенное извне: правилом, расписанием, обстоятельствами. В прошедшем и будущем времени обычно используют формы had to и will have to, потому что у must нет таких форм.",
+      "table": {
+        "head": ["Значение", "Форма"],
+        "rows": [
+          ["Решение самого говорящего", "I must finish it tonight."],
+          ["Внешнее правило", "We have to wear badges at work."],
+          ["Прошлое обязательство", "I had to leave early yesterday."]
+        ]
+      }
+    },
+    {
+      "h": "Совет и мягкое долженствование",
+      "p": "Should и ought to выражают рекомендацию или ожидаемое, но не обязательное действие. Отрицательная форма should not означает, что так делать нежелательно. В прошедшем времени should have done говорит о том, что следовало сделать, но не сделали.",
+      "formula": "You should check the timetable. · You ought to apologise for the delay."
+    },
+    {
+      "h": "Разрешение",
+      "p": "Can используется в повседневных просьбах о разрешении, may звучит более формально и вежливо. В прошедшем времени и в косвенной речи обычно фигурируют could, might или be allowed to. Эти же модальные глаголы могут описывать разрешение как правило.",
+      "formula": "Can I use your phone for a moment? · May I sit here?"
+    },
+    {
+      "h": "Запрет и отсутствие необходимости",
+      "p": "Must not означает категорический запрет: делать это нельзя. Форма do not have to и модальная форма need not означают лишь отсутствие обязанности: можно сделать, но не обязательно. Разница важна, потому что подмена одной формы другой меняет смысл фразы на противоположный.",
+      "formula": "You must not park here. · You need not stay late."
+    }
+  ],
+  "examples": [
+    {"en": "You must finish the form before Friday.", "ru": "Ты обязан заполнить форму до пятницы."},
+    {"en": "We have to wear a badge at work.", "ru": "На работе мы обязаны носить бейдж."},
+    {"en": "You should check the timetable first.", "ru": "Сначала тебе стоит проверить расписание."},
+    {"en": "Can I use your phone for a moment?", "ru": "Можно на минуту взять твой телефон?"},
+    {"en": "You must not park here; it is forbidden.", "ru": "Здесь парковаться нельзя, это запрещено."}
+  ],
+  "traps": [
+    {"bad": "You do not have to smoke here.", "good": "You must not smoke here.", "why": "Do not have to означает отсутствие обязанности, а не запрет; запрет передаёт must not."},
+    {"bad": "I must to leave early.", "good": "I must leave early.", "why": "После модального глагола must используется инфинитив без to."},
+    {"bad": "Do you must wear a uniform?", "good": "Do you have to wear a uniform?", "why": "Must не образует вопроса с вспомогательным глаголом do; в вопросе нужна форма have to."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "You ___ park here; it is forbidden.", "options": ["must not", "do not have to", "need not"], "a": 0, "why": "Есть прямой запрет, поэтому используется must not."},
+    {"type": "choice", "q": "We ___ wear badges at work; it is the rule.", "options": ["have to", "must not", "might"], "a": 0, "why": "Обязательство исходит от правила, поэтому have to."},
+    {"type": "gap", "q": "You ___ check the timetable; I think the train is at six.", "a": ["should"], "why": "Это рекомендация, а не жёсткое требование, поэтому should."},
+    {"type": "gap", "q": "___ I use your phone for a moment?", "a": ["Can", "May"], "why": "Вежливая просьба о разрешении передаётся Can или May."},
+    {"type": "translate", "q": "Переведите: Вам не обязательно приходить завтра.", "a": ["You do not have to come tomorrow", "You need not come tomorrow"], "why": "Отсутствие необходимости, а не запрет: do not have to или need not."},
+    {"type": "choice", "q": "I ___ to leave early today.", "options": ["must", "have", "should"], "a": 1, "why": "Перед to возможен только полнозначный глагол have: have to leave."},
+    {"type": "gap", "q": "He ___ be at the meeting by nine.", "a": ["must", "has to"], "why": "Жёсткое требование к сроку передаётся must или has to."},
+    {"type": "translate", "q": "Переведите: Мне пришлось задержаться из-за пробки.", "a": ["I had to stay late because of the traffic"], "why": "Прошлое внешнее обязательство передаётся формой had to."}
+  ]
+}

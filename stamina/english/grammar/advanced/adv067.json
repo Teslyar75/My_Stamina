@@ -1,0 +1,66 @@
+{
+  "n": "adv067",
+  "id": "adv067",
+  "level": "C2",
+  "module": "c2-reference",
+  "title": "Кванторы и область действия",
+  "en": "quantifier scope",
+  "summary": "Как квантор влияет на смысл всей клаузы.",
+  "can_do": [
+    "Определять, к какой части предложения относится квантор.",
+    "Различать отрицание всего и отрицание части множества.",
+    "Выбирать между all, every, each, any и some."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Что такое область действия",
+      "p": "Квантор указывает, сколько элементов множества охватывается утверждением, и его положение меняет смысл всей клаузы. Отрицание может относиться как к глаголу, так и к самому квантору, поэтому одна и та же лексика в разном порядке передаёт разные мысли.",
+      "formula": "All students passed · Not all students passed"
+    },
+    {
+      "h": "Отрицание и квантор",
+      "p": "Чтобы сказать, что кто-то не пришёл, но другие пришли, отрицание ставят перед квантором. Фраза, где отрицание стоит после всех, звучит двусмысленно и в разговорной речи может быть понята как полное отсутствие результата.",
+      "table": {
+        "head": ["Смысл", "Правильная форма", "Двусмысленная форма"],
+        "rows": [
+          ["не все пришли", "Not all of them came", "All of them did not come"],
+          ["никто не пришёл", "No one came", "Not anyone came"],
+          ["я ничего не увидел", "I saw nothing", "I did not see nothing"]
+        ]
+      }
+    },
+    {
+      "h": "each, every и all",
+      "p": "Слова каждый и всякий рассматривают элементы по отдельности и требуют единственного числа глагола, тогда как все собирает их в группу и согласуется с множественным числом. Разница особенно заметна, когда речь идёт о распределении предметов по получателям.",
+      "formula": "Each student received a book · All the students met in the hall"
+    },
+    {
+      "h": "any и some",
+      "p": "Неопределённое местоимение some обычно указывает на существующее, но неназванное количество, а any в вопросах проверяет наличие чего-либо. В утверждениях со значением свободного выбора any означает любой без ограничения и часто встречается после модальных глаголов.",
+      "formula": "There is some milk in the fridge · Any student can join"
+    }
+  ],
+  "examples": [
+    {"en": "Not all the guests arrived on time.", "ru": "Не все гости пришли вовремя."},
+    {"en": "Nobody answered the phone.", "ru": "Никто не ответил на звонок."},
+    {"en": "Each participant received a letter.", "ru": "Каждый участник получил письмо."},
+    {"en": "Any member can propose a change.", "ru": "Любой член может предложить изменение."},
+    {"en": "There was some doubt about the result.", "ru": "Были сомнения относительно результата."}
+  ],
+  "traps": [
+    {"bad": "All the students didn't pass the test.", "good": "Not all the students passed the test.", "why": "Чтобы выразить не все, отрицание ставится перед квантором, иначе смысл двусмыслен."},
+    {"bad": "Neither of them are here.", "good": "Neither of them is here.", "why": "В формальном стиле после neither of them глагол стоит в единственном числе."},
+    {"bad": "Every of the students received a letter.", "good": "Each of the students received a letter.", "why": "Слово every не сочетается с предлогом of; нужно each of или every one of."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "___ of the two answers is correct.", "options": ["Neither", "None", "No"], "a": 0, "why": "При противопоставлении двух вариантов используется neither."},
+    {"type": "choice", "q": "I didn't see ___ in the room.", "options": ["anyone", "someone", "no one"], "a": 0, "why": "После отрицания в сказуемом обычно стоит anyone, а не второе отрицание."},
+    {"type": "gap", "q": "___ students passed, but a few failed.", "a": ["Most"], "why": "Квантор most показывает, что прошло большинство, но не все."},
+    {"type": "gap", "q": "You can choose ___ book you like.", "a": ["any"], "why": "Здесь any означает свободный выбор без ограничения."},
+    {"type": "translate", "q": "Переведите: Не все согласны с этим решением.", "a": ["Not everyone agrees with this decision", "Not all of them agree with this decision"], "why": "Отрицание относится к квантору и ставится перед ним."},
+    {"type": "choice", "q": "Both of them ___ from Canada.", "options": ["are", "is", "was"], "a": 0, "why": "Both указывает на двух людей и требует множественного числа глагола."},
+    {"type": "gap", "q": "___ of the cake was left.", "a": ["None"], "why": "Для неисчисляемого целого после of используется none."},
+    {"type": "translate", "q": "Переведите: Каждый из участников получил письмо.", "a": ["Each of the participants received a letter"], "why": "Распределение по участникам передаётся конструкцией each of."}
+  ]
+}

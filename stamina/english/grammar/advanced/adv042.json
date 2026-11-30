@@ -1,0 +1,66 @@
+{
+  "n": "adv042",
+  "id": "adv042",
+  "level": "C1",
+  "module": "c1-report",
+  "title": "Модальные перфекты: should have, must have",
+  "en": "modal perfects",
+  "summary": "Как оценить прошлое: сожаление и упрёк, уверенный вывод, предположение и лишнее действие.",
+  "can_do": [
+    "Выражать сожаление и критику с помощью should have и shouldn't have.",
+    "Делать вывод о прошлом через must have и can't have.",
+    "Отличать возможное прошлое от сожаления и ненужного действия."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Should have и сожаление",
+      "p": "Конструкция should have + причастие прошедшего времени означает, что лучше было бы поступить иначе. Она выражает сожаление или мягкий упрёк, но не сообщает, что действие действительно было сделано. Отрицательная форма shouldn't have указывает на то, что действие совершили зря.",
+      "formula": "You should have told me earlier. · I shouldn't have bought it."
+    },
+    {
+      "h": "Must have: вывод о прошлом",
+      "p": "Must have + причастие показывает уверенный вывод на основе следов или доказательств. Это не обязанность в прошлом, а логическое заключение говорящего. Если говорящий уверен, что действие невозможно, он говорит can't have или couldn't have, но не mustn't have.",
+      "formula": "She must have missed the train. · He can't have finished it already."
+    },
+    {
+      "h": "Возможное прошлое",
+      "p": "May have, might have и could have означают, что событие могло произойти, но говорящий не уверен. Might have чаще передает осторожное предположение, а could have — представление о другой возможности, которая не осуществилась. Контекст решает, какое значение здесь важнее.",
+      "formula": "They may have left early. · We could have stayed longer."
+    },
+    {
+      "h": "Needn't have и лишнее действие",
+      "p": "Needn't have + причастие означает, что действие было совершено, но необходимости в нём не было. Это отличается от didn't need to: второе говорит, что действие не совершали именно потому, что оно было ненужным. Форма не меняется приalan подлежащего.",
+      "table": {
+        "head": ["Форма", "Значение", "Пример"],
+        "rows": [
+          ["should have done", "сожаление или упрёк", "You should have called me."],
+          ["must have done", "уверенный вывод", "He must have forgotten."],
+          ["needn't have done", "лишнее действие", "You needn't have come."]
+        ]
+      }
+    }
+  ],
+  "examples": [
+    {"en": "You should have checked the timetable.", "ru": "Тебе следовало проверить расписание."},
+    {"en": "He must have left his keys at home.", "ru": "Он наверняка оставил ключи дома."},
+    {"en": "She may have misunderstood the question.", "ru": "Она, возможно, не так поняла вопрос."},
+    {"en": "We needn't have waited so long.", "ru": "Нам не нужно было так долго ждать."},
+    {"en": "They couldn't have known about the change.", "ru": "Они не могли знать об изменениях."}
+  ],
+  "traps": [
+    {"bad": "He must have went home.", "good": "He must have gone home.", "why": "После have нужно причастие прошедшего времени, а не форма went."},
+    {"bad": "She mustn't have seen the message.", "good": "She can't have seen the message.", "why": "Отрицательный вывод о прошлом передаётся can't have или couldn't have."},
+    {"bad": "You should have to tell me earlier.", "good": "You should have told me earlier.", "why": "Should have уже содержит модальное значение, частица to не нужна."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "You ___ me earlier; I could have helped.", "options": ["should have told", "should tell", "should have tell"], "a": 0, "why": "Сожаление о прошлом передаётся конструкцией should have + причастие."},
+    {"type": "choice", "q": "The door is open. Someone ___ it.", "options": ["must have opened", "must open", "must has opened"], "a": 0, "why": "Есть след действия, значит нужен вывод must have done."},
+    {"type": "gap", "q": "The ground is wet. It ___ have rained during the night.", "a": ["must"], "why": "Мокрая земля — доказательство, поэтому must have."},
+    {"type": "gap", "q": "I ___ have bought this coat; I never wear it.", "a": ["shouldn't"], "why": "Говорящий сожалеет о покупке, используется shouldn't have."},
+    {"type": "translate", "q": "Переведите: Она, возможно, пропустила встречу.", "a": ["She may have missed the meeting", "She might have missed the meeting"], "why": "Осторожное предположение о прошлом передаётся конструкцией may have или might have."},
+    {"type": "choice", "q": "We ___ have waited; the shop was closed.", "options": ["needn't", "mustn't", "shouldn't have to"], "a": 0, "why": "Ожидание было лишним, но действие совершили: needn't have."},
+    {"type": "gap", "q": "He ___ have known the answer; he never studied it.", "a": ["can't", "couldn't"], "why": "Уверенное отрицание о прошлом передаётся конструкцией can't have."},
+    {"type": "translate", "q": "Переведите: Тебе не следовало опаздывать.", "a": ["You shouldn't have been late"], "why": "Упрёк по поводу прошлого передаётся конструкцией shouldn't have."}
+  ]
+}

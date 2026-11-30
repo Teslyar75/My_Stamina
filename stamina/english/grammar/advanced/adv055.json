@@ -1,0 +1,66 @@
+{
+  "n": "adv055",
+  "id": "adv055",
+  "level": "C2",
+  "module": "c2-front",
+  "title": "Эмфаза и периодический порядок",
+  "en": "periodic sentences",
+  "summary": "Периодическое предложение задерживает ключевую мысль до конца, создавая напряжение и усиливая смысловой акцент.",
+  "can_do": [
+    "Распознавать периодическую структуру и её эффект в тексте.",
+    "Перестраивать нейтральное предложение в периодическое ради акцента.",
+    "Использовать задержку главной мысли без потери ясности."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Что такое периодическое предложение",
+      "p": "В периодическом предложении важная часть, часто главное утверждение, появляется ближе к концу. Перед ней накапливаются условия, причины, уступки или описания. Такой порядок создаёт ожидание и делает финальную мысль более весомой для читателя.",
+      "formula": "After months of doubt, after endless revisions, the team finally succeeded. · Despite the warnings, he persisted."
+    },
+    {
+      "h": "Как создаётся задержка",
+      "p": "Задержка достигается за счёт вводных обстоятельственных блоков, придаточных предложений или цепочки описаний перед главной клаузой. Писатель как бы держит читателя в ожидании, а затем даёт разрешение в конце. Важно, чтобы длинное начало не перегружало предложение.",
+      "table": {
+        "head": ["Вводная часть", "Главная мысль", "Эффект"],
+        "rows": [
+          ["After years of silence,", "she finally spoke.", "ожидание и развязка"],
+          ["If you consider the risks and the cost,", "the decision is clear.", "взвешенность"],
+          ["What we needed most,", "was time.", "смысловой акцент"]
+        ]
+      }
+    },
+    {
+      "h": "Эмфаза и ритм",
+      "p": "Периодический порядок работает не только логически, но и ритмически. Короткая главная клауза в конце звучит сильнее после длинной подготовки. В публичной речи и эссе такой приём помогает выделить вывод, предупреждение или оценку без восклицательных средств.",
+      "formula": "In spite of every obstacle, they won. · After all the arguments, only one fact remained."
+    },
+    {
+      "h": "Ясность важнее эффекта",
+      "p": "Периодическая конструкция эффективна, когда читатель без труда удерживает начало до конца. Если вводных блоков слишком много, смысл теряется и предложение становится тяжёлым. Поэтому эмфазу лучше использовать точечно, там, где финальная мысль действительно заслуживает усиления.",
+      "formula": "When the data finally arrived, the answer was obvious. · Because the evidence was weak, the claim failed."
+    }
+  ],
+  "examples": [
+    {"en": "After weeks of negotiation, the parties reached an agreement.", "ru": "После недель переговоров стороны достигли соглашения."},
+    {"en": "Despite the pressure, the witness told the truth.", "ru": "Несмотря на давление, свидетель сказал правду."},
+    {"en": "When every option had been considered, we chose the simplest one.", "ru": "Когда все варианты были рассмотрены, мы выбрали самый простой."},
+    {"en": "In the face of uncertainty, they remained calm.", "ru": "Перед лицом неопределённости они сохраняли спокойствие."},
+    {"en": "After all the delays and doubts, the launch succeeded.", "ru": "После всех задержек и сомнений запуск прошёл успешно."}
+  ],
+  "traps": [
+    {"bad": "The parties reached an agreement, after weeks of negotiation for emphasis.", "good": "After weeks of negotiation, the parties reached an agreement.", "why": "Периодический порядок ставит подготовительную часть в начало, а ключевую мысль ближе к концу."},
+    {"bad": "Despite the pressure told the witness the truth.", "good": "Despite the pressure, the witness told the truth.", "why": "После вводной уступительной части должна следовать полноценная главная клауза с подлежащим и сказуемым."},
+    {"bad": "After all the delays, and doubts, the launch succeeded.", "good": "After all the delays and doubts, the launch succeeded.", "why": "Лишняя запятая дробит единую вводную группу и нарушает ритм предложения."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "___, the committee approved the proposal.", "options": ["After a long and heated debate", "The committee approved", "Approved the proposal"], "a": 0, "why": "Периодический порядок начинается с подготовительной части, а главная мысль идёт в конце."},
+    {"type": "choice", "q": "Despite repeated warnings, ___ .", "options": ["ignored the rules he", "he ignored the rules", "the rules were ignored he"], "a": 1, "why": "После вводной уступки нужна нормальная главная клауза: he ignored the rules."},
+    {"type": "gap", "q": "After months of careful planning, the team finally ___ the system.", "a": ["launched"], "why": "Главная мысль стоит в конце периодического предложения: the team finally launched the system."},
+    {"type": "gap", "q": "In spite of all the criticism, she ___ her position.", "a": ["maintained", "defended"], "why": "Финальная главная клауза выражает результат после длинной уступки."},
+    {"type": "translate", "q": "Переведите: После долгих сомнений он принял решение.", "a": ["After long doubts, he made a decision"], "why": "Подготовительная часть стоит в начале, ключевое действие в конце."},
+    {"type": "choice", "q": "___, the answer was obvious.", "options": ["When the data arrived", "The data arrived and", "Because obvious"], "a": 0, "why": "Главная мысль answer was obvious задержана до конца предложения, это периодический порядок."},
+    {"type": "gap", "q": "When every risk had been measured, the board ___ the investment.", "a": ["approved"], "why": "Ключевое решение появляется в конце после подготовительной when-клаузы."},
+    {"type": "translate", "q": "Переведите: Несмотря на усталость, они продолжили работу.", "a": ["Despite their fatigue, they continued working"], "why": "Уступительная вводная часть задерживает главную мысль до конца."}
+  ]
+}

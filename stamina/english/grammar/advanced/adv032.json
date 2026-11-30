@@ -1,0 +1,60 @@
+{
+  "n": "adv032",
+  "id": "adv032",
+  "level": "C1",
+  "module": "c1-verbs",
+  "title": "Перфект и длительные формы в контексте",
+  "en": "perfect and continuous",
+  "summary": "Как связать прошлое с настоящим, показать более раннее событие и передать длительность до нужного момента.",
+  "can_do": [
+    "Выбирать между Present Perfect и Simple Past по связи с настоящим.",
+    "Использовать Past Perfect для события, предшествовавшего другому прошлому.",
+    "Передавать длительность формами Present и Past Perfect Continuous.",
+    "Помнить, что глаголы состояния обычно не употребляются в Continuous."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Present Perfect: результат сейчас",
+      "p": "Present Perfect связывает прошлое событие с текущим моментом. Точное время события не называется: важно, что последствие или состояние сохраняется сейчас. Сигналами служат already, yet, just, ever, never и выражения с for и since.",
+      "formula": "I have lost my phone; can you call it? · She has lived here for years."
+    },
+    {
+      "h": "Past Perfect: раньше прошедшего",
+      "p": "Past Perfect показывают, что одно событие произошло до другого события в прошлом. Часто оно вводится словами when, before, by the time и already. Если события перечислены в хронологическом порядке, Past Perfect можно не употреблять.",
+      "formula": "When I arrived, the film had started. · I had already eaten before the meeting."
+    },
+    {
+      "h": "Длительность и видимые следы",
+      "p": "Perfect Continuous подчёркивает, что действие продолжалось некоторое время вплоть до момента речи или до другого прошлого момента. Форма также объясняет видимый результат: мокрые улицы, усталый вид, беспорядок на столе. Такие формы обычно отвечают на вопрос как долго.",
+      "formula": "I have been waiting for an hour. · It had been raining all night."
+    },
+    {
+      "h": "Глаголы состояния и конкретное время",
+      "p": "Глаголы know, believe, own, love и resemble обычно описывают состояние, поэтому почти не употребляются в Continuous: вместо am knowing говорят have known. С конкретным прошедшим временем yesterday, last week или in 2020 используется Simple Past, а не перфект.",
+      "formula": "I have known her since 2019. · Have you finished the report yet?"
+    }
+  ],
+  "examples": [
+    {"en": "I have lost my phone; can you call it?", "ru": "Я потерял телефон; позвони на него, пожалуйста."},
+    {"en": "The film had started before we arrived.", "ru": "Фильм уже начался до нашего прихода."},
+    {"en": "She has been working here since March.", "ru": "Она работает здесь с марта."},
+    {"en": "It had been snowing all night.", "ru": "Снег шёл всю ночь."},
+    {"en": "Have you finished the report yet?", "ru": "Ты уже закончил отчёт?"}
+  ],
+  "traps": [
+    {"bad": "I am knowing him for years.", "good": "I have known him for years.", "why": "Know — глагол состояния: с for нужен Present Perfect, а не Continuous."},
+    {"bad": "When I came, the meeting already finished.", "good": "When I came, the meeting had already finished.", "why": "Событие, которое произошло раньше другого прошлого события, требует Past Perfect."},
+    {"bad": "I have been finishing the report yesterday.", "good": "I finished the report yesterday.", "why": "С конкретным прошедшим временем yesterday используется Simple Past."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "I ___ my keys; can you open the door?", "options": ["lose", "have lost", "am losing"], "a": 1, "why": "Ключи потеряны, и проблема актуальна сейчас, поэтому Present Perfect."},
+    {"type": "choice", "q": "By the time we got to the station, the train ___.", "options": ["left", "has left", "had left"], "a": 2, "why": "Поезд ушёл до нашего прихода, то есть раньше другого прошлого события."},
+    {"type": "gap", "q": "She ___ here since March.", "a": ["has worked", "has been working"], "why": "Since указывает на начало периода, который продолжается до сих пор."},
+    {"type": "gap", "q": "It ___ all night, and the streets were wet.", "a": ["had been raining"], "why": "Дождь продолжался до другого момента в прошлом и оставил след."},
+    {"type": "translate", "q": "Переведите: Я уже прочитал эту книгу.", "a": ["I have already read this book"], "why": "Already и результат в настоящем требуют Present Perfect."},
+    {"type": "choice", "q": "They ___ for two hours when the bus finally came.", "options": ["wait", "have waited", "had been waiting"], "a": 2, "why": "Ожидание длилось до прихода автобуса в прошлом, поэтому Past Perfect Continuous."},
+    {"type": "gap", "q": "Have you ___ the new plan yet?", "a": ["finished"], "why": "Yet — типичный сигнал Present Perfect в вопросе."},
+    {"type": "translate", "q": "Переведите: Когда я пришёл, фильм уже начался.", "a": ["When I arrived, the film had already started"], "why": "Начало фильма предшествовало приходу, поэтому Past Perfect."}
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "n": "adv080",
+  "id": "adv080",
+  "level": "C2",
+  "module": "c2-nonfinite",
+  "title": "Инфинитив и герундий в сложных клаузах",
+  "en": "advanced verb patterns",
+  "summary": "В сложных клаузах выбор между инфинитивом и герундием зависит от глагола, предлога и того, кто совершает действие.",
+  "can_do": [
+    "Различать глаголы с инфинитивом и герундием.",
+    "Строить сложные дополнения с объектом и инфинитивом.",
+    "Использовать перфектные и пассивные нефинитные формы."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Глагол плюс инфинитив или герундий",
+      "p": "Некоторые глаголы меняют значение в зависимости от формы дополнения: remember, forget, stop и regret. После инфинитива речь идёт о будущем или последующем действии, после герундия — о том, что уже произошло. Это различие важно для точной передачи времени.",
+      "formula": "I stopped to smoke. · I stopped smoking."
+    },
+    {
+      "h": "Герундий после предлогов",
+      "p": "После предлогов, включая to в значении отношения, стоит герундий. Выражения be used to, look forward to и object to часто ошибочно принимают за инфинитивную конструкцию. Нужно помнить: здесь to — предлог, а значит за ним идёт форма на -ing.",
+      "formula": "I look forward to hearing from you. · She is used to working late."
+    },
+    {
+      "h": "Сложное дополнение",
+      "p": "После глаголов восприятия и приказа между глаголом и нефинитной формой появляется существительное или местоимение. Форма инфинитива без to показывает целое действие, форма на -ing — процесс, а страдательное причастие — результат.",
+      "table": {
+        "head": ["Pattern", "Example", "По-русски"],
+        "rows": [
+          ["verb + object + to do", "They asked me to wait", "просьба или приказ"],
+          ["verb + object + do", "I saw him cross the street", "восприятие целого действия"],
+          ["verb + object + doing", "I saw him crossing the street", "восприятие процесса"],
+          ["verb + object + done", "He had his car repaired", "результат чужого действия"]
+        ]
+      }
+    },
+    {
+      "h": "Перфектные и пассивные формы",
+      "p": "Если нефинитное действие предшествует главному, используют having done. Если подлежащее подвергается действию, используют being done или having been done. Такие формы характерны для письменной речи и позволяют точно выразить последовательность событий без новой клаузы.",
+      "formula": "Having finished, she left. · Having been warned, he stayed away."
+    }
+  ],
+  "examples": [
+    {"en": "I regret telling you the truth.", "ru": "Я жалею, что сказал тебе правду."},
+    {"en": "She looks forward to meeting the team.", "ru": "Она с нетерпением ждёт встречи с командой."},
+    {"en": "I saw him crossing the street slowly.", "ru": "Я видел, как он медленно переходил улицу."},
+    {"en": "He had his passport renewed last week.", "ru": "На прошлой неделе он продлил паспорт."},
+    {"en": "Having been warned, they cancelled the trip.", "ru": "Получив предупреждение, они отменили поездку."}
+  ],
+  "traps": [
+    {"bad": "I remember to lock the door yesterday.", "good": "I remember locking the door yesterday.", "why": "Речь о прошлом действии, поэтому после remember нужен герундий."},
+    {"bad": "I look forward to hear from you.", "good": "I look forward to hearing from you.", "why": "В выражении look forward to слово to — предлог, за ним идёт герундий."},
+    {"bad": "I saw him to cross the street.", "good": "I saw him cross the street.", "why": "После глаголов восприятия сложное дополнение использует инфинитив без to."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "I stopped ___ a rest because I was tired.", "options": ["to have", "having", "have"], "a": 0, "why": "Остановились, чтобы отдохнуть: инфинитив цели to have."},
+    {"type": "choice", "q": "He regrets ___ the offer.", "options": ["refusing", "to refuse", "refuse"], "a": 0, "why": "Сожаление о прошлом действии передаётся герундием."},
+    {"type": "gap", "q": "We look forward to ___ you soon.", "a": ["seeing"], "why": "После предлога to в этом выражении используется герундий seeing."},
+    {"type": "gap", "q": "I saw her ___ the room and sit down.", "a": ["enter"], "why": "Последовательность действий передаётся инфинитивом без to."},
+    {"type": "translate", "q": "Переведите: Он жалеет, что купил эту машину.", "a": ["He regrets buying this car"], "why": "Сожаление о совершённом действии выражается герундием buying."},
+    {"type": "choice", "q": "She had her bicycle ___ last month.", "options": ["repairing", "to repair", "repaired"], "a": 2, "why": "Конструкция have something done показывает работу, выполненную кем-то другим."},
+    {"type": "gap", "q": "___ the letter, she put it in the envelope.", "a": ["Having folded"], "why": "Действие предшествует главному и совершается подлежащим she."},
+    {"type": "translate", "q": "Переведите: Он привык работать в шумной комнате.", "a": ["He is used to working in a noisy room"], "why": "Be used to содержит предлог to, поэтому за ним идёт герундий."}
+  ]
+}

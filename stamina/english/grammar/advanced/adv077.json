@@ -1,0 +1,67 @@
+{
+  "n": "adv077",
+  "id": "adv077",
+  "level": "C2",
+  "module": "c2-nonfinite",
+  "title": "Усечённые определительные клаузы",
+  "en": "reduced relatives",
+  "summary": "Определительные клаузы с who или which часто сжимают до причастного оборота; инфинитив сохраняет значение будущего или цели.",
+  "can_do": [
+    "Убирать who is и which was без потери смысла.",
+    "Различать причастный оборот и инфинитив после существительного.",
+    "Определять, когда сокращение невозможно."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Что можно убрать",
+      "p": "В определительной клаузе часто можно опустить относительное местоимение и глагол be. Оставшееся причастие или прилагательное ставится после существительного. Сокращение возможно только тогда, когда опущенное слово было подлежащим клаузы.",
+      "formula": "The man who was standing there is my uncle. · The man standing there is my uncle."
+    },
+    {
+      "h": "Активное и пассивное определение",
+      "p": "Если существительное само совершает действие, используют present participle. Если действие направлено на него, нужен past participle. Это различие особенно заметно на парах interested и interesting, excited и exciting.",
+      "formula": "Students working in groups learn faster. · Letters sent yesterday arrived today."
+    },
+    {
+      "h": "Инфинитив как определение",
+      "p": "Инфинитив после существительного передаёт будущее событие, порядок или задачу. Он заменяет клаузу с will или модальным глаголом и часто встречается в объявлениях и официальных текстах.",
+      "table": {
+        "head": ["Full clause", "Reduced form", "По-русски"],
+        "rows": [
+          ["The meeting that will be held tomorrow", "The meeting to be held tomorrow", "будущее событие"],
+          ["The next train that leaves at six", "The next train to leave at six", "порядок или расписание"],
+          ["A question that we must answer", "A question to answer", "задача или цель"],
+          ["The only person who can help", "The only person to help", "уникальная возможность"]
+        ]
+      }
+    },
+    {
+      "h": "Когда сокращение опасно",
+      "p": "Нельзя убрать местоимение, если оно было дополнением, а не подлежащим: тогда в клаузе остаётся предлог или глагол без нужного участника. Также лучше сохранить полную форму, если причастие может относиться к нескольким существительным или создаёт нежелательную двусмысленность.",
+      "formula": "The letter that I wrote yesterday was lost. · The man who helped us has left."
+    }
+  ],
+  "examples": [
+    {"en": "The woman standing by the door is our teacher.", "ru": "Женщина, стоящая у двери, — наш преподаватель."},
+    {"en": "The letters sent yesterday have arrived.", "ru": "Письма, отправленные вчера, пришли."},
+    {"en": "The next train to leave is at six.", "ru": "Следующий поезд отправляется в шесть."},
+    {"en": "Students working in pairs finish sooner.", "ru": "Студенты, работающие в парах, заканчивают раньше."},
+    {"en": "The problem to discuss is quite urgent.", "ru": "Проблема, которую нужно обсудить, довольно срочная."}
+  ],
+  "traps": [
+    {"bad": "The man stood there is my uncle.", "good": "The man standing there is my uncle.", "why": "После существительного нужно причастие standing, а не форма прошедшего времени stood."},
+    {"bad": "The book writing by her is popular.", "good": "The book written by her is popular.", "why": "Книга была написана автором, поэтому используется страдательное причастие written."},
+    {"bad": "The question answer is difficult.", "good": "The question to answer is difficult.", "why": "Для значения задачи или цели после существительного используется инфинитив to answer."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The girl ___ at the bus stop is my sister.", "options": ["standing", "stood", "stands"], "a": 0, "why": "Определение с активным действием оформляется present participle."},
+    {"type": "choice", "q": "The report ___ yesterday was brief.", "options": ["writing", "written", "to write"], "a": 1, "why": "Доклад был написан, поэтому нужно страдательное причастие."},
+    {"type": "gap", "q": "The meeting ___ be held tomorrow is crucial.", "a": ["to"], "why": "Инфинитив to be held передаёт будущее событие."},
+    {"type": "gap", "q": "Students ___ in groups often learn faster.", "a": ["working"], "why": "Студенты сами работают, поэтому используется present participle."},
+    {"type": "translate", "q": "Переведите: Письма, отправленные вчера, уже пришли.", "a": ["The letters sent yesterday have already arrived"], "why": "Пассивное определение сокращается до страдательного причастия sent."},
+    {"type": "choice", "q": "The bridge ___ last year is still closed.", "options": ["building", "built", "to build"], "a": 1, "why": "Мост был построен, поэтому нужно страдательное причастие built."},
+    {"type": "gap", "q": "The question ___ discuss is very practical.", "a": ["to"], "why": "Инфинитив после существительного передаёт то, что предстоит сделать."},
+    {"type": "translate", "q": "Переведите: Женщина, разговаривающая с директором, — моя сестра.", "a": ["The woman talking to the director is my sister"], "why": "Активное определение сокращается до present participle talking."}
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "n": "adv078",
+  "id": "adv078",
+  "level": "C2",
+  "module": "c2-nonfinite",
+  "title": "Нефинитные клаузы после союзов",
+  "en": "conjunction + non-finite",
+  "summary": "После союзов if, when, though и unless можно использовать причастие или инфинитив вместо полной клаузы.",
+  "can_do": [
+    "Соединять союзы с инфинитивом и причастием.",
+    "Различать союзы, допустимые при усечении.",
+    "Строить сжатые инструкции и заметки."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Союз плюс причастие",
+      "p": "После when, while, if, although и unless допустима усечённая клауза без подлежащего и глагола be. Союз сохраняет своё значение, а причастие или прилагательное заменяет сказуемое. Такие конструкции часто встречаются в инструкциях и правилах.",
+      "formula": "If asked, provide your ID. · When in doubt, ask for help."
+    },
+    {
+      "h": "Союз плюс инфинитив",
+      "p": "Инфинитив после союза обычно выражает цель, условие или более точное определение действия. Наиболее часты сочетания in order to, so as to и if necessary. После unless и although инфинитив почти не употребляется: там нужна клауза или причастие.",
+      "formula": "In order to enter, you need a badge. · If necessary, call the office."
+    },
+    {
+      "h": "Что можно и что нельзя сокращать",
+      "p": "Не каждый союз одинаково легко сочетается с нефинитной формой. Ниже показаны типичные модели и ограничения, которые важно помнить при написании инструкций и кратких сообщений.",
+      "table": {
+        "head": ["Conjunction", "Reduced form", "По-русски"],
+        "rows": [
+          ["when", "when asked", "пропуск подлежащего и be"],
+          ["if", "if necessary", "условие или уточнение"],
+          ["although", "although tired", "уступка без сказуемого"],
+          ["unless", "unless invited", "условие-исключение"]
+        ]
+      }
+    },
+    {
+      "h": "Смысл и ясность",
+      "p": "Сокращённая конструкция должна легко восстанавливаться до полной клаузы. Если союз можно отнести и к главному, и к усечённому предложению, лучше оставить полную форму. В формальном письме усечение уместно, но в сложном повествовании оно может затруднить чтение.",
+      "formula": "While working, she kept notes. · Although it was late, we continued."
+    }
+  ],
+  "examples": [
+    {"en": "If asked, simply show your ticket.", "ru": "Если спросят, просто покажите билет."},
+    {"en": "When in doubt, check the instructions.", "ru": "В сомнениях сверьтесь с инструкцией."},
+    {"en": "Although tired, they kept working.", "ru": "Хотя они устали, они продолжали работать."},
+    {"en": "In order to pass, you need practice.", "ru": "Чтобы сдать экзамен, нужна практика."},
+    {"en": "Unless invited, do not enter.", "ru": "Если не пригласили, не входите."}
+  ],
+  "traps": [
+    {"bad": "If to ask, show your ticket.", "good": "If asked, show your ticket.", "why": "После if в усечённой клаузе используется причастие asked, а не инфинитив to ask."},
+    {"bad": "Although being tired, she continued.", "good": "Although tired, she continued.", "why": "После although достаточно прилагательного tired; форма being здесь избыточна."},
+    {"bad": "In order entering the room, he removed his shoes.", "good": "In order to enter the room, he removed his shoes.", "why": "In order требует инфинитива с to."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "If ___ about the delay, call the office.", "options": ["asked", "ask", "to ask"], "a": 0, "why": "Усечённая клауза после if строится со страдательным причастием asked."},
+    {"type": "choice", "q": "When ___ doubt, ask a question.", "options": ["in", "at", "on"], "a": 0, "why": "Устойчивое выражение in doubt сохраняет предлог in."},
+    {"type": "gap", "q": "Although ___, he finished the race.", "a": ["tired"], "why": "После although можно оставить прилагательное без глагола be."},
+    {"type": "gap", "q": "In order ___ the deadline, we worked late.", "a": ["to meet"], "why": "In order открывает инфинитив цели to meet."},
+    {"type": "translate", "q": "Переведите: Если нужно, позвоните нам.", "a": ["If necessary, call us"], "why": "Эллипс после if оформляется прилагательным necessary без глагола be."},
+    {"type": "choice", "q": "Unless ___, the door stays closed.", "options": ["invite", "inviting", "invited"], "a": 2, "why": "Unless сохраняет пассивный смысл: если не приглашены."},
+    {"type": "gap", "q": "While ___ the report, she made notes.", "a": ["reading"], "why": "Одновременное действие оформляется present participle после while."},
+    {"type": "translate", "q": "Переведите: Хотя он был болен, он пришёл.", "a": ["Although ill, he came", "Although he was ill, he came"], "why": "Уступка сжимается до прилагательного ill без подлежащего и глагола."}
+  ]
+}

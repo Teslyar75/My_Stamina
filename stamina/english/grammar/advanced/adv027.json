@@ -1,0 +1,66 @@
+{
+  "n": "adv027",
+  "id": "adv027",
+  "level": "C1",
+  "module": "c1-nouns",
+  "title": "Местоимения и отсылка к сказанному",
+  "en": "pronouns and reference",
+  "summary": "Как местоимения заменяют уже названные слова и связывают предложения: it и one, none и neither, притязательные и возвратные формы.",
+  "can_do": [
+    "Выбирать между it, one и that при отсылке к ранее сказанному.",
+    "Использовать возвратные местоимения и each other.",
+    "Строить ясные отсылки в длинном тексте."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Личные и притязательные местоимения",
+      "p": "Личные местоимения бывают подлежащими и дополнениями: I и me, he и him, they и them. Притязательные формы делятся на две группы: my стоит перед существительным, mine заменяет его полностью. Местоимение it используется и для погоды, и для времени, когда подлежащего как предмета нет.",
+      "formula": "I borrowed his car because mine was broken. · It was raining all day."
+    },
+    {
+      "h": "Замещение слов one и those",
+      "p": "Чтобы не повторять существительное, используют one для единственного числа и ones для множественного: this pen, the blue one. Для сравнения групп чаще берут that и those: The roads here are busier than those near my house. Местоимение it отсылает к тому же самому предмету, а one — к другому предмету того же вида.",
+      "table": {
+        "head": ["Исходная группа", "Замещение", "Пример"],
+        "rows": [
+          ["this camera", "that one", "This camera is cheaper than that one"],
+          ["the old roads", "those", "These roads are wider than those"],
+          ["my pen", "the blue one", "I took the blue one"]
+        ]
+      }
+    },
+    {
+      "h": "Обобщающие местоимения",
+      "p": "Слова all, both, either, neither, none и some работают и как детерминанты, и как самостоятельные местоимения. Перед of они обозначают часть группы: none of the answers, both of the plans. Помните, что neither относится только к двум вариантам, а none — к любому числу.",
+      "formula": "None of the answers was accepted. · Both of the plans were interesting."
+    },
+    {
+      "h": "Ясность отсылки",
+      "p": "Местоимение должно однозначно указывать на предыдущее существительное. Если в предложении два возможных кандидата, лучше повторить существительное или перестроить фразу. Возвратные формы himself, themselves используются, когда действие возвращается к подлежащему; для взаимного действия берут each other или one another.",
+      "formula": "They helped each other with the move. · He introduced himself to the group."
+    }
+  ],
+  "examples": [
+    {"en": "This camera is cheaper than that one.", "ru": "Эта камера дешевле, чем та."},
+    {"en": "None of the answers was accepted.", "ru": "Ни один из ответов не был принят."},
+    {"en": "The weather was colder than it had been.", "ru": "Погода была холоднее, чем раньше."},
+    {"en": "They helped each other with the move.", "ru": "Они помогали друг другу с переездом."},
+    {"en": "I borrowed his car because mine was broken.", "ru": "Я занял его машину, потому что моя сломалась."}
+  ],
+  "traps": [
+    {"bad": "The weather was colder than that had been.", "good": "The weather was colder than it had been.", "why": "Для отсылки к погоде используется it, а не that."},
+    {"bad": "They helped themselves with the move.", "good": "They helped each other with the move.", "why": "Возвратное местоимение показывает действие на себя, а здесь действие взаимное."},
+    {"bad": "This camera is cheaper than those one.", "good": "This camera is cheaper than that one.", "why": "Для единственного числа используется that one."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "This camera is cheaper than ___ one.", "options": ["that", "those", "it"], "a": 0, "why": "Для сравнения с одним предметом используется that one."},
+    {"type": "choice", "q": "They helped ___ with the move.", "options": ["each other", "themselves", "itself"], "a": 0, "why": "Действие взаимное, поэтому each other."},
+    {"type": "gap", "q": "None of the answers ___ accepted.", "a": ["was"], "why": "None of сочетается с единственным числом в формальном стиле."},
+    {"type": "gap", "q": "I borrowed his car because ___ was broken.", "a": ["mine"], "why": "Самостоятельная притязательная форма mine заменяет my car."},
+    {"type": "translate", "q": "Переведите: Погода была холоднее, чем вчера.", "a": ["The weather was colder than it was yesterday"], "why": "Для отсылки к погоде берётся местоимение it."},
+    {"type": "choice", "q": "I don't like this pen; give me the blue ___.", "options": ["one", "it", "that"], "a": 0, "why": "Речь о другом предмете того же вида, поэтому one."},
+    {"type": "gap", "q": "Both of the plans ___ interesting.", "a": ["were"], "why": "Both of указывает на два плана, поэтому множественное число."},
+    {"type": "translate", "q": "Переведите: Они помогли друг другу.", "a": ["They helped each other"], "why": "Взаимное действие выражается местоимением each other."}
+  ]
+}

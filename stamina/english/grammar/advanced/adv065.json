@@ -1,0 +1,66 @@
+{
+  "n": "adv065",
+  "id": "adv065",
+  "level": "C2",
+  "module": "c2-np",
+  "title": "Именные группы с причастиями",
+  "en": "participial noun phrases",
+  "summary": "Причастные обороты как определение.",
+  "can_do": [
+    "Различать активное и пассивное причастие в определении.",
+    "Сжимать определительную клаузу в причастный оборот.",
+    "Замечать, когда позиция причастия меняет смысл."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Два вида причастия",
+      "p": "Причастие настоящего времени показывает, что существительное само совершает действие, а прошедшее причастие показывает, что действие совершено над ним. Поэтому студенты, изучающие язык и книга, написанная автором, требуют разных форм причастия.",
+      "formula": "students studying medicine · a book written in 1990"
+    },
+    {
+      "h": "Позиция причастия",
+      "p": "Одно причастие без дополнения обычно ставится перед существительным, а оборот с предлогом или наречием после него. Такое распределение помогает читателю сразу отделить определение от сказуемого и не смешать два действия в предложении.",
+      "table": {
+        "head": ["Перед существительным", "После существительного", "Почему"],
+        "rows": [
+          ["a broken window", "the window broken by the storm", "дополнение удлиняет оборот"],
+          ["a smiling child", "the child smiling at us", "наречная группа после слова"],
+          ["the concerned parents", "the parents concerned", "позиция меняет смысл"]
+        ]
+      }
+    },
+    {
+      "h": "Смысл зависит от позиции",
+      "p": "Некоторые причастия перед существительным и после него значат разное. Слово обеспокоенные перед существительным описывает эмоцию, а то же слово после него указывает на людей, которых затронула проблема; этот нюанс важно удерживать при чтении.",
+      "formula": "the parents concerned · the concerned parents"
+    },
+    {
+      "h": "Сокращение клаузы",
+      "p": "Определительную клаузу с местоимением who или which и глаголом be можно сжать, опустив и местоимение, и глагол. Оставшееся причастие сохраняет все дополнения исходной клаузы и звучит компактнее в письменной речи.",
+      "formula": "the man standing there · the letters sent yesterday"
+    }
+  ],
+  "examples": [
+    {"en": "The letter written by my brother arrived yesterday.", "ru": "Письмо, написанное моим братом, пришло вчера."},
+    {"en": "Students studying medicine use this classroom.", "ru": "Студенты, изучающие медицину, занимаются в этой аудитории."},
+    {"en": "The machine installed last year still works well.", "ru": "Машина, установленная в прошлом году, всё ещё работает хорошо."},
+    {"en": "The girl standing next to Anna is my cousin.", "ru": "Девочка, стоящая рядом с Анной, моя двоюродная сестра."},
+    {"en": "We spoke to the residents affected by the noise.", "ru": "Мы поговорили с жителями, пострадавшими от шума."}
+  ],
+  "traps": [
+    {"bad": "a book writing by her", "good": "a book written by her", "why": "Книга не пишет сама: при пассивном отношении нужно прошедшее причастие written."},
+    {"bad": "students interesting in grammar", "good": "students interested in grammar", "why": "Заинтересованные студенты — interested; interesting означает интересный для других."},
+    {"bad": "the concerned residents", "good": "the residents concerned", "why": "Затронутые жители — concerned после существительного; перед ним то же слово означает обеспокоенные."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The report ___ by the team was published.", "options": ["written", "writing", "write"], "a": 0, "why": "Доклад был написан командой, поэтому нужно страдательное причастие."},
+    {"type": "choice", "q": "Do you know the girl ___ next to Anna?", "options": ["standing", "stood", "stands"], "a": 0, "why": "Девочка сама стоит: при активном действии используется present participle."},
+    {"type": "gap", "q": "The children ___ in the garden are my cousins.", "a": ["playing"], "why": "Дети играют сами, поэтому подходит причастие настоящего времени."},
+    {"type": "gap", "q": "We spoke to the residents ___ by the noise.", "a": ["affected", "disturbed"], "why": "Жители подверглись воздействию шума, нужно прошедшее причастие."},
+    {"type": "translate", "q": "Переведите: Письмо, написанное моим братом, пришло вчера.", "a": ["The letter written by my brother arrived yesterday"], "why": "Страдательное причастие written с предлогом by стоит после существительного."},
+    {"type": "choice", "q": "She works for a company ___ office equipment.", "options": ["producing", "produced", "produce"], "a": 0, "why": "Компания сама производит оборудование, поэтому выбираем producing."},
+    {"type": "gap", "q": "The machine ___ last year still works well.", "a": ["installed", "bought"], "why": "Машину установили, а не она установила что-то: нужно страдательное причастие."},
+    {"type": "translate", "q": "Переведите: Студенты, изучающие медицину, занимаются в этой аудитории.", "a": ["Students studying medicine use this classroom"], "why": "Причастный оборот с дополнением стоит после существительного students."}
+  ]
+}

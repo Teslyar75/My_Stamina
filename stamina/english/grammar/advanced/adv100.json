@@ -1,0 +1,66 @@
+{
+  "n": "adv100",
+  "id": "adv100",
+  "level": "C1",
+  "module": "c1-extra",
+  "title": "Итог C1: смешанные задания",
+  "en": "C1 synthesis",
+  "summary": "Смешанные задания на инверсию, эллипсис, модальность, условные клаузы и отсылки в связном тексте.",
+  "can_do": [
+    "Узнавать инверсию после отрицательных наречий.",
+    "Строить условие без if с Had и Should.",
+    "Выбирать правильную отсылку в сложном предложении."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Инверсия после отрицания",
+      "p": "Когда клауза начинается с never, rarely, seldom или not until, вспомогательный глагол выносится перед подлежащим. Если вспомогательного глагола нет, используется did, а основной глагол возвращается в инфинитив.",
+      "formula": "Never have I seen such a mess. · Not until later did we learn the truth."
+    },
+    {
+      "h": "Условие без if",
+      "p": "В формальной речи союз if можно опустить, если вынести вспомогательный глагол в начало клаузы. В реальных условиях для этого годится should, в нереальных прошлых — had, а при нереалистичном настоящем — were.",
+      "formula": "Had I known, I would have called. · Should you need help, just call me."
+    },
+    {
+      "h": "Замещение и эллипсис",
+      "p": "Целая клауза после глаголов мнения заменяется словом so, а повтор существительного или глагола часто опускается после if и when. Существительное восстанавливают через one, ones или the one, чтобы не повторять длинную именную группу.",
+      "table": {
+        "head": ["Средство", "За что отвечает", "Пример"],
+        "rows": [
+          ["so", "замещение клаузы", "I believe so, but I am not sure"],
+          ["if possible", "усечённая клауза", "Come early if possible"],
+          ["the one that", "замещение существительного", "The one that I bought broke"]
+        ]
+      }
+    },
+    {
+      "h": "Отсылки и клаузы в тексте",
+      "p": "Относительные клаузы с which и what связывают части текста и показывают, к чему относится комментарий. Местоимение what уже содержит значение предмета, поэтому после the one или существительного оно не употребляется.",
+      "formula": "The proposal was accepted, which surprised everyone. · What surprised me was the silence."
+    }
+  ],
+  "examples": [
+    {"en": "Never have I seen such a mess.", "ru": "Никогда я не видел такого беспорядка."},
+    {"en": "Had I known, I would have called you.", "ru": "Знал бы я, позвонил бы тебе."},
+    {"en": "I believe so, but I am not certain.", "ru": "Думаю, да, но не уверен."},
+    {"en": "The proposal was accepted, which surprised everyone.", "ru": "Предложение приняли, и это всех удивило."},
+    {"en": "Should you need help, just call me.", "ru": "Если понадобится помощь, просто позвони мне."}
+  ],
+  "traps": [
+    {"bad": "Never I have seen such a mess.", "good": "Never have I seen such a mess.", "why": "Отрицательное наречие в начале клаузы выносит вспомогательный глагол перед подлежащим."},
+    {"bad": "If I had known, I would call you.", "good": "If I had known, I would have called you.", "why": "Третий условный тип требует would have done в главной части."},
+    {"bad": "The one what I bought broke.", "good": "The one that I bought broke.", "why": "После the one используется относительное местоимение that, а не what."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "Never ___ such a noisy crowd.", "options": ["I have seen", "have I seen", "did I see"], "a": 1, "why": "После Never в начале клаузы происходит инверсия."},
+    {"type": "choice", "q": "Had I known about the delay, I ___ earlier.", "options": ["would leave", "would have left", "left"], "a": 1, "why": "Нереальное прошлое условие требует would have left."},
+    {"type": "gap", "q": "Should you need any help, ___ me a call.", "a": ["give"], "why": "Should заменяет if в формальной условной клаузе."},
+    {"type": "gap", "q": "I believe ___, but I may be wrong.", "a": ["so"], "why": "So замещает целую клаузу после глагола мнения."},
+    {"type": "translate", "q": "Переведите: Если бы я знал, я бы тебе позвонил.", "a": ["If I had known, I would have called you"], "why": "Третий условный тип: had done и would have done."},
+    {"type": "choice", "q": "The book, ___ I mentioned yesterday, is out of print.", "options": ["which", "what", "that what"], "a": 0, "why": "После существительного используется относительное местоимение which."},
+    {"type": "gap", "q": "Not until later ___ the truth.", "a": ["did we learn"], "why": "Not until в начале клаузы вызывает инверсию с did."},
+    {"type": "translate", "q": "Переведите: Возможно, письмо было отправлено вчера.", "a": ["The letter may have been sent yesterday", "It is possible that the letter was sent yesterday"], "why": "Предположение о прошлом в пассиве выражено через may have been sent."}
+  ]
+}

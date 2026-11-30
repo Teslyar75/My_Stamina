@@ -1,0 +1,60 @@
+{
+  "n": "adv037",
+  "id": "adv037",
+  "level": "C1",
+  "module": "c1-clauses",
+  "title": "Цель и результат: so that, in order to",
+  "en": "purpose clauses",
+  "summary": "Как сказать, зачем что-то делается, используя инфинитив, so that и конструкции с другим подлежащим.",
+  "can_do": [
+    "Выражать цель инфинитивом при совпадении подлежащего.",
+    "Строить клаузу цели с so that и модальными глаголами.",
+    "Употреблять for somebody to do при другом подлежащем.",
+    "Передавать отрицательную цель и предосторожность."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Инфинитив цели",
+      "p": "Если подлежащее главного предложения и подлежащее действия цели совпадают, обычно используют to do или более официальное in order to do. Ответ на вопрос зачем естественно передаётся именно инфинитивом. Предлог for с герундием в таком значении не употребляется.",
+      "formula": "I left early to catch the train. · She saved money to buy a bike."
+    },
+    {
+      "h": "Клауза с so that",
+      "p": "После so that стоит полная клауза с подлежащим и глаголом, чаще с can, could, will или would. В прошедшем контексте обычно выбирают could и would. Отрицательная цель передаётся как so that somebody does not или does not have to.",
+      "formula": "I whispered so that nobody could hear. · Speak up so that everyone can hear you."
+    },
+    {
+      "h": "Другое подлежащее",
+      "p": "Когда действие цели совершает не подлежащее главной клаузы, используют конструкцию for somebody to do. Она сохраняет инфинитив и явно называет исполнителя. Такой оборот особенно полезен, когда в предложении уже есть другое действующее лицо.",
+      "formula": "I opened the door for the dog to come in. · We stopped for the children to rest."
+    },
+    {
+      "h": "Отрицание и предосторожность",
+      "p": "Для отрицательной цели используется so as not to do или in order not to do; оба варианта звучат нейтрально и подходят письменной речи. Союз in case передаёт не цель, а предосторожность: действие совершают заранее на случай возможного события.",
+      "formula": "He spoke quietly so as not to wake the baby. · Take a coat in case it rains."
+    }
+  ],
+  "examples": [
+    {"en": "She saved money to buy a bike.", "ru": "Она копила деньги, чтобы купить велосипед."},
+    {"en": "I whispered so that nobody could hear us.", "ru": "Я зашептал, чтобы нас никто не услышал."},
+    {"en": "He spoke quietly so as not to wake the baby.", "ru": "Он говорил тихо, чтобы не разбудить малыша."},
+    {"en": "I opened the window for the dog to come in.", "ru": "Я открыл окно, чтобы собака вошла."},
+    {"en": "Take an umbrella in case it rains.", "ru": "Возьми зонт на случай дождя."}
+  ],
+  "traps": [
+    {"bad": "I left early for catching the train.", "good": "I left early to catch the train.", "why": "Цель выражается инфинитивом, а не конструкцией for с герундием."},
+    {"bad": "I whispered so that nobody can hear us yesterday.", "good": "I whispered so that nobody could hear us yesterday.", "why": "После прошедшего времени в главной клаузе клауза цели использует could."},
+    {"bad": "I opened the window for the dog come in.", "good": "I opened the window for the dog to come in.", "why": "В конструкции for somebody to do инфинитивная частица to обязательна."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "She saved money ___ a bike.", "options": ["to buy", "for buy", "for buying"], "a": 0, "why": "Подлежащее то же, поэтому цель выражается инфинитивом."},
+    {"type": "choice", "q": "I whispered ___ nobody could hear us.", "options": ["so that", "so as", "in order"], "a": 0, "why": "Полная клауза с подлежащим вводится союзом so that."},
+    {"type": "gap", "q": "He spoke quietly so as ___ wake the baby.", "a": ["not to"], "why": "Отрицательная цельвыражается оборотом so as not to wake."},
+    {"type": "gap", "q": "Take an umbrella ___ it rains.", "a": ["in case"], "why": "Это предосторожность на случай дождя, поэтому in case."},
+    {"type": "translate", "q": "Переведите: Я открыл окно, чтобы собака вошла.", "a": ["I opened the window for the dog to come in"], "why": "Исполнитель действия цели другой, поэтому for the dog to come in."},
+    {"type": "choice", "q": "We left early ___ not to get stuck in traffic.", "options": ["in order", "so that", "for"], "a": 0, "why": "Отрицательная цель с инфинитивомвыражается in order not to."},
+    {"type": "gap", "q": "I will write it down ___ you forget.", "a": ["in case"], "why": "Действие совершают заранее на случай забывчивости."},
+    {"type": "translate", "q": "Переведите: Он говорил тихо, чтобы не разбудить ребёнка.", "a": ["He spoke quietly so as not to wake the baby"], "why": "Отрицательная цель при том же подлежащемвыражается so as not to."}
+  ]
+}

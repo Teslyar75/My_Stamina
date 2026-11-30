@@ -1,0 +1,60 @@
+{
+  "n": "adv036",
+  "id": "adv036",
+  "level": "C1",
+  "module": "c1-clauses",
+  "title": "Уступка и противопоставление",
+  "en": "concession and contrast",
+  "summary": "Как признать помеху, не изменить главному утверждению, и выбрать между союзами, предлогами и вводными словами.",
+  "can_do": [
+    "Употреблять although и even though с финитной клаузой.",
+    "Использовать despite и in spite of с существительным или герундием.",
+    "Связывать контраст с помощью however, nevertheless и yet.",
+    "Противопоставлять два факта с while и whereas."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Уступка союзом",
+      "p": "Although, though и even though вводят клаузу, которая ослабляет ожидаемый вывод, но не отменяет главного утверждения. Even though звучит сильнее и подчёркивает неожиданность результата. Нельзя одновременно использовать although и but в одном предложении: достаточно одного союза.",
+      "formula": "Although it was late, we kept working. · Even though he tried, he failed."
+    },
+    {
+      "h": "Уступка предлогом",
+      "p": "После despite и in spite of стоит существительное, местоимение или герундий, но не клауза с финитным глаголом. Если нужно передать ту же мысль клаузой, используют although. В официальной речи предлог звучит компактнее и помогает избежать громоздкой конструкции.",
+      "formula": "Despite the rain, we went out. · In spite of his age, he still runs."
+    },
+    {
+      "h": "Противопоставление между предложениями",
+      "p": "However, nevertheless и yet связывают два утверждения, из которых второе противоречит ожидаемому. Это наречия, а не союзы, поэтому они не присоединяют клаузу без знака препинания. В письменной речи после них обычно стоит запятая, а перед ними — точка или точка с запятой.",
+      "formula": "The room was small. However, it was comfortable. · The plan was risky; nevertheless, we agreed."
+    },
+    {
+      "h": "Прямое противопоставление",
+      "p": "While и whereas сопоставляют два факта или двух людей, не всегда выражая уступку. Такое противопоставление часто стоит в начале предложения и выделяется запятой. В разговорной речи вместо него нередко используют but, но в письменной архитектуре текста while и звучат точнее.",
+      "formula": "While Anna enjoys noise, Mark needs silence. · Whereas I like tea, she prefers coffee."
+    }
+  ],
+  "examples": [
+    {"en": "Although it was late, we kept working.", "ru": "Хотя было поздно, мы продолжили работу."},
+    {"en": "Despite the rain, we went for a walk.", "ru": "Несмотря на дождь, мы пошли гулять."},
+    {"en": "The task was hard. However, we finished it.", "ru": "Задание было трудным. Однако мы его выполнили."},
+    {"en": "While Anna enjoys noise, Mark needs silence.", "ru": "Анна любит шум, тогда как Марку нужна тишина."},
+    {"en": "In spite of his age, he still runs every day.", "ru": "Несмотря на возраст, он всё ещё бегает каждый день."}
+  ],
+  "traps": [
+    {"bad": "Although it was raining, but we went out.", "good": "Although it was raining, we went out.", "why": "Although и but не употребляются вместе в одном предложении: достаточно одного союза."},
+    {"bad": "Despite of the rain, we went out.", "good": "Despite the rain, we went out.", "why": "Despite не требует предлога of; он нужен только в устойчивом выражении in spite of."},
+    {"bad": "Despite he was tired, he continued.", "good": "Although he was tired, he continued.", "why": "После despite стоит существительное или герундий, а не клауза с глаголом."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "___ the rain, we went for a walk.", "options": ["Despite", "Although", "However"], "a": 0, "why": "Перед именной группой the rain используется предлог despite."},
+    {"type": "choice", "q": "The task was hard. ___, we finished it.", "options": ["However", "Despite", "Although"], "a": 0, "why": "Между двумя предложениями уместно вводное наречие however."},
+    {"type": "gap", "q": "___ he was tired, he kept working.", "a": ["Although", "Though", "Even though"], "why": "Уступка выражена клаузой с финитным глаголом, поэтому although."},
+    {"type": "gap", "q": "Anna enjoys noise, ___ Mark needs silence.", "a": ["while", "whereas"], "why": "Два факта противопоставляются напрямую, поэтому while или whereas."},
+    {"type": "translate", "q": "Переведите: Несмотря на поздний час, мы продолжили.", "a": ["Despite the late hour, we continued"], "why": "Перед именной группой late hour используется despite."},
+    {"type": "choice", "q": "Even ___ she disagreed, she said nothing.", "options": ["though", "despite", "however"], "a": 0, "why": "Устойчивый союз уступки — even though."},
+    {"type": "gap", "q": "In spite ___ his age, he runs every day.", "a": ["of"], "why": "В выражении in spite of предлог of обязателен."},
+    {"type": "translate", "q": "Переведите: Хотя он ошибался, его выслушали.", "a": ["Although he was mistaken, they listened to him"], "why": "Клауза уступки вводится союзом although, а не предлогом."}
+  ]
+}

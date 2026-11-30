@@ -1,0 +1,60 @@
+{
+  "n": "adv040",
+  "id": "adv040",
+  "level": "C1",
+  "module": "c1-report",
+  "title": "Косвенные вопросы, просьбы и приказы",
+  "en": "reported questions",
+  "summary": "Порядок слов в косвенном вопросе, выбор if или whether и передача просьб и приказов через инфинитив.",
+  "can_do": [
+    "Передавать вопросы с вопросительным словом без инверсии.",
+    "Вводить общие вопросы союзами if и whether.",
+    "Передавать приказы и просьбы конструкцией tell или ask somebody to do.",
+    "Менять отрицательные приказы на not to do."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Вопрос с вопросительным словом",
+      "p": "После глаголов ask, wonder и подобных сохраняется вопросительное слово, но порядок слов становится таким же, как в утверждении. Вспомогательные do, does и did исчезают, а время сдвигается при прошедшем глаголе передачи. Знак вопроса в конце косвенного вопроса не нужен.",
+      "formula": "Where do you live? She asked where I lived. · What time is it? He asked what time it was."
+    },
+    {
+      "h": "Общий вопрос",
+      "p": "Вопрос, требующий ответа да или нет, вводится союзами if или whether. Инверсии после союза нет: подлежащее стоит перед глаголом. Форма whether звучит чуть официальнее и обязательна перед предлогом или в сочетании с or not.",
+      "formula": "Are you ready? He asked if I was ready. · Have you finished? She asked whether I had finished."
+    },
+    {
+      "h": "Просьбы и приказы",
+      "p": "Повелительное наклонение в косвенной речи заменяется конструкцией ask, tell или order плюс объект плюс инфинитив. Глагол ask звучит мягче и соответствует просьбе, tell нейтрален, order передаёт строгий приказ. Выбор глагола зависит от ситуации общения.",
+      "formula": "Sit down. She told me to sit down. · Do not touch it. He told me not to touch it."
+    },
+    {
+      "h": "Отрицание и цепочка изменений",
+      "p": "Отрицательный приказ выражается инфинитивом с not перед to. При пересказе меняются также местоимения и указатели времени: today превращается в that day, tomorrow — в the next day. Если содержание вопроса остаётся актуальным, сдвиг времени можно опустить.",
+      "formula": "He wondered why she was late. · They asked us to wait outside."
+    }
+  ],
+  "examples": [
+    {"en": "She asked where I lived.", "ru": "Она спросила, где я живу."},
+    {"en": "He asked if I was ready.", "ru": "Он спросил, готов ли я."},
+    {"en": "The teacher told us to be quiet.", "ru": "Учитель велел нам вести себя тихо."},
+    {"en": "She asked me not to use her phone.", "ru": "Она попросила меня не пользоваться её телефоном."},
+    {"en": "He wondered what time it was.", "ru": "Он хотел узнать, который час."}
+  ],
+  "traps": [
+    {"bad": "She asked where did I live.", "good": "She asked where I lived.", "why": "В косвенном вопросе порядок слов утвердительный, вспомогательное did не нужно."},
+    {"bad": "He asked if was I ready.", "good": "He asked if I was ready.", "why": "После if подлежащее стоит перед глаголом, инверсия отсутствует."},
+    {"bad": "She told me don't be late.", "good": "She told me not to be late.", "why": "Приказ в косвенной речи передаётся инфинитивом с not to."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "She asked where I ___.", "options": ["live", "lived", "do live"], "a": 1, "why": "Порядок слов утвердительный, а время сдвинуто после прошедшего asked."},
+    {"type": "choice", "q": "He asked ___ I was ready.", "options": ["that", "if", "what"], "a": 1, "why": "Общий вопрос после глагола передачи вводится союзом if."},
+    {"type": "gap", "q": "The teacher told us ___ quiet.", "a": ["to be"], "why": "Приказ передаётся конструкцией tell somebody to do."},
+    {"type": "gap", "q": "She asked me ___ use her phone.", "a": ["not to"], "why": "Отрицательная просьба выражается инфинитивом not to use."},
+    {"type": "translate", "q": "Переведите: Он спросил, который час.", "a": ["He asked what time it was"], "why": "Вопросительное слово сохраняется, но порядок слов становится утвердительным."},
+    {"type": "choice", "q": "He asked where ___.", "options": ["I lived", "did I live", "I live"], "a": 0, "why": "Инверсия отсутствует, а Present из прямой речи сдвинут в Past."},
+    {"type": "gap", "q": "He wondered ___ she would come.", "a": ["if", "whether"], "why": "Сомнение относительно будущего действия выражается if или whether."},
+    {"type": "translate", "q": "Переведите: Она попросила меня помочь.", "a": ["She asked me to help"], "why": "Просьба передаётся глаголом ask с инфинитивом."}
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "n": "adv045",
+  "id": "adv045",
+  "level": "C1",
+  "module": "c1-discourse",
+  "title": "Степени и усилители",
+  "en": "degree and intensifiers",
+  "summary": "Как усилить или ослабить признак: much, far, by far, quite, absolutely и сочетаемость слов.",
+  "can_do": [
+    "Усиливать сравнения с помощью much, far и by far.",
+    "Различать gradable и предельные прилагательные.",
+    "Осторожно ослаблять утверждение с slightly, a bit и rather."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Какие прилагательные усиливают",
+      "p": "Обычные прилагательные описывают признак по шкале, поэтому с ними сочетается very: very cold, very slow. Слова unique, perfect, impossible уже означают предел шкалы, и very здесь неуместно. Для таких слов выбирают absolutely, completely или truly.",
+      "formula": "It was very cold. · The view was absolutely stunning."
+    },
+    {
+      "h": "Усиление сравнения",
+      "p": "Перед сравнительной степенью ставят much, far, a lot и considerably. Эти слова отвечают на вопрос насколько больше или меньше. Они не могут заменить very перед начальной формой: say much better, но say very good.",
+      "formula": "This route is much shorter. · The second attempt was far more successful."
+    },
+    {
+      "h": "Ослабление и уточнение",
+      "p": "A bit, slightly, rather и fairly делают утверждение менее категоричным. Rather часто удивляет слушателя перед положительным словом и звучит более негативно перед отрицательным. Quite с обычным прилагательным означает довольно, а с предельным — полностью.",
+      "formula": "It's a bit chilly today. · The result was quite surprising."
+    },
+    {
+      "h": "Позиция усилителя",
+      "p": "Усилитель стоит перед тем словом, которое он меняет: перед прилагательным, наречием или всей клаузой. Устойчивые сочетания закреплены традицией: by far the best, utterly impossible, completely different. Лишний усилитель не делает фразу выразительнее, а лишь загромождает её.",
+      "table": {
+        "head": ["Слово", "Где употребляется", "Пример"],
+        "rows": [
+          ["much", "перед сравнительной степенью", "much faster"],
+          ["absolutely", "перед предельным прилагательным", "absolutely certain"],
+          ["a bit", "перед прилагательным", "a bit nervous"]
+        ]
+      }
+    }
+  ],
+  "examples": [
+    {"en": "This route is much faster than the old one.", "ru": "Этот маршрут намного быстрее старого."},
+    {"en": "The film was absolutely fascinating.", "ru": "Фильм был абсолютно захватывающим."},
+    {"en": "I felt a little nervous before the interview.", "ru": "Перед интервью я немного волновался."},
+    {"en": "She is by far the most reliable colleague.", "ru": "Она намного надёжнее всех остальных коллег."},
+    {"en": "The second version is slightly better.", "ru": "Вторая версия немного лучше."}
+  ],
+  "traps": [
+    {"bad": "This is much more good than that.", "good": "This is much better than that.", "why": "После much нужна сравнительная степень, а good — начальная форма."},
+    {"bad": "It was very unique.", "good": "It was truly unique.", "why": "Unique уже означает предел, и very с такими словами не сочетается."},
+    {"bad": "He is absolutely taller than me.", "good": "He is much taller than me.", "why": "Absolutely не усиливает сравнительную степень; здесь нужно much."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "This route is ___ shorter than the old one.", "options": ["much", "very", "absolutely"], "a": 0, "why": "Перед сравнительной степенью используется much."},
+    {"type": "choice", "q": "The view was ___ stunning.", "options": ["absolutely", "much", "slightly"], "a": 0, "why": "Предельное прилагательное stunning сочетается с absolutely."},
+    {"type": "gap", "q": "She is ___ far the best speaker.", "a": ["by"], "why": "Устойчивое сочетание by far подчеркивает явное превосходство."},
+    {"type": "gap", "q": "I felt ___ bit nervous before the test.", "a": ["a"], "why": "Фраза a bit означает немного и требует артикля a."},
+    {"type": "translate", "q": "Переведите: Вторая версия немного лучше.", "a": ["The second version is slightly better", "The second version is a bit better"], "why": "Сравнение ослабляется наречием slightly или фразой a bit."},
+    {"type": "choice", "q": "The delay is ___ serious than we thought.", "options": ["far less", "far few", "far little"], "a": 0, "why": "Less образует сравнительную степень прилагательного serious."},
+    {"type": "gap", "q": "His answer was ___ different from mine.", "a": ["completely", "totally", "entirely"], "why": "Предельное прилагательное different требует слова полного отрицания сходства."},
+    {"type": "translate", "q": "Переведите: Это намного важнее, чем казалось сначала.", "a": ["This is far more important than it seemed at first"], "why": "Перед сравнением используется усилитель far."}
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "n": "adv085",
+  "id": "adv085",
+  "level": "C2",
+  "module": "c2-modality",
+  "title": "Модальность в академическом тексте",
+  "en": "academic modality",
+  "summary": "В научной речи модальные глаголы помогают отделить наблюдение от вывода и передать разную степень уверенности.",
+  "can_do": [
+    "Смягчать обобщения с помощью may, might и can.",
+    "Выражать рекомендацию и необходимость в исследовательском контексте.",
+    "Использовать конструкции it is likely that и it may be argued that."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Осторожное утверждение",
+      "p": "Научный текст редко утверждает что-то с полной уверенностью: вывод основан на ограниченном материале. Поэтому наблюдение часто вводится с may, might, can или could. Такая модальность показывает, что автор допускает и другое объяснение результатов.",
+      "formula": "These results may indicate a trend. · The effect could be explained by sample size."
+    },
+    {
+      "h": "Необходимость и рекомендация",
+      "p": "Модальные глаголы must, should и need to передают разную силу требования. Must указывает на внутреннюю убеждённость автора, should — на рекомендацию, а need to описывает объективную потребность, например в дополнительных исследованиях.",
+      "formula": "Further studies must address this gap. · Researchers should treat the data with care."
+    },
+    {
+      "h": "Вводные конструкции",
+      "p": "Для оценки вероятности часто используют it is likely that, it is possible that и it may be argued that. Такие обороты позволяют автору занять позицию, не перегружая предложение личным мнением и сохраняя терминологическую точность.",
+      "table": {
+        "head": ["Конструкция", "Смысл", "Пример"],
+        "rows": [
+          ["it is likely that", "высокая вероятность", "It is likely that the effect was overestimated."],
+          ["it is possible that", "допущение", "It is possible that the sample was biased."],
+          ["it may be argued that", "осторожное обсуждение", "It may be argued that the method is outdated."]
+        ]
+      }
+    },
+    {
+      "h": "Баланс между точностью и осторожностью",
+      "p": "Слишком много хеджей делает текст невнятным, а излишняя категоричность вызывает недоверие. Хороший академический стиль сочетает точные термины с умеренной модальностью: факт описывается прямо, а интерпретация вводится как вероятность, требующая проверки.",
+      "formula": "The method can be applied to larger samples. · The findings suggest a possible explanation."
+    }
+  ],
+  "examples": [
+    {"en": "The data may suggest a link between the two factors.", "ru": "Данные могут указывать на связь между двумя факторами."},
+    {"en": "It is likely that the effect was overestimated.", "ru": "Вероятно, эффект был переоценён."},
+    {"en": "This interpretation should be treated with caution.", "ru": "К этой интерпретации следует относиться осторожно."},
+    {"en": "The method can be applied to larger samples.", "ru": "Метод можно применять к большим выборкам."},
+    {"en": "Further research is needed to confirm these findings.", "ru": "Для подтверждения результатов нужны дополнительные исследования."}
+  ],
+  "traps": [
+    {"bad": "The results prove that the theory is correct.", "good": "The results suggest that the theory may be correct.", "why": "Ограниченные данные не позволяют делать категоричный вывод; модальность may делает утверждение корректным."},
+    {"bad": "This must be caused by measurement error.", "good": "This may be caused by measurement error.", "why": "Must звучит как несомненный вывод, а при отсутствии улик нужна осторожная гипотеза."},
+    {"bad": "The findings can be probably explained.", "good": "The findings can probably be explained.", "why": "Наречие вероятности ставится перед модальным глаголом, а не после причастия."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "These findings ___ a new direction for research.", "options": ["may suggest", "suggests", "may suggests"], "a": 0, "why": "После модального глагола стоит инфинитив без to, а подлежащее во множественном числе не требует -s."},
+    {"type": "choice", "q": "The effect ___ by chance.", "options": ["can be explained", "can explained", "can be explain"], "a": 0, "why": "Модальный пассив строится как can be + причастие прошедшего времени."},
+    {"type": "gap", "q": "It ___ that the sample was too small.", "a": ["may be argued", "can be argued"], "why": "Вводная конструкция с that передаёт осторожное обсуждение."},
+    {"type": "gap", "q": "Further studies ___ to confirm the result.", "a": ["are needed"], "why": "Объективная потребность в исследованиях передаётся через need в пассиве."},
+    {"type": "translate", "q": "Переведите: Данные могут указывать на изменения в поведении.", "a": ["The data may indicate changes in behaviour"], "why": "Осторожная интерпретация данных строится с may."},
+    {"type": "choice", "q": "The theory ___ accepted without further evidence.", "options": ["should not be", "should not", "not should be"], "a": 0, "why": "Модальный пассив с отрицанием: should not be + причастие."},
+    {"type": "gap", "q": "Researchers ___ treat these figures with caution.", "a": ["should"], "why": "Should передаёт рекомендацию, уместную в научном тексте."},
+    {"type": "translate", "q": "Переведите: Вероятно, причина заключается в размере выборки.", "a": ["The cause is likely to be the sample size"], "why": "Конструкция be likely to передаёт высокую, но не абсолютную вероятность."}
+  ]
+}

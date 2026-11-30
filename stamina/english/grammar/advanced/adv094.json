@@ -1,0 +1,66 @@
+{
+  "n": "adv094",
+  "id": "adv094",
+  "level": "C1",
+  "module": "c1-extra",
+  "title": "Пассивные формы с модальными глаголами",
+  "en": "modal passives",
+  "summary": "Строим страдательный залог после must, should, can и may, включая прошедшие формы с have been.",
+  "can_do": [
+    "Образовывать модальный пассив по схеме модальный + be + V3.",
+    "Использовать could have been и should have been в прошедшем контексте.",
+    "Различать must be done и must have been done."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Основная схема модального пассива",
+      "p": "После модального глагола в страдательном залоге стоит инфинитив be, а за ним причастие прошедшего времени. Схема работает для must, should, can, may и ought to и позволяет уйти от исполнителя действия, когда он неизвестен или не важен.",
+      "formula": "The report must be finished by Friday. · The door may be locked from inside."
+    },
+    {
+      "h": "Прошедшее время модального пассива",
+      "p": "Когда речь идёт о прошлом и говорится о возможности, долженствовании или сожалении, между модальным глаголом и причастием появляется have been. Форма could have been avoided означает, что ошибку можно было предотвратить, но этого не сделали.",
+      "formula": "This mistake could have been avoided. · The letters should have been sent yesterday."
+    },
+    {
+      "h": "Значения модальных глаголов в пассиве",
+      "p": "Один и тот же механизм передаёт разные оттенки: must говорит о жёсткой необходимости, should о рекомендации, may о допущении, might о более слабом предположении, а can о реальной возможности. Выбор зависит от того, насколько категорично говорящий высказывается.",
+      "table": {
+        "head": ["Модальный", "Оттенок", "Пример"],
+        "rows": [
+          ["must", "обязательность", "The work must be done today"],
+          ["should", "рекомендация", "The form should be signed"],
+          ["may / might", "предположение", "The parcel may be delayed"]
+        ]
+      }
+    },
+    {
+      "h": "Need, want и инфинитивный пассив",
+      "p": "Глагол need согласуется с подлежащим и принимает инфинитивный пассив: the essay needs to be rewritten. В британском варианте возможна форма need rewriting, но в международном деловом языке безопаснее использовать need to be done.",
+      "formula": "Your essay needs to be rewritten. · The car wants to be washed."
+    }
+  ],
+  "examples": [
+    {"en": "The report must be finished by Friday.", "ru": "Отчёт должен быть готов к пятнице."},
+    {"en": "This mistake could have been avoided.", "ru": "Эту ошибку можно было избежать."},
+    {"en": "The documents should have been signed yesterday.", "ru": "Документы следовало подписать вчера."},
+    {"en": "The door may be locked from inside.", "ru": "Дверь может быть заперта изнутри."},
+    {"en": "Your essay needs to be rewritten.", "ru": "Ваше сочинение нужно переписать."}
+  ],
+  "traps": [
+    {"bad": "The report must finished by Friday.", "good": "The report must be finished by Friday.", "why": "После модального глагола в пассиве нужен инфинитив be перед причастием."},
+    {"bad": "The mistake could have avoid.", "good": "The mistake could have been avoided.", "why": "Прошедший модальный пассив строится как could have been + V3."},
+    {"bad": "This need to be checked.", "good": "This needs to be checked.", "why": "Глагол need получает окончание -s по подлежащему this."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The report ___ by Friday.", "options": ["must finish", "must be finished", "must finished"], "a": 1, "why": "Модальный пассив: must + be + причастие."},
+    {"type": "choice", "q": "The accident ___ have been prevented.", "options": ["could", "could be", "was"], "a": 0, "why": "Форма could have been prevented означает возможное, но не использованное прошлое действие."},
+    {"type": "gap", "q": "The letters ___ have been sent yesterday.", "a": ["should"], "why": "Сожаление о невыполненном действии выражено через should have been sent."},
+    {"type": "gap", "q": "The door ___ be locked; I heard the click.", "a": ["must"], "why": "Вывод о состоянии в настоящем: must + be + причастие."},
+    {"type": "translate", "q": "Переведите: Документы должны быть подписаны до пяти.", "a": ["The documents must be signed by five"], "why": "Долженствование в пассиве передаётся как must be signed."},
+    {"type": "choice", "q": "Your essay ___ to be rewritten.", "options": ["needs", "need", "is needing"], "a": 0, "why": "Need согласуется с подлежащим essay в единственном числе."},
+    {"type": "gap", "q": "The meeting ___ have been postponed; the room was empty.", "a": ["must"], "why": "Логический вывод о прошлом: must have been postponed."},
+    {"type": "translate", "q": "Переведите: Эту проблему можно было решить раньше.", "a": ["This problem could have been solved earlier"], "why": "Прошедшая возможность в пассиве: could have been solved."}
+  ]
+}

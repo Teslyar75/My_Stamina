@@ -1,0 +1,66 @@
+{
+  "n": "adv062",
+  "id": "adv062",
+  "level": "C2",
+  "module": "c2-np",
+  "title": "Нанизанные определения в именной группе",
+  "en": "stacked modifiers",
+  "summary": "Несколько определений перед существительным: порядок и границы.",
+  "can_do": [
+    "Собирать несколько определений в естественном порядке.",
+    "Различать оценочные, возрастные и материальные признаки.",
+    "Переносить часть сведений в постмодификацию, чтобы не перегружать группу."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Порядок определений",
+      "p": "Английская именная группа собирает несколько определений в устойчивом порядке: сначала оценка и размер, затем возраст и форма, потом цвет, происхождение и материал. Поэтому естественно звучит небольшой старый деревянный ящик, а не деревянный маленький старый ящик.",
+      "formula": "a small old wooden box · three large red cardboard boxes"
+    },
+    {
+      "h": "Составные слова перед существительным",
+      "p": "Несколько основ часто сливаются в одно определение через дефис: энергосберегающее устройство, известный писатель. Такое слово воспринимается как единое целое, внутри него сохраняется свой порядок, и оно не разбивается другими определениями.",
+      "formula": "a highly efficient energy-saving system · a well-known British actor"
+    },
+    {
+      "h": "Где проходит граница цепочки",
+      "p": "Три или четыре определения перед существительным ещё читаются легко, но длинная цепочка утомляет и затемняет главное слово. Когда сведений слишком много, часть выносят после существительного в предложную группу или в уточняющую клаузу.",
+      "table": {
+        "head": ["Перегруженная группа", "Естественная версия", "Почему так лучше"],
+        "rows": [
+          ["an old valuable ancient Greek vase", "a valuable ancient Greek vase", "оценка стоит перед возрастом"],
+          ["a red large silk scarf", "a large red silk scarf", "размер стоит перед цветом"],
+          ["a wooden small box", "a small wooden box", "размер стоит перед материалом"]
+        ]
+      }
+    },
+    {
+      "h": "Наречия степени в цепочке",
+      "p": "Наречие степени относится только к тому слову, которое оно усиливает, и не должно повторяться без необходимости. Одно слово вроде крайне или очень достаточно; два таких наречия подряд звучат избыточно и ослабляют акцент.",
+      "formula": "an extremely rare manuscript · a highly successful campaign"
+    }
+  ],
+  "examples": [
+    {"en": "They bought a small old wooden table.", "ru": "Они купили небольшой старый деревянный стол."},
+    {"en": "She wore a long blue silk dress.", "ru": "Она была в длинном синем шёлковом платье."},
+    {"en": "The museum holds a valuable ancient Greek collection.", "ru": "В музее хранится ценная древнегреческая коллекция."},
+    {"en": "We installed a modern energy-saving system.", "ru": "Мы установили современную энергосберегающую систему."},
+    {"en": "He is a well-known British writer.", "ru": "Он известный британский писатель."}
+  ],
+  "traps": [
+    {"bad": "a wooden small old box", "good": "a small old wooden box", "why": "Признаки размера и возраста стоят перед материалом, поэтому wooden завершает цепочку."},
+    {"bad": "a very extremely rare manuscript", "good": "an extremely rare manuscript", "why": "Два наречия степени подряд избыточны; достаточно одного extremely."},
+    {"bad": "an ancient Egyptian valuable vase", "good": "a valuable ancient Egyptian vase", "why": "Оценочное определение ставится на первое место, перед возрастом и происхождением."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "They live in a ___ house near the station.", "options": ["small red brick", "red small brick", "brick small red"], "a": 0, "why": "Сначала идёт размер, затем цвет и только потом материал."},
+    {"type": "choice", "q": "The museum keeps a ___ collection of coins.", "options": ["valuable ancient Greek", "Greek ancient valuable", "ancient valuable Greek"], "a": 0, "why": "Оценка предшествует возрасту, а возраст — происхождению."},
+    {"type": "gap", "q": "She bought a ___ scarf in the market.", "a": ["blue silk"], "why": "Цвет стоит перед материалом: a blue silk scarf."},
+    {"type": "gap", "q": "We installed a ___ system in the kitchen.", "a": ["modern energy-saving"], "why": "Оценка возраста стоит перед составным определением energy-saving."},
+    {"type": "translate", "q": "Переведите: Это был длинный старый деревянный стол.", "a": ["It was a long old wooden table"], "why": "Размер, возраст и материал идут именно в этом порядке."},
+    {"type": "choice", "q": "The company launched a ___ campaign.", "options": ["highly successful advertising", "successful highly advertising", "advertising highly successful"], "a": 0, "why": "Наречие highly относится к successful и стоит перед ним."},
+    {"type": "gap", "q": "He gave me a ___ envelope.", "a": ["large white"], "why": "Размер стоит перед цветом: a large white envelope."},
+    {"type": "translate", "q": "Переведите: На столе лежали три маленькие круглые чашки.", "a": ["There were three small round cups on the table"], "why": "Количество, размер и форма образуют естественную цепочку определений."}
+  ]
+}

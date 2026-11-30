@@ -1,0 +1,67 @@
+{
+  "n": "adv039",
+  "id": "adv039",
+  "level": "C1",
+  "module": "c1-report",
+  "title": "Передача чужой речи: времена и местоимения",
+  "en": "reported speech basics",
+  "summary": "Как сдвинуть времена и заменить местоимения с указателями времени и места при пересказе чужой речи.",
+  "can_do": [
+    "Сдвигать времена после глагола передачи в прошедшем времени.",
+    "Заменять местоимения и наречия в косвенной речи.",
+    "Пользоваться say и tell с правильным управлением.",
+    "Сохранять изначальное время для общеизвестных фактов."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Сдвиг времён",
+      "p": "Если глагол передачи стоит в прошедшем времени, времена в косвенной речи обычно сдвигаются назад: Present Simple становится Past Simple, Past Simple — Past Perfect, will — would, can — could. Это согласование формы, а не обязательное изменение смысла.",
+      "formula": "I am tired. She said she was tired. · I will help. He said he would help."
+    },
+    {
+      "h": "Местоимения и указатели",
+      "p": "Вместе со временем меняются местоимения и слова, указывающие на говорящего, место и момент. Сравнение с прямой речью помогает заметить все замены сразу и не оставить в пересказе исходные формулировки.",
+      "table": {
+        "head": ["Прямая речь", "Косвенная речь"],
+        "rows": [
+          ["I am here now.", "She said she was there then."],
+          ["I saw him today.", "She said she had seen him that day."],
+          ["We will call you tomorrow.", "They said they would call me the next day."]
+        ]
+      }
+    },
+    {
+      "h": "Когда сдвиг не нужен",
+      "p": "Время не меняют, если сообщаемый факт остаётся истинным в момент пересказа или если глагол передачи стоит в настоящем времени. Законы природы, расписания и устойчивые истины обычно сохраняют Present Simple, даже когда их пересказывают после прошедшего глагола.",
+      "formula": "He said that water boils at 100 degrees. · The guide said the museum closes at six."
+    },
+    {
+      "h": "Say и tell",
+      "p": "Глагол say не принимает прямое дополнение-человека: нельзя сказать said me. Глагол tell, наоборот, требует указания адресата. Союз that после этих глаголов часто опускают в разговорной речи, но в письменной его наличие делает структуру яснее.",
+      "formula": "He told me that he was busy. · She said that she had finished."
+    }
+  ],
+  "examples": [
+    {"en": "She said she was tired.", "ru": "Она сказала, что устала."},
+    {"en": "He told me he had finished the work.", "ru": "Он сказал мне, что закончил работу."},
+    {"en": "They said they would help us.", "ru": "Они сказали, что помогут нам."},
+    {"en": "The guide explained that the museum closes at six.", "ru": "Гид объяснил, что музей закрывается в шесть."},
+    {"en": "He said he could not come.", "ru": "Он сказал, что не сможет прийти."}
+  ],
+  "traps": [
+    {"bad": "She said that she is tired yesterday.", "good": "She said that she was tired.", "why": "После глагола передачи в прошедшем времени Present Simple сдвигается в Past Simple."},
+    {"bad": "He told that he was busy.", "good": "He told me that he was busy.", "why": "Tell требует адресата: told somebody that."},
+    {"bad": "He said me he would help.", "good": "He told me he would help.", "why": "Say не сочетается с дополнением-человеком напрямую, нужен tell."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "She said she ___ tired.", "options": ["is", "was", "has been"], "a": 1, "why": "Present Simple из прямой речи сдвигается в Past Simple."},
+    {"type": "choice", "q": "He told me he ___ the work.", "options": ["finished", "has finished", "had finished"], "a": 2, "why": "Работа была закончена до разговора, поэтому Past Perfect."},
+    {"type": "gap", "q": "They said they ___ help us.", "a": ["would"], "why": "Will в косвенной речи после прошедшего глагола становится would."},
+    {"type": "gap", "q": "The guide said the museum ___ at six.", "a": ["closes"], "why": "Расписание остаётся верным в момент пересказа, поэтому Present Simple."},
+    {"type": "translate", "q": "Переведите: Он сказал, что не может прийти.", "a": ["He said he could not come", "He said he couldn't come"], "why": "Модальное can сдвигается в could."},
+    {"type": "choice", "q": "He ___ me the news yesterday.", "options": ["said", "told", "spoke"], "a": 1, "why": "С адресатом сообщения используется tell."},
+    {"type": "gap", "q": "She said she had seen the film the day ___.", "a": ["before"], "why": "Указатель yesterday в косвенной речи заменяется на the day before."},
+    {"type": "translate", "q": "Переведите: Они сказали, что уже уехали.", "a": ["They said they had already left"], "why": "Событие предшествовало пересказу, поэтому Past Perfect."}
+  ]
+}

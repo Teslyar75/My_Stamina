@@ -1,0 +1,66 @@
+{
+  "n": "adv064",
+  "id": "adv064",
+  "level": "C2",
+  "module": "c2-np",
+  "title": "Аппозиция и пояснение внутри группы",
+  "en": "apposition",
+  "summary": "Как дать второе название тому же предмету.",
+  "can_do": [
+    "Распознавать аппозицию и понимать, к чему она относится.",
+    "Ставить запятые вокруг неограничивающего пояснения.",
+    "Отличать уточнение от перечисления примеров."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Что такое аппозиция",
+      "p": "Аппозиция — вторая именная группа, которая называет того же человека или предмет и даёт ему дополнительное определение. Она стоит рядом с первой группой и помогает читателю сразу понять, о ком или о чём речь, не прибегая к отдельному предложению.",
+      "formula": "Mr Smith, our neighbour, · two cities, Paris and Rome"
+    },
+    {
+      "h": "Запятые и пояснение",
+      "p": "Если вторая группа только поясняет уже известное имя, её выделяют запятыми с обеих сторон. Такое пояснение можно убрать из предложения без потери основного смысла, а сказуемое всё равно согласуется с первой группой, а не с пояснением.",
+      "table": {
+        "head": ["Основная группа", "Аппозиция", "Целое"],
+        "rows": [
+          ["Marie Curie", "the discoverer of radium", "Marie Curie, the discoverer of radium,"],
+          ["Our teacher", "a well-known poet", "Our teacher, a well-known poet,"],
+          ["London", "the capital of England", "London, the capital of England,"]
+        ]
+      }
+    },
+    {
+      "h": "Ограничивающая аппозиция",
+      "p": "Если вторая группа сужает выбор и помогает опознать объект, запятые не нужны. Например, имя сестры уточняет, о какой именно сестре идёт речь, и такое сочетание читается как единое целое перед сказуемым.",
+      "formula": "my sister Anna · the novel Hamlet"
+    },
+    {
+      "h": "Слова-вводители",
+      "p": "Аппозицию часто вводят словами, означающими а именно, также известный как или например. Они показывают, что следующая группа — это другое название того же объекта или его разновидность, а не новое действующее лицо.",
+      "formula": "two capitals, Paris and Rome · a common illness, known as flu"
+    }
+  ],
+  "examples": [
+    {"en": "My friend Anna works in Bonn.", "ru": "Моя подруга Анна работает в Бонне."},
+    {"en": "London, the capital of England, stands on the Thames.", "ru": "Лондон, столица Англии, стоит на Темзе."},
+    {"en": "We visited two cities, Paris and Rome.", "ru": "Мы посетили два города, Париж и Рим."},
+    {"en": "Mr Brown, our director, called a meeting.", "ru": "Мистер Браун, наш директор, созвал совещание."},
+    {"en": "The novel, a story of friendship, became popular.", "ru": "Роман, история дружбы, стал популярным."}
+  ],
+  "traps": [
+    {"bad": "My brother, he is a doctor, lives in Leeds.", "good": "My brother, a doctor, lives in Leeds.", "why": "Аппозиция — это именная группа, а не местоимение с отдельным сказуемым."},
+    {"bad": "The Nile, the longest river in the world, it flows north.", "good": "The Nile, the longest river in the world, flows north.", "why": "После аппозиции сказуемое относится к подлежащему, повторное местоимение лишнее."},
+    {"bad": "We visited two cities, like Paris and Rome.", "good": "We visited two cities, Paris and Rome.", "why": "При точном перечислении двух городов используется аппозиция без предлога like."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "Our teacher, ___, is from Canada.", "options": ["a well-known poet", "is a well-known poet", "well-known poet is"], "a": 0, "why": "Пояснение — именная группа в запятых, без собственного сказуемого."},
+    {"type": "choice", "q": "They visited three capitals, ___.", "options": ["Paris, Rome and Madrid", "such Paris, Rome", "like are Paris and Rome"], "a": 0, "why": "Точный перечень трёх столиц оформляется аппозицией."},
+    {"type": "gap", "q": "The Eiffel Tower, ___ of Paris, attracts millions.", "a": ["the symbol"], "why": "Пояснительная группа выделяется запятыми и начинается с артикля the."},
+    {"type": "gap", "q": "Mr Brown, ___ director, called a meeting.", "a": ["our"], "why": "Притязательное местоимение вводит аппозицию внутри группы."},
+    {"type": "translate", "q": "Переведите: Моя сестра Анна работает в Бонне.", "a": ["My sister Anna works in Bonn"], "why": "Имя уточняет, о какой сестре речь, поэтому запятые не нужны."},
+    {"type": "choice", "q": "I read Hamlet, ___ by Shakespeare.", "options": ["a play written", "a play was written", "play writing"], "a": 0, "why": "После запятой стоит пояснительная именная группа с причастным определением."},
+    {"type": "gap", "q": "He lives in Leeds, ___ city in the north.", "a": ["a large"], "why": "Аппозиция содержит артикль и прилагательное перед существительным."},
+    {"type": "translate", "q": "Переведите: Лондон, столица Англии, стоит на Темзе.", "a": ["London, the capital of England, stands on the Thames"], "why": "Пояснение выделено запятыми с обеих сторон."}
+  ]
+}

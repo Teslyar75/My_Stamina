@@ -1,0 +1,67 @@
+{
+  "n": "adv072",
+  "id": "adv072",
+  "level": "C2",
+  "module": "c2-report",
+  "title": "Косвенная речь с предлогами",
+  "en": "reporting with prepositions",
+  "summary": "Многие глаголы передачи речи требуют предлога: обвинить в, поздравить с, извиниться за. Предлог задаёт форму следующего слова.",
+  "can_do": [
+    "Запоминать устойчивые сочетания глагола с предлогом.",
+    "Передавать обвинение, поздравление и благодарность косвенной речью.",
+    "Различать say, tell и глаголы с обязательным предлогом."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Предлог вместо клаузы с that",
+      "p": "Некоторые глаголы не могут напрямую вводить чужую речь: между глаголом и содержанием всегда стоит предлог. Например, accuse требует of, congratulate — on, thank — for. Если пропустить предлог, фраза звучит как ошибка даже при правильном смысле.",
+      "formula": "They accused him of lying. · She congratulated me on the result."
+    },
+    {
+      "h": "Предлог плюс герундий",
+      "p": "После предлога в этих конструкциях стоит герундий, а не инфинитив. Это особенно важно после apologize for, insist on и object to: слово to здесь предлог, поэтому за ним следует doing, а не начальная форма глагола.",
+      "formula": "He apologized for being late. · I objected to changing the plan."
+    },
+    {
+      "h": "Глаголы с обязательным предлогом",
+      "p": "Пары глагол и предлог лучше запоминать целиком, потому что выбор предлога не всегда выводится из русского перевода. Ниже собраны модели, которые часто нужны при пересказе чужих слов и оценок.",
+      "table": {
+        "head": ["Verb", "Pattern", "По-русски"],
+        "rows": [
+          ["accuse", "accuse somebody of doing", "обвинить в действии"],
+          ["convince", "convince somebody of something", "убедить в чём-то"],
+          ["warn", "warn somebody about something", "предупредить о риске"],
+          ["thank", "thank somebody for doing", "поблагодарить за действие"]
+        ]
+      }
+    },
+    {
+      "h": "Пересказ совета и запрета",
+      "p": "Глаголы advise, forbid и require часто путают из-за близких значений. Advise допускает advise somebody to do, а при обсуждении темы — advise on something. Forbid строится как forbid somebody to do или forbid doing, но не как forbid to do без адресата.",
+      "formula": "The doctor advised him to rest. · The rules forbid taking photos."
+    }
+  ],
+  "examples": [
+    {"en": "She thanked us for helping with the move.", "ru": "Она поблагодарила нас за помощь с переездом."},
+    {"en": "He was accused of copying the answers.", "ru": "Его обвинили в списывании ответов."},
+    {"en": "We congratulated her on winning the prize.", "ru": "Мы поздравили её с победой в конкурсе."},
+    {"en": "They apologized for arriving so late.", "ru": "Они извинились за то, что пришли так поздно."},
+    {"en": "I object to changing the schedule again.", "ru": "Я возражаю против повторного изменения расписания."}
+  ],
+  "traps": [
+    {"bad": "They accused him to lie.", "good": "They accused him of lying.", "why": "После accuse нужен предлог of и герундий, а не инфинитив."},
+    {"bad": "She congratulated me for the award.", "good": "She congratulated me on the award.", "why": "Поздравляют с событием через предлог on, а не for."},
+    {"bad": "He apologized for be late.", "good": "He apologized for being late.", "why": "После предлога for стоит герундий being, а не начальная форма be."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "They accused the driver ___ careless driving.", "options": ["of", "for", "to"], "a": 0, "why": "Обвинение в действии передаётся предлогом of."},
+    {"type": "choice", "q": "She congratulated us ___ finishing the course.", "options": ["for", "on", "with"], "a": 1, "why": "Поздравление с результатом требует предлога on."},
+    {"type": "gap", "q": "He apologized ___ interrupting the meeting.", "a": ["for"], "why": "Извинение за действие вводится предлогом for, за которым идёт герундий."},
+    {"type": "gap", "q": "I object ___ changing the rules now.", "a": ["to"], "why": "Object to содержит предлог to, поэтому дальше стоит герундий."},
+    {"type": "translate", "q": "Переведите: Он убедил нас в необходимости перемен.", "a": ["He convinced us of the need for change"], "why": "Convince somebody of something передаёт убеждение в чём-то."},
+    {"type": "choice", "q": "The doctor advised him ___ more sleep.", "options": ["getting", "to get", "get"], "a": 1, "why": "Совет кому-то сделать что-то строится как advise somebody to do."},
+    {"type": "gap", "q": "The rules forbid ___ in the hall.", "a": ["smoking"], "why": "После forbid без адресата используется герундий."},
+    {"type": "translate", "q": "Переведите: Она поблагодарила меня за помощь.", "a": ["She thanked me for my help"], "why": "Благодарность оформляется конструкцией thank somebody for something."}
+  ]
+}

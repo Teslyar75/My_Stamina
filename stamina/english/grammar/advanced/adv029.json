@@ -1,0 +1,66 @@
+{
+  "n": "adv029",
+  "id": "adv029",
+  "level": "C1",
+  "module": "c1-verbs",
+  "title": "Инфинитив после глаголов и прилагательных",
+  "en": "infinitive patterns",
+  "summary": "Какие глаголы требуют to, после каких глаголов инфинитив идёт без to и как присоединять инфинитив к прилагательным и существительным.",
+  "can_do": [
+    "Различать глаголы с to-инфинитивом и с голым инфинитивом.",
+    "Присоединять инфинитив к прилагательным и существительным.",
+    "Строить схему глагол + объект + инфинитив."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Глаголы с to-инфинитивом",
+      "p": "Многие глаголы после себя требуют инфинитив с частицей to: decide, agree, promise, hope, refuse, offer. Эту форму нельзя заменить герундием без изменения смысла или грамматики. Запомните небольшую группу глаголов, после которых to нет: make, let, help и модальные глаголы.",
+      "table": {
+        "head": ["Глагол", "Форма после него", "Пример"],
+        "rows": [
+          ["decide", "to + инфинитив", "We decided to leave early"],
+          ["make", "инфинитив без to", "She made me laugh"],
+          ["help", "обе формы", "Help me carry the box"]
+        ]
+      }
+    },
+    {
+      "h": "Инфинитив после прилагательных",
+      "p": "После прилагательных, описывающих эмоцию или оценку, обычно стоит инфинитив: glad to hear, sorry to leave, easy to use. С порядковыми числительными и словами first, last, next инфинитив уточняет, кто или что сделало действие: the first to arrive, the last to complain.",
+      "formula": "I am glad to hear the news. · He was the first to arrive."
+    },
+    {
+      "h": "Инфинитив после существительных",
+      "p": "Инфинитив определяет существительное, когда речь идёт о возможности, месте, времени или задаче: a place to stay, time to eat, work to do. Он также выражает цель: She went to the library to study. В последнем случае вопрос why помогает отличить цель от определения.",
+      "formula": "We have time to eat. · She went to the library to study."
+    },
+    {
+      "h": "Глагол + объект + инфинитив",
+      "p": "После глаголов want, ask, tell, allow, advise, expect и would like сначала идёт объект, а затем инфинитив с to: They asked us to wait. С глаголами make, let и hear, see в значении восприятия инфинитив идёт без to: I saw him cross the street. В пассиве to возвращается: He was seen to cross the street.",
+      "formula": "They asked us to wait outside. · I saw him cross the street."
+    }
+  ],
+  "examples": [
+    {"en": "We decided to leave early.", "ru": "Мы решили уйти рано."},
+    {"en": "She made me laugh.", "ru": "Она рассмешила меня."},
+    {"en": "I am glad to hear the news.", "ru": "Я рад услышать новости."},
+    {"en": "He was the first to arrive.", "ru": "Он прибыл первым."},
+    {"en": "They asked us to wait outside.", "ru": "Они попросили нас подождать снаружи."}
+  ],
+  "traps": [
+    {"bad": "We decided leave early.", "good": "We decided to leave early.", "why": "После decide инфинитив обязательно с to."},
+    {"bad": "She made me to laugh.", "good": "She made me laugh.", "why": "После make инфинитив используется без to."},
+    {"bad": "I am glad hear the news.", "good": "I am glad to hear the news.", "why": "После прилагательного glad инфинитив идёт с to."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "We decided ___ early.", "options": ["to leave", "leave", "leaving"], "a": 0, "why": "После decide используется инфинитив с to."},
+    {"type": "choice", "q": "She made me ___.", "options": ["to laugh", "laugh", "laughing"], "a": 1, "why": "После make инфинитив идёт без частицы to."},
+    {"type": "gap", "q": "I am glad ___ the news.", "a": ["to hear"], "why": "После прилагательного glad используется to-инфинитив."},
+    {"type": "gap", "q": "They asked us ___ outside.", "a": ["to wait"], "why": "Схема ask somebody to do требует инфинитива с to."},
+    {"type": "translate", "q": "Переведите: У нас есть время поесть.", "a": ["We have time to eat"], "why": "Инфинитив определяет существительное time."},
+    {"type": "choice", "q": "He was the first ___.", "options": ["arriving", "to arrive", "arrived"], "a": 1, "why": "После first используется инфинитив."},
+    {"type": "gap", "q": "I wanted him ___ me the truth.", "a": ["to tell"], "why": "После want + объект инфинитив идёт с to."},
+    {"type": "translate", "q": "Переведите: Она обещала помочь.", "a": ["She promised to help"], "why": "После promise используется to-инфинитив."}
+  ]
+}

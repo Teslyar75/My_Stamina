@@ -1,0 +1,66 @@
+{
+  "n": "adv044",
+  "id": "adv044",
+  "level": "C1",
+  "module": "c1-discourse",
+  "title": "Сравнения: as...as, than, the...the",
+  "en": "comparison structures",
+  "summary": "Равенство, превосходство и коррелятивные сравнения: as...as, than и парная конструкция the...the.",
+  "can_do": [
+    "Сравнивать предметы и признаки через as...as и than.",
+    "Использовать парную конструкцию the more... the more.",
+    "Выбирать правильную форму прилагательного после as и than."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Равенство: as...as",
+      "p": "Конструкция as + прилагательное или наречие + as показывает, что два предмета одинаковы по какому-то признаку. Между as стоит начальная форма слова, а не сравнительная. В отрицании допустимо not as...as или разговорное not so...as.",
+      "formula": "This bridge is as long as that one. · The trip wasn't as cheap as we hoped."
+    },
+    {
+      "h": "Сравнительная степень и than",
+      "p": "Сравнительная степень сочетается с than. После than может стоять существительное, местоимение или целая клауза; в коротких клаузах глагол часто заменяют на do или did. Слова more и less помогают 비교ить сложные прилагательные и наречия.",
+      "formula": "The train is faster than the bus. · She works more carefully than I do."
+    },
+    {
+      "h": "Корреляция the...the",
+      "p": "Парная конструкция the + сравнительная степень, the + сравнительная степень показывает, как два изменения связаны между собой. Первая часть описывает условие, вторая — результат. В обеих частях нужна сравнительная форма, даже если по-русски звучит начальная.",
+      "formula": "The sooner, the better. · The more you read, the easier it gets."
+    },
+    {
+      "h": "Детали сравнения",
+      "p": "При сравнении двух предметов возможна форма the + comparative: the taller of the two. Усилители much и far ставятся перед сравнительной степенью, но не перед начальной формой. Не следует путать than с наречием then, которое означает тогда.",
+      "table": {
+        "head": ["Конструкция", "Пример", "Значение"],
+        "rows": [
+          ["as ... as", "as bright as", "одинаковый признак"],
+          ["comparative + than", "brighter than", "превышение"],
+          ["the ... the ...", "the earlier, the better", "связанные изменения"]
+        ]
+      }
+    }
+  ],
+  "examples": [
+    {"en": "This room is as bright as the other one.", "ru": "Эта комната такая же светлая, как другая."},
+    {"en": "The bus is slower than the train.", "ru": "Автобус медленнее поезда."},
+    {"en": "The more you practise, the easier it becomes.", "ru": "Чем больше практики, тем легче становится."},
+    {"en": "She is the taller of the two sisters.", "ru": "Она выше из двух сестёр."},
+    {"en": "The ticket was not as expensive as I expected.", "ru": "Билет не был таким дорогим, как я ожидал."}
+  ],
+  "traps": [
+    {"bad": "This book is more better than that one.", "good": "This book is better than that one.", "why": "Форма better уже содержит сравнение, более не нужно."},
+    {"bad": "She is as taller as me.", "good": "She is as tall as me.", "why": "После as ставится начальная форма прилагательного."},
+    {"bad": "The more early you come, the more time you have.", "good": "The earlier you come, the more time you have.", "why": "В обеих частях парной конструкции нужна сравнительная форма."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "This test is ___ than the previous one.", "options": ["easy", "easier", "more easier"], "a": 1, "why": "Перед than используется сравнительная степень."},
+    {"type": "choice", "q": "She speaks English ___ as her brother.", "options": ["as well", "as good", "so well"], "a": 0, "why": "Речь о том, как выполняется действие, поэтому нужно наречие well."},
+    {"type": "gap", "q": "The sooner you apply, ___ your chances are.", "a": ["the better"], "why": "Парная конструкция требует the + сравнительная форма в обеих частях."},
+    {"type": "gap", "q": "The flat is twice ___ expensive as the house.", "a": ["as"], "why": "При кратном равенстве используется twice as ... as."},
+    {"type": "translate", "q": "Переведите: Чем раньше мы начнём, тем меньше будет ошибок.", "a": ["The earlier we start, the fewer mistakes we will make", "The earlier we start, the fewer mistakes we make"], "why": "Связанные изменения передаёт парная конструкция the ... the ..."},
+    {"type": "choice", "q": "He is ___ of the two candidates.", "options": ["the stronger", "stronger", "the strongest"], "a": 0, "why": "При сравнении двух предметов используется the + сравнительная степень."},
+    {"type": "gap", "q": "The weather wasn't ___ bad as yesterday.", "a": ["as", "so"], "why": "В отрицании допустимы not as ... as и not so ... as."},
+    {"type": "translate", "q": "Переведите: Сегодня не так холодно, как вчера.", "a": ["It isn't as cold today as yesterday", "It is not as cold today as yesterday"], "why": "Неравенство передаётся конструкцией not as ... as."}
+  ]
+}

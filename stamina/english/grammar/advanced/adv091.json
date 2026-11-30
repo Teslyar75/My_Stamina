@@ -1,0 +1,66 @@
+{
+  "n": "adv091",
+  "id": "adv091",
+  "level": "C1",
+  "module": "c1-extra",
+  "title": "Вопросы и модальность в вежливой речи",
+  "en": "polite questions and modals",
+  "summary": "Как задавать вопросы мягко и официально: косвенный порядок слов, модальные смягчители и вежливые рамки.",
+  "can_do": [
+    "Строить косвенные вопросы без инверсии.",
+    "Выбирать между could, would, might и shall по ситуации.",
+    "Использовать Would you mind и I was wondering в переписке."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Косвенный вопрос как вежливая форма",
+      "p": "Когда вопрос спрятан внутри другой клаузы, порядок слов становится таким же, как в утверждении: auxiliary не выносится перед подлежащим. Такой приём звучит спокойнее прямого вопроса и часто используется в деловой переписке, поэтому его стоит освоить раньше наречий вежливости.",
+      "formula": "Could you tell me where the nearest station is? · Do you know when the office opens?"
+    },
+    {
+      "h": "Модальные глаголы-смягчители",
+      "p": "Could, would и might делают просьбу менее категоричной, чем can, will или must. Форма Would you mind требует после себя герундия или клаузы с if, а не инфинитива; это одна самых частых ошибок в формальной речи.",
+      "formula": "Could you send me the file? · Would you mind waiting a moment?"
+    },
+    {
+      "h": "Вводные рамки для вежливого вопроса",
+      "p": "Фразы I was wondering if, I wonder whether и Would it be possible to задают вопрос как размышление, а не как требование. После них сохраняется утвердительный порядок слов, а выбор между if и whether обычно зависит только от стиля.",
+      "table": {
+        "head": ["Рамка", "Грамматика после рамки", "Пример"],
+        "rows": [
+          ["I was wondering if", "утвердительный порядок", "I was wondering if you could help me"],
+          ["Would it be possible to", "инфинитив", "Would it be possible to move the meeting?"],
+          ["Do you happen to know", "утвердительный порядок", "Do you happen to know who owns this flat?"]
+        ]
+      }
+    },
+    {
+      "h": "Shall и очень официальные просьбы",
+      "p": "Shall I и Shall we предлагают действие и звучат чуть более формально, чем Can I. Вопрос Might I дозволение звучит почти церемонно и уместен в письме или на официальной встрече, но не в болтовне с друзьями.",
+      "formula": "Shall I send you the details? · Might I ask one more question?"
+    }
+  ],
+  "examples": [
+    {"en": "Could you tell me where the nearest station is?", "ru": "Подскажите, пожалуйста, где ближайшая станция?"},
+    {"en": "I was wondering if you could give me a hand.", "ru": "Я подумал, не могли бы вы мне помочь."},
+    {"en": "Would you mind waiting a few minutes?", "ru": "Вы не против подождать несколько минут?"},
+    {"en": "Do you happen to know when the museum opens?", "ru": "Вы случайно не знаете, когда открывается музей?"},
+    {"en": "Shall I send you the details by email?", "ru": "Отправить вам детали по электронной почте?"}
+  ],
+  "traps": [
+    {"bad": "Could you tell me where is the station?", "good": "Could you tell me where the station is?", "why": "После could you tell me порядок слов утвердительный: auxiliary не ставится перед подлежащим."},
+    {"bad": "Would you mind to close the window?", "good": "Would you mind closing the window?", "why": "Глагол mind принимает только герундий, а не инфинитив."},
+    {"bad": "Do you know when does the train leave?", "good": "Do you know when the train leaves?", "why": "Инверсия нужна в прямом вопросе, а внутри косвенного вопросы порядок слов обычный."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "Could you tell me where ___?", "options": ["the reception is", "is the reception", "reception is the"], "a": 0, "why": "В косвенном вопросе нужен утвердительный порядок слов."},
+    {"type": "choice", "q": "Would you mind ___ the window?", "options": ["to close", "closing", "close"], "a": 1, "why": "После mind нужен герундий."},
+    {"type": "gap", "q": "I was wondering ___ you could help me with the report.", "a": ["if", "whether"], "why": "Вводная рамка I was wondering принимает союз if или whether."},
+    {"type": "gap", "q": "Do you happen to know when the library ___?", "a": ["opens"], "why": "В косвенном вопросе нет инверсии, поэтому opens стоит после подлежащего."},
+    {"type": "translate", "q": "Переведите: Не могли бы вы сказать мне, во сколько начинается фильм?", "a": ["Could you tell me what time the film starts"], "why": "Вежливая просьба плюс косвенный вопрос с утвердительным порядком слов."},
+    {"type": "choice", "q": "___ I send you the documents tonight?", "options": ["Shall", "Would", "Might"], "a": 0, "why": "Shall I используется для вежливого предложения помочь."},
+    {"type": "gap", "q": "Might I ___ a question before we begin?", "a": ["ask"], "why": "После модального глагола Might следует инфинитив без to."},
+    {"type": "translate", "q": "Переведите: Вы не против, если я открою окно?", "a": ["Would you mind if I opened the window", "Would you mind my opening the window"], "why": "Вежливая просьба с mind строится через if-клаузу или герундий."}
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "n": "adv043",
+  "id": "adv043",
+  "level": "C1",
+  "module": "c1-report",
+  "title": "Желания и гипотезы: I wish, if only",
+  "en": "wishes and hypotheses",
+  "summary": "Как говорить о нереальном настоящем, сожалеть о прошлом и желать перемен с помощью wish и if only.",
+  "can_do": [
+    "Строить желания о настоящем с I wish и прошедшей формой глагола.",
+    "Выражать сожаление о прошлом через I wish + past perfect.",
+    "Различать wish о переменах и hope о реальном будущем."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Желание о настоящем",
+      "p": "После I wish и If only для воображаемого настоящего используется прошедшая форма глагола, хотя речь идёт не о прошлом времени. В формальной речи вместо was часто пишут were: I wish I were ready. Такая форма показывает, что положение дел не соответствует действительности.",
+      "formula": "I wish I had more time. · I wish she were here."
+    },
+    {
+      "h": "Сожаление о прошлом",
+      "p": "Если говорящий сожалеет о том, что уже случилось или не случилось, после wish ставится past perfect. Форма had done указывает на более ранний момент по отношению к настоящему решению или чувству. Если бы мы знали раньше, всё могло бы быть иначе.",
+      "formula": "I wish I had known earlier. · If only we had booked a table."
+    },
+    {
+      "h": "Желание перемен",
+      "p": "Когда говорящий хочет, чтобы кто-то изменил поведение, после wish используют would + инфинитив. Такая конструкция нередко передаёт лёгкое раздражение или нетерпение. Она отличается от просьбы: говорящий не обращается напрямую, а выражает желание.",
+      "formula": "I wish it would stop raining. · If only they would listen."
+    },
+    {
+      "h": "Wish и hope",
+      "p": "Hope используется для реального будущего и сочетается с настоящим или будущим временем. Wish для нереального состояния требует прошедшей формы. Если заменить одно другим, изменится смысл: I hope she comes значит ожидание, а I wish she came — сожаление о малой вероятности.",
+      "table": {
+        "head": ["Значение", "Форма", "Пример"],
+        "rows": [
+          ["нереальное настоящее", "I wish + past simple", "I wish I lived nearer."],
+          ["сожаление о прошлом", "I wish + past perfect", "I wish I had called."],
+          ["желание перемен", "I wish + would", "I wish he would stop."]
+        ]
+      }
+    }
+  ],
+  "examples": [
+    {"en": "I wish I had more free time.", "ru": "Жаль, что у меня не так много свободного времени."},
+    {"en": "If only we had left earlier.", "ru": "Если бы мы уехали раньше."},
+    {"en": "She wishes she were brave enough.", "ru": "Она желает, чтобы хватило смелости."},
+    {"en": "I wish the neighbours would be quieter.", "ru": "Жаль, что соседи так шумят."},
+    {"en": "If only I knew the answer.", "ru": "Если бы я знал ответ."}
+  ],
+  "traps": [
+    {"bad": "I wish I am rich.", "good": "I wish I were rich.", "why": "Для нереального настоящего после wish используется прошедшая форма."},
+    {"bad": "I wish I would have more time.", "good": "I wish I had more time.", "why": "Состояние в настоящем требует past simple, а не would have."},
+    {"bad": "If only we would have known.", "good": "If only we had known.", "why": "Сожаление о прошлом требует past perfect."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "I wish I ___ more time.", "options": ["have", "had", "will have"], "a": 1, "why": "Нереальное состояние в настоящем передаётся прошедшей формой."},
+    {"type": "choice", "q": "If only they ___ earlier!", "options": ["had left", "have left", "leave"], "a": 0, "why": "Сожаление о прошлом передаётся конструкцией past perfect."},
+    {"type": "gap", "q": "I wish it ___ stop raining.", "a": ["would"], "why": "Желание перемен в поведении или ситуации передаётся конструкцией would."},
+    {"type": "gap", "q": "She wishes she ___ here with us.", "a": ["were", "was"], "why": "Для нереального настоящего допустимы were и разговорное was."},
+    {"type": "translate", "q": "Переведите: Жаль, что я не знал об этом.", "a": ["I wish I had known about it"], "why": "Сожаление о прошлом передаётся конструкцией wish + past perfect."},
+    {"type": "choice", "q": "I hope she ___ tomorrow.", "options": ["comes", "came", "would come"], "a": 0, "why": "Hope о реальном будущем использует настоящее время."},
+    {"type": "gap", "q": "If only I ___ the truth yesterday.", "a": ["had known"], "why": "Слово yesterday указывает на прошлое, нужно past perfect."},
+    {"type": "translate", "q": "Переведите: Хотелось бы, чтобы он перестал опаздывать.", "a": ["I wish he would stop being late"], "why": "Желание, чтобы кто-то изменил поведение, передаётся конструкцией would."}
+  ]
+}

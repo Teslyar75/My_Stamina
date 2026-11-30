@@ -1,0 +1,66 @@
+{
+  "n": "adv021",
+  "id": "adv021",
+  "level": "C1",
+  "module": "c1-structure",
+  "title": "Согласование подлежащего и сказуемого",
+  "en": "subject-verb agreement",
+  "summary": "Как найти главное подлежащее в длинной группе и согласовать с ним сказуемое: сочинённые члены, кванторы и собирательные существительные.",
+  "can_do": [
+    "Определять ядро подлежащего среди определений и предлогов.",
+    "Выбирать число сказуемого при союзах either/or и neither/nor.",
+    "Различать a number of и the number of."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Главное существительное в подлежащем",
+      "p": "Сказуемое согласуется с главным существительным подлежащего, а не с ближайшим к нему словом. Предлог с существительным, инфинитив или причастный оборот только уточняют подлежащее и не меняют его число. Поэтому в группе Several boxes of paper глагол будет множественным, а в группе The box of papers — единственным.",
+      "formula": "The list of names is on the desk. · The boxes in the attic are heavy."
+    },
+    {
+      "h": "Сочинённые подлежащие",
+      "p": "Подлежащие, соединённые and, обычно требуют множественного числа, если они обозначают разных людей или предметы. При either/or, neither/nor и not only/but also число сказуемого определяется частью, стоящей ближе к глаголу. Это правило ближайшего соседа часто спасает в длинных предложениях.",
+      "table": {
+        "head": ["Союз", "Число сказуемого", "Пример"],
+        "rows": [
+          ["and", "множественное", "The teacher and the students are ready"],
+          ["either/or", "по ближайшему члену", "Either the manager or the assistants are to blame"],
+          ["neither/nor", "по ближайшему члену", "Neither the files nor the report is missing"]
+        ]
+      }
+    },
+    {
+      "h": "Кванторы и неопределённые местоимения",
+      "p": "Слова each, every, either, neither, everybody и everyone перед существительным или после of требуют единственного числа сказуемого, хотя по смыслу речь идёт о многих предметах. То же самое верно для one of и each of: формально подлежащее указывает на один элемент или на каждого по отдельности.",
+      "formula": "Neither of the answers is correct. · One of the keys was missing."
+    },
+    {
+      "h": "Смысловое согласование",
+      "p": "Выражение a number of означает несколько и сочетается с множественным сказуемым, а the number of обозначает количество как единое понятие и требует единственного числа. Собирательные существительные в британском варианте допускают множественный глагол, если говорящий подчёркивает отдельных членов группы, но в формальном письме безопаснее единственное число.",
+      "formula": "A number of guests were late. · The number of guests was small."
+    }
+  ],
+  "examples": [
+    {"en": "The list of names is on the desk.", "ru": "Список имён лежит на столе."},
+    {"en": "Neither of the answers is correct.", "ru": "Ни один из ответов неверен."},
+    {"en": "A number of guests were late.", "ru": "Несколько гостей опоздали."},
+    {"en": "Either the manager or the assistants are to blame.", "ru": "Виноват либо менеджер, либо помощники."},
+    {"en": "The number of complaints has risen.", "ru": "Число жалоб выросло."}
+  ],
+  "traps": [
+    {"bad": "The list of names are on the desk.", "good": "The list of names is on the desk.", "why": "Подлежащее — list, а не names: предлог с существительным не меняет число сказуемого."},
+    {"bad": "Each of the students have a ticket.", "good": "Each of the students has a ticket.", "why": "Each of требует единственного числа, хотя students стоит во множественном."},
+    {"bad": "The number of errors were small.", "good": "The number of errors was small.", "why": "The number of говорит о количестве как о целом, поэтому глагол единственного числа."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The list of names ___ on the desk.", "options": ["is", "are", "were"], "a": 0, "why": "Ядро подлежащего — list, единственное число."},
+    {"type": "choice", "q": "Neither of the witnesses ___ the number.", "options": ["remember", "remembers", "are remembering"], "a": 1, "why": "Neither of согласуется со сказуемым в единственном числе."},
+    {"type": "gap", "q": "A number of guests ___ late.", "a": ["were"], "why": "A number of означает несколько гостей и требует множественного числа."},
+    {"type": "gap", "q": "The number of guests ___ small.", "a": ["was"], "why": "The number of обозначает само количество, поэтому глагол единственного числа."},
+    {"type": "translate", "q": "Переведите: Ни один из ответов не был правильным.", "a": ["Neither of the answers was correct"], "why": "Neither of требует единственного числа сказуемого."},
+    {"type": "choice", "q": "Either the manager or the assistants ___ to blame.", "options": ["is", "are", "was"], "a": 1, "why": "При either/or число определяется ближайшим к глаголу подлежащим — assistants."},
+    {"type": "gap", "q": "Every one of the letters ___ been answered.", "a": ["has"], "why": "Every one of — единственное число, Present Perfect с has."},
+    {"type": "choice", "q": "The manager, as well as the assistants, ___ present.", "options": ["was", "were", "are"], "a": 0, "why": "As well as не делает подлежащее сочинённым: главное — manager."}
+  ]
+}

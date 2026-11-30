@@ -1,0 +1,66 @@
+{
+  "n": "adv097",
+  "id": "adv097",
+  "level": "C1",
+  "module": "c1-extra",
+  "title": "Сложные дополнения после глаголов",
+  "en": "complex objects",
+  "summary": "Объект плюс инфинитив, прилагательное или причастие после consider, want, make, have и in with-конструкциях.",
+  "can_do": [
+    "Строить сложное дополнение с consider и find.",
+    "Различать make, let, have и get по форме инфинитива.",
+    "Образовывать пассив сложного дополнения с возвращённым to."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Мнение и оценка",
+      "p": "Глаголы consider, find, believe и think могут принимать объект вместе с прилагательным или существительным. Частица to be перед оценкой возможна, но популярнее краткий вариант без неё, особенно в разговорной речи.",
+      "formula": "I consider him honest. · They found the book very useful."
+    },
+    {
+      "h": "Желание, просьба и совет",
+      "p": "После want, would like, ask, tell и advise объект сопровождается инфинитивом с to. Такая конструкция точнее всего передаёт просьбу или намерение и находится в основе косвенных приказов.",
+      "formula": "I want you to stay. · She asked me to help her with the bags."
+    },
+    {
+      "h": "Причинение и результат",
+      "p": " Глаголы make и let принимают объект с инфинитивом без to, а get требует to. Если нужно сказать, что действие выполнено кем-то другим, используется have или get с причастием прошедшего времени.",
+      "table": {
+        "head": ["Глагол", "Форма после объекта", "Пример"],
+        "rows": [
+          ["make", "инфинитив без to", "My mother made me clean my room"],
+          ["get", "инфинитив с to", "I got him to repair the bike"],
+          ["have", "причастие прошедшего времени", "I had my bike repaired yesterday"]
+        ]
+      }
+    },
+    {
+      "h": "Пассив и with-конструкция",
+      "p": "При переходе в страдательный залог объект становится подлежащим, а после make и let перед инфинитивом появляется to. Конструкция с with присоединяет обстоятельственную рамку и часто заменяет клаузу с после или пока.",
+      "formula": "He was elected president. · He was made to wait. · With the work done, we left."
+    }
+  ],
+  "examples": [
+    {"en": "I consider him a reliable colleague.", "ru": "Я считаю его надёжным коллегой."},
+    {"en": "They elected her chair of the committee.", "ru": "Они избрали её председателем комитета."},
+    {"en": "My mother made me clean my room.", "ru": "Мама заставила меня убрать комнату."},
+    {"en": "I had my bike repaired yesterday.", "ru": "Вчера я починил велосипед в мастерской."},
+    {"en": "He was made to apologise in public.", "ru": "Его заставили извиниться публично."}
+  ],
+  "traps": [
+    {"bad": "I consider him to honest.", "good": "I consider him honest.", "why": "После consider оценка выражается прилагательным без to be."},
+    {"bad": "She made me to laugh.", "good": "She made me laugh.", "why": "После make объект принимает инфинитив без to."},
+    {"bad": "I had repair my bike.", "good": "I had my bike repaired.", "why": "Have с объектом и причастием означает результат, выполненный другим лицом."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "I consider her ___.", "options": ["honestly", "honest", "to honest"], "a": 1, "why": "После consider нужен объект и прилагательное."},
+    {"type": "choice", "q": "My father made me ___ the car.", "options": ["wash", "to wash", "washing"], "a": 0, "why": "Make принимает инфинитив без to."},
+    {"type": "gap", "q": "I had my wallet ___ last week.", "a": ["stolen"], "why": "Have с объектом и причастием показывает результат."},
+    {"type": "gap", "q": "They elected him ___ of the club.", "a": ["president"], "why": "Глагол elected принимает объект и должность без артикля."},
+    {"type": "translate", "q": "Переведите: Она попросила меня помочь ей.", "a": ["She asked me to help her"], "why": "После ask объект сопровождается инфинитивом с to."},
+    {"type": "choice", "q": "He was made ___ for the mistake.", "options": ["apologise", "to apologise", "apologising"], "a": 1, "why": "В пассиве после made инфинитив употребляется с to."},
+    {"type": "gap", "q": "With the work ___, we went home.", "a": ["done"], "why": "With-конструкция с причастием прошедшего времени показывает завершённое состояние."},
+    {"type": "translate", "q": "Переведите: Я считаю его очень талантливым.", "a": ["I consider him very talented", "I consider him to be very talented"], "why": "Оценка после consider выражается прилагательным."}
+  ]
+}

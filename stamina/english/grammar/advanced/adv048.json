@@ -1,0 +1,66 @@
+{
+  "n": "adv048",
+  "id": "adv048",
+  "level": "C1",
+  "module": "c1-discourse",
+  "title": "Подготовительные it и there",
+  "en": "anticipatory it and there",
+  "summary": "Формальное подлежащее it и конструкция there: когда реальный смысл фразы стоит после глагола.",
+  "can_do": [
+    "Строить предложения с подготовительным it и инфинитивом или клаузой that.",
+    "Использовать there для введения нового предмета или события.",
+    "Различать it для известного предмета и there для нового."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Подготовительное it",
+      "p": "Английскому предложению нужно подлежащее, поэтому при инфинитиве или клаузе that на первое место ставят формальное it. Реальный смысл появляется во второй части: It is hard to believe. Формальное it не переводится отдельно и не указывает на конкретный предмет.",
+      "formula": "It is hard to believe. · It surprised me that he resigned."
+    },
+    {
+      "h": "Частые модели с it",
+      "p": "После it + be часто стоят прилагательное, существительное и инфинитив: It is a good idea to book early. Другие устойчивые модели — It takes time to do something и It is worth doing something. После worth используется герундий, а не инфинитив.",
+      "formula": "It takes patience to learn Spanish. · It is worth checking the dates."
+    },
+    {
+      "h": "Конструкция there",
+      "p": "There с глаголом be вводит новый предмет, человека или событие. Форма глагола согласуется с первым существительным после be. В вопросах и кратких ответах there остаётся формальным подлежащим: Is there a problem? Yes, there is.",
+      "formula": "There are three letters on the desk. · There is a problem with the booking."
+    },
+    {
+      "h": "It или there",
+      "p": "It указывает на уже известный предмет, а there — для того, кто появляется в речи впервые. Сравните: I bought a book. It is on the table и There is a book on the table. Подмена одной конструкции другой меняет направление информации и делает фразу неестественной.",
+      "table": {
+        "head": ["Конструкция", "Функция", "Пример"],
+        "rows": [
+          ["It is easy to agree.", "формальное подлежащее", "It is easy to agree."],
+          ["There is a letter.", "введение нового предмета", "There is a letter on the desk."],
+          ["It is on the desk.", "уже известный предмет", "I found the key; it is on the desk."]
+        ]
+      }
+    }
+  ],
+  "examples": [
+    {"en": "It is difficult to understand his decision.", "ru": "Трудно понять его решение."},
+    {"en": "It surprised us that she left early.", "ru": "Нас удивило, что она ушла рано."},
+    {"en": "There are three messages on my phone.", "ru": "В телефоне три сообщения."},
+    {"en": "It takes time to learn a new language.", "ru": "Изучение нового языка требует времени."},
+    {"en": "There was nobody in the corridor.", "ru": "В коридоре никого не было."}
+  ],
+  "traps": [
+    {"bad": "There is three letters on the desk.", "good": "There are three letters on the desk.", "why": "Глагол согласуется с первым существительным во множественном числе."},
+    {"bad": "It is hard learn Spanish.", "good": "It is hard to learn Spanish.", "why": "После прилагательного в этой модели нужен инфинитив с to."},
+    {"bad": "It has a problem with the booking.", "good": "There is a problem with the booking.", "why": "There вводит новый предмет, а it отсылает к уже известному."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "___ are three letters on the desk.", "options": ["There", "It", "They"], "a": 0, "why": "Для существования нескольких предметов используется There are."},
+    {"type": "choice", "q": "___ is difficult to choose the right answer.", "options": ["It", "There", "This"], "a": 0, "why": "Формальное подлежащее перед инфинитивом — it."},
+    {"type": "gap", "q": "___ takes patience to learn Spanish.", "a": ["It"], "why": "Модель it takes time или patience to do закреплена традицией."},
+    {"type": "gap", "q": "___ was nobody in the corridor.", "a": ["There"], "why": "Конструкция there was вводит отсутствие людей."},
+    {"type": "translate", "q": "Переведите: Нас удивило, что он ушёл рано.", "a": ["It surprised us that he left early"], "why": "Клауза that после подготовительного it передаёт источник удивления."},
+    {"type": "choice", "q": "There ___ a book and two pens on the table.", "options": ["is", "are", "were"], "a": 0, "why": "Глагол согласуется с первым существительным a book."},
+    {"type": "gap", "q": "It is worth ___ the dates again.", "a": ["checking"], "why": "После worth используется герундий."},
+    {"type": "translate", "q": "Переведите: В комнате было темно.", "a": ["It was dark in the room", "The room was dark"], "why": "Состояние можно передать через it was с обстоятельством места."}
+  ]
+}

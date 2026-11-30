@@ -17,15 +17,21 @@ from stamina.english.grammar import advanced as A  # noqa: E402
 from grammar_lessons_check import check_lesson  # noqa: E402
 
 
+EXPECTED_TOTAL = 100
+EXPECTED_PER_LEVEL = 50
+
+
 def main() -> int:
     problems: list[str] = []
     units = A.units()
-    if len(units) != 20:
-        problems.append(f"в индексе {len(units)} юнитов, ожидалось 20")
+    if len(units) != EXPECTED_TOTAL:
+        problems.append(f"в индексе {len(units)} юнитов, ожидалось {EXPECTED_TOTAL}")
     for level in A.LEVELS:
         count = len(A.by_level(level))
-        if count != 10:
-            problems.append(f"уровень {level.upper()}: {count} юнитов, ожидалось 10")
+        if count != EXPECTED_PER_LEVEL:
+            problems.append(
+                f"уровень {level.upper()}: {count} юнитов, ожидалось {EXPECTED_PER_LEVEL}"
+            )
     modules = {m["id"]: m for m in A.modules()}
     book = next((b for b in A.books() if b.get("id") == "advanced"), {})
     if int(book.get("units") or 0) != len(units):

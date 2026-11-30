@@ -1,0 +1,66 @@
+{
+  "n": "adv052",
+  "id": "adv052",
+  "level": "C2",
+  "module": "c2-front",
+  "title": "Инверсия в условных клаузах",
+  "en": "inverted conditionals",
+  "summary": "В формальных условных предложениях if можно опустить, вынеся were, had или should перед подлежащим.",
+  "can_do": [
+    "Заменять условное if на инверсию с were, had и should.",
+    "Различать типы условных предложений, где возможна такая инверсия.",
+    "Сохранять правильное время и значение при опускании if."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Опускание if и инверсия",
+      "p": "В формальном стиле союз if можно убрать, если вынести вспомогательный или особый глагол перед подлежащим. Смысл условия сохраняется, но предложение звучит более официально и компактно. Такой приём часто встречается в договорах, инструкциях и академических текстах.",
+      "formula": "Were I you, I would accept. · Had we known, we would have acted differently."
+    },
+    {
+      "h": "Were, Had, Should",
+      "p": "Три формы покрывают разные типы условий. Were используется для нереальных ситуаций в настоящем или будущем, Had для нереального прошлого, а Should для маловероятного будущего события. Обычный вспомогательный do в такой инверсии не используется.",
+      "table": {
+        "head": ["Инверсия", "С if", "Тип условия"],
+        "rows": [
+          ["Were she here,", "If she were here,", "нереальное настоящее"],
+          ["Had they arrived,", "If they had arrived,", "нереальное прошлое"],
+          ["Should you need help,", "If you should need help,", "маловероятное будущее"]
+        ]
+      }
+    },
+    {
+      "h": "Отрицание в инвертированных условиях",
+      "p": "При отрицании частица not ставится после подлежащего, а не после вспомогательного глагола. Нельзя использовать сокращённую форму вроде weren't или hadn't в начале такого условия. Это правило делает конструкцию визуально отличной от обычного вопроса.",
+      "formula": "Were it not for your help, we would have failed. · Had they not intervened, the situation would have worsened."
+    },
+    {
+      "h": "Где инверсия не подходит",
+      "p": "Инверсия вместо if естественна только с were, had и should. Обычные условия с was, did или Present Simple не превращаются в такую конструкцию. Если условие нейтральное и разговорное, обычный порядок с if обычно звучит проще и естественнее.",
+      "formula": "If it rains, we will stay inside. · Should it rain, we will stay inside."
+    }
+  ],
+  "examples": [
+    {"en": "Had I known about the delay, I would have called you.", "ru": "Знай я о задержке, я бы тебе позвонил."},
+    {"en": "Were the proposal accepted, the budget would change.", "ru": "Будь предложение принято, бюджет изменился бы."},
+    {"en": "Should you require assistance, please contact reception.", "ru": "Если вам понадобится помощь, обратитесь на ресепшен."},
+    {"en": "Had they not warned us, we would have made a mistake.", "ru": "Не предупреди они нас, мы бы ошиблись."},
+    {"en": "Were it not for the evidence, the case would collapse.", "ru": "Если бы не доказательства, дело развалилось бы."}
+  ],
+  "traps": [
+    {"bad": "Had I would known about the delay, I would have called you.", "good": "Had I known about the delay, I would have called you.", "why": "В инверсии с had используется третья форма глагола, а не would + known."},
+    {"bad": "Would you need help, please contact reception.", "good": "Should you need help, please contact reception.", "why": "Для маловероятного будущего условия в инверсии используется should, а не would."},
+    {"bad": "Hadn't they warned us, we would have made a mistake.", "good": "Had they not warned us, we would have made a mistake.", "why": "В условной инверсии отрицание not ставится после подлежащего, сокращение в начале не используется."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "___ I in your position, I would reconsider the offer.", "options": ["Was", "Were", "Am"], "a": 1, "why": "Нереальное настоящее условие в инверсии строится с were."},
+    {"type": "choice", "q": "Had we left earlier, we ___ the traffic jam.", "options": ["would avoid", "would have avoided", "had avoided"], "a": 1, "why": "Инверсия с had относится к нереальному прошлому, поэтому в главной части нужен would have + V3."},
+    {"type": "gap", "q": "___ you change your mind, let me know immediately.", "a": ["Should"], "why": "Маловероятное будущее условие без if выражается инверсией с Should."},
+    {"type": "gap", "q": "Were it not ___ her persistence, the project would have failed.", "a": ["for"], "why": "Устойчивая конструкция were it not for означает если бы не."},
+    {"type": "translate", "q": "Переведите: Знай они правду, они бы отреагировали иначе.", "a": ["Had they known the truth, they would have reacted differently"], "why": "Нереальное прошлое без if: Had + подлежащее + V3."},
+    {"type": "choice", "q": "___ the weather worsen, the flight will be diverted.", "options": ["Should", "Would", "Were"], "a": 0, "why": "Для возможного, но маловероятного будущего события используется Should в инверсии."},
+    {"type": "gap", "q": "Had the committee not ___ the proposal, the reform would have stalled.", "a": ["approved"], "why": "После had в условной инверсии нужна третья форма глагола: approved."},
+    {"type": "translate", "q": "Переведите: Будь я на твоём месте, я бы принял это предложение.", "a": ["Were I in your place, I would accept this offer"], "why": "Нереальное настоящее условие выражается инверсией Were I ..."}
+  ]
+}

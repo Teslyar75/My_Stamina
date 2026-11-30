@@ -1,0 +1,66 @@
+{
+  "n": "adv060",
+  "id": "adv060",
+  "level": "C2",
+  "module": "c2-ellipsis",
+  "title": "Эллипсис в сравнениях",
+  "en": "comparative ellipsis",
+  "summary": "В сравнениях повторяющиеся слова опускаются, оставляя только ту часть, которая показывает различие или сходство.",
+  "can_do": [
+    "Опускать повторяющиеся элементы в сравнительных конструкциях.",
+    "Сохранять ясность при сокращении после than, as и союзов.",
+    "Восстанавливать полный смысл сравнительного предложения."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Почему сравнения сокращаются",
+      "p": "Сравнение почти всегда содержит повтор: одно и то же действие, свойство или структура упоминаются дважды. Чтобы избежать тяжёлого повтора, язык оставляет только контрастную часть. Эллипсис допустим, если читатель легко понимает, какой элемент был опущен.",
+      "formula": "She works harder than I do. · He is as tired as I am."
+    },
+    {
+      "h": "Пропуск после than и as",
+      "p": "После than и as часто остаётся только подлежащее с вспомогательным глаголом или даже одно местоимение в разговорной речи. В формальном стиле предпочтительнее сохранять вспомогательный глагол, потому что он делает сравнение ясным и грамматически устойчивым.",
+      "table": {
+        "head": ["Полная форма", "Сокращённая форма", "Комментарий"],
+        "rows": [
+          ["She reads faster than I read.", "She reads faster than I do.", "вспомогательный глагол заменяет повтор"],
+          ["He is as tall as his brother is.", "He is as tall as his brother.", "повтор связки опущен"],
+          ["They arrived earlier than we arrived.", "They arrived earlier than we did.", "Past Simple через did"]
+        ]
+      }
+    },
+    {
+      "h": "Эллипсис в параллельных конструкциях",
+      "p": "Сокращение особенно естественно в параллельных предложениях, где две части имеют одинаковую форму. Можно опустить повторяющийся глагол, дополнение или целый предикат, оставив слово, которое несёт новое значение. Параллелизм помогает читателю восстановить пропуск без усилия.",
+      "formula": "My sister speaks French, and my brother Spanish. · I can stay longer, but she cannot."
+    },
+    {
+      "h": "Ясность и двусмысленность",
+      "p": "Иногда эллипсис создаёт двусмысленность, особенно когда можно восстановить разные глаголы или разные участники. В таких случаях лучше сохранить полный вариант. Сокращение должно экономить слова, а не заставлять читателя угадывать структуру.",
+      "formula": "I like her more than he does. · I like her more than him."
+    }
+  ],
+  "examples": [
+    {"en": "She finished the task faster than I did.", "ru": "Она закончила задачу быстрее, чем я."},
+    {"en": "He is not as confident as he used to be.", "ru": "Он не так уверен в себе, как раньше."},
+    {"en": "My brother can drive, and my sister can too.", "ru": "Мой брат умеет водить, и моя сестра тоже."},
+    {"en": "I trust her more than they do.", "ru": "Я доверяю ей больше, чем они."},
+    {"en": "This room is brighter than the other one.", "ru": "Эта комната светлее, чем другая."}
+  ],
+  "traps": [
+    {"bad": "She finished the task faster than I.", "good": "She finished the task faster than I did.", "why": "В формальном сравнении лучше сохранить вспомогательный глагол, чтобы избежать двусмысленности."},
+    {"bad": "He is not as confident as he used to.", "good": "He is not as confident as he used to be.", "why": "После used to в сравнении обычно сохраняется be, чтобы конструкция была полной и ясной."},
+    {"bad": "I trust her more than they.", "good": "I trust her more than they do.", "why": "Вспомогательный глагол do показывает, что сравнивается действие, а не объект."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "She speaks more clearly than he ___ .", "options": ["does", "is", "has"], "a": 0, "why": "Сравнение действия в Present Simple поддерживается вспомогательным глаголом does."},
+    {"type": "choice", "q": "I am not as patient as I used to ___ .", "options": ["do", "be", "was"], "a": 1, "why": "После used to в этом сравнении сохраняется be."},
+    {"type": "gap", "q": "They arrived earlier than we ___ .", "a": ["did"], "why": "Повторяющийся глагол arrived заменяется вспомогательным did."},
+    {"type": "gap", "q": "My mother likes jazz, and my father ___ too.", "a": ["does"], "why": "Короткое сравнение-согласие в Present Simple: does too."},
+    {"type": "translate", "q": "Переведите: Она работает усерднее, чем я.", "a": ["She works harder than I do"], "why": "В сравнении сохраняется вспомогательный глагол do для ясности."},
+    {"type": "choice", "q": "This explanation is clearer than the previous one ___ .", "options": ["was", "did", "is"], "a": 0, "why": "Сравниваются состояния в прошлом и настоящем, поэтому уместно was."},
+    {"type": "gap", "q": "I can run faster now than I ___ last year.", "a": ["could"], "why": "В сравнении сохраняется модальный глагол could, заменяющий полное действие."},
+    {"type": "translate", "q": "Переведите: Я доверяю ему больше, чем они.", "a": ["I trust him more than they do"], "why": "Do показывает, что сравнивается действие trust, а не объект."}
+  ]
+}

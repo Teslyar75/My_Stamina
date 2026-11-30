@@ -1,0 +1,67 @@
+{
+  "n": "adv071",
+  "id": "adv071",
+  "level": "C2",
+  "module": "c2-report",
+  "title": "Глаголы передачи речи и мыслей",
+  "en": "reporting verbs",
+  "summary": "Выбор глагола передачи речи определяет не только вводящие слова, но и конструкцию после него: инфинитив, герундий или клаузу.",
+  "can_do": [
+    "Подбирать глагол под тип сообщения: утверждение, вопрос, приказ или совет.",
+    "Различать конструкции с инфинитивом, герундием и клаузой с that.",
+    "Передавать чужую мысль, сохраняя отношение говорящего к ней."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Глагол задаёт конструкцию",
+      "p": "После глаголов передачи речи нельзя механически заменить один глагол другим: каждый из них открывает свою структуру. Глагол say обычно ведёт за собой клаузу с that, а suggest — герундий или клаузу, но не инфинитив с to. Ошибка часто возникает не в смысле, а в управлении.",
+      "formula": "He said that the plan was risky. · She suggested revising the plan."
+    },
+    {
+      "h": "Глаголы утверждения и мнения",
+      "p": "Глаголы maintain, claim, insist и argue не просто вводят слова, а показывают позицию автора пересказа. Claim сообщает о заявлении, которое может быть спорным; maintain подчёркивает настойчивость; argue указывает на доводы. В письменной речи этот выбор заменяет отдельный комментарий.",
+      "formula": "The report claims that costs fell. · She maintained that the data were incomplete."
+    },
+    {
+      "h": "Глаголы намерения и обещания",
+      "p": "Глаголы promise, advise и remind требуют разных моделей дополнения. После promise стоит инфинитив с to, после advise — инфинитив с to или герундий, а после remind — существительное с инфинитивом. Пересказывая чужую речь, нужно сохранять именно ту модель, которую задаёт выбранный глагол.",
+      "table": {
+        "head": ["Verb", "Pattern", "По-русски"],
+        "rows": [
+          ["promise", "promise to do", "обещание сделать"],
+          ["suggest", "suggest doing", "предложить сделать"],
+          ["insist", "insist on doing", "настаивать на действии"],
+          ["remind", "remind somebody to do", "напомнить кому-то"]
+        ]
+      }
+    },
+    {
+      "h": "Пересказ вопроса и приказа",
+      "p": "Глагол ask может вводить как вопрос, так и просьбу, поэтому после него возможны разные конструкции. Для вопроса используют ask whether или косвенный вопрос; для просьбы — ask somebody to do. Если нужен оттенок требования, выбирают demand или require, а не мягкое ask.",
+      "formula": "She asked whether we were ready. · They asked us to leave quietly."
+    }
+  ],
+  "examples": [
+    {"en": "He claimed that the figures were accurate.", "ru": "Он утверждал, что цифры были точными."},
+    {"en": "She suggested taking a different route.", "ru": "Она предложила выбрать другой маршрут."},
+    {"en": "They promised to send the documents today.", "ru": "Они обещали отправить документы сегодня."},
+    {"en": "The witness insisted on seeing the record.", "ru": "Свидетель настаивал на том, чтобы увидеть протокол."},
+    {"en": "He asked me to check the address again.", "ru": "Он попросил меня ещё раз проверить адрес."}
+  ],
+  "traps": [
+    {"bad": "He suggested to take a taxi.", "good": "He suggested taking a taxi.", "why": "После suggest в значении предложить употребляется герундий, а не инфинитив с to."},
+    {"bad": "She said me that she was leaving.", "good": "She told me that she was leaving.", "why": "Глагол say не принимает прямое дополнение перед that; для адресата нужен tell."},
+    {"bad": "They promised doing the work.", "good": "They promised to do the work.", "why": "После promise используется инфинитив с to: обещание относится к будущему действию."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "He ___ that the results were unreliable.", "options": ["said to", "claimed", "suggested to"], "a": 1, "why": "Claim вводит утверждение, которое автор считает спорным; said требует клаузы без предлога."},
+    {"type": "choice", "q": "She suggested ___ earlier.", "options": ["leaving", "to leave", "leave"], "a": 0, "why": "После suggest в значении предложить используется герундий."},
+    {"type": "gap", "q": "They promised ___ the report by Monday.", "a": ["to finish"], "why": "Promise открывает инфинитив с to."},
+    {"type": "gap", "q": "The inspector insisted ___ the documents.", "a": ["on seeing"], "why": "Insist on требует предлога on и герундия."},
+    {"type": "translate", "q": "Переведите: Он попросил нас подождать здесь.", "a": ["He asked us to wait here"], "why": "Просьба передаётся конструкцией ask somebody to do."},
+    {"type": "choice", "q": "The author ___ that the policy had failed.", "options": ["told", "promised", "argued"], "a": 2, "why": "Argue подходит для утверждения с доводами; tell требует адресата."},
+    {"type": "gap", "q": "She ___ me that the meeting had been cancelled.", "a": ["told"], "why": "С адресатом после that используется told, а не said."},
+    {"type": "translate", "q": "Переведите: Она утверждала, что данные были неполными.", "a": ["She maintained that the data were incomplete"], "why": "Maintain передаёт настойчивое утверждение и принимает клаузу с that."}
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "n": "adv058",
+  "id": "adv058",
+  "level": "C2",
+  "module": "c2-ellipsis",
+  "title": "Пропуск в инфинитивных клаузах",
+  "en": "infinitive ellipsis",
+  "summary": "После to часто опускается повторяющийся инфинитив или вся глагольная группа, если она понятна из контекста.",
+  "can_do": [
+    "Опускать повторяющуюся глагольную группу после to.",
+    "Распознавать, когда to стоит само по себе и что оно заменяет.",
+    "Избегать лишнего повторения инфинитива в ответах и сложных предложениях."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "To вместо полного инфинитива",
+      "p": "Когда инфинитив уже назван или очевиден из контекста, после to можно не повторять глагол. Это частый приём после глаголов want, try, hope, mean, would like и в коротких ответах. Оставшееся to сигнализирует, что действие то же самое.",
+      "formula": "I didn't want to leave, but I had to. · She asked me to call, so I did."
+    },
+    {
+      "h": "Эллипсис после модальных и полумодальных конструкций",
+      "p": "В некоторых случаях повторяющийся инфинитив опускается после модальных значений, выраженных через to-infinitive конструкции. Особенно это заметно в ответах, где полная форма звучала бы громоздко. Слушатель восстанавливает смысл по предыдущей клаузе.",
+      "table": {
+        "head": ["Контекст", "Полная форма", "С эллипсисом"],
+        "rows": [
+          ["Do you want to join?", "I would like to join.", "I would like to."],
+          ["He didn't leave.", "He didn't want to leave.", "He didn't want to."],
+          ["You should apologise.", "I don't want to apologise.", "I don't want to."]
+        ]
+      }
+    },
+    {
+      "h": "Когда to нельзя оставлять одно",
+      "p": "Если смысл неоднозначен или глагол не был явно назван, голое to может запутать. Также после некоторых глаголов и в фиксированных выражениях повтор нужен для ясности. Эллипсис уместен там, где повторяемое действие сразу узнаётся.",
+      "formula": "I want to help, but I'm not able to. · She tried to explain, though he refused to listen."
+    },
+    {
+      "h": "Эллипсис в сравнениях и контрастах",
+      "p": "Инфинитивный пропуск часто появляется в контрастных конструкциях: один человек делает действие, другой не делает или делает по-другому. Такое сокращение подчёркивает противопоставление и избавляет предложение от механического повтора одинаковой глагольной группы.",
+      "formula": "He agreed to stay, although he didn't want to. · I would travel more if I could afford to."
+    }
+  ],
+  "examples": [
+    {"en": "You don't have to answer now if you don't want to.", "ru": "Тебе не нужно отвечать сейчас, если не хочешь."},
+    {"en": "She didn't attend the meeting, though she was expected to.", "ru": "Она не пришла на встречу, хотя от неё этого ожидали."},
+    {"en": "I would help you if I were able to.", "ru": "Я бы помог тебе, если бы мог."},
+    {"en": "He said he would apologise, but he refused to.", "ru": "Он сказал, что извинится, но отказался."},
+    {"en": "They invited me to speak, and I agreed to.", "ru": "Меня пригласили выступить, и я согласился."}
+  ],
+  "traps": [
+    {"bad": "She didn't attend the meeting, though she was expected.", "good": "She didn't attend the meeting, though she was expected to.", "why": "В этой конструкции to сохраняется, потому что оно указывает на пропущенный инфинитив."},
+    {"bad": "I would help you if I were able.", "good": "I would help you if I were able to.", "why": "После be able в таком контрасте обычно сохраняется to, чтобы связь с действием была ясной."},
+    {"bad": "He refused to apologise, but I wanted to apologise.", "good": "He refused to apologise, but I wanted to.", "why": "Повторяющийся инфинитив apologise можно опустить после to."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "I didn't want to argue, but I felt I had ___ .", "options": ["to", "to argue it", "argue"], "a": 0, "why": "Повторяющийся инфинитив argue опускается, остаётся to."},
+    {"type": "choice", "q": "She was invited to apply, but she decided not ___ .", "options": ["applying", "to", "for"], "a": 1, "why": "После decided not to инфинитив apply восстанавливается из контекста."},
+    {"type": "gap", "q": "He didn't finish the report, although he promised ___ .", "a": ["to"], "why": "To сохраняется как маркер пропущенного инфинитива finish the report."},
+    {"type": "gap", "q": "I would join you if I had time ___ .", "a": ["to"], "why": "В конце клаузы to указывает на опущенный инфинитив join you."},
+    {"type": "translate", "q": "Переведите: Я не хотел уходить, но мне пришлось.", "a": ["I didn't want to leave, but I had to"], "why": "Повторяющийся инфинитив leave опускается после had to."},
+    {"type": "choice", "q": "They asked her to stay longer, and she agreed ___ .", "options": ["to", "it", "so stay"], "a": 0, "why": "После agreed достаточно to, потому что инфинитив stay понятен из контекста."},
+    {"type": "gap", "q": "You can take a break if you need ___ .", "a": ["to"], "why": "To заменяет повторяющийся инфинитив take a break."},
+    {"type": "translate", "q": "Переведите: Он не хотел извиняться, но был вынужден.", "a": ["He didn't want to apologise, but he was forced to"], "why": "Во второй части инфинитив apologise опускается, to сохраняется."}
+  ]
+}

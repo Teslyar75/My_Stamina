@@ -1,0 +1,66 @@
+{
+  "n": "adv082",
+  "id": "adv082",
+  "level": "C2",
+  "module": "c2-modality",
+  "title": "Предположение и вывод",
+  "en": "deduction",
+  "summary": "Модальные глаголы с перфектом помогают делать выводы о прошлом по косвенным признакам и оценивать степень уверенности.",
+  "can_do": [
+    "Делать почти несомненный вывод с must have и cannot have.",
+    "Выражать осторожное предположение с may have и might have.",
+    "Отличать вывод о прошлом от нереализованной возможности."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Вывод по уликам",
+      "p": "Когда говорящий видит следствие, но не знает причины напрямую, он делает умозаключение. Для почти несомненного вывода о прошлом используется must have с причастием прошедшего времени: свет горит, значит, кто-то дома.",
+      "formula": "The ground is wet; it must have rained. · Someone must have taken the keys."
+    },
+    {
+      "h": "Уверенное отрицание",
+      "p": "Если улики исключают событие, применяется cannot have или couldn't have. Важно не путать этот вывод с запретом: здесь речь идёт не о правилах, а о том, что говорящий считает невозможным в свете известных фактов.",
+      "formula": "She cannot have finished the whole book in one day. · He couldn't have walked ten miles."
+    },
+    {
+      "h": "Шкала уверенности",
+      "p": "Степень уверенности можно расположить от почти полной до самой слабой. Must have и cannot have занимают крайние позиции, may have и might have выражают осторожное допущение, а could have указывает на реально доступную возможность.",
+      "table": {
+        "head": ["Средство", "Сила вывода", "Пример"],
+        "rows": [
+          ["must have done", "почти наверняка", "He must have left early."],
+          ["cannot have done", "почти наверное нет", "She cannot have heard the news."],
+          ["might have done", "возможно", "They might have gone home."]
+        ]
+      }
+    },
+    {
+      "h": "Вывод и контрфакт",
+      "p": "Одна и та же форма could have может описывать разные смыслы. В выводе она означает допущение о прошлом событии, а в контрфакте — шанс, которым не воспользовались. Контекст и последующая клауза с but помогают выбрать нужное прочтение.",
+      "formula": "He could have walked home; it is only two miles. · He could have walked, but he took the bus."
+    }
+  ],
+  "examples": [
+    {"en": "Someone must have taken the keys.", "ru": "Кто-то наверняка взял ключи."},
+    {"en": "She cannot have finished the whole book in one day.", "ru": "Она не могла прочитать всю книгу за один день."},
+    {"en": "He may have missed the announcement.", "ru": "Возможно, он пропустил объявление."},
+    {"en": "The ground is wet; it must have rained.", "ru": "Земля мокрая, значит, шёл дождь."},
+    {"en": "They might have gone home already.", "ru": "Они, возможно, уже ушли домой."}
+  ],
+  "traps": [
+    {"bad": "He must have been ill; I know it for a fact.", "good": "He was ill; I know it for a fact.", "why": "Must have нужен для вывода по уликам; если факт известен точно, модальный глагол лишний."},
+    {"bad": "She must have pass the exam.", "good": "She must have passed the exam.", "why": "После модального глагола в выводе о прошлом стоит have и причастие прошедшего времени."},
+    {"bad": "It may have rain last night.", "good": "It may have rained last night.", "why": "May have требует причастия прошедшего времени, а не формы настоящего."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The door is open. Someone ___ in a hurry.", "options": ["must have left", "must leave", "had left"], "a": 0, "why": "По улике делается вывод о прошлом: must have + причастие."},
+    {"type": "choice", "q": "He ___ the letter; he never received it.", "options": ["cannot have sent", "must have sent", "should send"], "a": 0, "why": "Факт отсутствия письма исключает отправку, поэтому нужен cannot have."},
+    {"type": "gap", "q": "The streets are wet. It ___ last night.", "a": ["must have rained"], "why": "Мокрые улицы — улика, дающая почти несомненный вывод о дожде."},
+    {"type": "gap", "q": "She ___ the news; nobody told her.", "a": ["cannot have heard", "couldn't have heard"], "why": "Нет источника информации, значит, событие исключается."},
+    {"type": "translate", "q": "Переведите: Возможно, он уже уехал.", "a": ["He may have left already"], "why": "Осторожное допущение о прошлом передаётся may have."},
+    {"type": "choice", "q": "The test was easy, so she ___ it.", "options": ["must have passed", "cannot have passed", "need not have passed"], "a": 0, "why": "Лёгкий тест позволяет сделать уверенный положительный вывод."},
+    {"type": "gap", "q": "I do not know where he is; he ___ home.", "a": ["may have gone", "might have gone"], "why": "Нет улик, поэтому уместно только осторожное предположение."},
+    {"type": "translate", "q": "Переведите: Они наверняка пропустили поезд.", "a": ["They must have missed the train"], "why": "Вывод с высокой уверенностью строится с must have."}
+  ]
+}

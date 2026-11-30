@@ -168,7 +168,7 @@ class EnglishGrammarCatalog:
 
     def hint_for_unit(self, unit_id) -> str:
         if self._source == "advanced":
-            # adv011 — это урок 1 из 10 уровня C2, а не 11 из 20.
+            # Счёт внутри уровня: adv011 — урок 1 из 50 уровня C2, а не 11 из 100.
             units = self._lib.by_level(self.level_of(unit_id))
             position = next((i for i, u in enumerate(units, 1)
                              if str(u["n"]) == str(unit_id)), 0)

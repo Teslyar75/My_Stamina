@@ -1,0 +1,66 @@
+{
+  "n": "adv051",
+  "id": "adv051",
+  "level": "C2",
+  "module": "c2-front",
+  "title": "Вынесение обстоятельства и инверсия",
+  "en": "fronted adverbials",
+  "summary": "Когда отрицательное или ограничительное обстоятельство выносится в начало, порядок слов в предложении меняется на вопросительный.",
+  "can_do": [
+    "Строить инверсию после отрицательных обстоятельств в начале предложения.",
+    "Отличать случаи, где инверсия обязательна, от обычного порядка слов.",
+    "Использовать вынесение обстоятельства для усиления и формального тона."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Отрицательное обстоятельство в начале",
+      "p": "Если в начало предложения выносится отрицательное или ограничительное обстоятельство, основной порядок слов меняется: вспомогательный глагол ставится перед подлежащим, как в вопросе. Такая конструкция характерна для формальной речи и придаёт высказыванию резкость или драматичность.",
+      "formula": "Never have I seen such chaos. · Rarely do they complain."
+    },
+    {
+      "h": "Частые триггеры инверсии",
+      "p": "Инверсию вызывают выражения с ограничительным значением: never, rarely, seldom, hardly, scarcely, barely, no sooner, not only, at no time, under no circumstances. После них глагол ведёт себя как в вопросе, даже если вопроса нет. Важно выбирать правильный вспомогательный глагол по времени.",
+      "table": {
+        "head": ["Обстоятельство", "Инверсия", "Обычный порядок"],
+        "rows": [
+          ["Never", "Never have we met.", "We have never met."],
+          ["Hardly", "Hardly had he arrived when it rang.", "He had hardly arrived when it rang."],
+          ["Not only", "Not only did she win, but she also broke the record.", "She not only won, but she also broke the record."]
+        ]
+      }
+    },
+    {
+      "h": "Hardly... when и no sooner... than",
+      "p": "Парные конструкции hardly или scarcely с when и no sooner с than описывают два события, произошедших почти одновременно. После вынесенного обстоятельства стоит инверсия в Past Perfect, а во второй части предложения используется обычный Past Simple. Союзы when и than здесь не взаимозаменяемы.",
+      "formula": "Hardly had the meeting started when the fire alarm went off. · No sooner had she sat down than the phone rang."
+    },
+    {
+      "h": "Когда инверсия не нужна",
+      "p": "Инверсия появляется только тогда, когда отрицательное слово относится ко всему предложению и стоит в самом начале. Если отрицание входит в группу подлежащего или стоит не в начале, порядок слов остаётся обычным. Сравнение двух вариантов помогает избежать ложной инверсии.",
+      "formula": "Not a single person complained. · At no time did he admit fault."
+    }
+  ],
+  "examples": [
+    {"en": "Never before had the committee faced such pressure.", "ru": "Никогда прежде комитет не сталкивался с таким давлением."},
+    {"en": "Rarely does this species appear so close to the coast.", "ru": "Этот вид редко появляется так близко к берегу."},
+    {"en": "Not only did the plan fail, it also cost millions.", "ru": "План не только провалился, но и стоил миллионы."},
+    {"en": "Hardly had we left when the storm broke.", "ru": "Едва мы вышли, как началась буря."},
+    {"en": "Under no circumstances should you share the password.", "ru": "Ни при каких обстоятельствах нельзя сообщать пароль."}
+  ],
+  "traps": [
+    {"bad": "Never I have seen such chaos.", "good": "Never have I seen such chaos.", "why": "После вынесенного отрицательного обстоятельства нужен обратный порядок: вспомогательный глагол перед подлежащим."},
+    {"bad": "No sooner had she sat down when the phone rang.", "good": "No sooner had she sat down than the phone rang.", "why": "После no sooner используется союз than, а не when."},
+    {"bad": "Hardly he had arrived when it started raining.", "good": "Hardly had he arrived when it started raining.", "why": "Hardly в начале предложения требует инверсии с вспомогательным глаголом had."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "Rarely ___ such honesty in public debate.", "options": ["we hear", "do we hear", "we do hear"], "a": 1, "why": "После rarely в начале предложения нужен вспомогательный глагол перед подлежащим."},
+    {"type": "choice", "q": "No sooner had the train left ___ the announcement was made.", "options": ["when", "than", "that"], "a": 1, "why": "Устойчивая пара: no sooner ... than."},
+    {"type": "gap", "q": "Never before ___ I witnessed such dedication.", "a": ["have"], "why": "Инверсия после never before: вспомогательный глагол have перед подлежащим I."},
+    {"type": "gap", "q": "Not only ___ the report inaccurate, it was also incomplete.", "a": ["was"], "why": "После not only в начале предложения глагол be выносится перед подлежащим."},
+    {"type": "translate", "q": "Переведите: Едва он закончил речь, как зал зааплодировал.", "a": ["Hardly had he finished his speech when the hall applauded"], "why": "Hardly + инверсия в Past Perfect, вторая часть через when и Past Simple."},
+    {"type": "choice", "q": "At no point ___ aware of the risk.", "options": ["the managers were", "were the managers", "did the managers were"], "a": 1, "why": "После at no point инверсия: глагол be ставится перед подлежащим."},
+    {"type": "gap", "q": "Seldom ___ such a complex problem discussed so openly.", "a": ["is"], "why": "Seldom в начале вызывает инверсию; пассив в Present Simple: is discussed."},
+    {"type": "translate", "q": "Переведите: Ни при каких обстоятельствах сотрудники не должны открывать эту дверь.", "a": ["Under no circumstances should employees open this door"], "why": "Under no circumstances требует инверсии с модальным глаголом should."}
+  ]
+}

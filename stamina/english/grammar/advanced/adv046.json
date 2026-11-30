@@ -1,0 +1,66 @@
+{
+  "n": "adv046",
+  "id": "adv046",
+  "level": "C1",
+  "module": "c1-discourse",
+  "title": "Вынесение на первое место: fronting",
+  "en": "fronting at C1",
+  "summary": "Как вынести обстоятельство или дополнение в начало фразы и сохранить правильный порядок слов.",
+  "can_do": [
+    "Выносить обстоятельства времени и места в начало предложения.",
+    "Различать вынесение объекта и инверсию после отрицательных слов.",
+    "Строить фразы с Never и Rarely на первом месте."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Зачем выносят на первое место",
+      "p": "Обычный порядок слов английского предложения таков: подлежащее стоит перед сказуемым. Вынесение обстоятельства или дополнения в начало позволяет сразу назвать важный контекст или противопоставленный предмет. При этом основная структура предложения остаётся прежней, если в начале нет отрицательного слова.",
+      "formula": "Last night we watched a documentary. · In the box was a letter."
+    },
+    {
+      "h": "Обстоятельства времени и места",
+      "p": "Обстоятельства времени и места часто ставят перед подлежащим, чтобы связать предложение с предыдущим текстом. После короткого вынесенного обстоятельства запятая обычно не нужна. Если обстоятельство места стоит первым, глагол часто появляется раньше подлежащего: Under the table lay a key.",
+      "formula": "Yesterday evening the lights went out. · Under the table lay a key."
+    },
+    {
+      "h": "Вынесенное дополнение",
+      "p": "Дополнение можно вынести в начало, чтобы противопоставить его другому предмету. После такого дополнения подлежащее и сказуемый сохраняют обычный порядок: That question I can answer. Инверсия здесь не требуется и придала бы фразе слишком книжный характер.",
+      "formula": "That question I can answer. · The report I finished last night."
+    },
+    {
+      "h": "Отрицательные слова в начале",
+      "p": "Если в начало фразы выносят Never, Rarely, Seldom или Not only, порядок слов меняется: вспомогательный глагол встаёт перед подлежащим. Такая инверсия обязательна, иначе предложение звучит как ошибка. После неотрицательного обстоятельства инверсия, наоборот, неуместна.",
+      "table": {
+        "head": ["Начало фразы", "Порядок слов", "Пример"],
+        "rows": [
+          ["Yesterday", "обычный", "Yesterday he called me."],
+          ["Under the table", "глагол перед подлежащим", "Under the table lay a key."],
+          ["Never", "инверсия", "Never have I heard that."]
+        ]
+      }
+    }
+  ],
+  "examples": [
+    {"en": "Under the table lay an old key.", "ru": "Под столом лежал старый ключ."},
+    {"en": "Yesterday evening the whole street went dark.", "ru": "Вчера вечером вся улица погрузилась во тьму."},
+    {"en": "That question I can answer easily.", "ru": "На этот вопрос я легко отвечу."},
+    {"en": "Never have I seen such a mess.", "ru": "Никогда я не видел такого беспорядка."},
+    {"en": "Rarely does she complain about the noise.", "ru": "Она редко жалуется на шум."}
+  ],
+  "traps": [
+    {"bad": "Never I have seen such a mess.", "good": "Never have I seen such a mess.", "why": "После отрицательного слова в начале вспомогательный глагол ставится перед подлежащим."},
+    {"bad": "In the box the letter was.", "good": "In the box was the letter.", "why": "При вынесенном обстоятельстве места глагол обычно стоит перед подлежащим."},
+    {"bad": "That question can I answer.", "good": "That question I can answer.", "why": "Вынесенное дополнение не вызывает инверсию."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "Never ___ such a claim.", "options": ["I have heard", "have I heard", "did I heard"], "a": 1, "why": "Начальное Never требует инверсии с вспомогательным глаголом."},
+    {"type": "choice", "q": "Under the table ___ a small box.", "options": ["was", "is being", "has"], "a": 0, "why": "При вынесенном месте глагол стоит перед подлежащим."},
+    {"type": "gap", "q": "___ does she complain about the noise.", "a": ["Rarely", "Seldom"], "why": "Отрицательное наречие в начале вызывает инверсию."},
+    {"type": "gap", "q": "That question ___ can answer easily.", "a": ["I"], "why": "После вынесенного дополнения порядок подлежащего и сказуемого обычный."},
+    {"type": "translate", "q": "Переведите: Вчера вечером пошёл дождь.", "a": ["Yesterday evening it started raining"], "why": "Обстоятельство времени можно вынести в начало без инверсии."},
+    {"type": "choice", "q": "Not only ___ the report, but he also wrote a summary.", "options": ["he finished", "did he finish", "finished he"], "a": 1, "why": "Конструкция Not only в начале требует инверсии."},
+    {"type": "gap", "q": "In the garden ___ several children playing.", "a": ["were"], "why": "Глагол предшествует подлежащему при вынесенном обстоятельстве места."},
+    {"type": "translate", "q": "Переведите: Редко он опаздывает на встречи.", "a": ["Rarely does he arrive late for meetings", "Seldom is he late for meetings"], "why": "Начальное отрицательное наречие требует инверсии."}
+  ]
+}
