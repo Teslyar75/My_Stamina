@@ -46,7 +46,8 @@ def _fake_cockpit(current):
     screens = {"bridge": scr("bridge"), english_hook.KEY: scr("english")}
     fake = SimpleNamespace(zen=None, _fullscreen=False, current=current, screens=screens,
                            focus_get=lambda: None, focus_set=lambda: None,
-                           _chrome_hotkey=lambda e: False)
+                           _chrome_hotkey=lambda e: False,
+                           _zen_target=lambda: None)  # дзен-холст в этом фейке не смонтирован
     return cockpit, fake, calls, english_hook
 
 
