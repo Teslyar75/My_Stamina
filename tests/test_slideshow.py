@@ -152,9 +152,13 @@ class DeckAndDownloaderTest(unittest.TestCase):
                 self.assertIsNotNone(nxt)
                 self.assertNotIn(nxt, seen)
                 seen.append(nxt)
+                # _reshuffle() берет prev_last из _current (показанного кадра),
+                # а не из последнего возвращённого _pick_next(): симулируем показ.
+                ss._current = nxt
             self.assertEqual(set(seen), set(frames))
             # new cycle must not start with the last frame of the previous
             last = seen[-1]
+            ss._current = last
             nxt = ss._pick_next()
             if len(frames) > 1:
                 self.assertNotEqual(nxt, last)

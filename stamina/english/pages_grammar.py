@@ -1,72 +1,89 @@
-"""Вкладка «Грамматика»: уроки Essential Grammar in Use (красный и синий Murphy).
+"""Вкладка «Грамматика» английского: две книги в одном каркасе.
 
-Слева — список уроков текущего уровня, справа — сам урок: цель, правило, примеры,
-частые ошибки и упражнения с проверкой. Каркас — общий GrammarSpread; эта страница
-только подключает английский каталог, поэтому внешний вид совпадает с эталоном.
+Вкладка «Мерфи A1–B2» — красная и синяя книги (``uNNN.json``), вкладка
+«Advanced Grammar in Use» — продолжение C1 (``advNNN.json``, отдельный каталог).
+Слева список уроков текущего уровня, справа урок: цель, правило, примеры,
+частые ошибки и упражнения с проверкой. Общий ``GrammarSpread`` не знает о
+книгах: эта страница только подключает нужный каталог и источники.
 """
 from __future__ import annotations
 
 import re
 
+from stamina.english.grammar import advanced as ag
 from stamina.english.grammar import lessons as gl
+from stamina.grammar_ui.model import SourceTab
 from stamina.grammar_ui.spread import GrammarSpread
 from stamina.i18n import t as _t
 
 
 class EnglishGrammarCatalog:
-    """Каталог синей/красной Murphy: индекс целиком, уроки по одному, LRU в gl."""
+    """Фасад двух каталогов: индекс целиком, уроки по одному, LRU в модулях."""
 
-    show_source_tabs = False
+    show_source_tabs = True
     levels = list(gl.LEVELS)
 
     def __init__(self, ctx) -> None:
         self.ctx = ctx
+        self._source = "murphy"
+        self.levels = list(gl.LEVELS)
+
+    @property
+    def _lib(self):
+        return ag if self._source == "advanced" else gl
 
     def paint_title_flag(self, slot) -> None:
         from stamina.grammar_ui.flags import paint_title_flag
         paint_title_flag(slot, "gb")
 
     def sources(self):
-        return []
+        return [
+            SourceTab("murphy", _t("Мерфи A1–B2")),
+            SourceTab("advanced", _t("Advanced Grammar in Use · по темам М. Хьюингса")),
+        ]
 
     def select_source(self, source_id: str) -> None:
-        return None
+        if source_id not in ("murphy", "advanced") or source_id == self._source:
+            return
+        self._source = source_id
+        self.levels = list(ag.LEVELS if source_id == "advanced" else gl.LEVELS)
 
     def current_source_id(self) -> str:
-        return "murphy"
+        return self._source
 
     def load_index(self) -> None:
-        gl.load_index()
+        self._lib.load_index()
 
     def index_loaded(self) -> bool:
-        return gl.index_loaded()
+        return self._lib.index_loaded()
 
     def header_subtitle(self, level: str) -> str:
-        units = gl.by_level(level)
-        book = gl.book_of(int(units[0]["n"])) if units else {}
+        units = self._lib.by_level(level)
+        book = self._lib.book_of(units[0]["n"]) if units else {}
         title = book.get("title") or "Essential Grammar in Use"
         count = int(book.get("units") or 0)
         return "{} · {}".format(title, count) if count else title
 
     def progress_text(self) -> str:
-        done = len([u for u in gl.units() if self.ctx.progress.grammar_done(int(u["n"]))])
-        return "{}: {} / {}".format(_t("ПРОЙДЕНО"), done, gl.total())
+        done = sum(1 for u in self._lib.units()
+                   if self.ctx.progress.grammar_done(u["n"]))
+        return "{}: {} / {}".format(_t("ПРОЙДЕНО"), done, self._lib.total())
 
     def list_plan(self, level: str) -> list[tuple[str, object]]:
         plan: list[tuple[str, object]] = []
-        for module in gl.modules():
+        for module in self._lib.modules():
             units = [
-                u for u in gl.units_of_module(module["id"])
+                u for u in self._lib.units_of_module(module["id"])
                 if str(u.get("level", "")).lower() == level
             ]
             if not units:
                 continue
             plan.append(("mod", module))
             for unit in units:
-                n = int(unit["n"])
+                uid = unit.get("id") or unit["n"]
                 plan.append(("unit", {
-                    "id": n,
-                    "number": f"{int(unit.get('unit') or n):02d}",
+                    "id": uid,
+                    "number": "{:02d}".format(int(unit.get("unit") or uid)),
                     "title": unit.get("title", ""),
                     "level": level,
                     "module_id": module["id"],
@@ -74,21 +91,21 @@ class EnglishGrammarCatalog:
         return plan
 
     def first_unit(self, level: str):
-        first = gl.by_level(level)
-        return int(first[0]["n"]) if first else None
+        first = self._lib.by_level(level)
+        return first[0]["n"] if first else None
 
     def level_of(self, unit_id) -> str:
-        info = gl.unit_info(int(unit_id)) or {}
+        info = self._lib.unit_info(unit_id) or {}
         return str(info.get("level") or "").lower()
 
     def load_lesson(self, unit_id) -> dict:
-        lesson = gl.load_lesson(int(unit_id))
+        lesson = self._lib.load_lesson(unit_id)
         vocabulary = self._extract_vocabulary(lesson)
         lesson["vocabulary"] = vocabulary
         return lesson
 
     def _extract_vocabulary(self, lesson: dict) -> list[dict]:
-        """Extract vocabulary from lesson: words from examples and exercises that exist in vocab."""
+        """Слова из примеров, заданий и ловушек, если они есть в словаре."""
         vocab = getattr(self.ctx, "vocab", None)
         if not vocab or not getattr(vocab, "ready", False):
             return []
@@ -143,41 +160,38 @@ class EnglishGrammarCatalog:
         return vocab_items
 
     def neighbours(self, unit_id):
-        return gl.neighbours(int(unit_id))
+        return self._lib.neighbours(unit_id)
 
     def hint_for_unit(self, unit_id) -> str:
-        n = int(unit_id)
         return _t("Урок {0} из {1}").format(
-            gl.unit_number(n), int(gl.book_of(n).get("units") or gl.total()))
+            self._lib.unit_number(unit_id),
+            int(self._lib.book_of(unit_id).get("units") or self._lib.total()))
 
     def unit_number(self, unit_id) -> int:
         try:
-            return int(gl.unit_number(int(unit_id)))
+            return int(self._lib.unit_number(unit_id))
         except Exception:  # noqa: BLE001
             return int(unit_id)
 
     def is_done(self, unit_id) -> bool:
-        return bool(self.ctx.progress.grammar_done(int(unit_id)))
+        return bool(self.ctx.progress.grammar_done(unit_id))
 
     def mark_complete(self, unit_id, ok: int, total: int) -> bool:
-        return bool(self.ctx.progress.grammar_mark(int(unit_id), ok, total))
+        return bool(self.ctx.progress.grammar_mark(unit_id, ok, total))
 
     def lesson_answers(self, ex: dict) -> list[str]:
-        return list(gl.lesson_answers(ex))
+        return list(self._lib.lesson_answers(ex))
 
     def gap_ok(self, value: str, ex: dict) -> bool:
-        return any(gl.normalize(value) == gl.normalize(v) for v in gl.lesson_answers(ex))
+        norm = self._lib.normalize
+        return any(norm(value) == norm(v) for v in self._lib.lesson_answers(ex))
 
     def choice_index(self, ex: dict) -> int:
         return int(ex.get("a", 0) or 0)
 
 
 class GrammarPage(GrammarSpread):
-    """Страница грамматики английского: оболочка сразу, данные и виджеты — порциями."""
+    """Страница грамматики английского: оболочка сразу, данные — порциями."""
 
     def __init__(self, master, ctx) -> None:
         super().__init__(master, EnglishGrammarCatalog(ctx), ctx)
-
-
-def init_grammar_tab(english_screen) -> None:
-    """Устарело: грамматика собирается в EnglishScreen._build как GrammarPage."""

@@ -635,3 +635,51 @@ Done:
 Next: выпуск через CI; при желании глазами пройти «чёрточка → меню → ПРАВИЛО/ГРАММАТИКА → Экран» и вход в английский из сетки «ИНОСТРАННЫЕ ЯЗЫКИ» на втором мониторе (реального второго монитора на стенде агента нет — проверка только на модельном rect).
 
 Problems: полный прогон `pytest tests/` на этом стенде не уложился в 15 минут; два падения в `test_english_unified_check.py` и `test_guest_cabin.py` в GeneralFibers не воспроизводятся изолированно и в смежном блоке, к правкам отношения не имеют. Предсуществующие падения `test_scroll_frame.py` на Windows подтверждены на чистом baseline `40cfbf6`.
+
+## Английский: Advanced Grammar in Use, C1 (30.11, `agent/pickle/advanced-grammar-c1`)
+Goal: продолжить английскую грамматику после синего Мёрфи — отдельная книга C1 с оригинальными формулировками и заданиями по темам М. Хьюингса; каталог `u###` и весь остальной интерфейс не трогать.
+
+Done:
+- Чистая ветка `agent/pickle/advanced-grammar-c1-clean` от `origin/master` (`726efe3`); разведка `729592c`, план `plans/PLAN-2026-11-30-ADVANCED-GRAMMAR-C1.md` (`770e478`), каталог и контент `bbe3aef`, вкладки и прогресс `5303f12`.
+- `stamina/english/grammar/advanced.py` + `advanced/index.json` + `advanced/adv001.json`…`adv010.json`: 10 уроков C1 по последовательности тем Хьюингса. Формулировки и упражнения оригинальные, дословный текст книги не используется; в каждом уроке есть указание на источник тем. Проверка ответов переиспользует правила Мёрфи (`ä ≠ ae`, `ß ≠ ss` и т.п.).
+- `tools/advanced_grammar_check.py`: валидатор нового каталога; `tests/test_english_advanced_grammar.py` — 25 проверок каталога, контента и атрибуции.
+- `stamina/english/progress.py`: ключи уроков `adv001`…`adv010` идут рядом с числовыми ключами Мёрфи (`_grammar_key`), не коллидируют; XP за урок записывается один раз.
+- `stamina/english/pages_grammar.py`: фасад двух книг; вкладки «Мерфи A1–B2» и «Advanced Grammar in Use · по темам М. Хьюингса». Переключение меняет уровни/список/урок в том же `GrammarSpread`; C1 показан после B2.2 без процентной блокировки. Две новые строки переведены на 7 языков.
+- `tests/test_english_advanced_ui.py`: вкладки, C1-список и урок, переключение источника в GUI, изоляция ключей прогресса.
+
+Проверено: 29 затронутых тестов зелёные; `tools/advanced_grammar_check.py` — 10/10 уроков, 0 ошибок; `tools/i18n_check.py` — 3220/3220 переведено, 0 ошибок подстановки; `ci_gate --only contrast --only i18n --only dep` — все exit 0. Полный `unittest discover` на актуальном `origin/master` (`726efe3`) с правками — 1323 теста, 9 падений вне правок: 6 воспроизведены на чистом master (3 `test_keynav`, 2 `test_orion` — латинская `A` в «ЭВОЛЮЦИЯ ХАРАКТEPA», `test_requirements_content_unchanged`), 3 — флаковый GUI только при полном прогоне (`test_docs_fixes`, `test_match_readout`), изолированно зелёные.
+
+Отправлено: ветка `agent/pickle/advanced-grammar-c1-clean` → `origin`, PR #73 в `master`. Старый PR #72 закрыт: он был основан на неслитом коммите `96be1e7` и тянул чужой fix немецкого fallback’а; force push не делался.
+
+Next: дождаться слияния PR #73, затем C2 в том же каталоге; позже адаптировать `st-web-reference/backend/app/grammar_data.py` (сейчас glob `^u(\d{3})\.json$`) и клиенты перед показом в вебе/мобильном.
+
+Problems: нет. Дословное воспроизведение книг Кембриджа не делается без лицензии.
+
+---
+
+## Quality gate: устранение падений тестов (30.11, ветка PR #73)
+
+Goal: сделать проверки PR #73 зелёными — убрать падения в тестах и уложить полный прогон в таймаут job.
+
+Done (fix):
+- `stamina/orion.py` — заголовок `[ЭВОЛЮЦИЯ ХАРАКТЕРA]` содержал латинскую `A`; исправлено на кириллицу. Два теста `test_orion` теперь проходят.
+- `tests/test_requirements_encoding.py` — ожидание списка зависимостей обновлено: `edge-tts` добавлен в `requirements.txt` раньше, тест отставал (4 → 5).
+- `tests/test_english_speech_std.py` — фейк кабины получил `_zen_target=lambda: None`; `_on_key` теперь не падает на отсутствии дзен-холста.
+- `tests/test_experienced_ui.py` — подмена `zen.handle_key` снимается вручную: `monkeypatch` делал `delattr` повторно после `del` в теле теста и давал ERROR в teardown.
+- `tests/test_living_space.py` — окно принудительно `deiconify()`, ожидание кадров 0.8 → 1.5 с: на CI `winfo_viewable()==0` уводил `_loop` в паузу.
+- `requirements-dev.txt` + `.github/workflows/quality-gate.yml` — `pytest-xdist`, тесты в 4 процессах (`-n 4`): одиночный прогон на hosted-раннере (~10 с на тест) не укладывался в 120/90 мин.
+- Второй заход в гейт: `-n 4` дал 3 падения `test_keynav` на Windows и 11 падений грамматики DE / `test_scroll_frame` на Linux. Причина — фокус Tk и геометрия окна: это ресурс экрана, общий для всех воркеров (`focus_force` одного процесса перехватывает окно другого). Вынесены в отдельные шаги одним процессом: `test_keynav.py`, `test_scroll_frame.py`, `test_languages_grammar_de.py`, `test_languages_grammar_de_ui.py`; остальные ~2200 тестов бегут в 4 процессах. Оба шага под Xvfb на Linux получают свой `-a` дисплей.
+
+- Третий заход: после разделения шагов в одноprocessном прогоне всплыли два хвоста: `test_grammar_left_bar_and_page_keys` на Linux (`assert 45 > 398` — урок ещё не дорисовался порциями) и `test_page_keys_survive_new_tk_after_destroy` на Windows (`tcl_findLibrary` при втором `Tk()` в процессе). Добавлен `_wait_lesson_ready()` в `tests/test_scroll_frame.py` и сброс `tk._default_root` перед созданием второго окна.
+
+Проверено локально: 8 целевых тестов зелёные (было 4 падения + ERROR в teardown), быстрые аудиты `ci_gate` зелёные, YAML гейта разбирается, `test_grammar_left_bar_and_page_keys` зелёный после ожидания порций. Два локальных падения Button-5 на этом Windows-столе воспроизводятся и вне xdist — окружение, не код PR; на CI эти тесты проходили.
+
+- Очередной заход (run `46350420519`): в параллельном шаге Ubuntu упали `test_living_space` (кадры), `test_match_readout` (высота) и `test_web_nav_port` (fullscreen/второй монитор), в Windows — `test_slideshow::test_shuffle_no_repeat_until_cycle_ends`. Три файла добавлены в одноprocessный шаг и в `--ignore` параллельного; slideshow-тест теперь сам задаёт `_current`, потому что `_reshuffle()` берет предыдущий кадр из `_current`, а не из последнего возвращённого `_pick_next()`. Коммит `7f678f6`, CI перезапущен run `46351908609`.
+
+- Пятый заход (run `46352012945`): в параллельном шаге Ubuntu упали `test_monitors` и `test_english_scanner_compact` (воркеры крашнулись), `test_timeline` (вертикальная лента 29 < 30) и `test_languages_grammar_es` (гонка за перерисовку урока). Все четыре файла — Tk/геометрия — добавлены в одноprocessный шаг и в `--ignore` параллельного. Локально одним процессом 49 тестов зелёные. Snapshot перед правкой: `snap-20261130-0633`.
+
+- Шестой заход (run `46354217725`): Windows и lint зелёные, упал один `test_languages_grammar_fr::test_lesson_intro_explains_goal_and_traps` — та же гонка порционного урока, что в ES. Чтобы не ловить по одному, в одноprocessный шаг перенесены все файлы `test_languages_grammar_*.py` (добавлены `fr` и `it`); локально 64 теста зелёные. Snapshot: `snap-20261130-0656`.
+
+Next: дождаться зелёных latest checks PR #73, сделать merge; после слияния подтянуть `origin/master` в C2-ветку и открыть её PR.
+
+Problems: полный `tests/` на hosted-раннере ранее отменялся по таймауту (120/90 мин), а не по красным тестам; после `-n 4` проявились гонки за фокус Tk — устранены разделением шагов; после разделения — хвосты по готовности порций, повторному Tk, кадрам/геометрии и недетерминированному порядку слайдов, исправлены.

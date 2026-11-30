@@ -26,9 +26,15 @@ LATIN = re.compile(r"[A-Za-z]")
 BANNED = ("**", "##", "__", "```")
 
 
-def check_lesson(n: int, info: dict) -> list[str]:
+def check_lesson(n, info: dict, catalog=None) -> list[str]:
+    """Проверить один урок. `catalog` позволяет проверять и отдельную книгу C1.
+
+    По умолчанию каталог Мёрфи с числовыми `n`; аргумент `catalog` работает с
+    строковыми идентификаторами вида `adv001`.
+    """
+    cat = catalog or L
     errs: list[str] = []
-    p = L.lesson_path(n)
+    p = cat.lesson_path(n)
     if not p.exists():
         return []
     try:
@@ -43,7 +49,7 @@ def check_lesson(n: int, info: dict) -> list[str]:
     if errs:
         return errs
 
-    if int(d["n"]) != n:
+    if str(d["n"]) != str(n):
         errs.append(f"n={d['n']}, ожидалось {n}")
     if d["level"] != info["level"]:
         errs.append(f"level={d['level']!r}, в индексе {info['level']!r}")

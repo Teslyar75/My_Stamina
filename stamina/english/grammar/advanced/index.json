@@ -1,0 +1,60 @@
+{
+  "title": "Advanced Grammar in Use — продолжение после Мёрфи",
+  "source": "Оригинальный конспект по темам Advanced Grammar in Use (Martin Hewings). Правила, примеры и упражнения написаны заново; книга указана только как источник тем.",
+  "modules": [
+    {
+      "id": "c1-frame",
+      "title": "Каркас предложения и смысл наречий",
+      "en": "Sentence structure, adverbials, modifiers",
+      "about": "Как собрать длинное предложение и не потерять акцент.",
+      "book": "advanced",
+      "level": "C1"
+    },
+    {
+      "id": "c1-time",
+      "title": "Время и глагольные модели",
+      "en": "Tenses, future forms, verb patterns",
+      "about": "Выбор формы там, где грамматика зависит от смысла, а не от слова-подсказки.",
+      "book": "advanced",
+      "level": "C1"
+    },
+    {
+      "id": "c1-voice",
+      "title": "Залог и определительные",
+      "en": "Passives and relative clauses",
+      "about": "Как переставить акцент с исполнителя на действие и присоединить описание.",
+      "book": "advanced",
+      "level": "C1"
+    },
+    {
+      "id": "c1-link",
+      "title": "Связи между частями и условия",
+      "en": "Linking clauses and conditionals",
+      "about": "Логика между клаузами: причина, уступка, следствие и гипотеза.",
+      "book": "advanced",
+      "level": "C1"
+    }
+  ],
+  "units": [
+    {"n": "adv001", "id": "adv001", "level": "C1", "module": "c1-frame", "title": "Сложное подлежащее и порядок в предложении", "en": "sentence structure", "unit": 1, "book": "advanced"},
+    {"n": "adv002", "id": "adv002", "level": "C1", "module": "c1-frame", "title": "Наречия: место и смысл", "en": "adverbials", "unit": 2, "book": "advanced"},
+    {"n": "adv003", "id": "adv003", "level": "C1", "module": "c1-frame", "title": "Смягчение и уточнение смысла", "en": "modifying meaning", "unit": 3, "book": "advanced"},
+    {"n": "adv004", "id": "adv004", "level": "C1", "module": "c1-time", "title": "Времена в повествовании", "en": "tenses in narrative", "unit": 4, "book": "advanced"},
+    {"n": "adv005", "id": "adv005", "level": "C1", "module": "c1-time", "title": "Как говорить о будущем", "en": "future forms", "unit": 5, "book": "advanced"},
+    {"n": "adv006", "id": "adv006", "level": "C1", "module": "c1-time", "title": "Глагольные модели: инфинитив и -ing", "en": "verb patterns", "unit": 6, "book": "advanced"},
+    {"n": "adv007", "id": "adv007", "level": "C1", "module": "c1-voice", "title": "Пассив: кто делает и зачем", "en": "passives", "unit": 7, "book": "advanced"},
+    {"n": "adv008", "id": "adv008", "level": "C1", "module": "c1-voice", "title": "Определительные придаточные", "en": "relative clauses", "unit": 8, "book": "advanced"},
+    {"n": "adv009", "id": "adv009", "level": "C1", "module": "c1-link", "title": "Соединение клауз", "en": "linking clauses", "unit": 9, "book": "advanced"},
+    {"n": "adv010", "id": "adv010", "level": "C1", "module": "c1-link", "title": "Условные конструкции", "en": "conditionals", "unit": 10, "book": "advanced"}
+  ],
+  "books": [
+    {
+      "id": "advanced",
+      "title": "Advanced Grammar in Use",
+      "en": "Martin Hewings · topics only",
+      "units": 10,
+      "levels": ["C1"],
+      "source": "По темам Advanced Grammar in Use; формулировки и упражнения написаны заново."
+    }
+  ]
+}

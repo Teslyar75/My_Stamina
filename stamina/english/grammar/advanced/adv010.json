@@ -1,0 +1,64 @@
+{
+  "n": "adv010",
+  "id": "adv010",
+  "level": "C1",
+  "module": "c1-link",
+  "title": "Условные конструкции",
+  "en": "conditionals",
+  "summary": "Реальные и нереальные условия, смешанные типы, unless и инверсия без if — как показать степень гипотетичности.",
+  "can_do": [
+    "Различать реальное условие и нереальное условие в прошлом.",
+    "Строить смешанные условия, соединяя прошлое и настоящее.",
+    "Заменять if инверсией и использовать unless, provided, suppose."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Реальное и нереальное",
+      "p": "Первый тип описывает реальное условие: If it rains, we'll stay home. Второй тип показывает воображаемую ситуацию в настоящем: If I had more time, I would travel. Разница не в уверенности говорящего, а в том, считается ли условие возможным. В первом случае после if стоит Present Simple, а не will.",
+      "table": {
+        "head": ["Тип", "Условие", "Результат"],
+        "rows": [
+          ["реальное", "If it rains", "we will stay home"],
+          ["нереальное сейчас", "If it rained", "we would stay home"]
+        ]
+      }
+    },
+    {
+      "h": "Прошлое и его следствия",
+      "p": "Третий тип говорит о не случившемся прошлом: If I had known, I would have called. Смешанный тип соединяет прошлое условие с настоящим результатом: If I had studied medicine, I would be a doctor now. Выбор формы в каждой части зависит от времени, о котором идёт речь, а не от названия типа.",
+      "formula": "If she had accepted the offer, she would be in Berlin now."
+    },
+    {
+      "h": "If без if",
+      "p": "В официальной речи союз if можно опустить и вынести вспомогательное слово в начало: Had I known, I would have helped. Were I more experienced, I would apply. Такая инверсия возможна с had, were и should, но не с обычными глаголами в Present Simple. Она звучит книжно и уместна в письме или речи.",
+      "formula": "Had we left earlier, we would have avoided the storm. · Should you need help, call me."
+    },
+    {
+      "h": "Другие союзы условия",
+      "p": "Unless означает «если не» и уже содержит отрицание, поэтому не сочетается с ещё одним not. Provided that и providing that подчеркивают, что условие достаточно для результата; suppose и supposing вводят предположение с оттенком «а вдруг». As long as указывает на условие, пока действующее.",
+      "formula": "Unless you hurry, you'll miss the train. · You can stay provided that you help with the dishes."
+    }
+  ],
+  "examples": [
+    {"en": "If the train is late, we'll take a taxi.", "ru": "Если поезд опоздает, мы возьмём такси."},
+    {"en": "If I knew the answer, I would tell you.", "ru": "Если бы я знал ответ, я бы тебе сказал."},
+    {"en": "If she had asked, I would have helped.", "ru": "Если бы она попросила, я бы помог."},
+    {"en": "Had we known about the strike, we would have left earlier.", "ru": "Знай мы о забастовке, мы бы уехали раньше."},
+    {"en": "You can borrow the car as long as you return it by six.", "ru": "Можешь взять машину, если вернёшь её к шести."}
+  ],
+  "traps": [
+    {"bad": "If it will rain, we will stay home.", "good": "If it rains, we will stay home.", "why": "В придаточном реального условия Present Simple."},
+    {"bad": "Unless you don't hurry, you'll miss the train.", "good": "Unless you hurry, you'll miss the train.", "why": "Unless уже содержит отрицание."},
+    {"bad": "If I would have more time, I would travel.", "good": "If I had more time, I would travel.", "why": "В нереальном условии настоящего используется прошедшая форма."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "If the meeting ___ early, we'll go for a walk.", "options": ["will finish", "finishes", "finished"], "a": 1, "why": "Реальное условие: после if Present Simple."},
+    {"type": "choice", "q": "If I ___ more time, I would take the course.", "options": ["have", "had", "would have"], "a": 1, "why": "Нереальное условие в настоящем."},
+    {"type": "gap", "q": "If she had accepted the offer, she ___ in Berlin now.", "a": ["would be"], "why": "Смешанное условие: прошлое факт, настоящее следствие."},
+    {"type": "gap", "q": "___ I known about the delay, I would have called you.", "a": ["Had"], "why": "Инверсия вместо if в третьем типе."},
+    {"type": "choice", "q": "___ you hurry, you'll miss the train.", "options": ["Unless", "If not", "Except"], "a": 0, "why": "Unless означает «если не»."},
+    {"type": "translate", "q": "Переведите: Если бы я знал, я бы помог.", "a": ["If I had known, I would have helped"], "why": "Нереальное прошлое: Past Perfect и would have done."},
+    {"type": "gap", "q": "You can stay ___ that you clean up afterwards.", "a": ["provided", "providing"], "why": "Provided that вводит достаточное условие."}
+  ]
+}

@@ -1,0 +1,97 @@
+"""Каталог Advanced Grammar in Use (C1): индекс, уроки, ответы, независимость от Мёрфи."""
+from __future__ import annotations
+
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+from grammar_lessons_check import check_lesson  # noqa: E402
+from stamina.english.grammar import advanced as ag  # noqa: E402
+from stamina.english.grammar import lessons as gl  # noqa: E402
+
+
+class AdvancedIndexTest(unittest.TestCase):
+    def test_index_has_ten_c1_units(self) -> None:
+        units = ag.units()
+        self.assertEqual(len(units), 10)
+        self.assertEqual([str(u["n"]) for u in units],
+                         [f"adv{i:03d}" for i in range(1, 11)])
+        self.assertEqual({u["level"] for u in units}, {"C1"})
+        self.assertTrue(all(isinstance(u["n"], str) for u in units))
+
+    def test_modules_and_books(self) -> None:
+        ids = {m["id"] for m in ag.modules()}
+        for u in ag.units():
+            self.assertIn(u["module"], ids, u["n"])
+            self.assertTrue(str(u["title"]).strip(), u["n"])
+        book = ag.book_of("adv001")
+        self.assertEqual(book["id"], "advanced")
+        self.assertEqual(int(book["units"]), 10)
+
+    def test_neighbours_and_numbers(self) -> None:
+        self.assertEqual(ag.neighbours("adv001"), (None, "adv002"))
+        self.assertEqual(ag.neighbours("adv010"), ("adv009", None))
+        self.assertEqual(ag.unit_number("adv010"), 10)
+        self.assertEqual(ag.first_unit(), "adv001")
+        self.assertEqual(ag.total(), 10)
+
+    def test_murphy_catalog_untouched(self) -> None:
+        self.assertEqual(gl.TOTAL_UNITS, 251)
+        self.assertEqual(len(gl.by_level("b2")), 136)
+        murphy_names = {p.name for p in gl.DIR.glob("*.json")}
+        for u in ag.units():
+            self.assertNotIn(ag.lesson_path(u["n"]).name, murphy_names)
+
+
+class AdvancedContentTest(unittest.TestCase):
+    def test_all_units_have_lessons(self) -> None:
+        missing = [str(u["n"]) for u in ag.units() if not ag.lesson_exists(u["n"])]
+        self.assertEqual(missing, [])
+        self.assertEqual(ag.available(), 10)
+
+    def test_lesson_matches_index_and_has_credit(self) -> None:
+        for u in ag.units():
+            uid = str(u["n"])
+            data = ag.load_lesson(uid)
+            self.assertEqual(data["n"], uid)
+            self.assertEqual(data["title"], u["title"], uid)
+            self.assertEqual(data["level"], u["level"], uid)
+            self.assertEqual(data["module"], u["module"], uid)
+            self.assertTrue(data["theory"], uid)
+            self.assertTrue(data["exercises"], uid)
+            self.assertIn("Хьюингс", data["attribution"], uid)
+
+    def test_exercises_are_answerable(self) -> None:
+        for u in ag.units():
+            uid = str(u["n"])
+            for ex in ag.load_lesson(uid)["exercises"]:
+                answers = ag.lesson_answers(ex)
+                self.assertTrue(answers, f"{uid}: упражнение без ответа")
+                for answer in answers:
+                    self.assertTrue(ag.answer_ok(answer, answers),
+                                    f"{uid}: ответ {answer!r} не проверяется")
+
+    def test_answer_check_matches_murphy(self) -> None:
+        variants = ["The meeting has been cancelled", "meeting cancelled"]
+        self.assertTrue(ag.answer_ok("  the meeting has been cancelled. ", variants))
+        self.assertFalse(ag.answer_ok("the meeting was cancel", variants))
+        self.assertEqual(ag.normalize("Don\u2019t   stop."), "don't stop")
+
+    def test_lesson_files_are_utf8_without_bom(self) -> None:
+        for u in ag.units():
+            raw = ag.lesson_path(u["n"]).read_bytes()
+            self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), u["n"])
+            json.loads(raw.decode("utf-8"))
+
+    def test_content_validator_is_clean(self) -> None:
+        for u in ag.units():
+            uid = str(u["n"])
+            self.assertEqual(check_lesson(uid, u, ag), [], uid)
+
+
+if __name__ == "__main__":
+    unittest.main()

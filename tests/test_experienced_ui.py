@@ -449,22 +449,35 @@ def test_nested_grammar_focus_keeps_work_window(xp_app):
     assert app._xp_work_open
 
 
-def test_esc_keeps_fullscreen_and_zen_priority(xp_app, monkeypatch):
+def test_esc_keeps_fullscreen_and_zen_priority(xp_app):
     app = xp_app()
     _open_missions_from_ribbon(app)
 
     seen = []
-    monkeypatch.setattr(app.zen, "handle_key", lambda e: seen.append(e.keysym) or "break")
-    _fire_esc(app)
-    assert seen == ["Escape"]
-    assert app._xp_work_open
-    assert zen_mode.is_active(app._xp_work)
+    # Подменяем только экземпляр и снимаем подмену вручную: monkeypatch в teardown
+    # делает delattr повторно после `del` в теле теста и падал на пустом dry-run CI.
+    own_key = "handle_key" in vars(app.zen)
+    saved_key = vars(app.zen).get("handle_key")
+    app.zen.handle_key = lambda e: seen.append(e.keysym) or "break"
+    try:
+        _fire_esc(app)
+        assert seen == ["Escape"]
+        assert app._xp_work_open
+        assert zen_mode.is_active(app._xp_work)
 
-    del app.zen.handle_key               # вернулись к общему зениду
-    _fire_esc(app)
-    assert app._xp_work_open             # первый Esc не закрывает окно
-    _fire_esc(app)
-    assert not app._xp_work_open         # двойной Esc — выход в пустой вид
+        if own_key:
+            app.zen.handle_key = saved_key
+        else:
+            del app.zen.handle_key       # вернулись к общему зениду
+        _fire_esc(app)
+        assert app._xp_work_open         # первый Esc не закрывает окно
+        _fire_esc(app)
+        assert not app._xp_work_open     # двойной Esc — выход в пустой вид
+    finally:
+        if own_key:
+            app.zen.handle_key = saved_key
+        else:
+            vars(app.zen).pop("handle_key", None)
 
 
 def test_side_ribbon_centered_under_radio(xp_app):

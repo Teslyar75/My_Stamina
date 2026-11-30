@@ -9,6 +9,7 @@
 
 pytest>=8
 pytest-timeout>=2.3
+pytest-xdist>=3
 ruff>=0.6
 
 # Инструменты-генераторы (tools/vocab_builder, tools/i18n_mt) в гейте не нужны,

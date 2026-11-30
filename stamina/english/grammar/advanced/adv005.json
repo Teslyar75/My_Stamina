@@ -1,0 +1,65 @@
+{
+  "n": "adv005",
+  "id": "adv005",
+  "level": "C1",
+  "module": "c1-time",
+  "title": "Как говорить о будущем",
+  "en": "future forms",
+  "summary": "Планы, намерения и прогнозы: will, going to, Present Continuous и будущее совершенное.",
+  "can_do": [
+    "Различать спонтанное решение, намерение и уже оформленную договорённость.",
+    "Использовать Present Simple в придаточных времени после when и until.",
+    "Показывать, что действие завершится к определённому моменту в будущем."
+  ],
+  "attribution": "По темам Advanced Grammar in Use (М. Хьюингс). Формулировки и упражнения написаны заново.",
+  "theory": [
+    {
+      "h": "Три способа сказать о будущем",
+      "p": "Will часто передаёт решение, принятое в момент речи, и прогноз общего характера. Going to показывает намерение, которое существовало заранее, или вывод из того, что видно сейчас. Present Continuous используется для уже оформленных планов с указанием времени и места. Разница не в «степени уверенности», а в том, где родилось решение.",
+      "table": {
+        "head": ["Форма", "Смысл", "Пример"],
+        "rows": [
+          ["will", "решение сейчас", "I'll answer the phone."],
+          ["going to", "намерение заранее", "We're going to move in June."],
+          ["Present Continuous", "договорённость", "I'm meeting the client at ten."]
+        ]
+      }
+    },
+    {
+      "h": "Договорённость и расписание",
+      "p": "Present Continuous звучит лично: человек уже договорился и вписал встречу в календарь. Present Simple корпоративнее и относится к расписанию: поезда, занятия, сроки. Для личных планов форма расписания звучит формально, поэтому выбор зависит от того, кто устанавливает событие.",
+      "formula": "The train leaves at 6.40. · I'm seeing the dentist on Friday."
+    },
+    {
+      "h": "К моменту в будущем",
+      "p": "Future Perfect показывает, что действие завершится до некоего будущего рубежа, а Future Continuous — что оно будет идти в конкретный момент. Первое отвечает на вопрос «что уже будет сделано», второе — «что будет происходить». Обе формы нужны, чтобы показать будущее изнутри.",
+      "formula": "By May I will have finished the course. · At eight I will still be working."
+    },
+    {
+      "h": "После when и until",
+      "p": "В придаточных времени после when, until, as soon as и before английский не использует will, хотя русский говорит «когда будет». После этих союзов стоит Present Simple; в главной клаузе сохраняется будущее. Это одно из самых устойчивых правил, и оно одинаково в разговорной и письменной речи.",
+      "formula": "Call me when you arrive. · We won't leave until the results are ready."
+    }
+  ],
+  "examples": [
+    {"en": "I'll carry the boxes for you.", "ru": "Я помогу тебе с коробками."},
+    {"en": "They are going to sell the house next year.", "ru": "Они собираются продать дом в следующем году."},
+    {"en": "We're flying to Rome on Monday morning.", "ru": "Мы летим в Рим в понедельник утром."},
+    {"en": "By the end of June she will have written three reports.", "ru": "К концу июня она напишет три отчёта."},
+    {"en": "Let me know as soon as you hear anything.", "ru": "Дай мне знать, как только что-нибудь услышишь."}
+  ],
+  "traps": [
+    {"bad": "I will call you when I will arrive.", "good": "I will call you when I arrive.", "why": "После when в придаточном времени Present Simple."},
+    {"bad": "Look at the clouds! It will rain.", "good": "Look at the clouds! It's going to rain.", "why": "Вывод из видимых признаков: going to."},
+    {"bad": "By Friday I will finish the draft.", "good": "By Friday I will have finished the draft.", "why": "By указывает на завершение к будущему сроку."}
+  ],
+  "exercises": [
+    {"type": "choice", "q": "The phone is ringing. — I ___ it.", "options": ["answer", "will answer", "am going to answer"], "a": 1, "why": "Решение принято в момент речи: will."},
+    {"type": "choice", "q": "Look at the sky! It ___.", "options": ["is going to snow", "will snow", "snows"], "a": 0, "why": "Вывод из видимых признаков: going to."},
+    {"type": "gap", "q": "We ___ visiting Grandma next weekend; the tickets are booked.", "a": ["are"], "why": "Оформленный план: Present Continuous."},
+    {"type": "gap", "q": "By the time you return, I ___ the report.", "a": ["will have finished"], "why": "Действие завершится к будущему моменту."},
+    {"type": "choice", "q": "I'll send the file as soon as it ___.", "options": ["is ready", "will be ready", "has been ready"], "a": 0, "why": "После as soon as: Present Simple."},
+    {"type": "translate", "q": "Переведите: Я позвоню, когда приеду.", "a": ["I will call you when I arrive", "I'll call when I arrive"], "why": "В придаточном времени после when нет will."},
+    {"type": "gap", "q": "At nine tonight we ___ dinner with the neighbours.", "a": ["will be having"], "why": "Процесс в конкретный момент будущего."}
+  ]
+}
