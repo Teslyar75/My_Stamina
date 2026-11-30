@@ -653,6 +653,8 @@ Done:
 
 Next: дождаться слияния PR #73, затем C2 в том же каталоге; позже адаптировать `st-web-reference/backend/app/grammar_data.py` (сейчас glob `^u(\d{3})\.json$`) и клиенты перед показом в вебе/мобильном.
 
+Статус 30.11: PR #73 OPEN / MERGEABLE, фикс падений залит (`ea3670c`), `quality gate` перезапущен с `-n 4` и ждёт зелёных проверок. C2 PR не открывать до слияния #73.
+
 Problems: нет. Дословное воспроизведение книг Кембриджа не делается без лицензии.
 
 ## Английский: Advanced Grammar in Use, C2 (30.11, `agent/pickle/advanced-grammar-c2`)
@@ -670,5 +672,7 @@ Done:
 Проверено: `tools/advanced_grammar_check.py` — 20/20 уроков, 0 ошибок; `unittest` двух целевых файлов — 14/14, OK; `ci_gate --only contrast --only i18n --only dep` — все exit 0. Полный `unittest discover` — 1323 теста, 6 падений из известного baseline (`test_docs_fixes`, два `test_match_readout`, два `test_orion`, `test_requirements_content_unchanged`); новых падений нет.
 
 Next: после слияния PR #73 подтянуть `origin/master` в ветку C2, открыть PR, затем адаптировать веб/мобильные загрузчики (сейчас видят только `u###`).
+
+Веб-этап: PR [#44](https://github.com/Teslyar75/Wed_Star_Typing_Version/pull/44) слит (`170a64d`), релиз [v0.4.0](https://github.com/Teslyar75/Wed_Star_Typing_Version/releases/tag/v0.4.0) опубликован; горячая правка `cc084cf` (`backend/.dockerignore`) уже в master. CI свежего HEAD 5/5 SUCCESS. Снимок 20 уроков лежит в `backend/app/data/english/grammar/advanced` со ссылкой на этот коммит `7252a27`. Мобильный этап отложен.
 
 Problems: нет.
