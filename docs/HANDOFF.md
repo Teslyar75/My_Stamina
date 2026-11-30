@@ -722,12 +722,16 @@ Done:
 - Тесты `test_english_advanced_grammar.py` и `test_english_advanced_ui.py` обновлены под 100 уроков и новую навигацию.
 - `.opencode/agents/ACTIVE.md` — строка работы добавлена.
 
-Проверено: `python tools/advanced_grammar_check.py` — «юнитов в индексе: 100, написано: 100, ошибок: 0»; целевые тесты `python -m pytest tests/test_english_advanced_grammar.py tests/test_english_advanced_ui.py -q` — 14 passed; `python tools/ci_gate.py --only contrast --only i18n --only dep` — все exit 0. Полный прогон `python -m pytest tests/ -q` запущен в фоне, результат ожидается.
+Проверено: `python tools/advanced_grammar_check.py` — «юнитов в индексе: 100, написано: 100, ошибок: 0»; целевые тесты — 14 passed; `python tools/ci_gate.py --only contrast --only i18n --only dep` — exit 0. Локальный полный `pytest` прервался на 38% без traceback и без `F` — внешнее завершение процесса; Ubuntu gate в CI проходил полностью.
 
-Next:
-1. Дождаться полного прогона тестов; при падениях чинить точечно, чужие Tk/Qt-гонки не трогать без нужды.
-2. Закоммитить ветку `agent/pickle/advanced-grammar-full`, запушить, открыть PR. **Мержить только после отдельного разрешения пилота.**
-3. Синхронизировать 100 уроков в снимок бэкенда `D:\Star_Typing\web_star_typing\backend\app\data\english\grammar\advanced` и проверить `/api/english/grammar/index?source=advanced` (total=100, C1=50, C2=50).
-4. Вернуться к мобильному потоку: живой урок на `adv001` и `adv091`/`adv051`, обновить `docs/HANDOFF.md` и `docs/API_CONTRACT.md`, затем коммит/push/PR ветки `agent/pickle/mobile-advanced-grammar` после зелёных проверок.
+Отправлено:
+- PR [#75](https://github.com/Teslyar75/My_Stamina/pull/75) слит по разрешению пилота коммитом `5933115f510671f28ada75402b586d8b99f722b5`; checks 7/7 зелёные (attempt 3, windows-gate 31m33s). Первые два attempt падали на hosted-Tk (`tcl_findLibrary` при втором `Tk()`, `init.tcl` в xdist), не на контенте.
+- Авто-релиз `46381833348` зелёный: тег **v3.9.19**, Release «Star Typing 3.9.19», `master` → `5c130ac`.
+- Снимок бэкенда сверен: 100/100 уроков, `index.json` байт-в-байт, JSON уроков идентичен (первые 20 — только CRLF↔LF); API отдаёт total=100, modules=24.
+- Мобильные PR [#5](https://github.com/Teslyar75/MyLingoStar/pull/5) и [#6](https://github.com/Teslyar75/MyLingoStar/pull/6) слиты (`e0e4e21`, `bcf272a`); живые `adv021`/`adv051` — `correct:true`, `source=advanced`; `tsc` чисто, `npm test` 9/9.
 
-Problems: полный прогон `tests/` на этой машине долгий (раньше уходил за 15 мин до ~35%); локальный Docker не поднимать — бэкенд и мобильный веб запускать прямо (`uvicorn`, Expo web).
+### Quality gate после мержа (30.11)
+- Linux `46381833350` зелёный. Quality gate `46381833347`: attempt 1 — `node down: Not properly terminated` воркера `gw2` на `test_scanner_wraplength_stays_bounded_on_open_and_resize`; attempt 2 — то же на `test_overview_then_scanner_sequence_settles` (`gw1`). Оба — падение xdist-воркеров под Xvfb в `tests/test_scanner_lifecycle.py`, не assertion и не контент Advanced (2019 passed, 17 skipped).
+- Починка в этой ветке: `tests/test_scanner_lifecycle.py` вынесен в одноprocessные шаги Tk и добавлен в `--ignore` параллельных прогонов Windows/Linux в `.github/workflows/quality-gate.yml`; stale-строка Advanced убрана из `.opencode/agents/ACTIVE.md`. **Мержить только после отдельного разрешения пилота.**
+
+Problems: hosted-Tk нестабилен (падения при втором `Tk()` и в xdist-воркерах); локальный Docker не поднимать — бэкенд и мобильный веб запускать прямо (`uvicorn`, Expo web).
