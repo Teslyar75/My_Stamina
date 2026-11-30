@@ -94,7 +94,19 @@ def of_book(book_id: str) -> list[dict]:
 
 
 def unit_number(value: Any) -> int:
+    """Порядковый номер урока внутри своего уровня (1..50 для C1 и C2).
+
+    Ключ `advNNN` остаётся стабильным — по нему хранится прогресс. На экране
+    показываем счёт внутри уровня: после adv010 идёт урок 11, а не 21.
+    """
     info = unit_info(value) or {}
+    level = str(info.get("level") or "").lower()
+    if level:
+        ids = [str(u["n"]) for u in units()
+               if str(u.get("level") or "").lower() == level]
+        uid = unit_id(value)
+        if uid in ids:
+            return ids.index(uid) + 1
     return int(info.get("unit") or 0)
 
 

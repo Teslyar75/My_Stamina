@@ -732,6 +732,14 @@ Done:
 
 ### Quality gate после мержа (30.11)
 - Linux `46381833350` зелёный. Quality gate `46381833347`: attempt 1 — `node down: Not properly terminated` воркера `gw2` на `test_scanner_wraplength_stays_bounded_on_open_and_resize`; attempt 2 — то же на `test_overview_then_scanner_sequence_settles` (`gw1`). Оба — падение xdist-воркеров под Xvfb в `tests/test_scanner_lifecycle.py`, не assertion и не контент Advanced (2019 passed, 17 skipped).
-- Починка в этой ветке: `tests/test_scanner_lifecycle.py` вынесен в одноprocessные шаги Tk и добавлен в `--ignore` параллельных прогонов Windows/Linux в `.github/workflows/quality-gate.yml`; stale-строка Advanced убрана из `.opencode/agents/ACTIVE.md`. **Мержить только после отдельного разрешения пилота.**
+- Починка вынесена в PR [#76](https://github.com/Teslyar75/My_Stamina/pull/76) (`be5e32f`): `tests/test_scanner_lifecycle.py` перешёл в одноprocessные шаги Tk и в `--ignore` параллельных прогонов. PR слит (`f8c0cb8`), post-merge gate зелёный после повторного запуска ubuntu-джоба, релиз **v3.9.20**.
+
+### Последовательная нумерация Advanced C1/C2 (ветка `agent/pickle/grammar-ordinal`)
+- Пилот заметил, что после 10-го урока C1 показывался 21-й, а C2 начинался с 11-го. Причина — стабильные ключи `advNNN`: старые `adv001`–`adv010` — C1, `adv011`–`adv020` — C2; новые уроки получили свободные диапазоны, чтобы не сбросить прогресс.
+- `stamina/english/grammar/advanced.py::unit_number()` теперь возвращает позицию урока внутри своего уровня (1..50), а не глобальный номер из `index.json`. Ключи уроков, файлы и прогресс не тронуты.
+- Тесты `tests/test_english_advanced_grammar.py`: `adv021` → 11, `adv011` → 1, `adv020` → 10, `adv051` → 11, `adv100` → 50. Целевые тесты — 14 passed.
+- Аналогичный счёт добавляется в сервер (`grammar_data::_advanced_index`, поле `number`) и мобильный клиент (`displayLessonNumber`); веб уже берёт `number` первым.
+
+Next: прогнать quality gate PR, по разрешению пилота слить; сверить живой экран десктопа и API.
 
 Problems: hosted-Tk нестабилен (падения при втором `Tk()` и в xdist-воркерах); локальный Docker не поднимать — бэкенд и мобильный веб запускать прямо (`uvicorn`, Expo web).
