@@ -95,6 +95,12 @@ UNIT_SPEED: dict[str, int] = {
     "A1": 1, "A2": 1, "B1.1": 1, "B1.2": 2,
     "B2.1": 2, "B2.2": 2, "C1": 2, "C2": 3,
 }
+# Сколько слоёв грунта терраформер снимает за одно действие (Пробел).
+# Старшие машины крупнее и работают быстрее — это видно и по габаритам модели.
+UNIT_WORK: dict[str, int] = {
+    "A1": 1, "A2": 1, "B1.1": 2, "B1.2": 2,
+    "B2.1": 2, "B2.2": 3, "C1": 3, "C2": 4,
+}
 # Урон червя, если техника стоит на песке (не на фундаменте/скале).
 WORM_DAMAGE = 34
 WORM_TRAIL_TTL = 14          # тиков, пока след виден
@@ -126,6 +132,16 @@ def sight_radius(level: str | None) -> int:
 
 def unit_speed(level: str | None) -> int:
     return UNIT_SPEED.get(level_name(level_index(level)), 1)
+
+
+def unit_work(level: str | None) -> int:
+    """Сколько слоёв за одно копание; старшие уровни работают больше."""
+    return UNIT_WORK.get(level_name(level_index(level)), 1)
+
+
+def unit_scale(level: str | None) -> float:
+    """Во сколько раз машина крупнее A1 на карте: A1 = 1.0, C2 ≈ 1.6."""
+    return 1.0 + 0.085 * level_index(level)
 
 
 def level_for_height(height: int) -> str:
@@ -460,6 +476,16 @@ class Unit:
     @property
     def max_height(self) -> int:
         return max_height(self.level)
+
+    @property
+    def work(self) -> int:
+        """Слоёв грунта за одно действие — у старших машин больше."""
+        return unit_work(self.level)
+
+    @property
+    def size(self) -> float:
+        """Габарит модели на карте относительно A1."""
+        return unit_scale(self.level)
 
     @property
     def sight(self) -> int:

@@ -42,6 +42,20 @@ from .iso import prism_faces, apply_zoom
 
 from .base import GameShell
 
+# Наши терраформеры из отсека «Терраформер»: имя уровня → id модели.
+try:                                        # без Tk и без побочных эффектов
+    from stamina import terraformer_models as _tm
+    _ROBOT_BY_NAME = {r.name: r.id for r in _tm.ROBOTS}
+except Exception:                            # noqa: BLE001 — игра работает и без моделей
+    _tm = None
+    _ROBOT_BY_NAME = {}
+
+
+def robot_id_for_level(level: str) -> str | None:
+    """'B1.1' → 'b1_1' (модель из отсека терраформеров)."""
+    return _ROBOT_BY_NAME.get(str(level))
+
+
 SOIL = "#7A4A2B"
 CLAY = "#B8860B"
 METAL = "#8FA6BF"
@@ -52,6 +66,11 @@ TOAST_MS = 2600
 EDGE_MARGIN = 28
 EDGE_PAN_STEP = 1.0
 EDGE_PAN_MS = 70
+# Спрайт терраформера: выше плитки, чтобы модель читалась издалека, и растёт
+# с габаритом уровня (A1 1.00 … C2 1.60).
+SPRITE_ELEV_FACTOR = 3.2
+SPRITE_MIN_PX = 20
+SPRITE_MAX_PX = 220
 
 # keysym → действие; keycode (Windows) — запасной путь для русской раскладки
 # Стрелки — двигать выделенный отряд (путь A*), WASD — главного терраформера.
@@ -204,6 +223,15 @@ def help_sections() -> list[tuple[str, str]]:
         ("Копание и грунт",
          "Пробел — копать клетку под главным терраформером. Отсек грунта вмещает 5. "
          "Стройплощадку и источник воды копать нельзя. E — уложить блок из полного отсека."),
+        ("Терраформеры и уровни",
+         "Модель на карте — та же машина, что в отсеке «Терраформер»: A1 маленькая, C2 крупная. "
+         "Чем выше уровень, тем больше габарит и тем больше слоёв машина снимает за одно "
+         "нажатие Пробела: A1 и A2 — слой, B1–B2.1 — два, B2.2 и C1 — три, C2 — четыре. "
+         "Найденное по-прежнему уходит в отсек своего грунта."),
+        ("Рельеф",
+         "Планета не плоская: холмы поднимаются над низинами, у базы — ровная площадка. "
+         "Рельеф влияет только на вид, ход и копание остаются по клеткам. Чертёж хранит "
+         "высоты, поэтому карта открывается такой же, какой её оставили."),
         ("Находки и платформы",
          "В клетках спрятаны находки: вода, камень, органика, железо, кварц. Q — отсек "
          "«Находки». Платформа — схема блоков вокруг ресурса; когда все клетки заполнены, "
@@ -278,6 +306,8 @@ class TrainerGame(GameShell):
         self._iso_view = False                # I: переключение плоский/изометрический вид
         self._iso_zoom = 1.0                  # отдельный зум для изометрии
         self._iso_cell_anchor: dict[tuple[int, int], int] = {}
+        self._unit_sprites: dict[tuple[str, int], object] = {}   # иконки наших роботов
+        self._sprite_masters: dict[str, object] = {}             # RGBA-эталоны моделей
         # миникарта и панорама у края
         self.vim_move_mode = False
         self._vim_count = ""
@@ -523,7 +553,8 @@ class TrainerGame(GameShell):
                 # Zoom around screen center
                 self._iso_zoom = iso.apply_zoom(-1, w / 2, h / 2, w, h,
                                                 self.camera, self._iso_zoom,
-                                                self.model.dug, self.model.w, self.model.h)
+                                                self.model.dug, self.model.w, self.model.h,
+                                                elev_grid=self.model.elev)
                 self._clamp_camera(w, h)
             else:
                 self.camera.zoom_in()
@@ -535,7 +566,8 @@ class TrainerGame(GameShell):
                 # Zoom around screen center
                 self._iso_zoom = iso.apply_zoom(1, w / 2, h / 2, w, h,
                                                 self.camera, self._iso_zoom,
-                                                self.model.dug, self.model.w, self.model.h)
+                                                self.model.dug, self.model.w, self.model.h,
+                                                elev_grid=self.model.elev)
                 self._clamp_camera(w, h)
             else:
                 self.camera.zoom_out()
@@ -574,14 +606,15 @@ class TrainerGame(GameShell):
         if not self._iso_view:
             return self.camera.to_cell(sx, sy, w, h)
         m = self._iso_metrics(w, h)
-        hit = iso.pick_surface(sx, sy, m, self.model.dug, self.model.w, self.model.h)
+        hit = iso.pick_surface(sx, sy, m, self.model.dug, self.model.w, self.model.h,
+                               elev_grid=self.model.elev)
         return None if hit is None else (hit[0], hit[1])
 
     def _iso_cell_camera(self, x: int, y: int) -> tuple[float, float]:
         """Центр камеры, при котором верхняя грань клетки (x,y) — в центре экрана."""
         if not (0 <= x < self.model.w and 0 <= y < self.model.h):
             return self.camera.cx, self.camera.cy
-        gz = iso.terrain_gz(self.model.dug[y][x]) + 1
+        gz = iso.model_surface_gz(self.model, x, y) + 1
         return x + 0.5 - gz, y + 0.5 - gz
 
     def _center_iso_cell(self, x: int, y: int) -> None:
@@ -632,7 +665,11 @@ class TrainerGame(GameShell):
         corners = ((x0, y0), (x1 + 1, y0), (x1 + 1, y1 + 1), (x0, y1 + 1))
         flat: list[float] = []
         for gx, gy in corners:
-            flat.extend(iso.world_to_screen(gx, gy, 1, m))
+            # угол рамки — на поверхности ближайшей клетки карты
+            cx = min(max(gx, 0), self.model.w - 1)
+            cy = min(max(gy, 0), self.model.h - 1)
+            flat.extend(iso.world_to_screen(
+                gx, gy, iso.model_surface_gz(self.model, cx, cy) + 1, m))
         return flat
 
     def _toggle_iso_view(self) -> None:
@@ -648,6 +685,7 @@ class TrainerGame(GameShell):
         follow = self.camera.follow
         self._iso_view = not self._iso_view
         if self._iso_view:
+            self._warm_unit_sprites()
             self._center_iso_cell(cell[0], cell[1])
         else:
             self.camera.center_on(cell[0] + 0.5, cell[1] + 0.5)
@@ -876,13 +914,14 @@ class TrainerGame(GameShell):
         if not selected:
             # Use main unit at robot position
             x, y = self.model.robot
-            result = self.model.dig_at(x, y)
+            result = self.model.dig_at(x, y, self.model.main_unit)
             dug_cells = [(x, y)]
         else:
             results = []
             dug_cells = []
             for u in selected:
-                result = self.model.dig_at(u.x, u.y)
+                # работа зависит от уровня: старшие машины снимают больше слоёв
+                result = self.model.dig_at(u.x, u.y, u, u.work)
                 results.append(result)
                 dug_cells.append((u.x, u.y))
             # Use the first non-"ok" result for message, or "ok" if all ok
@@ -1196,7 +1235,8 @@ class TrainerGame(GameShell):
                     self._last_mouse[0] if x is None else x,
                     self._last_mouse[1] if y is None else y, w, h,
                     self.camera, self._iso_zoom,
-                    self.model.dug, self.model.w, self.model.h)
+                    self.model.dug, self.model.w, self.model.h,
+                    elev_grid=self.model.elev)
                 self._clamp_camera(w, h)
             else:
                 self.camera.zoom_at(direction, self._last_mouse[0] if x is None else x,
@@ -2771,7 +2811,14 @@ class TrainerGame(GameShell):
 
         # туман: неразведанная клетка — сплошной тёмный ромб с сеткой
         if (x, y) not in explored:
-            poly = iso.tile_polygon(x, y, 0, m)
+            fog_gz = iso.model_surface_gz(model, x, y)
+            fog_drop = iso.wall_drop_gz(model, x, y)
+            fog = prism_faces(x, y, fog_gz, fog_gz - fog_drop, m)
+            put(c.create_polygon, fog.sw, fill=blend(BG, "#000000", 0.15),
+                outline="", extra=("map",))
+            put(c.create_polygon, fog.se, fill=blend(BG, "#000000", 0.08),
+                outline="", extra=("map",))
+            poly = fog.top
             put(c.create_polygon, poly, fill=BG, outline="", extra=("map",))
             put(c.create_line, (*poly, poly[0], poly[1]),
                 fill=blend(BG2, BG, 0.4), width=1, extra=("map", "iso_grid"))
@@ -2786,15 +2833,17 @@ class TrainerGame(GameShell):
             return ids
 
         dug = model.dug[y][x]
-        gz = iso.terrain_gz(dug)
+        gz = iso.model_surface_gz(model, x, y)
         dim = (x, y) not in visible
         base = self._layer_color(dug)
         if dim:
             base = blend(base, BG, 0.62)
 
-        # Призмы: боковые стенки и сплошная подложка верхней грани. Сплошной
-        # многоугольник под текстурой убирает щели между соседними ромбами.
-        faces = prism_faces(x, y, gz, gz - 1, m)
+        # Призмы: боковые стенки тянутся до переднего соседа, поэтому холм
+        # сам закрывает дальнюю клетку, а яма — нет.  Сплошной многоугольник
+        # под текстурой убирает щели между соседними ромбами.
+        drop = iso.wall_drop_gz(model, x, y)
+        faces = prism_faces(x, y, gz, gz - drop, m)
         put(c.create_polygon, faces.sw, fill=blend(base, BG, 0.25),
             outline="", extra=("map",))
         put(c.create_polygon, faces.se, fill=blend(base, BG, 0.15),
@@ -2802,7 +2851,7 @@ class TrainerGame(GameShell):
         put(c.create_polygon, faces.top, fill=base, outline="", extra=("map",))
         texture = "sand" if dug == 0 else ("rock" if dug < 8 else None)
         if texture and texture in self._texture_photos:
-            cx, cy = iso.world_to_screen(x + 0.5, y + 0.5, gz, m)
+            cx, cy = iso.world_to_screen(x + 0.5, y + 0.5, gz + 1, m)
             put(c.create_image, (cx, cy), image=self._texture_photos[texture],
                 anchor="center", extra=("map",))
         grid = blend(BG2, BG, 0.45) if dim else blend(BG2, base, 0.3)
@@ -2863,16 +2912,93 @@ class TrainerGame(GameShell):
                 font=theme.font(max(8, int(m.hw * 0.3)), True))
         return ids
 
+    # -- спрайты терраформеров --------------------------------------------------
+    @staticmethod
+    def _sprite_height(elev_px: float, level: str | None = None) -> int:
+        """Высота иконки: слой рельефа × габарит уровня (старшие машины крупнее)."""
+        scale = strategy.unit_scale(level) if level else 1.0
+        return max(SPRITE_MIN_PX,
+                   min(SPRITE_MAX_PX,
+                       int(round(elev_px * SPRITE_ELEV_FACTOR * scale))))
+
+    def _sprite_master(self, robot_id: str):
+        """RGBA-эталон робота из отсека «Терраформер» (рисуется один раз)."""
+        cached = self._sprite_masters.get(robot_id)
+        if cached is not None:
+            return cached or None
+        if _tm is None:
+            self._sprite_masters[robot_id] = False
+            return None
+        try:
+            from PIL import Image, ImageDraw
+        except Exception:  # noqa: BLE001 — без Pillow остаётся запасной корпус
+            self._sprite_masters[robot_id] = False
+            return None
+        base = 160
+        try:
+            polys = _tm.frame_polys(robot_id, _tm.DEFAULT_YAW, _tm.DEFAULT_PITCH,
+                                    width=base, height=base, scale=0.46)
+        except Exception:  # noqa: BLE001
+            self._sprite_masters[robot_id] = False
+            return None
+        img = Image.new("RGBA", (base, base), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(img)
+        for coords, fill, outline in polys:
+            if len(coords) < 6:
+                continue
+            pts = [(coords[i], coords[i + 1]) for i in range(0, len(coords), 2)]
+            draw.polygon(pts, fill=fill, outline=outline)
+        box = img.getbbox()
+        if box:
+            img = img.crop(box)
+        self._sprite_masters[robot_id] = img
+        return img
+
+    def _unit_sprite(self, level: str, height_px: int):
+        """Иконка робота нужной высоты; кэш на (модель, размер)."""
+        rid = robot_id_for_level(level)
+        if rid is None:
+            return None
+        key = (rid, height_px)
+        if key in self._unit_sprites:
+            return self._unit_sprites[key] or None
+        master = self._sprite_master(rid)
+        if master is None:
+            self._unit_sprites[key] = False
+            return None
+        try:
+            from PIL import Image, ImageTk
+            width, height = master.size
+            new_w = max(1, int(round(width * height_px / float(height))))
+            scaled = master.resize((new_w, height_px), Image.Resampling.LANCZOS)
+            photo = ImageTk.PhotoImage(scaled, master=self.canvas)
+        except Exception:  # noqa: BLE001
+            self._unit_sprites[key] = False
+            return None
+        self._unit_sprites[key] = photo
+        return photo
+
+    def _warm_unit_sprites(self) -> None:
+        """Заранее испечь иконки отряда, чтобы первый кадр не тормозил."""
+        for u in self.model.units:
+            try:
+                self._unit_sprite(u.level, self._sprite_height(
+                    iso.ELEV_PX * self._iso_zoom, u.level))
+            except Exception:  # noqa: BLE001
+                pass
+
     def _draw_unit_iso(self, unit, m: iso.TileMetrics, hovered_uid: str | None, put) -> None:
         """Один терраформер в изометрии (все примитивы — тега ``unit``)."""
         c = self.canvas
         x, y = unit.x, unit.y
-        gz = iso.terrain_gz(self.model.dug[y][x])
+        gz = iso.model_surface_gz(self.model, x, y)
         cx, cy = iso.world_to_screen(x + 0.5, y + 0.5, gz + 1, m)
         selected = unit.uid in self.model.selected
         hovered = unit.uid == hovered_uid
+        size = strategy.unit_scale(unit.level)
 
-        shadow_w, shadow_h = m.hw * (0.6 if selected else 0.5), m.hh * (0.3 if selected else 0.25)
+        shadow_w = m.hw * (0.6 if selected else 0.5) * size
+        shadow_h = m.hh * (0.3 if selected else 0.25) * size
         put(c.create_oval, (cx - shadow_w, cy - shadow_h,
                             cx + shadow_w, cy + shadow_h),
             fill=blend(BG, "#000000", 0.3), outline="", extra=("unit",))
@@ -2880,39 +3006,47 @@ class TrainerGame(GameShell):
             put(c.create_polygon, iso.tile_polygon(x, y, gz, m),
                 fill="", outline=GREEN, width=max(2, int(m.hw * 0.08)),
                 extra=("unit", "iso_selection"))
-            r = m.hw * 0.6
+            r = m.hw * 0.6 * size
             put(c.create_oval, (cx - r, cy - r, cx + r, cy + r),
                 fill="", outline=GREEN, width=max(2, int(m.hw * 0.1)),
                 extra=("unit", "iso_selection"))
 
-        body = m.hw * 0.55
         color = self._unit_color(unit.level)
-        track_w = max(2.0, m.hw * 0.18)
-        put(c.create_rectangle,
-            (cx - m.hw * 0.15, cy - m.hh * 0.3,
-             cx - m.hw * 0.15 + track_w, cy + m.hh * 0.3),
-            fill=MUTED, outline="", extra=("unit",))
-        put(c.create_rectangle,
-            (cx + m.hw * 0.15 - track_w, cy - m.hh * 0.3,
-             cx + m.hw * 0.15, cy + m.hh * 0.3),
-            fill=MUTED, outline="", extra=("unit",))
-        put(c.create_rectangle,
-            (cx - body / 2, cy - body / 2, cx + body / 2, cy + body / 2),
-            fill=color, outline=blend(color, TEXT, 0.35), extra=("unit",))
+        sprite_h = self._sprite_height(iso.ELEV_PX * self._iso_zoom, unit.level)
+        sprite = self._unit_sprite(unit.level, sprite_h)
+        body = m.hw * 0.55 * size
+        if sprite is not None:
+            put(c.create_image, (cx, cy), image=sprite, anchor="s", extra=("unit",))
+        else:
+            track_w = max(2.0, m.hw * 0.18)
+            put(c.create_rectangle,
+                (cx - m.hw * 0.15, cy - m.hh * 0.3,
+                 cx - m.hw * 0.15 + track_w, cy + m.hh * 0.3),
+                fill=MUTED, outline="", extra=("unit",))
+            put(c.create_rectangle,
+                (cx + m.hw * 0.15 - track_w, cy - m.hh * 0.3,
+                 cx + m.hw * 0.15, cy + m.hh * 0.3),
+                fill=MUTED, outline="", extra=("unit",))
+            put(c.create_rectangle,
+                (cx - body / 2, cy - body / 2, cx + body / 2, cy + body / 2),
+                fill=color, outline=blend(color, TEXT, 0.35), extra=("unit",))
 
         if selected or hovered:
-            label = unit.level if len(unit.level) <= 4 else unit.level[:4]
+            short = unit.level if len(unit.level) <= 4 else unit.level[:4]
+            label = f"{short} ×{strategy.unit_work(unit.level)}"
+            top = cy - sprite_h if sprite is not None else cy - m.hh * 0.6
             offset_y = 0.0
             for other in self.model.units:
                 if other is not unit and abs(other.x - x) <= 1 and abs(other.y - y) <= 1:
                     offset_y -= m.hh * 0.5
-            put(c.create_text, (cx, cy - m.hh * 0.6 + offset_y), text=label,
-                fill=BG, extra=("unit",),
+            put(c.create_text, (cx, top - m.hh * 0.2 + offset_y), text=label,
+                fill=TEXT if sprite is not None else BG, extra=("unit",),
                 font=theme.font(max(6, int(m.hw * 0.18)), True, mono=True))
 
         if unit.hp < 100:
-            bar_w = m.hw * 0.7
-            x0, y0 = cx - bar_w / 2, cy + m.hh * 0.4
+            bar_w = m.hw * 0.7 * size
+            x0 = cx - bar_w / 2
+            y0 = (cy - sprite_h - m.hh * 0.1) if sprite is not None else cy + m.hh * 0.4
             put(c.create_rectangle,
                 (x0, y0, x0 + bar_w, y0 + max(2, m.hh * 0.1)),
                 fill=BG, outline="", extra=("unit",))
@@ -2932,12 +3066,12 @@ class TrainerGame(GameShell):
             for px_, py_ in unit.path[::max(1, len(unit.path) // 8)]:
                 if not (0 <= px_ < self.model.w and 0 <= py_ < self.model.h):
                     continue
-                pz = iso.terrain_gz(self.model.dug[py_][px_]) + 1
+                pz = iso.model_surface_gz(self.model, px_, py_) + 1
                 points.extend(iso.world_to_screen(px_ + 0.5, py_ + 0.5, pz, m))
             if unit.target and (0 <= unit.target[0] < self.model.w
                                 and 0 <= unit.target[1] < self.model.h):
                 tx, ty = unit.target
-                tz = iso.terrain_gz(self.model.dug[ty][tx]) + 1
+                tz = iso.model_surface_gz(self.model, tx, ty) + 1
                 points.extend(iso.world_to_screen(tx + 0.5, ty + 0.5, tz, m))
             if len(points) >= 4:
                 put(c.create_line, points, fill=color, width=1,
@@ -2947,7 +3081,7 @@ class TrainerGame(GameShell):
         """Одно здание-призма; рисуется после юнитов своей и дальних клеток."""
         c = self.canvas
         x, y = building.center
-        gz = iso.terrain_gz(self.model.dug[y][x])
+        gz = iso.model_surface_gz(self.model, x, y)
         cx, cy = iso.world_to_screen(x + 0.5, y + 0.5, gz + 1, m)
         color = GREEN if building.built else MUTED
         if dim:
@@ -2976,7 +3110,7 @@ class TrainerGame(GameShell):
             if best:
                 ox, oy = iso.world_to_screen(
                     best[1] + 0.5, best[2] + 0.5,
-                    iso.terrain_gz(self.model.dug[best[2]][best[1]]) + 1, m)
+                    iso.model_surface_gz(self.model, best[1], best[2]) + 1, m)
                 put(c.create_line, (cx, cy - m.hh * 0.3, ox, oy - m.hh * 0.3),
                     fill=blend(GREEN, BG, 0.35), width=1, dash=(1, 3),
                     extra=("building",))
@@ -3012,7 +3146,7 @@ class TrainerGame(GameShell):
         cells = []
         for gy in range(min_gy, max_gy + 1):
             for gx in range(min_gx, max_gx + 1):
-                z = iso.terrain_gz(model.dug[gy][gx])
+                z = iso.model_surface_gz(model, gx, gy)
                 cells.append(iso.draw_order_key(gx, gy, z))
         for order in sorted(cells):
             gx, gy = order[3], order[4]

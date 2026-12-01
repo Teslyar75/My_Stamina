@@ -40,13 +40,15 @@ class IsoPickGeometryTest(unittest.TestCase):
                     self.assertEqual(hit[2], gz, (zoom, x, depth))
 
     def test_pick_follows_visible_surface_when_pit_is_covered(self) -> None:
-        """Верх ямы совпадает с гранью ближней клетки — пик берёт ближнюю."""
+        """Глубокая яма уходит под ближнюю клетку — пик берёт ближнюю поверхность."""
         dug = [[0] * 12 for _ in range(12)]
-        dug[6][5] = 1
+        # Просадка за слой — около 0.26 gz, поэтому яма глубиной 4 слоя уходит
+        # больше чем на ромб вниз и её верх закрывает передняя клетка.
+        dug[6][5] = 4
         cam = Camera(12, 12)
         cam.cx, cam.cy = 6.0, 6.0
         m = iso.tile_metrics(1.0, 800, 600, cam)
-        sx, sy = iso.world_to_screen(5.5, 6.5, iso.terrain_gz(1) + 1, m)
+        sx, sy = iso.world_to_screen(5.5, 6.5, iso.terrain_gz(4) + 1, m)
         self.assertEqual(iso.pick_surface(sx, sy, m, dug, 12, 12)[:2], (6, 7))
 
     def test_pick_corner_stays_in_cell(self) -> None:

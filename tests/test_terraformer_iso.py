@@ -176,10 +176,21 @@ class TerrainGzTest(unittest.TestCase):
         self.assertEqual(terrain_gz(0), 0)
 
     def test_dug_goes_down(self) -> None:
-        """Копание увеличивает dug, gz уходит в минус (вниз)."""
-        self.assertEqual(terrain_gz(1), -1)
-        self.assertEqual(terrain_gz(2), -2)
-        self.assertEqual(terrain_gz(8), -8)
+        """Копание увеличивает dug, gz уходит в минус (вниз) дробными шагами."""
+        self.assertAlmostEqual(terrain_gz(1), -iso.DIG_GZ)
+        self.assertAlmostEqual(terrain_gz(2), -2 * iso.DIG_GZ)
+        self.assertAlmostEqual(terrain_gz(8), -8 * iso.DIG_GZ)
+        self.assertLess(terrain_gz(8), terrain_gz(2))
+        self.assertAlmostEqual(iso.DIG_GZ, iso.DIG_PX / (iso.TILE_W * iso.ISO_RATIO))
+
+    def test_surface_adds_relief(self) -> None:
+        """Поверхность = просадка от копки + рельеф в единицах gz."""
+        self.assertAlmostEqual(iso.surface_gz(0, 0.0), 0.0)
+        self.assertAlmostEqual(iso.surface_gz(1, 0.0), -iso.DIG_GZ)
+        self.assertAlmostEqual(iso.surface_gz(0, 2.0), 2.0 * iso.HEIGHT_UNIT_GZ)
+        self.assertAlmostEqual(
+            iso.surface_gz(1, 2.0),
+            -iso.DIG_GZ + 2.0 * iso.HEIGHT_UNIT_GZ)
 
 
 class PrismFacesTest(unittest.TestCase):

@@ -13,6 +13,16 @@ ISO_RATIO = 0.62          # вертикальный угол камеры (h/w 
 TILE_W = 64               # ширина ромба (вертикальная диагональ)
 TILE_H = int(TILE_W * ISO_RATIO)  # высота ромба = ширина * ISO_RATIO
 
+# ─── рельеф ──────────────────────────────────────────────────────────────────
+# Одна единица gz — полная высота ромба (TILE_W * ISO_RATIO пикселей при
+# zoom = 1). Рельеф и копка ходят меньшими шагами: в модели высота хранится в
+# «слоях» (0 у базы, до 1.4 на холмах), и переводится в gz через эти дроби.
+ELEV_PX = 12.0                                    # пикселей на слой рельефа
+HEIGHT_UNIT_GZ = ELEV_PX / (TILE_W * ISO_RATIO)    # ≈ 0.302
+DIG_PX = 10.2                                     # просадка за снятый слой
+DIG_GZ = DIG_PX / (TILE_W * ISO_RATIO)            # ≈ 0.257
+EDGE_DROP_GZ = 0.5                                # стенка у края карты
+
 # ─── zoom constants (match Camera) ──────────────────────────────────────────
 ZOOM_MIN = 0.5
 ZOOM_MAX = 3.0
@@ -63,7 +73,7 @@ def screen_to_world(sx: float, sy: float, m: TileMetrics) -> tuple[float, float]
     return gx, gy
 
 
-def tile_polygon(gx: int, gy: int, gz: int, m: TileMetrics) -> list[float]:
+def tile_polygon(gx: int, gy: int, gz: float, m: TileMetrics) -> list[float]:
     """
     Return the 8 screen coordinates (x0,y0,x1,y1,x2,y2,x3,y3) of the diamond
     for cell (gx, gy) at height gz.
@@ -183,66 +193,78 @@ def point_in_diamond(sx: float, sy: float, polygon: list[float]) -> bool:
 
 
 def pick_surface(sx: float, sy: float, m: TileMetrics, dug_grid: list[list[int]],
-                 map_w: int, map_h: int) -> Optional[tuple[int, int, int]]:
+                 map_w: int, map_h: int,
+                 elev_grid: list[list[float]] | None = None) -> Optional[tuple[int, int, float]]:
     """
     Find the top-most terrain surface under the cursor.
-    
+
     Returns (gx, gy, surface_gz) of the front-most hit, or None if no hit.
-    surface_gz is the gz of the drawn top face (terrain_gz(dug) + 1, matching tile_polygon).
+    surface_gz is the gz of the drawn top face (surface + 1, matching tile_polygon).
+    ``elev_grid`` — рельеф; без него клетки считаются ровными.
     """
     # Обратная проекция на нескольких плоскостях: у глубокой ямы gz=0-проекция
     # уезжает на несколько клеток, одного радиуса 3 уже мало.
     if not dug_grid:
         return None
     deepest = max((max(row) for row in dug_grid if row), default=0)
+    highest = 0.0
+    if elev_grid:
+        highest = max((max(row) for row in elev_grid if row), default=0.0)
     seeds = []
-    for gz in (1, 0, terrain_gz(deepest)):
+    for gz in (highest * HEIGHT_UNIT_GZ, 0.0, terrain_gz(deepest)):
         gx_f, gy_f = screen_to_world_at_gz(sx, sy, gz, m)
         seeds.append((math.floor(gx_f), math.floor(gy_f)))
     gx0 = max(0, min(s[0] for s in seeds) - 1)
     gx1 = min(map_w - 1, max(s[0] for s in seeds) + 1)
     gy0 = max(0, min(s[1] for s in seeds) - 1)
     gy1 = min(map_h - 1, max(s[1] for s in seeds) + 1)
+
+    def surface(gx: int, gy: int) -> float:
+        elev = 0.0
+        if elev_grid and 0 <= gy < len(elev_grid) and 0 <= gx < len(elev_grid[gy]):
+            elev = elev_grid[gy][gx]
+        return surface_gz(dug_grid[gy][gx], elev)
+
     candidates = [(gx, gy) for gy in range(gy0, gy1 + 1)
                   for gx in range(gx0, gx1 + 1)]
 
     # Front-to-back: ближе камере (больше x+y), а для одной диагонали — выше.
-    candidates.sort(key=lambda c: (-(c[0] + c[1]), -terrain_gz(dug_grid[c[1]][c[0]])))
+    candidates.sort(key=lambda c: (-(c[0] + c[1]), -surface(c[0], c[1])))
 
     for gx, gy in candidates:
-        dug = dug_grid[gy][gx]
-        surface_gz = terrain_gz(dug)  # This is the ground level
-        top_gz = surface_gz + 1       # tile_polygon draws top at gz+1
+        gz = surface(gx, gy)
+        top_gz = gz + 1       # tile_polygon draws top at gz+1
 
         # Build the SAME top diamond the renderer draws
-        poly = tile_polygon(gx, gy, surface_gz, m)
+        poly = tile_polygon(gx, gy, gz, m)
 
         if point_in_diamond(sx, sy, poly):
             return gx, gy, top_gz
-    
+
     return None
 
 
 def apply_zoom(direction: int, sx: float, sy: float, canvas_w: int, canvas_h: int,
                cam: Camera, zoom: float, dug_grid: list[list[int]] | None = None,
-               map_w: int = 0, map_h: int = 0) -> float:
+               map_w: int = 0, map_h: int = 0,
+               elev_grid: list[list[float]] | None = None) -> float:
     """
     Surface-aware zoom around a screen point for isometric view.
-    
+
     If dug_grid is provided, anchors on the visible top surface under the cursor.
     Otherwise falls back to gz=0 behavior (compatible with old zoom_at).
     """
     # Get current metrics
     m = tile_metrics(zoom, canvas_w, canvas_h, cam)
-    
+
     # Find surface point to anchor on
     if dug_grid is not None and map_w > 0 and map_h > 0:
-        hit = pick_surface(sx, sy, m, dug_grid, map_w, map_h)
+        hit = pick_surface(sx, sy, m, dug_grid, map_w, map_h, elev_grid=elev_grid)
         if hit is not None:
-            gx, gy, surface_gz = hit
+            gx, gy, hit_gz = hit
             # Use exact world coordinates on the surface (not cell center)
-            anchor_gx, anchor_gy = screen_to_world_at_gz(sx, sy, surface_gz, m)
-            anchor_gz = surface_gz
+            anchor_gx, anchor_gy = screen_to_world_at_gz(sx, sy, hit_gz, m)
+            anchor_gz = hit_gz
         else:
             # Fallback to gz=0
             anchor_gx, anchor_gy = screen_to_world(sx, sy, m)
@@ -297,17 +319,45 @@ def draw_order_key(x: int, y: int, z: float = 0.0, layer: int = 0) -> tuple:
     return (x + y, z, layer, x, y)
 
 
-def terrain_gz(dug: int) -> int:
-    """
-    Convert dug depth to isometric ground height (gz).
+def terrain_gz(dug: int) -> float:
+    """Насколько клетка просела от копки, в единицах gz (дробная).
 
-    Ground surface is TOP at gz=0. Dug cells go DOWN (negative gz).
-    dug=0 (undug surface) -> gz=0
-    dug=1 (one layer down) -> gz=-1
-    dug=2 (two layers down) -> gz=-2
-    etc.
+    ``dug=0`` — поверхность не тронута, ``dug=1`` — снят один слой и клетка
+    опустилась на ``DIG_GZ`` (≈10 пикселей при zoom = 1).
     """
-    return -dug
+    return -int(dug) * DIG_GZ
+
+
+def surface_gz(dug: int, elev: float = 0.0) -> float:
+    """Плоскость верхней грани: рельеф плюс просадка от копки, в единицах gz.
+
+    Это то же значение, что раньше давал ``terrain_gz(dug)``: его передают в
+    ``tile_polygon`` (верх рисуется на ``gz + 1``) и в ``prism_faces``.
+    """
+    return terrain_gz(dug) + float(elev) * HEIGHT_UNIT_GZ
+
+
+def model_surface_gz(model, gx: int, gy: int) -> float:
+    """``surface_gz`` клетки по модели (``dug`` + ``elevation_at``)."""
+    if not (0 <= gx < model.w and 0 <= gy < model.h):
+        return 0.0
+    return surface_gz(model.dug[gy][gx], model.elevation_at(gx, gy))
+
+
+def wall_drop_gz(model, gx: int, gy: int) -> float:
+    """На сколько gz тянется стена под клеткой до переднего соседа.
+
+    Видимые стены — южная и восточная; передние соседи рисуются позже и сами
+    закрывают низ стены, поэтому до «дна мира» её не тянем. У края карты
+    остаётся небольшая стенка ``EDGE_DROP_GZ``.
+    """
+    top = model_surface_gz(model, gx, gy)
+    front: list[float] = []
+    for nx, ny in ((gx, gy + 1), (gx + 1, gy)):
+        if 0 <= nx < model.w and 0 <= ny < model.h:
+            front.append(model_surface_gz(model, nx, ny))
+    bottom = min(front) if front else top - EDGE_DROP_GZ
+    return max(0.0, top - bottom)
 
 
 @dataclass(frozen=True)
@@ -318,13 +368,12 @@ class PrismFaces:
     se: list[float]               # 8 coords: southeast side wall
 
 
-def prism_faces(gx: int, gy: int, gz_top: int, gz_bottom: int, m: TileMetrics) -> PrismFaces:
+def prism_faces(gx: int, gy: int, gz_top: float, gz_bottom: float, m: TileMetrics) -> PrismFaces:
     """
     Generate prism faces for a terrain column from gz_top down to gz_bottom.
 
-    gz_top: height of the top face (e.g., terrain_gz(dug))
-    gz_bottom: height of the bottom face (e.g., terrain_gz(dug) - 1 for a 1-layer-thick slab,
-               or a fixed bedrock depth like -8 for fully dug cells)
+    gz_top: высота верхней грани (обычно ``model_surface_gz``)
+    gz_bottom: низ стенки — до переднего соседа (``wall_drop_gz``)
 
     Returns top diamond + two visible side walls (SW and SE).
     """
