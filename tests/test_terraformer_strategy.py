@@ -142,6 +142,19 @@ class UnitsTest(unittest.TestCase):
         targets = strategy.formation_targets(units, 10, 10)
         self.assertEqual(len(set(targets.values())), 4)
 
+    def test_work_and_size_grow_with_level(self) -> None:
+        works = [strategy.unit_work(name) for name in strategy.LEVELS]
+        sizes = [strategy.unit_scale(name) for name in strategy.LEVELS]
+        self.assertEqual(works, sorted(works), "работа не должна падать с уровнем")
+        self.assertEqual(sizes, sorted(sizes), "габарит не должен падать с уровнем")
+        self.assertEqual(works[0], 1)
+        self.assertGreater(works[-1], works[0])
+        self.assertGreater(sizes[-1], sizes[0] * 1.3)
+        unit = strategy.Unit("u1", "C2", 0, 0)
+        self.assertEqual(unit.work, strategy.UNIT_WORK["C2"])
+        self.assertAlmostEqual(unit.size, strategy.unit_scale("C2"))
+        self.assertEqual(strategy.Unit("u1", "A1", 0, 0).work, 1)
+
 
 class FogAndExpansionTest(unittest.TestCase):
     def test_fog_starts_small_and_grows(self) -> None:
