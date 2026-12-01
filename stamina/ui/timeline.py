@@ -487,7 +487,10 @@ class Timeline(tk.Canvas):
         if self._popup_for == item.id and self._popup is not None:
             self._place_popup(item)   # чёрточка выросла — меню едет за её концом
             return
+        # close_popup() сбрасывает _focus_idx; сохраняем выделение клавиатуры.
+        _focus = self._focus_idx
         self.close_popup()
+        self._focus_idx = _focus
         root = self.winfo_toplevel()
         popup = tk.Frame(root, bg=theme.PANEL, bd=0, highlightthickness=1, highlightbackground=theme.LINE)
         scrim = tk.Frame(popup, bg=self._scrim)
@@ -681,8 +684,16 @@ class Timeline(tk.Canvas):
         item = self._current_focus_item()
         if item is None:
             return None
-        if self._popup_buttons and self.focus_get() in self._popup_buttons:
-            self.focus_get().invoke()
+        # Выделенная чёрточка должна раскрыть свою таблицу, даже если
+        # фокус ещё не внутри кнопок: иначе Enter ничего не делает.
+        if self._popup is None or self._popup_for != item.id:
+            self._show_popup(item)
+        if self._popup_buttons:
+            focused = self.focus_get()
+            if focused in self._popup_buttons:
+                focused.invoke()
+            else:
+                self._popup_buttons[0].focus_set()
             return "break"
         self.activate(item)
         return "break"

@@ -503,6 +503,22 @@ def on_screen(app) -> None:
         app._alt_title.configure(text="")
     except Exception:
         pass
+    # Клавиатурная навигация: выделенная чёрточка сразу раскрывает свою таблицу,
+    # чтобы Enter мог выбрать пункт без мыши. В открытом отсеке таблицы не навязываем.
+    if not getattr(app, "_xp_work_open", False):
+        top = getattr(app, "_xp_top", None)
+        if top is not None:
+            active = top.active_id()
+            item = next((i for i in top.items() if i.id == active), None)
+            if item is not None:
+                try:
+                    top.close_popup()
+                except Exception:
+                    pass
+                try:
+                    top._show_popup(item)
+                except Exception:
+                    pass
 
 
 def status_hint(n: int) -> str:
