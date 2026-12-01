@@ -125,7 +125,7 @@ def build_chrome(app) -> tk.Frame:
     # Чёрточки — item'ы на одном холсте со слайдшоу, без своих Canvas-подложек.
     app._xp_top = Timeline(app, orientation="horizontal", surface=canvas, region=_top_region,
                            tag="xp_top", height=px(TOP_H), command=_top_action_factory(app),
-                           bg=blend(BG, theme.CYAN, 0.02))
+                           on_hover=None, bg=blend(BG, theme.CYAN, 0.02))
     app._xp_side = Timeline(app, orientation="vertical", surface=canvas, region=_side_region,
                             tag="xp_side", dash_width=px(SIDE_W), width=px(SIDE_W),
                             command=_side_action_factory(app),
@@ -498,6 +498,7 @@ def on_screen(app) -> None:
     except Exception:
         pass
     _rebuild_side(app, zone, getattr(app, "current", None))
+    app._xp_side_preview_zone = zone
     # Имя зоны и крошки в опытном виде не показываем никогда.
     try:
         app._alt_title.configure(text="")
