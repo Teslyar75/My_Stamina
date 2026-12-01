@@ -1738,7 +1738,7 @@ class Cockpit(tk.Tk):
                             except Exception:  # noqa: BLE001
                                 pass
                         return "break"
-                if ks == "Escape":
+                if ks in ("Escape", "Delete"):
                     closed = False
                     for ribbon in (top, side):
                         if ribbon is not None and getattr(ribbon, "_popup", None) is not None:
