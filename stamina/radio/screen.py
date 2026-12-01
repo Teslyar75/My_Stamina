@@ -19,6 +19,13 @@ from . import browser, store
 from .engine import get_engine
 from .player import backend_ok, backend_name
 
+try:
+    from tkinterweb import HtmlFrame as _HtmlFrame
+    _HTMLFRAME_OK = True
+except Exception:  # noqa: BLE001
+    _HtmlFrame = None
+    _HTMLFRAME_OK = False
+
 
 class RadioScreen(tk.Frame):
     def page_help_key(self) -> str:
@@ -763,8 +770,17 @@ class RadioScreen(tk.Frame):
             pass
         tk.Label(win, text=title, bg=BG, fg=TEXT, font=theme.font(11, True),
                  wraplength=380, justify="left").pack(padx=px(12), pady=(px(12), px(6)), anchor="w")
-        tk.Label(win, text=url, bg=BG, fg=CYAN, font=theme.font(9), wraplength=380,
-                 justify="left").pack(padx=px(12), pady=px(4), anchor="w")
+        if _HTMLFRAME_OK and _HtmlFrame is not None:
+            try:
+                frame = _HtmlFrame(win, messages_enabled=False)
+                frame.pack(fill=tk.BOTH, expand=True, padx=px(8), pady=px(4))
+                frame.load_website(url)
+            except Exception:  # noqa: BLE001
+                tk.Label(win, text=url, bg=BG, fg=CYAN, font=theme.font(9), wraplength=380,
+                         justify="left").pack(padx=px(12), pady=px(4), anchor="w")
+        else:
+            tk.Label(win, text=url, bg=BG, fg=CYAN, font=theme.font(9), wraplength=380,
+                     justify="left").pack(padx=px(12), pady=px(4), anchor="w")
         row = tk.Frame(win, bg=BG)
         row.pack(fill=tk.X, padx=px(12), pady=px(8))
         HudButton(row, _t("▶ ОТКРЫТЬ"), lambda u=url: webbrowser.open(u),

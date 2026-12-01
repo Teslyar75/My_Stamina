@@ -13,3 +13,5 @@ fpdf2>=2.7
 #   python scripts/download_vosk_model.py
 # Scanner voice for German, Spanish, French, Italian (live Microsoft voices, needs network):
 edge-tts>=7.0
+# Embedded browser for YouTube playback in the radio bay (optional, falls back to system browser):
+tkinterweb>=4.0
