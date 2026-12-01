@@ -28,10 +28,12 @@ class Timeline(tk.Canvas):
     """
 
     def __init__(self, master, *, orientation: str = "horizontal", command=None,
-                 bg: str | None = None, scrim: str = "#0B0E14", surface: tk.Canvas | None = None,
-                 region=None, tag: str | None = None, dash_width=None, **kw):
+                 on_hover=None, bg: str | None = None, scrim: str = "#0B0E14",
+                 surface: tk.Canvas | None = None, region=None, tag: str | None = None,
+                 dash_width=None, **kw):
         self.orientation = orientation
         self.command = command
+        self.on_hover = on_hover
         self.surface = surface
         self.dash_width = int(dash_width) if dash_width is not None else px(30)
         self._region_fn = region
@@ -454,6 +456,11 @@ class Timeline(tk.Canvas):
         self._set_hover_targets(targets)
         if item is not None:
             self._show_popup(item)
+            if callable(self.on_hover):
+                try:
+                    self.on_hover(item)
+                except Exception:  # noqa: BLE001
+                    pass
         elif self._popup is not None and self._popup_item is not None:
             self._place_popup(self._popup_item)
 
@@ -518,11 +525,16 @@ class Timeline(tk.Canvas):
         self._popup_buttons = btns
         self._place_popup(item)
         popup.bind("<Leave>", lambda _e: self.after(120, self._maybe_close_popup))
-        popup.bind("<Enter>", lambda _e: None)
+        popup.bind("<Enter>", lambda _e: self._arm_popup_auto_close())
+        popup.bind("<Motion>", lambda _e: self._arm_popup_auto_close())
         for b in btns:
             b.bind("<Escape>", lambda _e: self.close_popup())
             b.bind("<Tab>", self._on_tab)
+            b.bind("<Enter>", lambda _e, w=b: (w.configure(bg=theme.PANEL_HI, fg=theme.CYAN),
+                                            self._arm_popup_auto_close()))
+            b.bind("<Leave>", lambda _e, w=b: w.configure(bg=theme.PANEL, fg=theme.TEXT))
         self._arm_popup_auto_close()
+ (fix: финальные правки опытного пилота (автозакрытие, on_hover))
 
     def _place_popup(self, item: TimelineItem) -> None:
         popup = self._popup
@@ -664,6 +676,11 @@ class Timeline(tk.Canvas):
         self._set_hover_targets({item.id: 1.0})
         self.redraw()
         self._show_popup(item)
+        if callable(self.on_hover):
+            try:
+                self.on_hover(item)
+            except Exception:  # noqa: BLE001
+                pass
         return "break"
 
     def _on_key_left(self, _e):
