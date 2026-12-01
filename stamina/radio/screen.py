@@ -19,12 +19,8 @@ from . import browser, store
 from .engine import get_engine
 from .player import backend_ok, backend_name
 
-try:
-    from tkinterweb import HtmlFrame as _HtmlFrame
-    _HTMLFRAME_OK = True
-except Exception:  # noqa: BLE001
-    _HtmlFrame = None
-    _HTMLFRAME_OK = False
+_HTMLFRAME_OK = False
+_HtmlFrame = None
 
 
 class RadioScreen(tk.Frame):
