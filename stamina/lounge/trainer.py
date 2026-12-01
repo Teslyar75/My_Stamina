@@ -71,7 +71,7 @@ BLOCK_LIFT = 0.34
 # Спрайт терраформера: чуть выше плитки, чтобы модель читалась издалека.
 SPRITE_ELEV_FACTOR = 3.2
 SPRITE_MIN_PX = 20
-SPRITE_MAX_PX = 132
+SPRITE_MAX_PX = 220
 
 # keysym → действие; keycode (Windows) — запасной путь для русской раскладки
 # Стрелки — двигать выделенный отряд (путь A*), WASD — главного терраформера.
@@ -149,6 +149,11 @@ def help_sections() -> list[tuple[str, str]]:
           "ПКМ — приказ идти выделенным терраформерам (как в Red Alert). Стрелки — то же, что ПКМ, "
           "но по одной клетке в направлении нажатия. X — выделить весь отряд. Отряд обходит здания, "
           "фундамент, платформы и источники, а карта растёт, когда терраформер подходит к краю."),
+        ("Терраформеры и уровни",
+         "Габариты машины растут с уровнем: A1 — разведчик, C2 — тяжеловес, он почти вдвое "
+         "крупнее. Старшие снимают больше слоёв грунта за одно нажатие Пробела (A1 — 1, C2 — 4), "
+         "двигаются быстрее и строят здания выше. У подписи уровня видно ×N — сколько слоёв "
+         "машина берёт за раз."),
         ("Копание и грунт",
          "Пробел — копать клетку под главным терраформером. Отсек грунта вмещает 5. "
          "Стройплощадку и источник воды копать нельзя. E — уложить блок из полного отсека."),
@@ -602,13 +607,14 @@ class TrainerGame(GameShell):
         if not selected:
             # Use main unit at robot position
             x, y = self.model.robot
-            result = self.model.dig_at(x, y)
+            unit = self.model.main_unit
+            result = self.model.dig_at(x, y, strategy.unit_work(unit.level))
             dug_cells = [(x, y)]
         else:
             results = []
             dug_cells = []
             for u in selected:
-                result = self.model.dig_at(u.x, u.y)
+                result = self.model.dig_at(u.x, u.y, strategy.unit_work(u.level))
                 results.append(result)
                 dug_cells.append((u.x, u.y))
             # Use the first non-"ok" result for message, or "ok" if all ok
@@ -1813,7 +1819,7 @@ class TrainerGame(GameShell):
             sx, sy = self.camera.to_screen(u.x, u.y, w, h)
             cx = sx + cell / 2.0
             cy = sy + cell / 2.0
-            body = cell * 0.52
+            body = cell * 0.52 * strategy.unit_scale(u.level)
             color = self._unit_color(u.level)
             if u.uid in self.model.selected:
                 c.create_oval(sx + 1, sy + 1, sx + cell - 1, sy + cell - 1,
@@ -2469,10 +2475,12 @@ class TrainerGame(GameShell):
 
     # -- спрайты терраформеров --------------------------------------------------
     @staticmethod
-    def _sprite_height(elev_px: float) -> int:
-        """Высота иконки на экране по высоте слоя рельефа."""
+    def _sprite_height(elev_px: float, level: str | None = None) -> int:
+        """Высота иконки: слой рельефа × габарит уровня (старшие машины крупнее)."""
+        scale = strategy.unit_scale(level) if level else 1.0
         return max(SPRITE_MIN_PX,
-                   min(SPRITE_MAX_PX, int(round(elev_px * SPRITE_ELEV_FACTOR))))
+                   min(SPRITE_MAX_PX,
+                       int(round(elev_px * SPRITE_ELEV_FACTOR * scale))))
 
     def _sprite_master(self, robot_id: str):
         """RGBA-эталон робота из отсека «Терраформер» (рисуется один раз)."""
@@ -2533,10 +2541,10 @@ class TrainerGame(GameShell):
 
     def _warm_unit_sprites(self) -> None:
         """Заранее испечь иконки отряда, чтобы первый кадр не тормозил."""
-        height = self._sprite_height(iso.ELEV_PX * self._iso_zoom)
         for u in self.model.units:
             try:
-                self._unit_sprite(u.level, height)
+                self._unit_sprite(u.level, self._sprite_height(
+                    iso.ELEV_PX * self._iso_zoom, u.level))
             except Exception:  # noqa: BLE001
                 pass
 
@@ -2544,16 +2552,19 @@ class TrainerGame(GameShell):
         """Наш терраформер из отсека: спрайт модели, тень, кольцо, HP."""
         c = self.canvas
         z = max(0.4, m.zoom)
+        size = strategy.unit_scale(u.level)
         sx, sy = iso.world_to_screen(u.x, u.y, elev, m)
         selected = u.uid in self.model.selected
         hovered = self._hover_cell == (u.x, u.y)
         base_y = sy + m.hh * 0.15
-        sprite_h = self._sprite_height(m.elev_px)
+        sprite_h = self._sprite_height(m.elev_px, u.level)
 
-        c.create_oval(sx - 11 * z, sy - 4 * z, sx + 11 * z, sy + 5 * z,
+        c.create_oval(sx - 11 * z * size, sy - 4 * z * size,
+                      sx + 11 * z * size, sy + 5 * z * size,
                       fill=blend(BG, "#000000", 0.45), outline="", tags="unit")
         if selected:
-            c.create_oval(sx - 14 * z, sy - 7 * z, sx + 14 * z, sy + 7 * z,
+            c.create_oval(sx - 14 * z * size, sy - 7 * z * size,
+                          sx + 14 * z * size, sy + 7 * z * size,
                           outline=CYAN, width=2, tags="unit")
 
         color = self._unit_color(u.level)
@@ -2561,18 +2572,19 @@ class TrainerGame(GameShell):
         if sprite is not None:
             c.create_image(sx, base_y, image=sprite, anchor="s", tags="unit")
         else:
+            w = 10 * z * size
             c.create_polygon(
-                sx, sy - 16 * z,
-                sx + 10 * z, sy - 10 * z,
-                sx + 8 * z, sy - 2 * z,
-                sx - 8 * z, sy - 2 * z,
-                sx - 10 * z, sy - 10 * z,
+                sx, sy - 16 * z * size,
+                sx + w, sy - 10 * z * size,
+                sx + w * 0.8, sy - 2 * z,
+                sx - w * 0.8, sy - 2 * z,
+                sx - w, sy - 10 * z * size,
                 fill=color, outline=blend(color, BG, 0.55), width=1, tags="unit",
             )
 
         top = base_y - sprite_h
         if u.hp < 100:
-            bar_w = 20 * z
+            bar_w = 20 * z * size
             c.create_rectangle(sx - bar_w / 2, top - 4 * z, sx + bar_w / 2, top - 1 * z,
                                fill=BG, outline="", tags="unit")
             c.create_rectangle(sx - bar_w / 2, top - 4 * z,
@@ -2582,7 +2594,8 @@ class TrainerGame(GameShell):
                                tags="unit")
 
         if selected or hovered:
-            c.create_text(sx, top - 6 * z, text=u.level, fill=TEXT, tags="unit",
+            c.create_text(sx, top - 6 * z, text=f"{u.level} ×{strategy.unit_work(u.level)}",
+                          fill=TEXT, tags="unit",
                           font=theme.font(max(7, int(7 * z)), True, mono=True))
 
         if u.uid == self.model.main_unit.uid:

@@ -68,6 +68,22 @@ class TrainerModelTest(unittest.TestCase):
         self.assertEqual(m.dug[10][10], 2)
         self.assertEqual(m.dig(), "too_deep")
 
+    def test_high_level_digs_several_layers_at_once(self) -> None:
+        m = TrainerModel(depth=3)
+        m.finds = {}
+        self.assertEqual(m.dig_at(10, 10, 3), "ok")
+        self.assertEqual(m.dug[10][10], 3, "старшая машина берёт три слоя за раз")
+        for name in LAYERS[:3]:
+            self.assertEqual(m.holds.get(name, 0), 1, name)
+        self.assertEqual(m.dig_at(10, 10, 3), "too_deep")
+
+    def test_work_does_not_dig_past_depth(self) -> None:
+        m = TrainerModel(depth=2)
+        m.finds = {}
+        self.assertEqual(m.dig_at(10, 10, 4), "ok")
+        self.assertEqual(m.dug[10][10], 2, "глубже depth копать нельзя")
+        self.assertEqual(sum(m.holds.get(n, 0) for n in LAYERS), 2)
+
     def test_site_is_not_diggable(self) -> None:
         m = TrainerModel()
         sx, sy = SITE[0], SITE[1]
@@ -857,6 +873,18 @@ class IsoRenderTest(unittest.TestCase):
             tr._tm = saved
             self.game._unit_sprites.clear()
             self.game._sprite_masters.clear()
+
+    def test_unit_sprite_grows_with_level(self) -> None:
+        h_a1 = self.game._sprite_height(12.0, "A1")
+        h_b = self.game._sprite_height(12.0, "B1.1")
+        h_c2 = self.game._sprite_height(12.0, "C2")
+        self.assertLess(h_a1, h_b, "B-уровень должен быть крупнее A1")
+        self.assertLess(h_b, h_c2, "C2 должен быть крупнее B-уровня")
+        sprite_a1 = self.game._unit_sprite("A1", h_a1)
+        sprite_c2 = self.game._unit_sprite("C2", h_c2)
+        if sprite_a1 is not None and sprite_c2 is not None:
+            self.assertGreater(int(sprite_c2.height()), int(sprite_a1.height()),
+                               "иконка C2 выше иконки A1")
 
     def test_minimap_background_is_cached(self) -> None:
         w, h = self._size()

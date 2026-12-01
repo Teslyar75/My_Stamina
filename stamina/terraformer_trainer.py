@@ -1258,10 +1258,11 @@ class TrainerModel:
 
     def dig(self) -> str:
         """ok | hold_full | too_deep | site | spring. Находка — в self.last_find."""
-        return self.dig_at(self.robot[0], self.robot[1])
+        return self.dig_at(self.robot[0], self.robot[1],
+                           strategy.unit_work(self.main_unit.level))
 
-    def dig_at(self, x: int, y: int) -> str:
-        """Dig at specific coordinates. Returns result string."""
+    def dig_at(self, x: int, y: int, work: int = 1) -> str:
+        """Копать в клетке; ``work`` — сколько слоёв снимает машина за раз."""
         self.last_find = None
         if self.on_site(x, y):
             return "site"
@@ -1270,13 +1271,20 @@ class TrainerModel:
         layers = self.dug[y][x]
         if layers >= self.depth or layers >= len(LAYERS):
             return "too_deep"
-        hold = LAYERS[layers]
-        # находка уходит в свой отсек, даже если отсек грунта полон
-        self._reveal(x, y, layers)
-        if self.holds[hold] >= HOLD_CAP:
-            return "hold_full"
-        self.dug[y][x] = layers + 1
-        self.holds[hold] += 1
+        taken = 0
+        limit = max(1, int(work))
+        while taken < limit and layers < self.depth and layers < len(LAYERS):
+            hold = LAYERS[layers]
+            # находка уходит в свой отсек, даже если отсек грунта полон
+            self._reveal(x, y, layers)
+            if self.holds[hold] >= HOLD_CAP:
+                if taken == 0:
+                    return "hold_full"
+                break                   # больше не влезает — остальное в следующий раз
+            self.dug[y][x] = layers + 1
+            self.holds[hold] += 1
+            layers += 1
+            taken += 1
         return "ok"
 
     def hold_full(self, name: str = "soil") -> bool:
