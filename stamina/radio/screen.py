@@ -5,6 +5,8 @@ from stamina.i18n import t as _t
 
 import queue
 import threading
+import urllib.parse
+import webbrowser
 import tkinter as tk
 from tkinter import ttk
 
@@ -603,11 +605,13 @@ class RadioScreen(tk.Frame):
 
         tk.Label(body, text=_t("ИСТОРИЯ ТРЕКОВ (сеанс)"), bg=PANEL, fg=MUTED,
                  font=theme.font(9, True)).pack(anchor="w", pady=(px(10), px(4)))
-        self.hist = tk.Listbox(body, bg=blend(PANEL, CYAN, 0.06), fg=TEXT,
+        self.hist = tk.Listbox(body, bg=blend(PANEL, CYAN, 0.06), fg=CYAN,
                                selectbackground=CYAN, font=theme.font(10),
                                height=8, relief=tk.FLAT, highlightthickness=1,
-                               highlightbackground=blend(PANEL, CYAN, 0.3))
+                               highlightbackground=blend(PANEL, CYAN, 0.3),
+                               cursor="hand2")
         self.hist.pack(fill=tk.BOTH, expand=True)
+        self.hist.bind("<Button-1>", self._on_hist_click)
         return fr
 
     def _save_duck(self) -> None:
@@ -645,6 +649,31 @@ class RadioScreen(tk.Frame):
         try:
             self.vol.set(self.eng.volume)
         except tk.TclError:
+            pass
+
+        """Открыть выбранную композицию в YouTube по её названию."""
+        try:
+            idx = self.hist.nearest(e.y)
+        except tk.TclError:
+            return
+        if idx < 0 or idx >= self.hist.size():
+            return
+        try:
+            bbox = self.hist.bbox(idx)
+        except tk.TclError:
+            bbox = None
+        if bbox and not (bbox[1] <= e.y <= bbox[1] + bbox[3]):
+            return
+        try:
+            title = self.hist.get(idx)
+        except tk.TclError:
+            return
+        if not title:
+            return
+        url = "https://www.youtube.com/results?search_query=" + urllib.parse.quote_plus(str(title))
+        try:
+            webbrowser.open(url)
+        except Exception:  # noqa: BLE001
             pass
 
     def _tick_eq(self) -> None:
