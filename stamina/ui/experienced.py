@@ -507,8 +507,20 @@ def on_screen(app) -> None:
     # чтобы Enter мог выбрать пункт без мыши. В открытом отсеке таблицы не навязываем.
     if not getattr(app, "_xp_work_open", False):
         top = getattr(app, "_xp_top", None)
+        side = getattr(app, "_xp_side", None)
+        if side is not None:
+            try:
+                side.close_popup()
+            except Exception:
+                pass
         if top is not None:
             active = top.active_id()
+            # Синхронизируем клавиатурный курсор с активной чёрточкой, чтобы
+            # стрелки продолжали навигацию с выбранного хоткеем раздела.
+            try:
+                top._focus_idx = [i.id for i in top.items()].index(active)
+            except ValueError:
+                top._focus_idx = -1
             item = next((i for i in top.items() if i.id == active), None)
             if item is not None:
                 try:
