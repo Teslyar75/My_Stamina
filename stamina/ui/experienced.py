@@ -123,9 +123,33 @@ def build_chrome(app) -> tk.Frame:
         return (x, y, sw, rh)
 
     # Чёрточки — item'ы на одном холсте со слайдшоу, без своих Canvas-подложек.
+    def _top_hover(item) -> None:
+        if getattr(app, "_xp_work_open", False):
+            return
+        zone = getattr(item, "id", None)
+        if zone is None or zone == HOME_ID or nav.zone_of(zone) is None:
+            return
+        if getattr(app, "_xp_side_preview_zone", None) == zone:
+            return
+        app._xp_side_preview_zone = zone
+        try:
+            _rebuild_side(app, zone, None)
+        except Exception:  # noqa: BLE001
+            pass
+        side = getattr(app, "_xp_side", None)
+        if side is not None:
+            try:
+                side.close_popup()
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                side._focus_idx = 0
+            except Exception:  # noqa: BLE001
+                pass
+
     app._xp_top = Timeline(app, orientation="horizontal", surface=canvas, region=_top_region,
                            tag="xp_top", height=px(TOP_H), command=_top_action_factory(app),
-                           on_hover=None, bg=blend(BG, theme.CYAN, 0.02))
+                           on_hover=_top_hover, bg=blend(BG, theme.CYAN, 0.02))
     app._xp_side = Timeline(app, orientation="vertical", surface=canvas, region=_side_region,
                             tag="xp_side", dash_width=px(SIDE_W), width=px(SIDE_W),
                             command=_side_action_factory(app),
