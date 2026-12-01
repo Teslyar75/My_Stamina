@@ -534,7 +534,6 @@ class Timeline(tk.Canvas):
                                             self._arm_popup_auto_close()))
             b.bind("<Leave>", lambda _e, w=b: w.configure(bg=theme.PANEL, fg=theme.TEXT))
         self._arm_popup_auto_close()
- (fix: финальные правки опытного пилота (автозакрытие, on_hover))
 
     def _place_popup(self, item: TimelineItem) -> None:
         popup = self._popup

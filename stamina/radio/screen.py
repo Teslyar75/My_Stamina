@@ -5,6 +5,8 @@ from stamina.i18n import t as _t
 
 import queue
 import threading
+import urllib.parse
+import webbrowser
 import tkinter as tk
 from tkinter import ttk
 
@@ -16,6 +18,9 @@ from stamina.theme import AMBER, BG, CYAN, GREEN, MUTED, PANEL, RED, TEXT, blend
 from . import browser, store
 from .engine import get_engine
 from .player import backend_ok, backend_name
+
+_HTMLFRAME_OK = False
+_HtmlFrame = None
 
 
 class RadioScreen(tk.Frame):
@@ -603,11 +608,32 @@ class RadioScreen(tk.Frame):
 
         tk.Label(body, text=_t("ИСТОРИЯ ТРЕКОВ (сеанс)"), bg=PANEL, fg=MUTED,
                  font=theme.font(9, True)).pack(anchor="w", pady=(px(10), px(4)))
-        self.hist = tk.Listbox(body, bg=blend(PANEL, CYAN, 0.06), fg=TEXT,
+        self.hist = tk.Listbox(body, bg=blend(PANEL, CYAN, 0.06), fg=CYAN,
                                selectbackground=CYAN, font=theme.font(10),
                                height=8, relief=tk.FLAT, highlightthickness=1,
-                               highlightbackground=blend(PANEL, CYAN, 0.3))
+                               highlightbackground=blend(PANEL, CYAN, 0.3),
+                               cursor="hand2")
         self.hist.pack(fill=tk.BOTH, expand=True)
+        self.hist.bind("<Button-1>", self._on_hist_click)
+        self.hist.bind("<Control-MouseWheel>", self._on_hist_ctrl_wheel)
+        self.hist.bind("<Control-Button-4>", lambda e: self._on_hist_ctrl_wheel(e, 1))
+        self.hist.bind("<Control-Button-5>", lambda e: self._on_hist_ctrl_wheel(e, -1))
+
+        yt = tk.Frame(body, bg=PANEL)
+        yt.pack(fill=tk.X, pady=(px(6), 0))
+        tk.Label(yt, text=_t("YOUTUBE"), bg=PANEL, fg=MUTED,
+                 font=theme.font(8, True)).pack(anchor="w")
+        row = tk.Frame(yt, bg=PANEL)
+        row.pack(fill=tk.X, pady=px(4))
+        HudButton(row, _t("▶ YOUTUBE"), self._open_youtube_current, height=34,
+                  width=140, color=RED).pack(side=tk.LEFT, padx=(0, px(6)))
+        HudButton(row, _t("ОКНО"), lambda: self._open_youtube_window(self._selected_or_current_track()),
+                  height=34, width=90, color=AMBER).pack(side=tk.LEFT, padx=(0, px(6)))
+        HudButton(row, _t("КОПИРОВАТЬ ССЫЛКУ"), self._copy_youtube_link, height=34,
+                  width=180, color=CYAN).pack(side=tk.LEFT)
+        self.yt_status = tk.Label(yt, text="", bg=PANEL, fg=MUTED, font=theme.font(8),
+                                  anchor="w")
+        self.yt_status.pack(fill=tk.X, pady=(px(2), 0))
         return fr
 
     def _save_duck(self) -> None:
@@ -646,6 +672,151 @@ class RadioScreen(tk.Frame):
             self.vol.set(self.eng.volume)
         except tk.TclError:
             pass
+
+    def _on_hist_click(self, e) -> None:
+        """Открыть выбранную композицию в YouTube по её названию."""
+        try:
+            idx = self.hist.nearest(e.y)
+        except tk.TclError:
+            return
+        if idx < 0 or idx >= self.hist.size():
+            return
+        try:
+            bbox = self.hist.bbox(idx)
+        except tk.TclError:
+            bbox = None
+        if bbox and not (bbox[1] <= e.y <= bbox[1] + bbox[3]):
+            return
+        try:
+            title = self.hist.get(idx)
+        except tk.TclError:
+            return
+        if not title:
+            return
+        url = "https://www.youtube.com/results?search_query=" + urllib.parse.quote_plus(str(title))
+        try:
+            webbrowser.open(url)
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _youtube_url(self, title: str) -> str:
+        return "https://www.youtube.com/results?search_query=" + urllib.parse.quote_plus(str(title))
+
+    def _selected_or_current_track(self) -> str:
+        try:
+            idx = self.hist.curselection()
+            if idx:
+                title = self.hist.get(idx[0])
+                if title:
+                    return str(title)
+        except tk.TclError:
+            pass
+        track = self.eng.track
+        if track:
+            return str(track)
+        st = self.eng.station or {}
+        return str(st.get("tags", "") or st.get("name", ""))
+
+    def _open_youtube_current(self) -> None:
+        title = self._selected_or_current_track()
+        if not title:
+            self.app.set_status(_t("Нет названия трека для YouTube"), AMBER)
+            return
+        url = self._youtube_url(title)
+        try:
+            webbrowser.open(url)
+            self.app.set_status(_t("Открыто на YouTube: {0}").format(title[:60]), CYAN)
+        except Exception:  # noqa: BLE001
+            self.app.set_status(_t("Не удалось открыть браузер"), RED)
+
+    def _copy_youtube_link(self) -> None:
+        title = self._selected_or_current_track()
+        if not title:
+            self.app.set_status(_t("Нет названия трека для ссылки"), AMBER)
+            return
+        url = self._youtube_url(title)
+        try:
+            self.clipboard_clear()
+            self.clipboard_append(url)
+            self.update_idletasks()
+            if hasattr(self, "yt_status"):
+                self.yt_status.configure(text=url, fg=CYAN)
+            self.app.set_status(_t("Ссылка YouTube скопирована"), GREEN)
+        except tk.TclError:
+            self.app.set_status(_t("Буфер обмена недоступен"), RED)
+
+    def _open_youtube_window(self, title: str) -> None:
+        url = self._youtube_url(title)
+        try:
+            win = tk.Toplevel(self)
+        except tk.TclError:
+            return
+        win.title(_t("YouTube: {0}").format(title[:60]))
+        win.configure(bg=BG)
+        try:
+            win.geometry("960x640")
+        except tk.TclError:
+            pass
+        try:
+            win.resizable(False, False)
+        except tk.TclError:
+            pass
+        # Окно проигрывания должно быть поверх нашего сервиса, даже если он
+        # закреплён поверх всех окон («ЭКРАН»/topmost).
+        try:
+            win.transient(self)
+            win.attributes("-topmost", True)
+        except tk.TclError:
+            pass
+        tk.Label(win, text=title, bg=BG, fg=TEXT, font=theme.font(11, True),
+                 wraplength=380, justify="left").pack(padx=px(12), pady=(px(12), px(6)), anchor="w")
+        tk.Label(win, text=url, bg=BG, fg=CYAN, font=theme.font(9), wraplength=700,
+                 justify="left").pack(padx=px(12), pady=px(4), anchor="w")
+        # Встроенный браузер в Tkinter нестабилен (зависания при загрузке YouTube),
+        # поэтому ролик открывается в обычном браузере; окно служит панелью управления.
+        try:
+            webbrowser.open(url)
+        except Exception:  # noqa: BLE001
+            pass
+        row = tk.Frame(win, bg=BG)
+        row.pack(fill=tk.X, padx=px(12), pady=px(8))
+        HudButton(row, _t("▶ ОТКРЫТЬ"), lambda u=url: webbrowser.open(u),
+                  height=34, width=120, color=RED).pack(side=tk.LEFT, padx=(0, px(6)))
+        HudButton(row, _t("КОПИРОВАТЬ"), lambda u=url: self._copy_url(u),
+                  height=34, width=140, color=CYAN).pack(side=tk.LEFT)
+        HudButton(row, _t("ЗАКРЫТЬ"), win.destroy, height=34, width=100,
+                  color=MUTED).pack(side=tk.LEFT, padx=px(6))
+        try:
+            win.bind("<Control-MouseWheel>", lambda _e, u=url: webbrowser.open(u))
+            win.bind("<Control-Button-4>", lambda _e, u=url: webbrowser.open(u))
+            win.bind("<Control-Button-5>", lambda _e, u=url: webbrowser.open(u))
+        except tk.TclError:
+            pass
+
+    def _copy_url(self, url: str) -> None:
+        try:
+            self.clipboard_clear()
+            self.clipboard_append(url)
+            self.update_idletasks()
+            self.app.set_status(_t("Ссылка YouTube скопирована"), GREEN)
+        except tk.TclError:
+            self.app.set_status(_t("Буфер обмена недоступен"), RED)
+
+    def _on_hist_ctrl_wheel(self, e, direction=None) -> str:
+        # Ctrl+колесо открывает композицию на YouTube в обычном браузере.
+        try:
+            if direction is None:
+                direction = 1 if getattr(e, "delta", 0) > 0 else -1 if getattr(e, "delta", 0) < 0 else 0
+        except Exception:  # noqa: BLE001
+            direction = 0
+        title = self._selected_or_current_track()
+        if title:
+            try:
+                webbrowser.open(self._youtube_url(title))
+            except Exception:  # noqa: BLE001
+                pass
+            return "break"
+        return ""
 
     def _tick_eq(self) -> None:
         if not self.winfo_exists():
