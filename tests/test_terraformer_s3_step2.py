@@ -76,7 +76,7 @@ class TestPermanentIntel:
         model.visited.add((19, 11))
         model.explored.add((19, 11))
         blueprint = model.to_blueprint()
-        assert blueprint["version"] == 6
+        assert blueprint["version"] == 7
         assert [19, 11] in blueprint["visited"]
         restored = TrainerModel.from_blueprint(blueprint)
         assert (19, 11) in restored.visited

@@ -743,3 +743,61 @@ Done:
 Next: прогнать quality gate PR, по разрешению пилота слить; сверить живой экран десктопа и API.
 
 Problems: hosted-Tk нестабилен (падения при втором `Tk()` и в xdist-воркерах); локальный Docker не поднимать — бэкенд и мобильный веб запускать прямо (`uvicorn`, Expo web).
+
+---
+
+## Изометрия по образцу remix: рельеф, спрайты моделей, работа по уровню (01.12, ветка `agent/orion/terraformer-iso-remix-v3`)
+
+Goal: сделать изометрию терраформера по образцу `remix-терраформер.zip` и, не
+ломая master-API (per-cell теги, режимы, per-unit отсеки, галерея), показать на
+карте настоящие модели роботов из отсека «Терраформер». Габарит и объём работы
+растут с уровнем: «старшие машины больше и делают больше работы».
+
+Done:
+- `stamina/terraformer_strategy.py` (влито первым коммитом `f6fdf26` через merge
+  с master): `UNIT_WORK` (A1/A2 — 1, B1.1…B2.1 — 2, B2.2/C1 — 3, C2 — 4),
+  `unit_work()`, `unit_scale()` (1.00…1.60), свойства `Unit.work` и `Unit.size`.
+- `stamina/terraformer_trainer.py`: детерминированный рельеф (`_elev_hash`,
+  `_elev_noise`, `_elev_fbm`, `ELEV_FLAT/AMPLITUDE/FLAT_RADIUS`), `elev` и
+  `elevation_at()`; рельеф переезжает при расширении карты (`_shift_world`,
+  `_elev_shift`), сохраняется в чертёж (версия 6 → 7, `elev` в сотых слоя +
+  `elev_shift`), старые чертежи получают свежий рельеф по сиду. `dig_at(...,
+  unit, work)` снимает `work` слоёв за раз, корректно останавливается на полном
+  отсеке (клетка докопана частично — это `ok`).
+- `stamina/lounge/iso.py`: дробная геометрия высот — `ELEV_PX=12`,
+  `HEIGHT_UNIT_GZ≈0.302`, `DIG_PX=10.2`, `DIG_GZ≈0.257`, `EDGE_DROP_GZ=0.5`;
+  `terrain_gz(dug)` теперь float (`-dug*DIG_GZ`), новые `surface_gz(dug, elev)`
+  и `model_surface_gz()`, `wall_drop_gz()` (стенка тянется до переднего соседа);
+  `pick_surface`/`apply_zoom` принимают `elev_grid` и якорятся на видимой
+  поверхности; типы `gz` в `tile_polygon`/`prism_faces` — float.
+- `stamina/lounge/trainer.py`: клетки рисуются на своей поверхности (текстуры,
+  разметка площадки, находки, блоки, червь, туман, рамка выделения); стенки —
+  через `wall_drop_gz`; `_sprite_height/_sprite_master/_unit_sprite/
+  _warm_unit_sprites` пекут модель из `terraformer_models.frame_polys(...)`
+  через PIL (`ImageTk.PhotoImage(master=self.canvas)`, кэш `(robot_id, height)`),
+  высота `12 × 3.2 × unit_scale` (A1 ≈ 38 px, C2 ≈ 61 px); спрайт ставится
+  `anchor="s"` в центр верхней грани, вокруг — тень/кольцо/HP по габариту;
+  при выделении подпись «B2.2 ×3»; `do_dig` передаёт юнита и его `work`;
+  `_warm_unit_sprites()` греет иконки при включении изометрии. Fallback без
+  Pillow — прежний корпус.
+- F1: новые разделы «Терраформеры и уровни» (какая машина сколько слоёв снимает)
+  и «Рельеф» (холмы только для вида, ход и копка по клеткам).
+- Тесты: `tests/test_terraformer_iso.py` (дробный `terrain_gz`, `surface_gz`),
+  `tests/test_terraformer_iso_render.py` (пик через глубокую яму), версия
+  чертежа 7 в `test_terraformer_s3_holds.py` и `test_terraformer_s3_step2.py`,
+  новый `tests/test_terraformer_iso_relief.py` (24 проверки: рельеф и его
+  детерминированность, чертёж и расширение карты, работа по уровню и полный
+  отсек, `surface_gz`/`wall_drop_gz`/пик по рельефу, id моделей и высота
+  спрайтов, отрисовка в Tk и камера с рельефом).
+
+Проверено: `STAR_TYPING_SILENT=1 pytest tests -k terraformer -q` — 354 passed,
+1 skipped (только предупреждение Pillow про `getdata`); `ruff` по изменённым
+файлам чисто; `tools/ci_gate.py --only contrast --only dep` — зелёный. Снимок
+вида для пилота: `iso_sizes_v3.png` (12 моделей на рельефе).
+
+Next: пилот смотрит вид на своём экране; затем merge в `master` (PR) и обычный
+выпуск через CI.
+
+Problems: полный `pytest tests/` на этой машине не доходит до конца — гоняли
+`-k terraformer` со свежим `--basetemp`. Рельеф хранится в сотых слоя, поэтому
+round-trip чертежа совпадает с точностью ±0.01.

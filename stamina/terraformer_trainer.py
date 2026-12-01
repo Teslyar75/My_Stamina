@@ -23,6 +23,16 @@ from stamina.terraformer_strategy import HOLD_CAP, find_for_cell
 GRID_W = 40
 GRID_H = 24
 LAYERS = ("soil", "clay", "metal")
+
+# ─── рельеф ──────────────────────────────────────────────────────────────────
+# Высота влияет только на рисунок (изометрия): ходьба и логика остаются
+# клеточными. Значения — в «слоях» iso-геометрии: 0 у базы, до ELEV_AMPLITUDE
+# на холмах. Копка опускает поверхность клетки на DIG_DROP (см. lounge/iso.py).
+ELEV_FLAT = 0.16            # ровная площадка у базы
+ELEV_AMPLITUDE = 1.4        # самый высокий холм, в слоях
+ELEV_FLAT_RADIUS = 5.5      # радиус ровной зоны вокруг базы и площадки
+ELEV_MIN_SAVED = 0.0
+ELEV_MAX_SAVED = 2.0
 # Блок фундамента = 5 единиц грунта. Это единственная ёмкость отсека:
 # HOLD_CAP живёт в strategy, здесь он лишь реэкспортируется для старых импортов.
 SITE = (2, 2, 4, 3)          # x, y, width, height — 12 блоков фундамента
@@ -433,6 +443,39 @@ def new_seed() -> int:
     return random.SystemRandom().randrange(1, 2 ** 31)
 
 
+# ─── шум рельефа ─────────────────────────────────────────────────────────────
+# Детерминированный value-noise: одинаковый сид даёт одинаковые холмы,
+# поэтому чертёж можно сохранить и открыть без «прыжка» ландшафта.
+
+def _elev_hash(ix: int, iy: int, seed: int) -> float:
+    n = (ix * 374761393 + iy * 668265263 + seed * 1442695041) & 0xFFFFFFFF
+    n = (n ^ (n >> 13)) * 1274126177 & 0xFFFFFFFF
+    return ((n ^ (n >> 16)) & 0xFFFF) / 65535.0
+
+
+def _elev_noise(x: float, y: float, seed: int) -> float:
+    x0, y0 = math.floor(x), math.floor(y)
+    fx, fy = x - x0, y - y0
+    ux = fx * fx * (3.0 - 2.0 * fx)
+    uy = fy * fy * (3.0 - 2.0 * fy)
+    v00 = _elev_hash(x0, y0, seed)
+    v10 = _elev_hash(x0 + 1, y0, seed)
+    v01 = _elev_hash(x0, y0 + 1, seed)
+    v11 = _elev_hash(x0 + 1, y0 + 1, seed)
+    nx0 = v00 + (v10 - v00) * ux
+    nx1 = v01 + (v11 - v01) * ux
+    return nx0 + (nx1 - nx0) * uy
+
+
+def _elev_fbm(x: float, y: float, seed: int) -> float:
+    """0..1: крупные холмы плюс мелкая рябь."""
+    return (
+        0.55 * _elev_noise(x * 0.11, y * 0.11, seed)
+        + 0.30 * _elev_noise(x * 0.23, y * 0.23, seed + 17)
+        + 0.15 * _elev_noise(x * 0.47, y * 0.47, seed + 53)
+    )
+
+
 def generate_finds(seed: int, w: int, h: int, exclude=()) -> dict:
     """{(x, y): (ресурс, слой)} — детерминированно по сиду и размеру поля.
 
@@ -553,7 +596,9 @@ class TrainerModel:
         self.max_build_height = 1
         self.connected = 0
         self._tick_count = 0
+        self._elev_shift = [0, 0]        # сдвиг поля шума при расширении карты
         self._init_units()
+        self._generate_elevation()
         self.visited.update((u.x, u.y) for u in self.units)
         self._update_explored()
 
@@ -568,6 +613,33 @@ class TrainerModel:
         name = level if level is not None else current_standing().current_level
         w, h = strategy.map_size(name)
         return cls(w, h, depth=depth, seed=seed)
+
+    # -- рельеф ----------------------------------------------------------------
+    def _elev_value(self, x: int, y: int) -> float:
+        """Высота клетки: холмы по сиду, ровная зона вокруг базы."""
+        gx = x + self._elev_shift[0]
+        gy = y + self._elev_shift[1]
+        base = _elev_fbm(gx, gy, self.seed)
+        # ровная площадка вокруг робота и стройплощадки, чтобы старт читался
+        bx, by = float(self.robot[0]), float(self.robot[1])
+        sx = self.site[0] + max(1, self.site[2]) / 2.0
+        sy = self.site[1] + max(1, self.site[3]) / 2.0
+        dist = min(math.hypot(x - bx, y - by), math.hypot(x - sx, y - sy))
+        if dist < ELEV_FLAT_RADIUS:
+            t = max(0.0, dist) / ELEV_FLAT_RADIUS
+            smooth = t * t * (3.0 - 2.0 * t)
+            base = ELEV_FLAT + (base - ELEV_FLAT) * smooth
+        return round(max(0.0, base) * ELEV_AMPLITUDE, 3)
+
+    def _generate_elevation(self) -> None:
+        self.elev = [[self._elev_value(x, y) for x in range(self.w)]
+                     for y in range(self.h)]
+
+    def elevation_at(self, x: int, y: int) -> float:
+        """Высота поверхности без учёта копки (0 — вне карты)."""
+        if 0 <= x < self.w and 0 <= y < self.h:
+            return self.elev[y][x]
+        return 0.0
 
     # -- находки ---------------------------------------------------------------
     @property
@@ -1071,8 +1143,21 @@ class TrainerModel:
         self.worm.x += dx
         self.worm.y += dy
         self.worm.trail = {sc(c): ttl for c, ttl in self.worm.trail.items()}
+        old_w, old_h = self.w, self.h
         self.w = new_w
         self.h = new_h
+
+        # рельеф: старые клетки переезжают, новые продолжают поле шума
+        self._elev_shift = [self._elev_shift[0] - dx, self._elev_shift[1] - dy]
+        new_elev = [[0.0] * new_w for _ in range(new_h)]
+        for y in range(old_h):
+            for x in range(old_w):
+                new_elev[y + dy][x + dx] = self.elev[y][x]
+        for y in range(new_h):
+            for x in range(new_w):
+                if not (dx <= x < dx + old_w and dy <= y < dy + old_h):
+                    new_elev[y][x] = self._elev_value(x, y)
+        self.elev = new_elev
 
     # -- туман войны -----------------------------------------------------------
     def _visible_from(self, unit: strategy.Unit) -> set[tuple[int, int]]:
@@ -1470,10 +1555,19 @@ class TrainerModel:
         unit = self.active_unit()
         return self.dig_at(unit.x, unit.y, unit)
 
-    def dig_at(self, x: int, y: int, unit: strategy.Unit | None = None) -> str:
-        """Dig at specific coordinates for a unit. Returns result string."""
+    def dig_at(self, x: int, y: int, unit: strategy.Unit | None = None,
+               work: int | None = None) -> str:
+        """Dig at specific coordinates for a unit. Returns result string.
+
+        ``work`` — сколько слоёв машина снимает за одно действие; по умолчанию
+        берётся из уровня терраформера (A1 — один, C2 — четыре). Если отсек
+        заполнился в середине, работа останавливается, клетка остаётся
+        недокопанной — это по-прежнему ``ok``.
+        """
         unit = self.active_unit(unit)
         self.last_find = None
+        if work is None:
+            work = strategy.unit_work(unit.level)
         if self.on_site(x, y):
             return "site"
         if (x, y) in self.springs:
@@ -1481,14 +1575,21 @@ class TrainerModel:
         layers = self.dug[y][x]
         if layers >= self.depth or layers >= len(LAYERS):
             return "too_deep"
-        hold = LAYERS[layers]
-        # находка уходит в свой отсек, даже если отсек грунта полон
-        self._reveal(x, y, layers)
-        cap = self._hold_cap()
-        if unit.holds.get(hold, 0) >= cap:
-            return "hold_full"
-        self.dug[y][x] = layers + 1
-        unit.holds[hold] = unit.holds.get(hold, 0) + 1
+        taken = 0
+        limit = max(1, int(work))
+        while taken < limit and layers < self.depth and layers < len(LAYERS):
+            hold = LAYERS[layers]
+            # находка уходит в свой отсек, даже если отсек грунта полон
+            self._reveal(x, y, layers)
+            cap = self._hold_cap()
+            if unit.holds.get(hold, 0) >= cap:
+                if taken == 0:
+                    return "hold_full"
+                break                   # больше не влезает — остальное в следующий раз
+            self.dug[y][x] = layers + 1
+            unit.holds[hold] = unit.holds.get(hold, 0) + 1
+            layers += 1
+            taken += 1
         return "ok"
 
     def hold_full(self, name: str = "soil", unit: strategy.Unit | None = None) -> bool:
@@ -1674,11 +1775,14 @@ class TrainerModel:
             units_data.append({**u.to_dict()})
         return {
             "kind": "terraformer_trainer",
-            "version": 6,
+            "version": 7,
             "w": self.w,
             "h": self.h,
             "depth": self.depth,
             "dug": [row[:] for row in self.dug],
+            # рельеф — только рисование; храним в сотых слоя, чтобы файл не пух
+            "elev": [[int(round(v * 100)) for v in row] for row in self.elev],
+            "elev_shift": list(self._elev_shift),
             "robot": list(self.robot),
             "active_uid": self.active_uid,
             "blocks": [[x, y] for x, y in self.blocks],
@@ -1737,6 +1841,31 @@ class TrainerModel:
                 except (TypeError, ValueError):
                     v = 0
                 model.dug[y][x] = max(0, min(cap, v))
+
+        # рельеф из чертежа; старые чертежи без него получают свежий по сиду
+        elev = d.get("elev")
+        if isinstance(elev, list) and len(elev) == h:
+            grid: list[list[float]] = []
+            for row in elev:
+                if not isinstance(row, list) or len(row) != w:
+                    grid = []
+                    break
+                line: list[float] = []
+                for value in row:
+                    try:
+                        v = float(value) / 100.0
+                    except (TypeError, ValueError):
+                        v = 0.0
+                    line.append(max(ELEV_MIN_SAVED, min(ELEV_MAX_SAVED, v)))
+                grid.append(line)
+            if grid:
+                model.elev = grid
+        shift = d.get("elev_shift")
+        if isinstance(shift, (list, tuple)) and len(shift) >= 2:
+            try:
+                model._elev_shift = [int(shift[0]), int(shift[1])]
+            except (TypeError, ValueError):
+                pass
 
         robot = d.get("robot")
         if isinstance(robot, (list, tuple)) and len(robot) >= 2:
