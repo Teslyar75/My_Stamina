@@ -758,7 +758,7 @@ class RadioScreen(tk.Frame):
         win.title(_t("YouTube: {0}").format(title[:60]))
         win.configure(bg=BG)
         try:
-            win.geometry("720x420")
+            win.geometry("960x640")
         except tk.TclError:
             pass
         try:
