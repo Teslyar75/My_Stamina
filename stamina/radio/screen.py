@@ -754,6 +754,13 @@ class RadioScreen(tk.Frame):
             win.geometry("420x180")
         except tk.TclError:
             pass
+        # Окно проигрывания должно быть поверх нашего сервиса, даже если он
+        # закреплён поверх всех окон («ЭКРАН»/topmost).
+        try:
+            win.transient(self)
+            win.attributes("-topmost", True)
+        except tk.TclError:
+            pass
         tk.Label(win, text=title, bg=BG, fg=TEXT, font=theme.font(11, True),
                  wraplength=380, justify="left").pack(padx=px(12), pady=(px(12), px(6)), anchor="w")
         tk.Label(win, text=url, bg=BG, fg=CYAN, font=theme.font(9), wraplength=380,
@@ -766,6 +773,12 @@ class RadioScreen(tk.Frame):
                   height=34, width=140, color=CYAN).pack(side=tk.LEFT)
         HudButton(row, _t("ЗАКРЫТЬ"), win.destroy, height=34, width=100,
                   color=MUTED).pack(side=tk.LEFT, padx=px(6))
+        try:
+            win.bind("<Control-MouseWheel>", lambda _e, u=url: webbrowser.open(u))
+            win.bind("<Control-Button-4>", lambda _e, u=url: webbrowser.open(u))
+            win.bind("<Control-Button-5>", lambda _e, u=url: webbrowser.open(u))
+        except tk.TclError:
+            pass
 
     def _copy_url(self, url: str) -> None:
         try:
