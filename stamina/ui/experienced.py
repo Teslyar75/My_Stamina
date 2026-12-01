@@ -123,9 +123,33 @@ def build_chrome(app) -> tk.Frame:
         return (x, y, sw, rh)
 
     # Чёрточки — item'ы на одном холсте со слайдшоу, без своих Canvas-подложек.
+    def _top_hover(item) -> None:
+        if getattr(app, "_xp_work_open", False):
+            return
+        zone = getattr(item, "id", None)
+        if zone is None or zone == HOME_ID or nav.zone_of(zone) is None:
+            return
+        if getattr(app, "_xp_side_preview_zone", None) == zone:
+            return
+        app._xp_side_preview_zone = zone
+        try:
+            _rebuild_side(app, zone, None)
+        except Exception:  # noqa: BLE001
+            pass
+        side = getattr(app, "_xp_side", None)
+        if side is not None:
+            try:
+                side.close_popup()
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                side._focus_idx = 0
+            except Exception:  # noqa: BLE001
+                pass
+
     app._xp_top = Timeline(app, orientation="horizontal", surface=canvas, region=_top_region,
                            tag="xp_top", height=px(TOP_H), command=_top_action_factory(app),
-                           bg=blend(BG, theme.CYAN, 0.02))
+                           on_hover=_top_hover, bg=blend(BG, theme.CYAN, 0.02))
     app._xp_side = Timeline(app, orientation="vertical", surface=canvas, region=_side_region,
                             tag="xp_side", dash_width=px(SIDE_W), width=px(SIDE_W),
                             command=_side_action_factory(app),
@@ -498,11 +522,46 @@ def on_screen(app) -> None:
     except Exception:
         pass
     _rebuild_side(app, zone, getattr(app, "current", None))
+    app._xp_side_preview_zone = zone
     # Имя зоны и крошки в опытном виде не показываем никогда.
     try:
         app._alt_title.configure(text="")
     except Exception:
         pass
+    # Клавиатурная навигация: выделенная чёрточка сразу раскрывает свою таблицу,
+    # чтобы Enter мог выбрать пункт без мыши. В открытом отсеке таблицы не навязываем.
+    if not getattr(app, "_xp_work_open", False):
+        top = getattr(app, "_xp_top", None)
+        side = getattr(app, "_xp_side", None)
+        if side is not None:
+            try:
+                side.close_popup()
+            except Exception:
+                pass
+        if top is not None:
+            active = top.active_id()
+            # Синхронизируем клавиатурный курсор и подсветку с активной
+            # чёрточкой, чтобы стрелки продолжали навигацию с выбранного
+            # хоткеем раздела и не создавали отдельную подсветку.
+            try:
+                top._focus_idx = [i.id for i in top.items()].index(active)
+            except ValueError:
+                top._focus_idx = -1
+            top._hover_id = active
+            try:
+                top._set_hover_targets({active: 1.0})
+            except Exception:
+                pass
+            item = next((i for i in top.items() if i.id == active), None)
+            if item is not None:
+                try:
+                    top.close_popup()
+                except Exception:
+                    pass
+                try:
+                    top._show_popup(item)
+                except Exception:
+                    pass
 
 
 def status_hint(n: int) -> str:

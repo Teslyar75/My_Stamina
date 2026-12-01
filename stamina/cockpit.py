@@ -1695,6 +1695,74 @@ class Cockpit(tk.Tk):
             return
         if self._chrome_hotkey(e):
             return "break"      # не даём тому же хоткею сработать ещё раз через bind_all
+        # «Опытный пилот» на пустом экране: стрелки ходят по чёрточкам и сразу
+        # раскрывают их таблицы, Enter выбирает пункт. В открытом отсеке клавиши
+        # отдаём самому экрану (полёт, набор и т.п.).
+        if (getattr(self, "_layout", "") == "experienced"
+                and not getattr(self, "_xp_work_open", False)):
+            from stamina.hotkeys import typing_in
+            if not typing_in(getattr(e, "widget", None)):
+                top = getattr(self, "_xp_top", None)
+                side = getattr(self, "_xp_side", None)
+                ks = e.keysym
+                if ks in ("Left", "Right") and top is not None:
+                    top._move_focus(-1 if ks == "Left" else 1)
+                    if side is not None:
+                        try:
+                            side.close_popup()
+                        except Exception:  # noqa: BLE001
+                            pass
+                    # Стрелки по верхней ленте ведут за собой и правую: она показывает
+                    # пункты выбранного раздела, а не застревает на прежнем.
+                    if (not getattr(self, "_xp_work_open", False)
+                            and top is not None and side is not None):
+                        from stamina import nav as _nav
+                        zone = top._hover_id or top.active_id()
+                        if zone and zone != "xp_home" and _nav.zone_of(zone) is not None:
+                            try:
+                                side.close_popup()
+                            except Exception:  # noqa: BLE001
+                                pass
+                            try:
+                                _rebuild_side_lazy = __import__("stamina.ui.experienced", fromlist=["_rebuild_side"])._rebuild_side
+                                _rebuild_side_lazy(self, zone, None)
+                            except Exception:  # noqa: BLE001
+                                pass
+                            self._xp_side_preview_zone = zone
+                    return "break"
+                if ks in ("Up", "Down") and side is not None:
+                    side._move_focus(-1 if ks == "Up" else 1)
+                    if top is not None:
+                        try:
+                            top.close_popup()
+                        except Exception:  # noqa: BLE001
+                            pass
+                    return "break"
+                if ks in ("Return", "KP_Enter", "space"):
+                    ribbon = None
+                    if top is not None and getattr(top, "_popup", None) is not None:
+                        ribbon = top
+                    elif side is not None and getattr(side, "_popup", None) is not None:
+                        ribbon = side
+                    elif top is not None:
+                        ribbon = top
+                    if ribbon is not None:
+                        ribbon._on_key_activate(e)
+                        other = side if ribbon is top else top
+                        if other is not None:
+                            try:
+                                other.close_popup()
+                            except Exception:  # noqa: BLE001
+                                pass
+                        return "break"
+                if ks in ("Escape", "Delete"):
+                    closed = False
+                    for ribbon in (top, side):
+                        if ribbon is not None and getattr(ribbon, "_popup", None) is not None:
+                            ribbon.close_popup()
+                            closed = True
+                    if closed:
+                        return "break"
         from stamina.nav_back import backspace_edits_text, is_back_key
         if is_back_key(e) and not backspace_edits_text(self, e):
             self.go_back(e)

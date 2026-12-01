@@ -50,6 +50,7 @@ class Timeline(tk.Canvas):
         self._popup_buttons: list[tk.Widget] = []
         self._popup_item: TimelineItem | None = None
         self._focus_idx: int = -1
+        self._popup_auto_close_job: str | None = None
         self._item_boxes: dict[str, tuple[int, int, int, int]] = {}
         self._scroll = 0
         self._total = 0
@@ -487,7 +488,10 @@ class Timeline(tk.Canvas):
         if self._popup_for == item.id and self._popup is not None:
             self._place_popup(item)   # чёрточка выросла — меню едет за её концом
             return
+        # close_popup() сбрасывает _focus_idx; сохраняем выделение клавиатуры.
+        _focus = self._focus_idx
         self.close_popup()
+        self._focus_idx = _focus
         root = self.winfo_toplevel()
         popup = tk.Frame(root, bg=theme.PANEL, bd=0, highlightthickness=1, highlightbackground=theme.LINE)
         scrim = tk.Frame(popup, bg=self._scrim)
@@ -518,6 +522,7 @@ class Timeline(tk.Canvas):
         for b in btns:
             b.bind("<Escape>", lambda _e: self.close_popup())
             b.bind("<Tab>", self._on_tab)
+        self._arm_popup_auto_close()
 
     def _place_popup(self, item: TimelineItem) -> None:
         popup = self._popup
@@ -573,6 +578,7 @@ class Timeline(tk.Canvas):
                min(dy0, py0) - pad <= y <= max(dy1, py1) + pad
 
     def close_popup(self) -> None:
+        self._cancel_popup_auto_close()
         if self._popup is not None:
             try:
                 self._popup.destroy()
@@ -583,6 +589,28 @@ class Timeline(tk.Canvas):
         self._popup_item = None
         self._popup_buttons = []
         self._focus_idx = -1
+
+    def _arm_popup_auto_close(self) -> None:
+        """Закрыть таблицу через 2 с, если выбор не сделан."""
+        self._cancel_popup_auto_close()
+        try:
+            self._popup_auto_close_job = self.after(2000, self._auto_close_popup)
+        except tk.TclError:
+            self._popup_auto_close_job = None
+
+    def _cancel_popup_auto_close(self) -> None:
+        job = self._popup_auto_close_job
+        self._popup_auto_close_job = None
+        if job is not None:
+            try:
+                self.after_cancel(job)
+            except tk.TclError:
+                pass
+
+    def _auto_close_popup(self) -> None:
+        self._popup_auto_close_job = None
+        if self._popup is not None:
+            self.close_popup()
 
     def _maybe_close_popup(self) -> None:
         try:
@@ -628,7 +656,12 @@ class Timeline(tk.Canvas):
                 self._focus_idx = 0
         self._focus_idx = max(0, min(len(self._items) - 1, self._focus_idx + delta))
         item = self._items[self._focus_idx]
+        # Клавиатурная навигация двигает ту же выделенную чёрточку, что и
+        # хоткеи: активный и hover-состояние синхронизированы, чтобы не было
+        # двух разных подсветок на разных чёрточках.
+        self._active_id = item.id
         self._hover_id = item.id
+        self._set_hover_targets({item.id: 1.0})
         self.redraw()
         self._show_popup(item)
         return "break"
@@ -681,8 +714,16 @@ class Timeline(tk.Canvas):
         item = self._current_focus_item()
         if item is None:
             return None
-        if self._popup_buttons and self.focus_get() in self._popup_buttons:
-            self.focus_get().invoke()
+        # Выделенная чёрточка должна раскрыть свою таблицу, даже если
+        # фокус ещё не внутри кнопок: иначе Enter ничего не делает.
+        if self._popup is None or self._popup_for != item.id:
+            self._show_popup(item)
+        if self._popup_buttons:
+            focused = self.focus_get()
+            if focused in self._popup_buttons:
+                focused.invoke()
+            else:
+                self._popup_buttons[0].focus_set()
             return "break"
         self.activate(item)
         return "break"
