@@ -651,6 +651,7 @@ class RadioScreen(tk.Frame):
         except tk.TclError:
             pass
 
+    def _on_hist_click(self, e) -> None:
         """Открыть выбранную композицию в YouTube по её названию."""
         try:
             idx = self.hist.nearest(e.y)
