@@ -515,12 +515,18 @@ def on_screen(app) -> None:
                 pass
         if top is not None:
             active = top.active_id()
-            # Синхронизируем клавиатурный курсор с активной чёрточкой, чтобы
-            # стрелки продолжали навигацию с выбранного хоткеем раздела.
+            # Синхронизируем клавиатурный курсор и подсветку с активной
+            # чёрточкой, чтобы стрелки продолжали навигацию с выбранного
+            # хоткеем раздела и не создавали отдельную подсветку.
             try:
                 top._focus_idx = [i.id for i in top.items()].index(active)
             except ValueError:
                 top._focus_idx = -1
+            top._hover_id = active
+            try:
+                top._set_hover_targets({active: 1.0})
+            except Exception:
+                pass
             item = next((i for i in top.items() if i.id == active), None)
             if item is not None:
                 try:

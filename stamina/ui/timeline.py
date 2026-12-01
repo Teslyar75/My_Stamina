@@ -656,7 +656,12 @@ class Timeline(tk.Canvas):
                 self._focus_idx = 0
         self._focus_idx = max(0, min(len(self._items) - 1, self._focus_idx + delta))
         item = self._items[self._focus_idx]
+        # Клавиатурная навигация двигает ту же выделенную чёрточку, что и
+        # хоткеи: активный и hover-состояние синхронизированы, чтобы не было
+        # двух разных подсветок на разных чёрточках.
+        self._active_id = item.id
         self._hover_id = item.id
+        self._set_hover_targets({item.id: 1.0})
         self.redraw()
         self._show_popup(item)
         return "break"
