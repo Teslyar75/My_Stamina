@@ -795,8 +795,15 @@ Done:
 файлам чисто; `tools/ci_gate.py --only contrast --only dep` — зелёный. Снимок
 вида для пилота: `iso_sizes_v3.png` (12 моделей на рельефе).
 
-Next: пилот смотрит вид на своём экране; затем merge в `master` (PR) и обычный
-выпуск через CI.
+Отправлено: ветка `agent/orion/terraformer-iso-remix-v3` → PR
+[#78](https://github.com/Teslyar75/My_Stamina/pull/78) → `master`, merge-коммит
+`7391c3b`. Все 7 проверок PR зелёные: lint, `./run.sh --check`, две сборки окна
+на Ubuntu, «без tkinter», gate ubuntu-24.04 (19m11s) и gate windows-latest
+(32m15s). Локальный `master` подтянут до `7391c3b`; ветка удалена. Обычный
+выпуск через CI поднимет версию.
+
+Next: пилот смотрит вид на своём экране (снимок `iso_sizes_v3b.png`: 12 моделей
+на рельефе); если что-то в габаритах/отступах не так — править отдельной веткой.
 
 Problems: полный `pytest tests/` на этой машине не доходит до конца — гоняли
 `-k terraformer` со свежим `--basetemp`. Рельеф хранится в сотых слоя, поэтому
