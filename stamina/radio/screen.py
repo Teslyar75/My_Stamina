@@ -758,7 +758,11 @@ class RadioScreen(tk.Frame):
         win.title(_t("YouTube: {0}").format(title[:60]))
         win.configure(bg=BG)
         try:
-            win.geometry("420x180")
+            win.geometry("720x420")
+        except tk.TclError:
+            pass
+        try:
+            win.resizable(False, False)
         except tk.TclError:
             pass
         # Окно проигрывания должно быть поверх нашего сервиса, даже если он
