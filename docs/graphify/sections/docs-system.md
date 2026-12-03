@@ -3,22 +3,22 @@
 ## Что это
 Модуль без Tk-интерфейса для работы со стандартными документами пилота (`.stdoc`): формат zip с `document.json` и изображениями, создание/загрузка/экспорт (TXT, MD, DOCX, PDF), списки, версии, корзина и снимки. Проверяется тестами, не требует графического интерфейса.
 
-## Файлы десктопа
-| Путь | Роль | Ключевые классы/функции | Строк |
-|------|------|-------------------------|-------|
-| `stamina/docs.py` | Основной модуль: Document, save/load, списки, версии, экспорт, импорт | `Document`, `save`, `load`, `list_docs`, `peek`, `sort_items`, `filter_items`, `export_txt`, `export_md`, `import_md`, `export_html`, `export_docx`, `export_pdf`, `cleanup_temp`, `_free_name`, `remove_to_trash`, `list_trash`, `restore_from_trash`, `purge`, `snapshot`, `list_versions` | 654 |
-| `stamina/docs_import.py` | Импорт документов | `d` |
-| `stamina/docs_imgdrag.py` | Drag & drop для документов | `d` |
-| `stamina/docs_hook.py` | Хук документов | `d` |
-| `stamina/docs_format.py` | Форматирование документов | `d` |
-| `stamina/docs_dialogs.py` | Диалоги документов | `d` |
-| `stamina/docs_templates.py` | Шаблоны документов | `d` |
-| `stamina/docs_undo.py` | Отмена/повтор для документов | `d` |
-| `stamina/docs_screen.py` | Экран документов | `d` |
-| `stamina/docs_preview.py` | Предпросмотр документов | `d` |
-| `stamina/docs_tools.py` | Инструменты документов | `d` |
-| `stamina/docs_open.py` | Открытие документов | `d` |
-| `stamina/docs_visual.py` | Визуализация документов | `d` |
+## Связанные модули (все в stamina/docs*.py)
+| Модуль | Роль | Ключевые функции |
+|--------|------|------------------|
+| `stamina/docs.py` | Основной модуль: Document, save/load, списки, версии, экспорт, импорт | `Document`, `save`, `load`, `list_docs`, `peek`, `sort_items`, `filter_items`, `export_txt`, `export_md`, `import_md`, `export_html`, `export_docx`, `export_pdf`, `cleanup_temp`, `_free_name`, `remove_to_trash`, `list_trash`, `restore_from_trash`, `purge`, `snapshot`, `list_versions` |
+| `stamina/docs_undo.py` | История правок (Ctrl+Z/Ctrl+Y) для редактора документов | `DocUndo`, прокси команд Tk, стек отмены с текстом и картинками, `MAX_GROUPS = 500`, `record_resize()` |
+| `stamina/docs_tools.py` | Инструменты документов: поиск, замена, массовые операции | — |
+| `stamina/docs_templates.py` | Шаблоны документов: стартовые файлы, примеры структур | — |
+| `stamina/docs_screen.py` | Экран документов в интерфейсе | `DocsScreen` |
+| `stamina/docs_preview.py` | Предпросмотр документов | — |
+| `stamina/docs_open.py` | Открытие документов из разных источников | — |
+| `stamina/docs_import.py` | Импорт документов из внешних форматов | — |
+| `stamina/docs_imgdrag.py` | Drag & drop для документов | — |
+| `stamina/docs_hook.py` | Хук документов: события при открытии/сохранении | — |
+| `stamina/docs_format.py` | Форматирование документов: стили, шрифты, разметка | — |
+| `stamina/docs_dialogs.py` | Диалоги документов: выбор формата, путь, подтверждение | — |
+| `stamina/docs_visual.py` | Визуализация документов: диаграммы, структуры | — |
 
 ## Точки входа
 Открывается через меню «Документы» в главном интерфейсе (кнопка «📄 Документы» на мостике/лобби) → вызов `stamina.docs_screen.DocsScreen` или `show("docs")`. Также доступно через консольную команду и горячую клавишу на клавиатуре.
@@ -27,12 +27,11 @@
 - Создание нового документа: `new_path(title)` → уникальное имя файла `.stdoc`
 - Сохранение: `save(doc)` — атомарная запись во временный файл, затем `replace`
 - Загрузка: `load(path)` — чтение zip, миграция старых форматов (format 1 → 2)
-- Список документов: `list_docs(by="modified")` — сортировка по дате модификации, созданию или алфавиту
+- Список документов: `list_docs(by="modified")` — сортировка по дате modificiation, созданию или алфавиту
 - Поиск: `filter_items(items, query)` — поиск по заголовку и тексту (регистронезависимый)
 - Корзина: файлы перемещают в `documents/.trash`, восстановление — `restore_from_trash`, permanent delete — `purge`
 - Версии: автоматическое сохранение раз в 10 минут, максимум 20 версий, ручной снимок — `snapshot(path)`
 - Экспорт: TXT (через mdlite), MD (с картинками в отдельную папку), HTML (все в одном файле), DOCX (полное форматирование), PDF (TTF шрифты, картинки)
-- Импорт: из MD файла с восстановлением структуры и картинок
 
 ## Тексты и i18n
 Внутренние строки (без `_t()` оберток, так как модуль без Tk):
@@ -81,3 +80,4 @@
 - Миграция format 1 → 2 важна для обновления старых документов пилота
 - Экспорт в DOCX требует наличия TTF шрифтов с кириллицей — на вебе это не нужно
 - Папка `.trash` и `.versions` — десктопная особенность, веб хранит историю иначе
+- Оставшиеся модули (docs_undo, docs_tools, и др.) — десктопные утилиты, веб-аналоги реализованы отдельно
