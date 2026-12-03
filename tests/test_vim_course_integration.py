@@ -35,7 +35,7 @@ class VimCourseStructureTests(unittest.TestCase):
         self.assertEqual(module_of(7), COURSE_MODULES[1])
         self.assertEqual(module_of(25), COURSE_MODULES[4])
         self.assertEqual(module_of(55), COURSE_MODULES[-1])
-        self.assertIsNone(module_of(55))
+        self.assertIsNone(module_of(56))
 
     def test_lessons_are_base_plus_course(self):
         self.assertEqual(LESSONS[:24][0]["id"], "motion_basic")
