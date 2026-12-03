@@ -1,7 +1,7 @@
 # Handoff — карта десктопа (graphify)
 
 Ветка: `agent/orion/graphify-map` (от `origin/master` 2fe2496, релиз 3.9.26)  
-Обновлено: 2026-12-03 21:08 Europe/Kiev  
+Обновлено: 2026-12-03 21:14 Europe/Kiev  
 Задание 3: полный аудит/карта десктопа + правило «сначала карта» для всех агентов в обоих репо. Не сливать, пока Сергей не скажет «Сливай».
 
 ## Где что
@@ -36,7 +36,8 @@
 - Черновики PR (не сливать): https://github.com/Teslyar75/My_Stamina/pull/83 и https://github.com/Teslyar75/Wed_Star_Typing_Version/pull/48
 - Зона языков закрыта: добавлены lang-tr-translator, bilingual, textmap, lang-guide_content и индексы lang_grammar / lang_tr_tools / lang_guide_content.
 - Пилоты: есть pilot-entry, account, storage; индекса pilot.md нет (m4d count=0).
-- Индексы pilot.md, trainer_terra.md, core.md созданы; ship-*.md перенесены в sections/. Нет NODE_INDEX.md, DESKTOP_MAP.md, README.md, tools/graphify_map_check.py — следующий шаг (5 мин).
+- Собраны NODE_INDEX.md, DESKTOP_MAP.md, README.md, tools/graphify_map_check.py, COVERAGE.md, core-misc-files.md. ci_gate i18n/dep — зелёный.
+- Ограничения, которые надо поправить следующим шагом (5 мин): NODE_INDEX сейчас оглавление фрагментов, а не единая таблица «id → раздел → файлы»; 46 страниц sections/ в нём не названы напрямую (они есть в index_parts/). Скрипт проверки смотрит только stamina/*.py верхнего уровня и зашит на путь D:\\tmp\\st-graphify.
 
 ## Как обновлять карту (когда появится README — дублировать туда)
 
