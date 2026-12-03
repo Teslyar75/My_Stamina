@@ -27,6 +27,8 @@ from .vim_engine import (
     get_mode,
     get_visual_start,
 )
+from .vim_excmd import run_ex
+from .vim_course import COURSE_MODULES, COURSE_LESSONS, module_of
 
 # F3 переключает «изоляцию Esc». Пока изоляция включена, Esc принадлежит VIM
 # (переключает режимы) и не может вывести из урока. Когда выключена — два Esc
@@ -605,12 +607,36 @@ LESSONS = [
     },
 ]
 
+# Полный курс: базовые уроки 1–24 уже выше, 25–54 и Экзамен живут в
+# vim_course_a.py / vim_course_b.py. Индекс урока остаётся сквозным, поэтому
+# сохранённый прогресс (completed_lessons по индексам) не меняется.
+LESSONS = LESSONS + COURSE_LESSONS
+
 # Как в Vim Adventures: у каждого уровня одна «клавиша-ключ», которую
 # осваивает первым. Подсвечивается на клавиатуре и в мягкой подсказке.
 NEXT_KEYS = [
     "l", "w", "0", "x", "d", "d", "i", "c", "v", "/", "x", "5",
     "g", "f", "%", "r", "w", ">", "m", "\"", ".", "/", "q", ":",
 ]
+
+
+def _lesson_focus_key(lesson: dict) -> str:
+    """Первая клавиша урока для подсветки; пустая строка — ключа нет."""
+    focus = lesson.get("focus") or []
+    return focus[0] if focus else ""
+
+
+# Для уроков курса (после 24) ключ берём из focus. Если фокуса нет — "".
+NEXT_KEYS = NEXT_KEYS + [_lesson_focus_key(lesson) for lesson in LESSONS[24:]]
+
+
+def next_key_for(lesson_idx: int) -> str:
+    """Безопасно вернуть клавишу-ключ для любого индекса (даже вне LESSONS)."""
+    if 0 <= lesson_idx < len(NEXT_KEYS):
+        return NEXT_KEYS[lesson_idx]
+    if 0 <= lesson_idx < len(LESSONS):
+        return _lesson_focus_key(LESSONS[lesson_idx])
+    return ""
 
 # Свободная песочница: большая арена без цели и оценки. Открывается кнопкой
 # «ПЕСОЧНИЦА», чтобы закрепить движения после первого урока, не проходя 12 уроков подряд.
@@ -674,6 +700,7 @@ class VimTrainerGame(GameShell):
         # запись макросов и мягкие подсказки после заминки.
         self._expect_targets: list[tuple[int, int]] = []
         self._used_keys: set[str] = set()
+        self._key_log: list[str] = []
         self._typed_commands: list[str] = []
         self._macros: dict[str, list[str]] = {}
         self._macro_keys: list[str] = []
@@ -724,6 +751,56 @@ class VimTrainerGame(GameShell):
 
     def _current_lesson(self) -> dict:
         return PRACTICE_LESSON if self.practice else LESSONS[self.lesson_idx]
+
+    # -- модули и заголовки полного курса ------------------------------------
+    def _lesson_module(self, idx: int | None = None) -> dict | None:
+        idx = self.lesson_idx if idx is None else idx
+        return module_of(idx + 1)
+
+    def lesson_module_title(self, idx: int | None = None) -> str:
+        module = self._lesson_module(idx)
+        return module["title"] if module is not None else _t("Экзамен")
+
+    def lesson_header(self, idx: int | None = None) -> str:
+        """Заголовок вида «Модуль N · Урок M из K» (+ пометка экзамена)."""
+        idx = self.lesson_idx if idx is None else idx
+        if not 0 <= idx < len(LESSONS):
+            return ""
+        number = idx + 1
+        module = module_of(number)
+        if module is not None:
+            module_number = COURSE_MODULES.index(module) + 1
+            header = _t("Модуль {0} · Урок {1} из {2}").format(
+                module_number, number, len(LESSONS))
+        else:
+            header = _t("Экзамен · Урок {0} из {1}").format(number, len(LESSONS))
+        if LESSONS[idx].get("exam"):
+            header += " · " + _t("ЭКЗАМЕН")
+        return header
+
+    def lesson_display_title(self, lesson: dict, idx: int | None = None) -> str:
+        header = self.lesson_header(idx)
+        return "{0} · {1}".format(header, lesson["title"]) if header else lesson["title"]
+
+    def _is_exam_lesson(self, idx: int | None = None) -> bool:
+        idx = self.lesson_idx if idx is None else idx
+        return (not getattr(self, "practice", False)
+                and 0 <= idx < len(LESSONS)
+                and bool(LESSONS[idx].get("exam")))
+
+    def module_page_range(self, idx: int | None = None) -> tuple[int, int]:
+        """Диапазон индексов уроков одной «страницы» (модуля) для меню/точек."""
+        idx = self.lesson_idx if idx is None else idx
+        module = module_of(idx + 1)
+        if module is not None:
+            first = max(0, module["first"] - 1)
+            last = min(len(LESSONS), module["last"])
+        else:
+            first = max(0, min(idx - 5, len(LESSONS) - 12))
+            last = min(len(LESSONS), max(idx + 1, first + 12))
+        if last <= first:
+            first, last = 0, min(len(LESSONS), 12)
+        return first, last
 
     # -- учебник клавиш ------------------------------------------------------
     def reference_open(self) -> bool:
@@ -808,7 +885,7 @@ class VimTrainerGame(GameShell):
 
     # -- мягкие подсказки -----------------------------------------------------
     def _hint_list(self) -> list[str]:
-        if self.practice or self.state is None:
+        if self.practice or self.state is None or self._is_exam_lesson():
             return []
         return list(self._current_lesson().get("hints") or [])
 
@@ -819,6 +896,11 @@ class VimTrainerGame(GameShell):
 
     def _show_next_hint(self) -> None:
         """'?' или три клавиши без сдвига — показать следующую подсказку урока."""
+        if self._is_exam_lesson():
+            self.message = _t("Экзамен: без подсказок")
+            self.message_color = AMBER
+            self.redraw()
+            return
         hints = self._hint_list()
         if not hints:
             self.message = _t("Подсказок у этого урока нет — открой F2 или песочницу")
@@ -832,7 +914,8 @@ class VimTrainerGame(GameShell):
         self.redraw()
 
     def _after_key(self, before) -> None:
-        if before is None or not self._hint_list():
+        exam = self._is_exam_lesson()
+        if before is None or (not exam and not self._hint_list()):
             return
         if not self.practice and self.lesson_idx in self.completed_lessons:
             return                      # пройденный урок больше не дёргает подсказками
@@ -844,7 +927,7 @@ class VimTrainerGame(GameShell):
         self._idle_keys += 1
         if self._idle_keys >= 3:
             self._idle_keys = 0
-            self._show_next_hint()
+            self._show_next_hint()          # на экзамене покажет «без подсказок»
 
     def open_lesson(self, lesson_id: str) -> None:
         """Кнопка «К УРОКУ»: открыть урок, где эта клавиша отрабатывается."""
@@ -871,7 +954,7 @@ class VimTrainerGame(GameShell):
     def _ensure_tracking(self) -> None:
         """Тесты и старые вызовы создают игру через __new__ — поля могут отсутствовать."""
         defaults = {
-            "_used_keys": set, "_typed_commands": list, "_macros": dict,
+            "_used_keys": set, "_key_log": list, "_typed_commands": list, "_macros": dict,
             "_macro_keys": list, "_expect_targets": list,
             "_macro_recording": lambda: False, "_macro_replayed": lambda: False,
             "_hint_index": lambda: 0, "_idle_keys": lambda: 0,
@@ -884,9 +967,12 @@ class VimTrainerGame(GameShell):
 
     def _reset_progress_state(self) -> None:
         """Сбросить всё, что копится между уроками и песочницей."""
-        self._expect_targets = [tuple(p) for p in
-                                (self._current_lesson().get("expect", {}).get("targets") or [])]
+        expect = self._current_lesson().get("expect") or {}
+        self._expect_targets = [tuple(p) for p in (expect.get("targets") or [])]
         self._used_keys.clear()
+        if not hasattr(self, "_key_log"):
+            self._key_log = []
+        self._key_log.clear()
         self._typed_commands.clear()
         self._macros.clear()
         self._macro_keys.clear()
@@ -933,7 +1019,7 @@ class VimTrainerGame(GameShell):
         }
         self.message = lesson.get("hint", "")
         self.message_color = AMBER
-        self.title = lesson["title"]
+        self.title = self.lesson_display_title(lesson, idx)
         self.lbl_title.configure(text=self.title)
 
     def tick_ms(self) -> int:
@@ -1134,8 +1220,16 @@ class VimTrainerGame(GameShell):
 
         self._apply_char(ch, shift=shift)
 
+    def _log_key(self, key: str) -> None:
+        """Журнал нажатий урока: по нему expect kind=keys ищет подпоследовательность."""
+        if not hasattr(self, "_key_log"):
+            self._key_log = []
+        if key:
+            self._key_log.append(key)
+
     def _apply_char(self, ch: str, shift: bool = False) -> None:
         """Одна клавиша в движок; сюда же приходят клавиши записанного макроса."""
+        self._log_key(ch)
         count = self._count_value()
         if count > 1:
             self._used_count = True
@@ -1191,6 +1285,18 @@ class VimTrainerGame(GameShell):
         if text:
             self._ensure_tracking()
             self._typed_commands.append(typed)
+        if prefix == ":" and text:
+            recognized, ex_message = run_ex(self.state, text)
+            if recognized:
+                self.message = ex_message
+                self.message_color = GREEN
+                self._clear_count()
+                self._command = ""
+                self._command_prefix = ""
+                self.state.mode = "NORMAL"
+                self._check_lesson_complete()
+                self.redraw()
+                return
         if prefix == "/" and text:
             self._search_text = text
             self._search(True)
@@ -1324,6 +1430,37 @@ class VimTrainerGame(GameShell):
             return bool(any_cmds) and any(any(cmd == typed or cmd in typed
                                               for typed in self._typed_commands)
                                           for cmd in any_cmds)
+        if kind == "all":
+            parts = expect.get("of") or []
+            return bool(parts) and all(
+                isinstance(part, dict) and self._check_expect(part, grid_text, pos)
+                for part in parts)
+        if kind == "cursor":
+            wanted = expect.get("pos")
+            try:
+                return wanted is not None and tuple(wanted) == tuple(pos)
+            except TypeError:
+                return False
+        if kind == "mode":
+            return getattr(getattr(self, "state", None), "mode", None) == expect.get("mode")
+        if kind == "register":
+            wanted_lines = expect.get("lines")
+            if wanted_lines is None:
+                return False
+            register_name = expect.get("name") or '"'
+            registers = getattr(getattr(self, "state", None), "registers", {}) or {}
+            stored = registers.get(register_name)
+            try:
+                return stored is not None and list(stored) == list(wanted_lines)
+            except TypeError:
+                return False
+        if kind == "keys":
+            seq = list(expect.get("seq") or [])
+            log = list(getattr(self, "_key_log", []) or [])
+            if not seq or len(seq) > len(log):
+                return False
+            return any(log[i:i + len(seq)] == seq
+                       for i in range(len(log) - len(seq) + 1))
         if kind == "macro":
             return bool(self._macros.get("a")) and bool(self._macro_replayed)
         return False
@@ -1512,8 +1649,14 @@ class VimTrainerGame(GameShell):
         panel_x = start_x + grid_w + px(16)
         panel_w = w - panel_x - px(20)
         if panel_w > px(180):
-            # Lesson title & desc
-            c.create_text(panel_x, start_y, text=lesson["title"], fill=AMBER,
+            # Lesson title & desc: в курсе показываем и модуль из module_of.
+            panel_title = lesson["title"]
+            if not self.practice:
+                panel_title = "{0} · {1}".format(
+                    self.lesson_module_title(self.lesson_idx), lesson["title"])
+                if self._is_exam_lesson(self.lesson_idx):
+                    panel_title += " · " + _t("ЭКЗАМЕН")
+            c.create_text(panel_x, start_y, text=panel_title, fill=AMBER,
                           anchor="nw", font=theme.font(13, True), width=panel_w)
             c.create_text(panel_x, start_y + px(30), text=lesson["desc"], fill=TEXT,
                           anchor="nw", font=theme.font(10), width=panel_w)
@@ -1551,8 +1694,10 @@ class VimTrainerGame(GameShell):
         kb = ["Esc", "h", "j", "k", "l", "w", "b", "e", "gg", "f", "t", "%",
               "x", "r", "~", "d", "y", "p", "i", "v", "/", ":", "u", ".", "q", "@", "?"]
         focus = set(lesson.get("focus") or [])
-        if not focus and not self.practice and self.lesson_idx < len(NEXT_KEYS):
-            focus.add(NEXT_KEYS[self.lesson_idx])
+        if not focus and not self.practice:
+            next_key = next_key_for(self.lesson_idx)
+            if next_key:
+                focus.add(next_key)
         kb_y = h - px(78)
         kb_w = px(26)
         for i, key in enumerate(kb):
@@ -1583,12 +1728,18 @@ class VimTrainerGame(GameShell):
                       text="@ {0},{1} · ".format(cursor_x, cursor_y) + _t("Клавиши: {0}").format(lesson["keys"]),
                       fill=TEXT, anchor="w", font=theme.font(10))
 
-        # Progress dots
-        dot_x = w - px(20) - len(LESSONS) * px(18)
-        for i in range(len(LESSONS)):
+        # Progress dots: страница по модулю, чтобы 55+ уроков не уезжали за край.
+        page_first, page_last = self.module_page_range(self.lesson_idx)
+        page = range(page_first, page_last)
+        dot_x = w - px(20) - len(page) * px(18)
+        if not self.practice and dot_x > px(560):
+            c.create_text(dot_x - px(8), status_y + px(10),
+                          text=self.lesson_module_title(self.lesson_idx),
+                          fill=CYAN, anchor="e", font=theme.font(9, True))
+        for i in page:
             color = GREEN if i in self.completed_lessons else (AMBER if i == self.lesson_idx else MUTED)
-            c.create_oval(dot_x + i * px(18), status_y + px(5),
-                          dot_x + i * px(18) + px(10), status_y + px(15),
+            c.create_oval(dot_x + (i - page_first) * px(18), status_y + px(5),
+                          dot_x + (i - page_first) * px(18) + px(10), status_y + px(15),
                           fill=color, outline="")
 
         # Message
