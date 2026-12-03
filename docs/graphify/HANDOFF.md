@@ -1,14 +1,14 @@
-# Handoff — карта десктопа (graphify)
+﻿# Handoff — карта десктопа (graphify)
 
-Ветка: `agent/orion/graphify-map` (от `origin/master` 2fe2496, релиз 3.9.26)  
-Обновлено: 2026-12-03 21:45 Europe/Kiev  
+Ветка: `agent/orion/graphify-refresh` (от `origin/master` 00c8e9d, после 3.9.29 и PR #83). Карта сверена с полным курсом Vim.  
+Обновлено: 2026-12-03 23:05 Europe/Kiev  
 
 ### Commit-верификация для VIM
-Следующие файлы обновлены согласно текущей реализации 55 уроков VIM (ветка `agent/orion/vim-controls`, master `b689d73` → `5c130ac`):
+Следующие файлы обновлены согласно текущей реализации 55 уроков VIM (master `00c8e9d`, релиз 3.9.29, курс из PR #82):
 
 1. `docs/graphify/sections/trainer_vim.md` — обновлён: 55 уроков вместо 12, 10 модулей, F2/F3, арена 16×8, песочница, i18n ключи, тесты.
 2. `docs/graphify/sections/ship_lounge-vim.md` — полностью переписан с добавлением курса (30 уроков), экзамена, арены, F3 изоляции, 3437 i18n ключей.
-3. `docs/graphify/index_parts/trainer_cli.md` — обновлена строка уроков: `55 (24 базовых + 30 курсивных + 1 экзамен)`.
+3. `docs/graphify/index_parts/trainer_cli.md` — обновлена строка уроков: `55 (24 базовых + 30 курсовых + 1 экзамен)`.
 
 ---
 
