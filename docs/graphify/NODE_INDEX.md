@@ -62,6 +62,24 @@
 | [lang-hub-settings](sections/lang-hub-settings.md) | Настройки | stamina/languages/settings_page.py | frontend/, backend/ (переключатель тем, настройки) | tests/test_languages_settings.py |
 | [lang-hub-stats](sections/lang-hub-stats.md) | Статистика | stamina/languages/core/progress.py<br>stamina/languages/core/monitors.py | frontend/, backend/ (тепловая карта, статистика) | tests/test_languages_progress.py |
 
+## Окна хаба «ИНОСТРАННЫЕ ЯЗЫКИ» (DE/FR/ES/IT)
+
+Единый разбор сетки и 10 вкладок `LanguagesScreen`: [lang-hub-windows](sections/lang-hub-windows.md). Карточка English из сетки открывает родной отсек `EnglishScreen` (см. lang-en-windows).
+
+| Узел | Окно | Файл и функция десктопа | Веб-аналог | Тесты |
+|------|------|-------------------------|------------|-------|
+| [grid](sections/lang-hub-windows.md) | Сетка языков | stamina/languages/screen.py · LanguagesScreen._show_language_grid | frontend/ (портировать 1:1) | tests/test_languages_tile.py |
+| [overview](sections/lang-hub-windows.md#overview) | ОБЗОР | LanguagesScreen._build_overview | frontend/ (портировать 1:1) | tests/test_languages_core.py |
+| [sets](sections/lang-hub-windows.md#sets) | НАБОРЫ | LanguagesScreen._build_sets; words_page.py · WordsPage.__init__ | frontend/ (портировать 1:1) | tests/test_languages_vocab.py |
+| [practice](sections/lang-hub-windows.md#practice) | МИССИИ | LanguagesScreen._build_practice / _render_mission | frontend/ (портировать 1:1) | tests/test_languages_core.py |
+| [reading](sections/lang-hub-windows.md#reading) | ЧТЕНИЕ | reading_page.py · ReadingPage._build | frontend/ (портировать 1:1) | tests/test_languages_reading.py |
+| [review](sections/lang-hub-windows.md#review) | ПРОВЕРКА | LanguagesScreen._render_review | frontend/ (портировать 1:1) | tests/test_languages_core.py |
+| [warehouse](sections/lang-hub-windows.md#warehouse) | СКЛАД | LanguagesScreen._build_warehouse | frontend/ (портировать 1:1) | tests/test_languages_vocab.py |
+| [book](sections/lang-hub-windows.md#book) | ИЗ КНИГИ | LanguagesScreen._build_book (заглушка «Из книги (скоро)») | нет готового вида | — |
+| [log](sections/lang-hub-windows.md#log) | ЖУРНАЛ | LanguagesScreen._build_log | frontend/ (портировать 1:1) | tests/test_languages_core.py |
+| [settings](sections/lang-hub-windows.md#settings) | НАСТРОЙКИ | LanguagesScreen._build_settings | frontend/ (портировать 1:1) | tests/test_languages_speech.py |
+| [grammar](sections/lang-hub-windows.md#grammar) | ГРАММАТИКА | grammar_page.py · build_grammar_page; GrammarSpread | frontend/ (портировать 1:1) | tests/test_languages_grammar_de.py<br>tests/test_languages_grammar_fr.py<br>tests/test_languages_grammar_es.py<br>tests/test_languages_grammar_it.py |
+
 ## Медиа модули
 
 | id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
@@ -151,7 +169,7 @@
 - **карточки** → `lang-en-books`, `lang-en-windows`, `ship-lounge-vim`
 - **английский** → `lang-en-*`, `lang-en-windows`
 - **обзор / наборы / сканер / миссии / проверка систем / склад карточек / из книги / отсеки / журнал** → `lang-en-windows`
-- **иностранные языки** → `lang-hub-main` (хаб LanguagesScreen); окна английского — `lang-en-windows`
+- **иностранные языки** → `lang-hub-windows`, `lang-hub-main`; окна английского — `lang-en-windows`
 - **радио** → `media-radio`
 - **библиотека** → `media-reading`
 - **скорочтение** → `media-speedread`
