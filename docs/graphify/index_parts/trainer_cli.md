@@ -226,8 +226,9 @@ subtitle = f"{trainer_class.title} · миссий: {mission_count}"
 | `tests/test_docker_trainer_input.py` | UI Docker: ввод, клавиши, Backspace, миссии, справочник, песочница |
 | `tests/test_terminal_trainers.py` | Linux + PowerShell: все миссии, справочник, лобби |
 | `tests/test_linux_compat.py` | Linux-специфичные проверки |
-| `tests/test_vim_trainer.py` | VIM: уроки 1–55 (базовые + курс), справочник, честность sim, автодополнение, арена, песочница, F3/изоляция |
-| `tests/test_vim_course_integration.py` | структура модулей, expect, экзамен, NEXT_KEYS |
+| `tests/test_vim_trainer.py` | VIM: уроки 1–55 (базовые + курс), справочник, честность sim, арена, песочница, F3/изоляция |
+| `tests/test_vim_reference.py` | справочник, пометки sim/partial/False |
+| `tests/test_vim_course_integration.py` | 10 модулей, 10 уроков курса, экзамен, NEXT_KEYS |
 
 ---
 
@@ -300,6 +301,7 @@ stamina/lounge/
 | `trainer_linux` | `docs/graphify/sections/trainer_linux.md` | Тренажёр Linux (Bash терминал) |
 | `trainer_powershell` | `docs/graphify/sections/trainer_powershell.md` | Тренажёр PowerShell |
 | `trainer_vim` | `docs/graphify/sections/trainer_vim.md` | Тренажёр Vim |
+| `ship_lounge-vim` | `docs/graphify/sections/ship_lounge-vim.md` | VIM тренажёр (детальная карта файлов) |
 
 ---
 
