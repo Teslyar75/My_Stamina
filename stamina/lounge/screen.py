@@ -15,7 +15,7 @@ from .breakout import BreakoutGame
 from .snake import SnakeGame
 from .tetris import TetrisGame
 from .trainer import TrainerGame
-from .vim_trainer import VimTrainerGame
+from .vim_trainer import LESSONS as VIM_LESSONS, VimTrainerGame
 from .docker_trainer import DockerTrainerGame
 from .linux_trainer import LinuxTrainerGame
 from .powershell_trainer import PowerShellTrainerGame
@@ -149,7 +149,7 @@ GAMES = [
     {
         "id": "vim_trainer",
         "title": _t("VIM ТРЕНАЖЁР"),
-        "subtitle": _t("РЕДАКТОР КОДА · 12 УРОКОВ"),
+        "subtitle": _t("РЕДАКТОР КОДА · {0} УРОКОВ").format(len(VIM_LESSONS)),
         "blurb": _t("Освой VIM: h/j/k/l, w/b/e, x/dw/dd, i/a/o, cw/cc, v/V, /, u, счетчики. "
                     "Интерактивные уроки на игровой сетке."),
         "color": PURPLE,

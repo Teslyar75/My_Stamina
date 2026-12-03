@@ -633,9 +633,11 @@ class VimTrainerIntegrationTests(unittest.TestCase):
     """Integration tests for the full trainer flow."""
 
     def test_all_lessons_load(self):
-        """All 24 lessons should be loadable."""
+        """All base and course lessons should be loadable."""
+        from stamina.lounge.vim_course import COURSE_LESSONS
         from stamina.lounge.vim_trainer import LESSONS
-        self.assertEqual(len(LESSONS), 24)
+        self.assertEqual(len(LESSONS), 24 + len(COURSE_LESSONS))
+        self.assertGreaterEqual(len(LESSONS), 24)
         for i, lesson in enumerate(LESSONS):
             state = init_from_grid(lesson["grid"])
             self.assertIsNotNone(state)
