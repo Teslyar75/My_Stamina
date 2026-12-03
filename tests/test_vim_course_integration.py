@@ -7,6 +7,8 @@ from stamina.lounge.vim_engine import init_from_grid
 from stamina.lounge.vim_trainer import LESSONS, NEXT_KEYS, VimTrainerGame, next_key_for
 from stamina.i18n import t as _t
 
+EXAM_IDX = next((i for i, l in enumerate(LESSONS) if l.get("exam")), 24)
+
 
 class _Event:
     def __init__(self, keysym="", keycode=0, char="", state=0):
@@ -40,15 +42,14 @@ class VimCourseStructureTests(unittest.TestCase):
     def test_lessons_are_base_plus_course(self):
         self.assertEqual(LESSONS[:24][0]["id"], "motion_basic")
         self.assertEqual(LESSONS[24:], COURSE_LESSONS)
-        self.assertEqual(LESSONS[24]["id"], "vim_course_stub_25")
-        self.assertTrue(LESSONS[24].get("exam"))
+        self.assertTrue(LESSONS[EXAM_IDX].get("exam"))
 
     def test_next_keys_cover_all_lessons_and_fallback(self):
         self.assertEqual(len(NEXT_KEYS), len(LESSONS))
         for idx, lesson in enumerate(LESSONS[24:], start=24):
             focus = lesson.get("focus") or []
             self.assertEqual(NEXT_KEYS[idx], focus[0] if focus else "")
-        self.assertEqual(next_key_for(24), "g")
+        self.assertEqual(next_key_for(EXAM_IDX), (LESSONS[EXAM_IDX].get("focus") or [""])[0])
         self.assertEqual(next_key_for(len(LESSONS) + 10), "")
         self.assertEqual(next_key_for(-1), "")
 
@@ -151,32 +152,33 @@ class VimCourseExamTests(unittest.TestCase):
         return g
 
     def test_question_shows_exam_message(self):
-        g = self._make_game(24)
+        g = self._make_game(EXAM_IDX)
         self.assertTrue(g._is_exam_lesson())
         VimTrainerGame.on_key(g, _Event("question", char="?"))
         self.assertEqual(g.message, _t("Экзамен: без подсказок"))
 
     def test_auto_hint_shows_exam_message(self):
-        g = self._make_game(24)
+        g = self._make_game(EXAM_IDX)
         before = g._progress_signature()
         g._idle_keys = 2
         g._after_key(before)
         self.assertEqual(g.message, _t("Экзамен: без подсказок"))
 
     def test_exam_mark_in_header_and_module_title(self):
-        g = self._make_game(24)
+        g = self._make_game(EXAM_IDX)
         header = g.lesson_header()
-        self.assertIn("Модуль 5", header)
-        self.assertIn("Урок 25 из", header)
+        mod = module_of(EXAM_IDX + 1)
+        self.assertIn(f"Модуль {COURSE_MODULES.index(mod) + 1}", header)
+        self.assertIn(f"Урок {EXAM_IDX + 1} из", header)
         self.assertIn(_t("ЭКЗАМЕН"), header)
-        self.assertEqual(g.lesson_module_title(), COURSE_MODULES[4]["title"])
-        self.assertIn(_t("ЭКЗАМЕН"), g.lesson_display_title(LESSONS[24]))
+        self.assertEqual(g.lesson_module_title(), mod["title"])
+        self.assertIn(_t("ЭКЗАМЕН"), g.lesson_display_title(LESSONS[EXAM_IDX]))
 
     def test_module_page_fits_55_lessons(self):
-        g = self._make_game(24)
+        g = self._make_game(EXAM_IDX)
         first, last = g.module_page_range()
-        self.assertLessEqual(first, 24)
-        self.assertGreater(last, 24)
+        self.assertLessEqual(first, EXAM_IDX)
+        self.assertGreater(last, EXAM_IDX)
         self.assertLessEqual(last - first, 12)
 
 
