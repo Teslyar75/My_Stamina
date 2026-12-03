@@ -22,6 +22,24 @@
 | [lang-en-books](sections/lang-en-books.md) | Книги и предложения | stamina/english/pages_book.py<br>stamina/english/warehouse.py | frontend/, backend/ (экран книги, карточки) | tests/test_english_books.py |
 | [lang-en-progress](sections/lang-en-progress.md) | Прогресс и уровни | stamina/english/progress.py<br>stamina/english/cefr.py<br>stamina/english/cefr_display.py<br>stamina/english/settings.py | frontend/, backend/ (таблица рекордов, уровни) | tests/test_english_progress.py |
 
+## Окна «АНГЛИЙСКИЙ» (1:1 для веба)
+
+Единый разбор всех 11 вкладок: файл, функция, порядок блоков и подписи — [lang-en-windows](sections/lang-en-windows.md).
+
+| Узел | Окно | Файл и функция десктопа | Веб-аналог | Тесты |
+|------|------|-------------------------|------------|-------|
+| [overview](sections/lang-en-windows.md#overview) | ОБЗОР | stamina/english/pages_main.py · OverviewPage.__init__ | frontend/ (портировать 1:1) | tests/test_english_hub_ui.py |
+| [sets](sections/lang-en-windows.md#sets) | НАБОРЫ | stamina/english/pages_setshub.py · SetsHubPage.__init__ / show_tab; SetsPage.__init__ | frontend/ (портировать 1:1) | tests/test_english_hub_ui.py<br>tests/test_english_cefr.py<br>tests/test_english_verbs.py |
+| [scanner](sections/lang-en-windows.md#scanner) | СКАНЕР | stamina/english/pages_main.py · ScannerPage._build_compact | frontend/ (портировать 1:1) | tests/test_english_scanner_compact.py<br>tests/test_scanner_lifecycle.py |
+| [practice](sections/lang-en-windows.md#practice) | МИССИИ | stamina/english/pages_learn.py · PracticePage._build_hub | frontend/ (портировать 1:1) | tests/test_english_speech.py<br>tests/test_english_unified_check.py |
+| [review](sections/lang-en-windows.md#review) | ПРОВЕРКА СИСТЕМ | stamina/english/pages_learn.py · ReviewPage.render | frontend/ (портировать 1:1) | tests/test_english_quality.py |
+| [warehouse](sections/lang-en-windows.md#warehouse) | СКЛАД КАРТОЧЕК | stamina/english/pages_warehouse.py · WarehousePage.__init__ / _render_list | frontend/ (портировать 1:1) | tests/test_english_quality.py |
+| [book](sections/lang-en-windows.md#book) | ИЗ КНИГИ | stamina/english/pages_book.py · BookCardsPage._render_hub | frontend/ (портировать 1:1) | tests/test_english_book_perf.py<br>tests/test_english_captain_unlock.py |
+| [lists](sections/lang-en-windows.md#lists) | ОТСЕКИ | stamina/english/pages_misc.py · ListsPage.__init__ | frontend/ (портировать 1:1) | tests/test_english_hub_ui.py |
+| [log](sections/lang-en-windows.md#log) | ЖУРНАЛ | stamina/english/pages_misc.py · LogPage.refresh | frontend/ (портировать 1:1) | tests/test_english_hub_ui.py |
+| [settings](sections/lang-en-windows.md#settings) | НАСТРОЙКИ | stamina/english/pages_misc.py · SettingsPage.refresh | frontend/ (портировать 1:1) | tests/test_english_hub_ui.py<br>tests/test_english_speech.py |
+| [grammar](sections/lang-en-windows.md#grammar) | ГРАММАТИКА | stamina/english/pages_grammar.py · GrammarPage; grammar_ui/spread.py · GrammarSpread._build_skeleton | frontend/ (портировать 1:1) | tests/test_english_grammar.py<br>tests/test_english_advanced_ui.py<br>tests/test_grammar_focus.py |
+
 ## Грамматика и лексика
 
 | id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
@@ -129,9 +147,11 @@
 - **Docker** → `trainer-docker`, `ship-lounge-docker`
 - **PowerShell** → `trainer-powershell`, `ship-lounge-terminal`
 - **терраформер** → `trainer-terra-*`, `ship-lounge-terraformer`
-- **грамматика** → `lang-grammar-ui`, `lang-hub-grammar`, `lang-en-grammar`
-- **карточки** → `lang-en-books`, `ship-lounge-vim`
-- **английский** → `lang-en-*`
+- **грамматика** → `lang-grammar-ui`, `lang-hub-grammar`, `lang-en-grammar`, `lang-en-windows`
+- **карточки** → `lang-en-books`, `lang-en-windows`, `ship-lounge-vim`
+- **английский** → `lang-en-*`, `lang-en-windows`
+- **обзор / наборы / сканер / миссии / проверка систем / склад карточек / из книги / отсеки / журнал** → `lang-en-windows`
+- **иностранные языки** → `lang-hub-main` (хаб LanguagesScreen); окна английского — `lang-en-windows`
 - **радио** → `media-radio`
 - **библиотека** → `media-reading`
 - **скорочтение** → `media-speedread`
@@ -140,7 +160,7 @@
 - **мостик** → `ship-bridge`
 - **чат** → `ship-ship-chat`
 - **голос** → `ship-voice`
-- **миссии** → `trainer-*`
+- **миссии** → `lang-en-windows`, `trainer-*`
 - **i18n** → все секции
 - **справка** → `help_texts/`
 - **скины** → `core-themes`

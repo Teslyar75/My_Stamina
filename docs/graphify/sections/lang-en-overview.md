@@ -1,5 +1,8 @@
 # lang-en-overview — Обзор и навигация
 
+> Точный 1:1 разбор всех 11 вкладок отсека «АНГЛИЙСКИЙ» (файл, функция, порядок блоков, подписи): [lang-en-windows.md](lang-en-windows.md). Ниже — обзорный текст узла. Экран: EnglishScreen в stamina/english/screen.py (не EnglishGameScreen). ScannerPage и OverviewPage живут в pages_main.py. Вкладка «ИНОСТРАННЫЕ ЯЗЫКИ» — отдельный LanguagesScreen.
+
+
 **Идентификатор узла:** `lang-en-overview`  
 **Путь в коде:** `stamina/english/` (35 файлов)  
 **Базовый экран:** `screen.py` — вход в английский отсек  
