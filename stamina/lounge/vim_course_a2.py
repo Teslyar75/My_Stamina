@@ -239,11 +239,11 @@ LESSONS_A2 = [
         "grid": [
             _t("# engine"),
             _t("run: ok"),
-            _t(""),
+            "",
             _t("# crew"),
             _t("name: orion"),
             _t("role: pilot"),
-            _t(""),
+            "",
             _t("# done"),
         ],
         "cursor": (0, 1),
@@ -262,7 +262,7 @@ LESSONS_A2 = [
         "expect": {
             "kind": "text",
             "rows": [
-                _t(""),
+                "",
                 _t("# done"),
             ],
         },
@@ -277,12 +277,12 @@ LESSONS_A2 = [
         ),
         "grid": [
             _t("ab"),
-            _t(""),
+            "",
             _t("alpha"),
             _t("beta"),
-            _t(""),
+            "",
             _t("gamma"),
-            _t(""),
+            "",
         ],
         "cursor": (0, 0),
         "hint": _t("Задание: переставь 'a' и 'b' через dlp, перенеси 'alpha' ниже 'beta' через ddjp, затем скопируй 'gamma' через yyP на пустую строку."),
@@ -301,7 +301,7 @@ LESSONS_A2 = [
             "kind": "text",
             "rows": [
                 _t("ba"),
-                _t(""),
+                "",
                 _t("beta"),
                 _t("alpha"),
                 _t("gamma"),

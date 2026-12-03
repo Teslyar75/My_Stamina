@@ -1,6 +1,5 @@
 """Уроки 25–30 (модуль 5): поля, сетка и прохождение клавишами."""
 
-import re
 import unittest
 
 from stamina.lounge.vim_course_a1 import LESSONS_A1
