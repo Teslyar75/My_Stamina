@@ -27,6 +27,7 @@ from .vim_engine import (
     get_mode,
     get_visual_start,
 )
+from .vim_excmd import run_ex
 
 # F3 переключает «изоляцию Esc». Пока изоляция включена, Esc принадлежит VIM
 # (переключает режимы) и не может вывести из урока. Когда выключена — два Esc
@@ -1191,6 +1192,18 @@ class VimTrainerGame(GameShell):
         if text:
             self._ensure_tracking()
             self._typed_commands.append(typed)
+        if prefix == ":" and text:
+            recognized, ex_message = run_ex(self.state, text)
+            if recognized:
+                self.message = ex_message
+                self.message_color = GREEN
+                self._clear_count()
+                self._command = ""
+                self._command_prefix = ""
+                self.state.mode = "NORMAL"
+                self._check_lesson_complete()
+                self.redraw()
+                return
         if prefix == "/" and text:
             self._search_text = text
             self._search(True)
