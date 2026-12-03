@@ -1,7 +1,7 @@
 # Handoff — карта десктопа (graphify)
 
 Ветка: `agent/orion/graphify-map` (от `origin/master` 2fe2496, релиз 3.9.26)  
-Обновлено: 2026-12-03 20:45 Europe/Kiev  
+Обновлено: 2026-12-03 20:51 Europe/Kiev  
 Задание 3: полный аудит/карта десктопа + правило «сначала карта» для всех агентов в обоих репо. Не сливать, пока Сергей не скажет «Сливай».
 
 ## Где что
@@ -31,11 +31,12 @@
 
 Быстрые аудиты i18n/dep при первом коммите правила: зелёные.
 
-## В работе (20:45 Europe/Kiev)
+## В работе (20:51 Europe/Kiev)
 
-- m2c — грамматика UI / лексика / переводчик (nemotron с 20:15, уже больше 5 мин, читает тесты; страниц ещё нет). Дальше вызовы — жёсткий таймаут 5 минут.
-- m4d — пилоты/профиль (nemotron только стартовал 20:44).
-- Затем m1: сборка NODE_INDEX, DESKTOP_MAP, README, tools/graphify_map_check.py, покрытие всех .py.
+- Черновики PR (не сливать): https://github.com/Teslyar75/My_Stamina/pull/83 и https://github.com/Teslyar75/Wed_Star_Typing_Version/pull/48
+- m2c: auto за 5 мин написала lang-grammar-ui и lang-lexicon; индекса lang_grammar и узлов переводчика ещё нет. Сейчас дописывает nemotron (таймаут 5 мин).
+- m4d: nemotron читал пилотов дольше 5 мин — перезапуск с auto и лимитом 5 мин.
+- Затем m1: NODE_INDEX, DESKTOP_MAP, README, tools/graphify_map_check.py.
 
 ## Как обновлять карту (когда появится README — дублировать туда)
 
