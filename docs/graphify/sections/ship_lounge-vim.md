@@ -1,49 +1,163 @@
 # ship_lounge-vim — VIM тренажёр
 > Карта по commit 2fe2496 (My_Stamina 3.9.26)
+
 ## Что это
-Вим-тренажёру с 12 прогрессивными уроками, отображающим motions, edits, modes и visual-mode через интерактивную сеть. Обучает клавишам h/j/k/l, d/c/y, gg/G, w/b, undo/redo и другим VIM-командам с проверкой через движок vim_engine. Есть панель F2 «УЧЕБНИК» с тремя колонками (темы/клавиши/карточка).
 
-## Файлы десктопа
-| Путь | Роль | Ключевые классы/функции | Строк |
-|---|---|---|---|
-| `stamina/lounge/__init__.py` | lazy-экспорт LoungeScreen | `__getattr__`, `__all__` | 14 |
-| `stamina/lounge/vim_reference.py` | Данные учебника: темы, команды, theory, sim/partial/real флаги | `PANEL_TITLE`, `SIM_HINT`, `PARTIAL_HINT`, `TOPICS` (95 клавиш, 14 тем) | 900 |
-| `stamina/lounge/vim_ref_panel.py` | Панель F2: три колонки (темы → клавиши → карточка) | `VimReferencePanel`, `_build()`, `_fill_topics()`, `_fill_keys()` | 120 |
-| `stamina/lounge/vim_engine.py` | Pure-Python VIM движок: motions, operators, undo/redo, state | `VimState`, `_save_state()`, `_clamp_cursor()`, motion functions | 150 |
-| `stamina/lounge/vim_trainer.py` | Игра с 12 уроками, F2 переключает панель, Esc выходит | `TrainerGame`, `LESSONS` (12 уроков), `_on_key`, `tick_ms` | 700 |
-
-## Точки входа
-Открывается через F2 в лобби (`LoungeScreen`) или кнопкой «УЧЕБНИК» внутри VIM-игры. Создаётся `VimReferencePanel` → `_fill_topics()` → раскрывает списки тем, при клике на клавишу открывает карточку с примером. Esc закрывает панель, возвращает в игру.
-
-## Поведение
-- 12 уроков MotionBasic, ChangeMode, DeleteLine, YankLine, PasteBefore, Redo, EndOfLine, BeginningOfLine, NextWordStart, PrevWordStart, BeginningOfFile, EndOfFile
-- Каждый урок имеет `id`, `title`, `keys`, `desc`, `target`, `grid`, `goal_pos`, `hint`, `tasks`
-- F2 переключает `VimReferencePanel` (3 колонки: темы слева, клавиши по центру, карточка справа)
-- Esc всегда возвращает в NORMAL mode, закрывает панель если открыта
-- `sim=True` клавиши проверяются движком через `probe` (mode/cursor/grid/undo/redo)
-- `"partial"` клавиши (4 шт: P, c, >>, <<) упрощены движком, без регистров
-- `sim=False` клавиши работают только в настоящем VIM
-
-## Тексты и i18n
-- Ключи в `stamina/i18n/*.json` (7 локалей): `УЧЕБНИК VIM · КЛАВИШИ`, `✓ работает в тренажёре`, `· в тренажере упрощено`, `· только в настоящем VIM`, `темы и клавиши прокручиваются колесом`, `✕ ЗАКРЫТЬ F2`
-- Внутренние строки: `PANEL_TITLE = _t("УЧЕБНИК VIM · КЛАВИШИ")`, `SIM_HINT`, `PARTIAL_HINT`, `REAL_HINT`
-- Уроковые тексты через `t()` обёртку
-
-## Данные и ресурсы
-- `TOPICS` массив в `vim_reference.py` с 14 темами (modes, motions, edits, undo, redo, visual, search, split, join, put, change, delete, yank, paste)
-- Каждая тема имеет `blurb`, `theory` (3 тезиса), `commands` массив с `cmd`, `desc`, `example`, `sim`, `seq`, `needs`, `probe`, `lesson`
-- `vim_engine.py` не зависит от Tk, чистый Python
-- Тестовые данные в `tests/test_vim_reference.py`
-
-## Веб-аналог
-В `D:\tmp\stw-graphify` ищите аналогичные файлы в `stamina/english/` и `stamina/languages/`. VIM учебник переносится на веб через `vim_ref_panel` — веб-версия показывает ту же структуру тем и клавиш, но F2 вызывает веб-версию панели вместо Tk.
-
-## На что обратить внимание при порте
-- Число `sim` флагов: `True` (38), `"partial"` (4), `False` (53) — честность пометок движком
-- Клавиша `c` (change line) имеет `needs: ["i"]` — требует предыстории `i` перед проверкой
-- `gg` и `G` — переходы в начало/конец файла, `probe: "cursor"` — проверяют позицию курсора
-- `Ctrl+r` — redo, `probe: "redo"`
-- При пере포рте на веб сохранять честность `sim` пометок, не склеивать `partial` и `real`
+VIM-тренажёр с **55 уроками** (24 базовых + 30 курсивных + 1 экзамен), объединёнными в **10 модулей**. Обучает навигации, редактированию, режимам и продвинутым функциям VIM через интерактивную сеть. Проверка через чистый Python-движок `vim_engine`. Панель F2 «УЧЕБНИК» с тремя колонками (темы/клавиши/карточка).
 
 ---
+
+## Файлы десктопа
+
+| Путь | Роль | Ключевые классы/функции | Строк |
+|---|---|---|---|
+| `stamina/lounge/vim_trainer.py` | Игра, уроки, арена, песочница, проверка | `VimTrainerGame`, `LESSONS` (55 уроков), `check_lesson`, `on_key`, `redraw`, `save_progress` | 1200+ |
+| `stamina/lounge/vim_engine.py` | Pure-Python VIM движок: motions, operators, registers, marks, undo/redo | `VimState`, `VimEngine`, `feed()`, `get_screen()`, `get_mode()`, `init_from_grid()` | 350 |
+| `stamina/lounge/vim_course.py` | Курс: `COURSE_MODULES` (10 модулей), `COURSE_LESSONS` (10 уроков), `module_of()` |  | ~100 |
+| `stamina/lounge/vim_course_a1.py` – `vim_course_a3.py` | Данные курса: `LESSONS_A` (24 базовых + 1 экзамен), `LESSONS_B` (30 курсивных) |  | ~500 |
+| `stamina/lounge/vim_reference.py` | Справочник: темы, клавиши с пометками `sim` | `PANEL_TITLE`, `SIM_HINT`, `PARTIAL_HINT`, `TOPICS` (95+ клавиш, 14+ тем) | ~500 |
+| `stamina/lounge/vim_cheatsheet.py` | Расширенная справка: 180+ клавиш по vim.rtorr.com | 8 тем, 180+ команд | ~400 |
+| `stamina/lounge/vim_ref_panel.py` | Панель F2: три колонки, кнопка «▶ К УРОКУ» | `VimReferencePanel`, `_build()`, `select_topic()`, `goto_lesson()` | ~200 |
+| `stamina/lounge/ref_list.py` | Общий `_ScrollList` для списков | `ScrollList` | ~150 |
+| `stamina/lounge/base.py` | Базовый `GameShell` | `tick_ms()`, `redraw()`, `save_progress()`, `on_help()` | 300 |
+
+---
+
+## Точки входа
+
+Открывается через F2 в лобби (`LoungeScreen`) или кнопкой «УЧЕБНИК» внутри VIM-игры. Создаётся `VimReferencePanel` → `_fill_topics()` → раскрывает списки тем, при клике на клавишу открывает карточку с примером. Esc закрывает панель, возвращает в игру.
+
+---
+
+## Уроки
+
+### Базовые (24 урока)
+Метки: `lesson_1` … `lesson_24`
+
+| № | Тема |
+|---|------|
+| 1 | Смена режимов (`h j k l`, `Esc`, `:q`, `:wq`) |
+| 2 | Навигация (`w b e`, `0 $`, `gg G`) |
+| 3 | Ввод (`i a o O`) |
+| 4 | Удаление/изменение (`d dw dd`, `c cw cc`, `.`) |
+| 5 | Копирование/вставка (`y yy p P`) |
+| 6 | Поиск/замена (`/ ? n N`, `:%s///g`) |
+| 7 | Текстовые объекты (`iw aw ip ap`) |
+| 8 | Макросы (`qa @a @@`) |
+| 9 | Окна (`Ctrl+w` группа) |
+| 10 | Отмена/повтор (`u Ctrl+r`) |
+| 11 | Настройка (`.vimrc`) |
+| 12 | Песочница (разблокирована) |
+
+### Курс (30 уроков, модули 1-10)
+ID: `change_mode`, `motion_basic`, `repeat_count`, `delete_word`, `paste_before`, `paste_after`, `find_char`, `search`, `macro`, `exam`
+
+### Экзамен (урок 25)
+- Скрывает подсказку `?`
+- Заголовок «Модуль N · Урок M из 55»
+- Проверка через `probe` (mode/cursor/grid/undo/redo)
+
+---
+
+## Арена и песочница
+
+- **Арена:** 16×8 клеток, активна после урока 1
+- **Песочница:** свободный режим без целей, клавиши `sim` помечены честно
+
+---
+
+## Поведение
+
+- F2 открывает/закрывает справочник
+- Esc в NORMAL переключает режим, в справочнике закрывает его
+- F3 — изоляция Esc (одиночный Esc переключает режим, двойной через 0.6с — выход из урока)
+- `sim=True` — клавиши проверяются движком через `probe` (mode/cursor/text/undo/redo)
+- `"partial"` — упрощённые клавиши без регистров (`p`, `P`, `yy`, `Y`)
+- `sim=False` — только в настоящем VIM
+
+---
+
+## Тексты и i18n
+
+- 3437 ключей в 7 локалях (ru/uk/en/de/es/fr/it)
+- Ключи: `УЧЕБНИК VIM · КЛАВИШИ`, `SIM_HINT`, `PARTIAL_HINT`, `REAL_HINT`, `ПЕСЧАТНИЦА · БЕЗ УРОКОВ`
+- Прогресс сохраняется в `store` под ключом `vim_trainer`
+
+---
+
+## Справочник (F2)
+
+**Структура:** 14+ тем → 95+ команд
+
+### Темы
+1. `modes` — Базовые режимы
+2. `motions` — Движение
+3. `edits` — Редактирование
+4. ...
+8. `cheatsheet` — Расширенная справка (vim.rtorr.com)
+
+### Поля команды
+```python
+{
+    "cmd": "dw",
+    "desc": "удалить слово",
+    "example": "dw",
+    "sim": True,
+    "seq": ["d", "w"],
+    "needs": None,
+    "probe": "delete_word",
+    "lesson": 4
+}
+```
+
+### Кнопка «▶ К УРОКУ»
+Переходит к соответствующему уроку в тренажёре.
+
+---
+
+## Честность пометок `sim`
+
+- `True` (38+ клавиш) — проверяется тестом `test_vim_reference.py` через реальный `VimEngine`
+- `"partial"` (4 клавиши) — упрощено
+- `False` (53+ клавиши) — только в настоящем VIM
+
+**Обратная проверка:** тест гарантирует, что `gg`, `ciw`, `:%s/`, `:w`, `:sp`, `:tabnew`, `:q` не могут быть помечены как работающие.
+
+---
+
+## Веб-аналог
+
+В `Wed_Star_Typing_Version` ищите аналогичные файлы. VIM справочник переносится через общий компонент панели F2 — веб-версия показывает структуру тем и клавиш, но F2 вызывает веб-версию панели вместо Tk.
+
+---
+
+## На что обратить внимание при порте
+
+- 55 уроков: 24 базовых + 10 курсных (модули 1-10) + 1 экзамен
+- F3 — изоляция Esc (по умолчанию включена)
+- Arena 16×8 активна сразу после урока 1
+- Все клавиши `sim` проверяются тестом `test_vim_reference.py`
+- Кнопка «К УРОЗУ» уникальна для VIM (другие тренажёры не имеют lesson ID)
+- Ивент `sim=True` требует `seq` + `probe`, иначе тест падает
+
+---
+
+## Тесты
+
+| Файл | Покрытие |
+|------|----------|
+| `tests/test_vim_trainer.py` | Игра, уроки, F2, F3, Esc, проверка |
+| `tests/test_vim_reference.py` | Справочник, честность `sim`, панель |
+| `tests/test_vim_course_integration.py` | Модули, 10 уроков курса, экзамен |
+
+---
+
+## i18n (7 локалей)
+
+- ru, uk, en, de, es, fr, it
+- 3437 ключей
+- Тесты: `tests/test_i18n.py`, `tools/i18n_check.py` — код 3437
+
+---
+
 *Автоматически сгенерировано на основе кода stamina/lounge/ (25 файлов, ~13 тыс. строк)*

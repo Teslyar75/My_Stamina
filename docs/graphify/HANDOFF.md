@@ -1,52 +1,61 @@
 # Handoff — карта десктопа (graphify)
 
-Ветка: `agent/orion/graphify-map` (от `origin/master` 2fe2496, релиз 3.9.26)  
-Обновлено: 2026-12-03 21:31 Europe/Kiev  
-Задание 3: полный аудит/карта десктопа + правило «сначала карта» для всех агентов в обоих репо. Не сливать, пока Сергей не скажет «Сливай».
+Ветка: `agent/orion/graphify-refresh` (от `origin/master` `00c8e9d`, после 3.9.29 и PR #83).  
+Обновлено: 2026-12-04 00:25 Europe/Kiev
 
-## Где что
+## Статус сейчас
 
-- Карта (WIP): `docs/graphify/` — узлы в `sections/`; часть ship-страниц ещё лежит в `docs/graphify/ship-*.md` (перенести в `sections/` при сборке индекса).
-- Индекс-фрагменты: `docs/graphify/index_parts/` — lang_english, lang_hub, media, ship_lounge, ship_orion, trainer_cli, typing_docs. Нет `trainer_terra.md` (страницы терраформера есть, индекс m3b не сдал). Единых `NODE_INDEX.md`, `DESKTOP_MAP.md`, `README.md`, `COVERAGE.md` ещё нет — задача m1 после остальных зон.
-- Свежий граф (не в git): `D:\tmp\st-graphify-scratch\graphify-out\` — `graphify update .` 2026-12-03 17:37 Europe/Kiev, 16412 узлов, 40435 рёбер, 614 сообществ, без LLM. Tracked `graphify-out/` в репо — от 2026-11-15 (commit 99282da3), руками не править.
-- Правило для агентов уже в обеих ветках (см. ниже).
-- `opencode.json` в рабочих копиях — временный, в git не класть.
+### Готово
 
-## Готово
+- Правило «сначала карта, потом код» и первая карта: слиты My_Stamina PR #83 (`00c8e9d95890e5fc46238d469bdaeb9c8567ac4b`) и Wed_Star_Typing_Version PR #48 (`16e05da6d6881515778c9bd06d576ef3aaa8703c`).
+- Карта Vim (55 уроков, арена, песочница, F2/F3) на этой ветке: `e358875`, `827adf3`, правки ссылок/шапки `144888d9cd974a160478388d0fb47275c6e80058`.
+- PR в master: https://github.com/Teslyar75/My_Stamina/pull/84 — открыт, не слит (черновик снят).
+- Локально на `144888d`: `python tools/graphify_map_check.py` — 0; `STAR_TYPING_SILENT=1 pytest tests/test_vim_trainer.py tests/test_vim_course_integration.py` — зелёные.
+- Windows quality gate PR #84 — зелёный. Lint и «окно открывается» — зелёные.
+- Модель, которая записала страницы Vim: `freellmapi/auto` (nemotron завис в цикле чтения, процесс снят). OpenCode Go free — лимит.
+- Рабочая копия чистая относительно origin; не коммитить `_REFRESH_TASK.txt` и `opencode.json`.
 
-Правило «ПРАВИЛО №1 — сначала карта, потом код» в обоих репозиториях:
+### Окна «АНГЛИЙСКИЙ» / «Иностранные языки» (этот шаг)
 
-- **My_Stamina** `agent/orion/graphify-map`: AGENTS.md, CLAUDE.md, QWEN.md, GEMINI.md, CONVENTIONS.md, .aider.conf.yml, .clinerules/desktop-map.md, .kiro/steering/desktop-map.md, .cursor/rules/desktop-map.mdc (через `git add -f`, т.к. `.cursor/` в .gitignore), .github/copilot-instructions.md, указатель в .opencode/agents/context.md.
-- **Wed_Star_Typing_Version** `agent/orion/graphify-map` (bb57218): те же файлы + правка .cursor/rules/desktop-web-port.mdc и указатель в docs/web/CURSOR_HANDOFF.md.
+Добавлен точный каталог для 1:1 переноса в веб: `docs/graphify/sections/lang-en-windows.md` (и строки в `NODE_INDEX.md`).
 
-Карта (модели: в основном `freellmapi/nemotron-3-ultra-550b` и `freellmapi/auto`; OpenCode Go free-модели упёрлись в лимит):
-- CLI-тренажёры: trainer_vim, trainer_linux, trainer_powershell, trainer_docker + индекс trainer_cli
-- Терраформер: trainer-terra-iso, models, strategy, trainer (индекса trainer_terra нет)
-- Английский: lang-en-overview, learning, books, grammar, progress + индекс lang_english
-- Хаб языков: lang-hub-main, overview, grammar, vocab, settings, stats + индекс lang_hub
-- Набор/документация: docs-system, monkeytype, zen-mode, text-processing, prompt-box, missions, suggest + индекс typing_docs
-- Орион/агенты: ship-orion-core, screen, link, ship-chat, agent-dialog, agent-connect, bridge, comm-screen, roles, task-progress, voice + индекс ship_orion (файлы в docs/graphify/, не в sections/)
-- Lounge: ship-lounge-docker, games, infra, terminal, terraformer, ship_lounge-vim + индекс ship_lounge
-- Медиа: media-radio, idle, backgrounds, reading, speedread + индекс media
+Это 11 вкладок отсека **АНГЛИЙСКИЙ** (`EnglishScreen`, `stamina/english/screen.py`): ОБЗОР, НАБОРЫ, СКАНЕР, МИССИИ, ПРОВЕРКА СИСТЕМ, СКЛАД КАРТОЧЕК, ИЗ КНИГИ, ОТСЕКИ, ЖУРНАЛ, НАСТРОЙКИ, ГРАММАТИКА. Для каждого окна: файл и функция, порядок блоков, подписи из кода. Хаб **ИНОСТРАННЫЕ ЯЗЫКИ** (`LanguagesScreen`) — отдельный экран, набор вкладок не совпадает (нет СКАНЕР/ОТСЕКИ, есть ЧТЕНИЕ).
 
-Быстрые аудиты i18n/dep при первом коммите правила: зелёные.
+Писалось по исходникам десктопа, не моделью.
 
-## В работе (21:03 Europe/Kiev)
+### Не сливать #84, пока CI красный
 
-- Черновики PR (не сливать): https://github.com/Teslyar75/My_Stamina/pull/83 и https://github.com/Teslyar75/Wed_Star_Typing_Version/pull/48
-- Зона языков закрыта: добавлены lang-tr-translator, bilingual, textmap, lang-guide_content и индексы lang_grammar / lang_tr_tools / lang_guide_content.
-- Пилоты: есть pilot-entry, account, storage; индекса pilot.md нет (m4d count=0).
-- Собраны NODE_INDEX.md, DESKTOP_MAP.md, README.md, tools/graphify_map_check.py, COVERAGE.md, core-misc-files.md. ci_gate i18n/dep — зелёный.
-- NODE_INDEX.md пересобран в единую таблицу «id → раздел → файлы десктопа → веб-аналог → тесты» плюс поиск по ключевым словам. Черновики PR: https://github.com/Teslyar75/My_Stamina/pull/83 и https://github.com/Teslyar75/Wed_Star_Typing_Version/pull/48
-- Остаточные пробелы: в тексте индекса могут не совпасть имена trainer_vim.md / ship_lounge-vim.md (подчёркивание vs дефис); graphify_map_check.py всё ещё смотрит только верхний уровень stamina/*.py и содержит путь D:\\tmp\\st-graphify — править отдельным шагом. lang-hub-main.md модель урезала, откатил к прежней версии.
+Ubuntu `gate (ubuntu-24.04)` в quality-gate https://github.com/Teslyar75/My_Stamina/actions/runs/47202710925 снова красный — не из-за docs:
 
-## Как обновлять карту (когда появится README — дублировать туда)
+1. Сначала timeout `tests/test_scanner_lifecycle.py::test_scanner_wraplength_stays_bounded_on_open_and_resize`.
+2. После rerun: падение воркера `tests/test_orion_agents_list.py::OrionScreenTest::test_activity_task_checkbox_closes_and_reopens`.
+3. Третий rerun (job 144633754855): фокус-тесты Tk прошли, снова упал воркер — `tests/test_laboratory.py::LabCockpitTest::test_zone_in_menu_and_opens` (2175 passed, 17 skipped).
+
+Это GUI-флейки Linux/Xvfb, как раньше на master. Windows зелёный. Обычный merge — только когда весь quality gate зелёный. Без force-push.
+
+### Осталось
+
+- Дожать точность остальных страниц `lang-hub-*` (окна хаба DE/ES/FR/IT: обзор, наборы, миссии, чтение, проверка, склад, из книги, журнал, настройки, грамматика), если веб будет портировать и их 1:1.
+- Старые обзорные `lang-en-overview.md` / `lang-en-learning.md` и др. ещё содержат неточности (часть поправлена ссылкой на каталог); сверять веб с `lang-en-windows.md`.
+- `graphify_map_check.py` по-прежнему поверхностный (верхний уровень `stamina/*.py`).
+- Tracked `graphify-out/` в репо не трогать; свежий граф только в отдельной копии.
+- После пуша этого шага CI на #84 перезапустится сам. Если Ubuntu снова красный на GUI-флейке — не сливать, сообщить.
+
+---
+
+## История (кратко)
+
+### Commit-верификация для VIM
+
+Файлы по курсу Vim 55 уроков (master `00c8e9d`, релиз 3.9.29, курс из PR #82):
+
+1. `docs/graphify/sections/trainer_vim.md` — 55 уроков, 10 модулей, F2/F3, арена 16×8, песочница, i18n, тесты.
+2. `docs/graphify/sections/ship_lounge-vim.md` — курс (30 уроков), экзамен, арена, F3 изоляция.
+3. `docs/graphify/index_parts/trainer_cli.md` — `55 (24 базовых + 30 курсовых + 1 экзамен)`.
+
+## Как обновлять карту
 
 1. Не запускать `graphify update .` прямо в репозитории и не править `graphify-out/` руками.
 2. В отдельной копии: `git archive HEAD` в папку, удалить `graphify-out` если попал, `graphify update .` (без LLM).
 3. Сверить затронутые узлы, обновить строку commit в шапке.
-4. Прогнать `python tools/graphify_map_check.py` (скрипт ещё не создан — задача m1).
-
-## PR
-
-Ещё не открыты. Открыть черновики по текущему WIP и не сливать.
+4. Прогнать `python tools/graphify_map_check.py`.

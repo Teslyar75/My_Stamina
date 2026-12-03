@@ -28,8 +28,8 @@
 | **Справочник** | `docker_reference.py` | `linux_reference.py` | `powershell_reference.py` | `vim_reference.py` |
 | **Панель F2** | `docker_ref_panel.py` | `docker_ref_panel.py` | `docker_ref_panel.py` | `vim_ref_panel.py` |
 | **Тем в справочнике** | 11 | 10 | 8 | 14 |
-| **Команд в справочнике** | 103 | ~80 | ~70 | 95 |
-| **Миссий / Уроков** | 13 (12 + sandbox) | 13 (12 + sandbox) | 14 (13 + sandbox) | 12 (11 + sandbox) |
+| **Команд в справочнике** | 103 | ~80 | ~70 | 95+ (14 тем, vim_cheatsheet) |
+| **Уроков / Миссий** | 13 (12 + sandbox) | 13 (12 + sandbox) | 14 (13 + sandbox) | 55 (24 базовых + 30 курсовых + 1 экзамен) |
 | **Ключ прогресса** | `docker_trainer` | `linux_trainer` | `powershell_trainer` | `vim_trainer` |
 | **XP за урок/миссию** | 30–60 | 30–50 | 30–60 | ~50 |
 | **Песочница** | Да (сохраняет состояние симулятора) | Да (сохраняет состояние симулятора) | Да (сохраняет состояние симулятора) | Да (режим без уроков) |
@@ -226,7 +226,9 @@ subtitle = f"{trainer_class.title} · миссий: {mission_count}"
 | `tests/test_docker_trainer_input.py` | UI Docker: ввод, клавиши, Backspace, миссии, справочник, песочница |
 | `tests/test_terminal_trainers.py` | Linux + PowerShell: все миссии, справочник, лобби |
 | `tests/test_linux_compat.py` | Linux-специфичные проверки |
-| `tests/test_vim_trainer.py` | VIM: уроки 1–12, справочник, честность sim, автодополнение, песочница |
+| `tests/test_vim_trainer.py` | VIM: уроки 1–55 (базовые + курс), справочник, честность sim, арена, песочница, F3/изоляция |
+| `tests/test_vim_reference.py` | справочник, пометки sim/partial/False |
+| `tests/test_vim_course_integration.py` | 10 модулей, 10 уроков курса, экзамен, NEXT_KEYS |
 
 ---
 
@@ -273,6 +275,11 @@ stamina/lounge/
 ├── vim_trainer.py          # VimTrainerGame
 ├── vim_engine.py           # VimEngine (чистый Python)
 ├── vim_reference.py        # Данные справочника Vim
+├── vim_course.py           # COURSE_MODULES (10 модулей), MODULES/lessons
+├── vim_course_a1.py        # LESSONS_A: 24 базовых уроков + экзамен
+├── vim_course_a2.py        # LESSONS_A: продолжение
+├── vim_course_a3.py        # LESSONS_A: завершение
+├── vim_cheatsheet.py       # 180+ клавиш (vim.rtorr.com)
 │
 ├── terminal_sim.py         # FakeTerminalSimulator (Linux/PowerShell)
 │
@@ -294,6 +301,7 @@ stamina/lounge/
 | `trainer_linux` | `docs/graphify/sections/trainer_linux.md` | Тренажёр Linux (Bash терминал) |
 | `trainer_powershell` | `docs/graphify/sections/trainer_powershell.md` | Тренажёр PowerShell |
 | `trainer_vim` | `docs/graphify/sections/trainer_vim.md` | Тренажёр Vim |
+| `ship_lounge-vim` | `docs/graphify/sections/ship_lounge-vim.md` | VIM тренажёр (детальная карта файлов) |
 
 ---
 

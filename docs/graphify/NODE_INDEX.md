@@ -22,6 +22,24 @@
 | [lang-en-books](sections/lang-en-books.md) | Книги и предложения | stamina/english/pages_book.py<br>stamina/english/warehouse.py | frontend/, backend/ (экран книги, карточки) | tests/test_english_books.py |
 | [lang-en-progress](sections/lang-en-progress.md) | Прогресс и уровни | stamina/english/progress.py<br>stamina/english/cefr.py<br>stamina/english/cefr_display.py<br>stamina/english/settings.py | frontend/, backend/ (таблица рекордов, уровни) | tests/test_english_progress.py |
 
+## Окна «АНГЛИЙСКИЙ» (1:1 для веба)
+
+Единый разбор всех 11 вкладок: файл, функция, порядок блоков и подписи — [lang-en-windows](sections/lang-en-windows.md).
+
+| Узел | Окно | Файл и функция десктопа | Веб-аналог | Тесты |
+|------|------|-------------------------|------------|-------|
+| [overview](sections/lang-en-windows.md#overview) | ОБЗОР | stamina/english/pages_main.py · OverviewPage.__init__ | frontend/ (портировать 1:1) | tests/test_english_hub_ui.py |
+| [sets](sections/lang-en-windows.md#sets) | НАБОРЫ | stamina/english/pages_setshub.py · SetsHubPage.__init__ / show_tab; SetsPage.__init__ | frontend/ (портировать 1:1) | tests/test_english_hub_ui.py<br>tests/test_english_cefr.py<br>tests/test_english_verbs.py |
+| [scanner](sections/lang-en-windows.md#scanner) | СКАНЕР | stamina/english/pages_main.py · ScannerPage._build_compact | frontend/ (портировать 1:1) | tests/test_english_scanner_compact.py<br>tests/test_scanner_lifecycle.py |
+| [practice](sections/lang-en-windows.md#practice) | МИССИИ | stamina/english/pages_learn.py · PracticePage._build_hub | frontend/ (портировать 1:1) | tests/test_english_speech.py<br>tests/test_english_unified_check.py |
+| [review](sections/lang-en-windows.md#review) | ПРОВЕРКА СИСТЕМ | stamina/english/pages_learn.py · ReviewPage.render | frontend/ (портировать 1:1) | tests/test_english_quality.py |
+| [warehouse](sections/lang-en-windows.md#warehouse) | СКЛАД КАРТОЧЕК | stamina/english/pages_warehouse.py · WarehousePage.__init__ / _render_list | frontend/ (портировать 1:1) | tests/test_english_quality.py |
+| [book](sections/lang-en-windows.md#book) | ИЗ КНИГИ | stamina/english/pages_book.py · BookCardsPage._render_hub | frontend/ (портировать 1:1) | tests/test_english_book_perf.py<br>tests/test_english_captain_unlock.py |
+| [lists](sections/lang-en-windows.md#lists) | ОТСЕКИ | stamina/english/pages_misc.py · ListsPage.__init__ | frontend/ (портировать 1:1) | tests/test_english_hub_ui.py |
+| [log](sections/lang-en-windows.md#log) | ЖУРНАЛ | stamina/english/pages_misc.py · LogPage.refresh | frontend/ (портировать 1:1) | tests/test_english_hub_ui.py |
+| [settings](sections/lang-en-windows.md#settings) | НАСТРОЙКИ | stamina/english/pages_misc.py · SettingsPage.refresh | frontend/ (портировать 1:1) | tests/test_english_hub_ui.py<br>tests/test_english_speech.py |
+| [grammar](sections/lang-en-windows.md#grammar) | ГРАММАТИКА | stamina/english/pages_grammar.py · GrammarPage; grammar_ui/spread.py · GrammarSpread._build_skeleton | frontend/ (портировать 1:1) | tests/test_english_grammar.py<br>tests/test_english_advanced_ui.py<br>tests/test_grammar_focus.py |
+
 ## Грамматика и лексика
 
 | id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
@@ -58,7 +76,7 @@
 
 | id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
 |---|--------|---------------|------------|-------|
-| [ship-lounge-vim](sections/ship-lounge-vim.md) | VIM тренажёр | stamina/lounge/vim_reference.py<br>stamina/lounge/vim_ref_panel.py<br>stamina/lounge/vim_engine.py<br>stamina/lounge/vim_trainer.py | stamina/english/ (панели F2, те же ключи i18n) | tests/test_vim_reference.py<br>tests/test_vim_trainer.py |
+| [ship-lounge-vim](sections/ship_lounge-vim.md) | VIM тренажёр | stamina/lounge/vim_reference.py<br>stamina/lounge/vim_ref_panel.py<br>stamina/lounge/vim_engine.py<br>stamina/lounge/vim_trainer.py<br>stamina/lounge/vim_course.py<br>stamina/lounge/vim_cheatsheet.py<br>stamina/lounge/base.py<br>stamina/lounge/ref_list.py | stamina/english/ (панели F2, те же ключи i18n) | tests/test_vim_reference.py<br>tests/test_vim_trainer.py<br>tests/test_vim_course_integration.py |
 | [ship-lounge-terminal](sections/ship-lounge-terminal.md) | Терминальные тренажёры | stamina/lounge/terminal_sim.py<br>stamina/lounge/linux_trainer.py<br>stamina/lounge/linux_reference.py<br>stamina/lounge/powershell_trainer.py<br>stamina/lounge/powershell_reference.py | frontend/, backend/ (linux_trainer, powershell_trainer экраны) | tests/test_terminal_trainers.py |
 | [ship-lounge-docker](sections/ship-lounge-docker.md) | Docker тренажёр | stamina/lounge/docker_sim.py<br>stamina/lounge/docker_trainer.py<br>stamina/lounge/docker_ref_panel.py<br>stamina/lounge/docker_reference.py | frontend/, backend/ (Docker screen, миссии 1-8) | tests/test_docker_sim.py<br>tests/test_docker_trainer_input.py |
 | [ship-lounge-games](sections/ship-lounge-games.md) | Классические игры | stamina/lounge/tetris.py<br>stamina/lounge/breakout.py<br>stamina/lounge/snake.py | frontend/, backend/ (TetrisScreen, BreakoutScreen, SnakeScreen) | tests/test_tetris.py<br>tests/test_breakout.py |
@@ -94,10 +112,10 @@
 | id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
 |---|--------|---------------|------------|-------|
 | [trainer-cli-overview](sections/trainer-cli-overview.md) | Обзор CLI тренажёров | stamina/lounge/base.py<br>stamina/lounge/store.py | frontend/, backend/ (аналогичные экраны) | tests/test_docker_sim.py<br>tests/test_docker_trainer_input.py<br>tests/test_terminal_trainers.py<br>tests/test_vim_trainer.py |
-| [trainer-docker](sections/trainer-docker.md) | Docker тренажёр | stamina/lounge/docker_sim.py<br>stamina/lounge/docker_trainer.py<br>stamina/lounge/docker_ref_panel.py<br>stamina/lounge/docker_reference.py | frontend/, backend/ (Docker screen, миссии) | tests/test_docker_sim.py<br>tests/test_docker_trainer_input.py |
-| [trainer-linux](sections/trainer-linux.md) | Linux тренажёр | stamina/lounge/terminal_sim.py<br>stamina/lounge/linux_trainer.py<br>stamina/lounge/linux_reference.py | frontend/, backend/ (логин, powershell_trainer аналогично) | tests/test_terminal_trainers.py |
-| [trainer-powershell](sections/trainer-powershell.md) | PowerShell тренажёр | stamina/lounge/powershell_trainer.py<br>stamina/lounge/powershell_reference.py | frontend/, backend/ (системный интерфейс) | tests/test_terminal_trainers.py |
-| [trainer-vim](sections/trainer-vim.md) | VIM тренажёр | stamina/lounge/vim_trainer.py<br>stamina/lounge/vim_engine.py<br>stamina/lounge/vim_reference.py<br>stamina/lounge/vim_ref_panel.py | frontend/, backend/ (текстовый редактор) | tests/test_vim_trainer.py |
+| [trainer-docker](sections/trainer_docker.md) | Docker тренажёр | stamina/lounge/docker_sim.py<br>stamina/lounge/docker_trainer.py<br>stamina/lounge/docker_ref_panel.py<br>stamina/lounge/docker_reference.py | frontend/, backend/ (Docker screen, миссии) | tests/test_docker_sim.py<br>tests/test_docker_trainer_input.py |
+| [trainer-linux](sections/trainer_linux.md) | Linux тренажёр | stamina/lounge/terminal_sim.py<br>stamina/lounge/linux_trainer.py<br>stamina/lounge/linux_reference.py | frontend/, backend/ (логин, powershell_trainer аналогично) | tests/test_terminal_trainers.py |
+| [trainer-powershell](sections/trainer_powershell.md) | PowerShell тренажёр | stamina/lounge/powershell_trainer.py<br>stamina/lounge/powershell_reference.py | frontend/, backend/ (системный интерфейс) | tests/test_terminal_trainers.py |
+| [trainer-vim](sections/trainer_vim.md) | VIM тренажёр | stamina/lounge/vim_trainer.py<br>stamina/lounge/vim_engine.py<br>stamina/lounge/vim_reference.py<br>stamina/lounge/vim_ref_panel.py<br>stamina/lounge/vim_cheatsheet.py<br>stamina/lounge/vim_course.py | frontend/, backend/ (текстовый редактор, 55 уроков, арена, песочница) | tests/test_vim_trainer.py<br>tests/test_vim_course_integration.py |
 
 ## Терраформер
 
@@ -129,9 +147,11 @@
 - **Docker** → `trainer-docker`, `ship-lounge-docker`
 - **PowerShell** → `trainer-powershell`, `ship-lounge-terminal`
 - **терраформер** → `trainer-terra-*`, `ship-lounge-terraformer`
-- **грамматика** → `lang-grammar-ui`, `lang-hub-grammar`, `lang-en-grammar`
-- **карточки** → `lang-en-books`, `ship-lounge-vim`
-- **английский** → `lang-en-*`
+- **грамматика** → `lang-grammar-ui`, `lang-hub-grammar`, `lang-en-grammar`, `lang-en-windows`
+- **карточки** → `lang-en-books`, `lang-en-windows`, `ship-lounge-vim`
+- **английский** → `lang-en-*`, `lang-en-windows`
+- **обзор / наборы / сканер / миссии / проверка систем / склад карточек / из книги / отсеки / журнал** → `lang-en-windows`
+- **иностранные языки** → `lang-hub-main` (хаб LanguagesScreen); окна английского — `lang-en-windows`
 - **радио** → `media-radio`
 - **библиотека** → `media-reading`
 - **скорочтение** → `media-speedread`
@@ -140,7 +160,7 @@
 - **мостик** → `ship-bridge`
 - **чат** → `ship-ship-chat`
 - **голос** → `ship-voice`
-- **миссии** → `trainer-*`
+- **миссии** → `lang-en-windows`, `trainer-*`
 - **i18n** → все секции
 - **справка** → `help_texts/`
 - **скины** → `core-themes`
