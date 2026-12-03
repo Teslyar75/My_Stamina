@@ -12,14 +12,14 @@
 
 | ID узла | Файл документации | Исходные файлы | Краткое описание |
 |---------|-------------------|----------------|------------------|
-| `ship-orion-core` | `ship-orion-core.md` | `stamina/orion.py` | Ядро: реестр агентов, сессии, вызов CLI `opencode`, контроль доступа (COMMANDER/OBSERVER/CREW). |
-| `ship-orion-screen` | `ship-orion-screen.md` | `stamina/orion_screen.py` | UI экрана Орион: вкладки «Чат» и «Агенты», история диалога, управление агентами. |
-| `ship-orion-link` | `ship-orion-link.md` | `stamina/orion_link.py` | Генерация и парсинг deep-link приглашений (`stamina://orion/...`), QR-коды. |
-| `ship-ship-chat` | `ship-ship-chat.md` | `stamina/ship_chat.py` | Модель чата: `ChatMessage`, `ChatHistory`, `ChatStore` (персистентность, экспорт, поиск). |
-| `ship-agent-dialog` | `ship-agent-dialog.md` | `stamina/agent_dialog.py` | Модальное окно создания/редактирования custom-агентов (валидация, тест, импорт/экспорт JSON). |
-| `ship-agent-connect` | `ship-agent-connect.md` | `stamina/agent_connect.py` | Модальное окно подключения по ссылке/QR/ID сессии (парсинг, валидация, ошибки). |
-| `ship-bridge` | `ship-bridge.md` | `stamina/bridge.py`, `stamina/bridge_settings.py` | Мостик: сбор контекста (файлы, терминал, ошибки, git), запросы к агентам (патч, команда, объяснение), настройки. |
-| `ship-comm-screen` | `ship-comm-screen.md` | `stamina/comm_screen.py` | Экран «Связь»: 4 канала (Входящие/Исходящие/Система/Агенты), уведомления, персистентность, бейджи. |
+| `ship-orion-core` | `sections/ship-orion-core.md` | `stamina/orion.py` | Ядро: реестр агентов, сессии, вызов CLI `opencode`, контроль доступа (COMMANDER/OBSERVER/CREW). |
+| `ship-orion-screen` | `sections/ship-orion-screen.md` | `stamina/orion_screen.py` | UI экрана Орион: вкладки «Чат» и «Агенты», история диалога, управление агентами. |
+| `ship-orion-link` | `sections/ship-orion-link.md` | `stamina/orion_link.py` | Генерация и парсинг deep-link приглашений (`stamina://orion/...`), QR-коды. |
+| `ship-ship-chat` | `sections/ship-ship-chat.md` | `stamina/ship_chat.py` | Модель чата: `ChatMessage`, `ChatHistory`, `ChatStore` (персистентность, экспорт, поиск). |
+| `ship-agent-dialog` | `sections/ship-agent-dialog.md` | `stamina/agent_dialog.py` | Модальное окно создания/редактирования custom-агентов (валидация, тест, импорт/экспорт JSON). |
+| `ship-agent-connect` | `sections/ship-agent-connect.md` | `stamina/agent_connect.py` | Модальное окно подключения по ссылке/QR/ID сессии (парсинг, валидация, ошибки). |
+| `ship-bridge` | `sections/ship-bridge.md` | `stamina/bridge.py`, `stamina/bridge_settings.py` | Мостик: сбор контекста (файлы, терминал, ошибки, git), запросы к агентам (патч, команда, объяснение), настройки. |
+| `ship-comm-screen` | `sections/ship-comm-screen.md` | `stamina/comm_screen.py` | Экран «Связь»: 4 канала (Входящие/Исходящие/Система/Агенты), уведомления, персистентность, бейджи. |
 | `ship-voice` | `ship-voice.md` | `stamina/voice/` | Голосовая подсистема: STT (Vosk/Whisper), TTS (edge-tts/SAPI), микрофон, команды, голосовой чат с агентом. |
 | `ship-task-progress` | `ship-task-progress.md` | `stamina/task_progress.py` | Трекер долгих задач: `TaskManager`, `Task`/`TaskProgress`, пул воркеров, UI панель, тосты. |
 | `ship-roles` | `ship-roles.md` | `stamina/roles.py` | Роли пилота (COMMANDER…GUEST), матрица разрешений, маппинг в `AccessLevel`, профиль пилота. |

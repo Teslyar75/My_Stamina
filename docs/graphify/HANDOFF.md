@@ -1,7 +1,7 @@
 # Handoff — карта десктопа (graphify)
 
 Ветка: `agent/orion/graphify-map` (от `origin/master` 2fe2496, релиз 3.9.26)  
-Обновлено: 2026-12-03 21:03 Europe/Kiev  
+Обновлено: 2026-12-03 21:08 Europe/Kiev  
 Задание 3: полный аудит/карта десктопа + правило «сначала карта» для всех агентов в обоих репо. Не сливать, пока Сергей не скажет «Сливай».
 
 ## Где что
@@ -36,7 +36,7 @@
 - Черновики PR (не сливать): https://github.com/Teslyar75/My_Stamina/pull/83 и https://github.com/Teslyar75/Wed_Star_Typing_Version/pull/48
 - Зона языков закрыта: добавлены lang-tr-translator, bilingual, textmap, lang-guide_content и индексы lang_grammar / lang_tr_tools / lang_guide_content.
 - Пилоты: есть pilot-entry, account, storage; индекса pilot.md нет (m4d count=0).
-- m1 уже запускалась (lanes завершились раньше) и за 2×5 мин успела набросать core-main, core-screens, core-themes, но нет NODE_INDEX.md, DESKTOP_MAP.md, README.md, graphify_map_check.py, index_parts/core.md и trainer_terra.md. Перезапускаю узкими задачами по 5 мин.
+- Индексы pilot.md, trainer_terra.md, core.md созданы; ship-*.md перенесены в sections/. Нет NODE_INDEX.md, DESKTOP_MAP.md, README.md, tools/graphify_map_check.py — следующий шаг (5 мин).
 
 ## Как обновлять карту (когда появится README — дублировать туда)
 

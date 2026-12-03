@@ -1,0 +1,7 @@
+# Pilot — Вход в Brücke, аккаунт, хранилище
+
+| id узла | Раздел | Файлы десктопа | Веб-аналог | Тесты |
+|---------|--------|----------------|------------|-------|
+| `pilot-entry` | Вход в Brücke | `stamina/welcome.py`, `stamina/pilots.py`, `stamina/cockpit.py`, `stamina/screen.py`, `stamina/i18n/ru.json`–`it.json` | `D:\tmp\stw-graphify` (frontend/, backend/) — частично: есть экран приветствия с выбором языка и вводом ника, но валидация имени отличается, Enter приводит к списку курсов, `pilots.json` не используется, отсутствуетラジオ그룹 для выбора языка | `tests/test_welcome.py`, `tests/test_pilots.py`, `tests/test_i18n.py` |
+| `pilot-account` | Аккаунт пилота | `stamina/account_view.py`, `stamina/pilots.py`, `stamina/cockpit.py`, `stamina/settings.py` | `D:\tmp\stw-graphify` (frontend/, backend/) — частично: есть страница профиля с ником и XP, таблица рекордов, но тепловая карта 12 месяцев отсутствует, скины не переключаются, medalla система упрощена, фильтр рекордов отсутствует, данные в localStorage | `tests/test_account_view.py`, `tests/test_pilots.py`, `tests/test_i18n.py` |
+| `pilot-storage` | Настройки, статистика, хранилище | `stamina/storage.py`, `stamina/pilots.py`, `stamina/session_storage.py` | `D:\tmp\stw-graphify` (frontend/, backend/) — частично: есть страница настроек со слайдерами, чекбоксами, но `store.json` не используется, `session.json` отсутствует, `cargo.txt` и редактирование текста не поддерживаются, series дней считается через localStorage | `tests/test_storage.py`, `tests/test_pilots.py`, `tests/test_i18n.py` |
