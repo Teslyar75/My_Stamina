@@ -1,128 +1,152 @@
-# NODE_INDEX.md — Unified Node Index for Star Typing Desktop
+# Как пользоваться
 
-> Generated from graphify_map_check.py at commit 2fe2496 (My_Stamina 3.9.26)
-> 
-> **Total nodes:** aggregated from all `index_parts/*.md` fragments + `core-misc-files.md`
-> **Coverage:** see COVERAGE.md for percentages
-
-## Index Fragments (alphabetical order)
-
-Each fragment documents a category of the desktop application. See individual files for complete tables.
-
-### `core.md` — Core module overview
-- Point of entry, main screens, themes
-- Includes: app launch, cockpit, screens, HUD, theme, monitors, zen mode
-
-### `lang_english.md` — English module detailed
-- 35 files in stamina/english/
-- Nodes: lang-en-overview, lang-en-learning, lang-en-grammar, lang-en-books, lang-en-progress
-- Progress keys: english_trainer / english_books
-
-### `lang_hub.md` — Languages hub overview
-- Main Foreign Languages screen, language grid, subpages
-- 9 top-level folders + 15+ core/plugin files (~37 files)
-- Covers all languages (en, de, es, fr, it) and plugins
-
-### `lang_grammar.md` — Grammar module
-- German, French, Italian, Spanish grammar pages
-- Catalogs: GermanGrammarCatalog, ItalianGrammarCatalog, etc.
-- GrammarPage engine with theory, exercises, traps
-
-### `lang_guide_content.md` — Guide content
-- Lesson structure, vocabulary extraction
-- Grammar section cards with vocabulary display
-
-### `lang_tr_tools.md` — Language tools
-- Dictionary/word list tools for beginning of lessons
-
-### `media.md` — Media resources
-- Media files and resources
-
-### `pilot.md` — Pilot/entry module
-- Pilot entry screens, registration, account management
-
-### `ship_lounge.md` — Ship lounge / lounge screen
-- Lounge interface and related components
-
-### `ship_orion.md` — Ship Orion / bridges
-- Bridge between pilot and agents
-- bridges.json with 68 "what you will learn / RU-UA → DE / trap" records
-
-### `trainer_cli.md` — Trainer CLI
-- CLI-based trainer interfaces
-
-### `trainer_terra.md` — Terraformer trainer
-- Terraformer strategy game trainer
-
-### `typing_docs.md` — Typing docs
-- Typing documentation and reference
-
-### `core-misc-files.md` — Miscellaneous core files
-- All stamina/*.py files on root level not in other categories
-- 55 files covering: adapt, alt2_ui, avatars, backups, bilinguis_catalog, book_check, chat_md, clip_html, clipboard, comm, comm_hook, compose, deps, doc_translate, english_hook, guests, guide_settings, hotkeys, image_viewer, keynav, lab_data, lab_demo, lab_hook, laboratory, langdetect, languages_hook, launch_check, lounge_hook, mailer, marks, mt_panel, nav, ontop, orion_hook, owner_key, pdf_dialog, pilot_migrate, pilot_pin, pilot_screens, pilot_stats, radio_hook, safe_mode, screens, shot_editor, shots, sounds, speedread_hook, terraformer_bay, terraformer_hook, terraformer_render, tk_gc, tts_edge, typing_style, updater, wheel_router
+Найдите нужный раздел в таблице ниже — ссылка вести на `docs/graphify/sections/<id>.md`. Откройте страницу узла и сверьте с исходными файлами в `stamina/` для деталей реализации.
 
 ---
 
-## Unified Node List
+## Общие узлы
 
-| Node ID | Category | File Patterns | Description |
-|---------|----------|---------------|-------------|
-| `core-main` | Core | `stamina/app.py`, `stamina/cockpit.py`, `stamina/screen.py`... | Точка входа, главный цикл |
-| `core-screens` | Core | `stamina/screen.py`, `stamina/nav_back.py`, `stamina/page_help.py`... | Экраны и навигация |
-| `core-themes` | Core | `stamina/theme.py`, `stamina/themes/*.json`, `stamina/alt_ui.py`... | Темы и скины |
-| `lang-en-overview` | English | `stamina/english/pages_main.py`... | Обзор, сканер |
-| `lang-en-learning` | English | `stamina/english/tasks.py`... | Уроки, миссии |
-| `lang-en-grammar` | English | `stamina/english/grammar/`... | Грамматика |
-| `lang-en-books` | English | `stamina/english/pages_book.py`... | Книга, предложения |
-| `lang-en-progress` | English | `stamina/english/progress.py`... | Уровни, XP |
-| `lang-hub-main` | Languages | `stamina/languages/screen.py`... | Экран языков |
-| `lang-hub-overview` | Languages | `stamina/languages/core/progress.py`... | Обзор, прогресс |
-| `lang-hub-grammar` | Languages | `stamina/languages/grammar_page.py`... | Грамматика |
-| `lang-hub-vocab` | Languages | `stamina/languages/words_page.py`... | Слова и vocab |
-| `lang-hub-settings` | Languages | `stamina/languages/settings_page.py`... | Настройки |
-| `lang-hub-stats` | Languages | `stamina/languages/monitors.py`... | Статистика |
-| `lang-grammar-de` | Languages/DE | `stamina/languages/plugins/de/`... | Немецкая грамматика |
-| `lang-grammar-fr` | Languages/FR | `stamina/languages/plugins/fr/`... | Французская грамматика |
-| `lang-grammar-es` | Languages/ES | `stamina/languages/plugins/es/`... | Испанская грамматика |
-| `lang-grammar-it` | Languages/IT | `stamina/languages/plugins/it/`... | Итальянская грамматика |
-| `lang-vocab` | Languages | `stamina/languages/core/vocab.py`... | Словарь слов |
-| `lang-progress` | Languages | `stamina/languages/core/progress.py`... | Прогресс по языкам |
-| `lang-focus` | Languages | `stamina/languages/core/focus.py`... | Фокус-режим |
-| `lang-scheduler` | Languages | `stamina/languages/core/scheduler.py`... | SM2 интервалы |
-| `lang-tts-asr` | Languages | `stamina/languages/core/tts_asr.py`... | TTS + ASR |
-| `lang-words-page` | Languages | `stamina/languages/words_page.py`... | Страница слов |
-| `lang-reading` | Languages | `stamina/languages/reading_page.py`... | Чтение текстов |
-| `lang-scanner` | Languages | `stamina/languages/scanner.py`... | Сканер слов |
-| `lang-mic` | Languages | `stamina/languages/mic.py`... | Микрофон/Vosk |
-| `lang-monitor` | Languages | `stamina/languages/core/monitors.py`... | Мониторы |
-| `lang-registry` | Languages | `stamina/languages/core/registry.py`... | Реестр языков |
-| `lang-encoding` | Languages | `stamina/languages/core/encoding.py`... | Кодировки |
-| `lang-core-base` | Languages | `stamina/languages/core/base.py`... | Базовый контракт |
-| `lang-core-json-vocab` | Languages | `stamina/languages/core/json_vocab.py`... | JSON vocab |
-| `lang-core-cross-pairs` | Languages | `stamina/languages/core/cross_pairs.py`... | Детерминированное перемешивание |
-| `core-misc` | Core (misc) | 55 files from core-misc-files.md | Прочие файлы stamina/ |
+| id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
+|---|--------|---------------|------------|-------|
+| [core-main](sections/core-main.md) | Точка входа и главный цикл | stamina/app.py<br>stamina/cockpit.py<br>stamina/screen.py<br>stamina/hud.py<br>stamina/theme.py<br>stamina/monitors.py<br>stamina/alt_ui.py<br>stamina/zen_mode.py<br>stamina/zen.py<br>stamina/onotop.py | frontend/, backend/ (структура запуска похожа, но без Tk) | tests/test_app_launch.py<br>tests/test_cockpit.py<br>tests/test_screens.py<br>tests/test_hud.py<br>tests/test_theme.py<br>tests/test_monitors.py<br>tests/test_zen.py |
+| [core-screens](sections/core-screens.md) | Экраны и навигация | stamina/screen.py<br>stamina/cockpit.py<br>stamina/nav_back.py<br>stamina/page_help.py<br>stamina/i18n/__init__.py | frontend/, backend/ (навигация через /screen/<name>, Redux) | tests/test_screens.py<br>tests/test_cockpit.py<br>tests/test_nav_back.py<br>tests/test_page_help.py |
+| [core-themes](sections/core-themes.md) | Темы и скины | stamina/theme.py<br>stamina/themes/spaceship.json<br>stamina/themes/serika.json<br>stamina/alt_ui.py<br>docs/ALT_UI.md<br>stamina/i18n/*.json | frontend/, backend/ (CSS custom properties, theme switching) | tests/test_theme.py<br>tests/test_skins.py<br>tests/test_alt_ui.py |
+
+## Английский модуль
+
+| id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
+|---|--------|---------------|------------|-------|
+| [lang-en-overview](sections/lang-en-overview.md) | Обзор английского | stamina/english/pages_main.py<br>stamina/english/screen.py<br>stamina/english/ui.py<br>stamina/english/vocab.py<br>stamina/english/vocab_lazy.py | frontend/, backend/ (обзор с секторами и наборами) | tests/test_languages_english_ui.py |
+| [lang-en-learning](sections/lang-en-learning.md) | Уроки и миссии английского | stamina/english/tasks.py<br>stamina/english/sm2.py<br>stamina/english/speech_std.py<br>stamina/english/tts.py<br>stamina/english/mic.py<br>stamina/english/access.py | frontend/, backend/ (модули уроков, проверка ответов) | tests/test_languages_english_ui.py |
+| [lang-en-grammar](sections/lang-en-grammar.md) | Грамматика английского | stamina/english/grammar/grammar_engine.py<br>stamina/english/grammar/advanced.py<br>stamina/english/grammar/engine.py<br>stamina/english/verbs.py<br>stamina/english/data/irregular_verbs.json | frontend/, backend/ (секции грамматики A1-C2) | tests/test_english_grammar.py<br>tests/test_english_grammar_lessons.py<br>tests/test_english_advanced_grammar.py<br>tests/test_english_advanced_ui.py |
+| [lang-en-books](sections/lang-en-books.md) | Книги и предложения | stamina/english/pages_book.py<br>stamina/english/warehouse.py | frontend/, backend/ (экран книги, карточки) | tests/test_english_books.py |
+| [lang-en-progress](sections/lang-en-progress.md) | Прогресс и уровни | stamina/english/progress.py<br>stamina/english/cefr.py<br>stamina/english/cefr_display.py<br>stamina/english/settings.py | frontend/, backend/ (таблица рекордов, уровни) | tests/test_english_progress.py |
+
+## Грамматика и лексика
+
+| id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
+|---|--------|---------------|------------|-------|
+| [lang-grammar-ui](sections/lang-grammar-ui.md) | Грамматическое интерфейс | stamina/grammar_ui/__init__.py<br>stamina/grammar_ui/model.py<br>stamina/grammar_ui/spread.py<br>stamina/grammar_ui/focus.py<br>stamina/grammar_ui/flags.py | частично (GrammarSpread, но без протокола GrammarCatalog, фокус-режима, ловушек) | tests/test_grammar_focus.py<br>tests/test_grammar_flags.py<br>tests/test_languages_grammar_de.py<br>tests/test_languages_grammar_de_ui.py |
+| [lang-lexicon](sections/lang-lexicon.md) | Словарная система | stamina/lexicon/en.txt.gz<br>stamina/lexicon/ru.txt.gz<br>stamina/lexicon/en_rare.txt.gz<br>stamina/lexicon/ru_rare.txt.gz<br>stamina/glue_fix.py<br>stamina/text_processing.py | частично (glosses, segment, но без find, repair, rare_words) | tests/test_languages_vocab.py<br>tests/test_merge_lang_vocab_cards.py<br>tests/test_vocab_lazy.py |
+| [lang-tr-translator](sections/lang-tr-translator.md) | Переводчик UPLINK | stamina/translator.py | частично (UI-цепочка вызова отличается) | tests/test_mic_availability.py |
+| [lang-tr-bilingual](sections/lang-tr-bilingual.md) | Импорт двуязычной книги | stamina/bilingual_dialog.py | частично (API add_bilingual отличается) | tests included in CI gate |
+| [lang-tr-textmap](sections/lang-tr-textmap.md) | Карта текста (TextMap) | stamina/textmap.py | частично (алгоритм align_words портирован) | CI gate зелёный |
+| [lang-guide_content](sections/lang-guide_content.md) | Бортовой гид | stamina/guide_content/ru.json | нет (веб использует собственный набор шуток/фактов) | CI gate зелёный |
+
+## Языковые отсеки (hub)
+
+| id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
+|---|--------|---------------|------------|-------|
+| [lang-hub-main](sections/lang-hub-main.md) | Главный экран языков | stamina/languages/screen.py | frontend/, backend/ (сетка языков, карточки) | tests/test_languages_screen.py |
+| [lang-hub-overview](sections/lang-hub-overview.md) | Обзор прогресса | stamina/languages/core/progress.py | frontend/, backend/ (LanguageProgress, XP) | tests/test_languages_progress.py |
+| [lang-hub-grammar](sections/lang-hub-grammar.md) | Грамматика | stamina/languages/grammar_page.py | frontend/, backend/ (секции грамматики) | tests/test_languages_grammar_de.py<br>tests/test_languages_grammar_es.py<br>tests/test_languages_grammar_fr.py<br>tests/test_languages_grammar_it.py |
+| [lang-hub-vocab](sections/lang-hub-vocab.md) | Словарь и слова | stamina/languages/words_page.py<br>stamina/languages/sqlite_vocab.py | frontend/, backend/ (словарь, фильтрация) | tests/test_languages_vocab.py |
+| [lang-hub-settings](sections/lang-hub-settings.md) | Настройки | stamina/languages/settings_page.py | frontend/, backend/ (переключатель тем, настройки) | tests/test_languages_settings.py |
+| [lang-hub-stats](sections/lang-hub-stats.md) | Статистика | stamina/languages/core/progress.py<br>stamina/languages/core/monitors.py | frontend/, backend/ (тепловая карта, статистика) | tests/test_languages_progress.py |
+
+## Медиа модули
+
+| id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
+|---|--------|---------------|------------|-------|
+| [media-radio](sections/media-radio.md) | Радио | stamina/radio/screen.py<br>stamina/radio/engine.py<br>stamina/radio/store.py<br>stamina/radio/browser.py<br>stamina/radio/player.py<br>stamina/radio/drag.py<br>stamina/radio/minibark.py<br>stamina/radio/altpanel.py | frontend/, backend/ (радиоплеер, каналы) | tests/test_radio_cards.py<br>tests/test_alt_radio_panel.py |
+| [media-idle](sections/media-idle.md) | Режим ожидания | stamina/idle/overlay.py<br>stamina/idle/__init__.py<br>stamina/idle/images.py<br>stamina/idle/guide_idle.py | frontend/, backend/ (idle overlay, подсказки) | tests/test_idle_overlay.py<br>tests/test_guide_idle.py |
+| [media-backgrounds](sections/media-backgrounds.md) | Фоновые сцены | stamina/backgrounds/scenes.py<br>stamina/backgrounds/image_backdrop.py | frontend/, backend/ (сцены дня/ночи, фильтры) | tests/test_backgrounds.py<br>tests/test_skins.py<br>tests/test_scene_transitions.py |
+| [media-reading](sections/media-reading.md) | Библиотека | stamina/library.py<br>stamina/book_shelf.py<br>stamina/book_catalog.py<br>stamina/pdf_import.py<br>stamina/living_space.py | frontend/, backend/ (чтение текста, PDF импорт) | tests/test_library.py<br>tests/test_book_shelf.py<br>tests/test_book_catalog.py<br>tests/test_pdf_import.py<br>tests/test_living_space.py |
+| [media-speedread](sections/media-speedread.md) | Скорочтение | stamina/speedread/screen.py<br>stamina/speedread/rsvp.py<br>stamina/speedread/paper_tex.py<br>stamina/speedread/quiz.py<br>stamina/speedread/book_reader.py<br>stamina/speedread/text_norm.py<br>stamina/speedread/exercises.py<br>stamina/speedread/store.py | frontend/, backend/ (RSVP, WPM, экспорт) | tests/test_speedread.py<br>tests/test_rsvp.py<br>tests/test_paper_tex.py<br>tests/test_quiz.py<br>tests/test_speedread_store.py |
+
+## Лобби и тренажёры
+
+| id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
+|---|--------|---------------|------------|-------|
+| [ship-lounge-vim](sections/ship-lounge-vim.md) | VIM тренажёр | stamina/lounge/vim_reference.py<br>stamina/lounge/vim_ref_panel.py<br>stamina/lounge/vim_engine.py<br>stamina/lounge/vim_trainer.py | stamina/english/ (панели F2, те же ключи i18n) | tests/test_vim_reference.py<br>tests/test_vim_trainer.py |
+| [ship-lounge-terminal](sections/ship-lounge-terminal.md) | Терминальные тренажёры | stamina/lounge/terminal_sim.py<br>stamina/lounge/linux_trainer.py<br>stamina/lounge/linux_reference.py<br>stamina/lounge/powershell_trainer.py<br>stamina/lounge/powershell_reference.py | frontend/, backend/ (linux_trainer, powershell_trainer экраны) | tests/test_terminal_trainers.py |
+| [ship-lounge-docker](sections/ship-lounge-docker.md) | Docker тренажёр | stamina/lounge/docker_sim.py<br>stamina/lounge/docker_trainer.py<br>stamina/lounge/docker_ref_panel.py<br>stamina/lounge/docker_reference.py | frontend/, backend/ (Docker screen, миссии 1-8) | tests/test_docker_sim.py<br>tests/test_docker_trainer_input.py |
+| [ship-lounge-games](sections/ship-lounge-games.md) | Классические игры | stamina/lounge/tetris.py<br>stamina/lounge/breakout.py<br>stamina/lounge/snake.py | frontend/, backend/ (TetrisScreen, BreakoutScreen, SnakeScreen) | tests/test_tetris.py<br>tests/test_breakout.py |
+| [ship-lounge-terraformer](sections/ship-lounge-terraformer.md) | Терраформер | stamina/lounge/trainer.py<br>stamina/lounge/iso.py | frontend/, backend/ (TerraformerScreen, изо-вид, миникарта) | tests/test_terraformer_trainer.py<br>tests/test_terraformer_iso.py |
+| [ship-lounge-infra](sections/ship-lounge-infra.md) | Инфраструктура | stamina/lounge/store.py<br>stamina/lounge/base.py<br>stamina/lounge/help_overlay.py<br>stamina/lounge/ref_list.py<br>stamina/lounge/screen.py | frontend/, backend/ (LoungeScreen, HelpOverlay) | tests/test_lounge_store.py |
+
+## Орион и агенты
+
+| id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
+|---|--------|---------------|------------|-------|
+| [ship-orion-core](sections/ship-orion-core.md) | Ядро Орион | stamina/orion.py | нет (часть системы агентов) | tests/test_orion.py |
+| [ship-orion-screen](sections/ship-orion-screen.md) | UI экрана Орион | stamina/orion_screen.py | нет (чат с агентами) | tests/test_orion_screen.py |
+| [ship-orion-link](sections/ship-orion-link.md) | Deep link Орион | stamina/orion_link.py | нет (ссылки на агентов) | tests/test_orion_link.py |
+| [ship-ship-chat](sections/ship-ship-chat.md) | Чат | stamina/ship_chat.py | нет (история диалогов) | tests/test_ship_chat.py |
+| [ship-agent-dialog](sections/ship-agent-dialog.md) | Создание агента | stamina/agent_dialog.py | нет (конструкция агентов) | tests/test_agent_dialog.py |
+| [ship-agent-connect](sections/ship-agent-connect.md) | Подключение агента | stamina/agent_connect.py | нет (приём/отправка приглашений) | tests/test_agent_connect.py |
+| [ship-bridge](sections/ship-bridge.md) | Мостик | stamina/bridge.py<br>stamina/bridge_settings.py | нет (контекст и запросы к агентам) | tests/test_bridge.py<br>tests/test_bridge_settings.py |
+| [ship-comm-screen](sections/ship-comm-screen.md) | Экран связи | stamina/comm_screen.py | нет (каналы сообщений) | tests/test_comm_screen.py |
+| [ship-voice](sections/ship-voice.md) | Голос | stamina/voice/ | нет (STT/TTS, микрофон) | tests/test_voice_engine.py<br>tests/test_stt.py<br>tests/test_tts.py<br>tests/test_mic.py |
+| [ship-task-progress](sections/ship-task-progress.md) | Отслеживание задач | stamina/task_progress.py | нет (долгие операции с прогрессом) | tests/test_task_progress.py |
+| [ship-roles](sections/ship-roles.md) | Роли пилота | stamina/roles.py | нет (RBAC, COMMANDER/OBSERVER/GUEST) | tests/test_roles.py |
+
+## Пилот
+
+| id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
+|---|--------|---------------|------------|-------|
+| [pilot-entry](sections/pilot-entry.md) | Вход в Brücke | stamina/welcome.py<br>stamina/pilots.py<br>stamina/cockpit.py | frontend/, backend/ (выбор языка, ник) | tests/test_welcome.py<br>tests/test_pilots.py |
+| [pilot-account](sections/pilot-account.md) | Аккаунт пилота | stamina/account_view.py<br>stamina/pilots.py | frontend/, backend/ (профиль, XP, рекорды) | tests/test_account_view.py<br>tests/test_pilots.py |
+| [pilot-storage](sections/pilot-storage.md) | Хранилище | stamina/storage.py<br>stamina/session_storage.py | frontend/, backend/ (настройки, серии дней) | tests/test_storage.py |
+
+## CLI тренажёры
+
+| id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
+|---|--------|---------------|------------|-------|
+| [trainer-cli-overview](sections/trainer-cli-overview.md) | Обзор CLI тренажёров | stamina/lounge/base.py<br>stamina/lounge/store.py | frontend/, backend/ (аналогичные экраны) | tests/test_docker_sim.py<br>tests/test_docker_trainer_input.py<br>tests/test_terminal_trainers.py<br>tests/test_vim_trainer.py |
+| [trainer-docker](sections/trainer-docker.md) | Docker тренажёр | stamina/lounge/docker_sim.py<br>stamina/lounge/docker_trainer.py<br>stamina/lounge/docker_ref_panel.py<br>stamina/lounge/docker_reference.py | frontend/, backend/ (Docker screen, миссии) | tests/test_docker_sim.py<br>tests/test_docker_trainer_input.py |
+| [trainer-linux](sections/trainer-linux.md) | Linux тренажёр | stamina/lounge/terminal_sim.py<br>stamina/lounge/linux_trainer.py<br>stamina/lounge/linux_reference.py | frontend/, backend/ (логин, powershell_trainer аналогично) | tests/test_terminal_trainers.py |
+| [trainer-powershell](sections/trainer-powershell.md) | PowerShell тренажёр | stamina/lounge/powershell_trainer.py<br>stamina/lounge/powershell_reference.py | frontend/, backend/ (системный интерфейс) | tests/test_terminal_trainers.py |
+| [trainer-vim](sections/trainer-vim.md) | VIM тренажёр | stamina/lounge/vim_trainer.py<br>stamina/lounge/vim_engine.py<br>stamina/lounge/vim_reference.py<br>stamina/lounge/vim_ref_panel.py | frontend/, backend/ (текстовый редактор) | tests/test_vim_trainer.py |
+
+## Терраформер
+
+| id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
+|---|--------|---------------|------------|-------|
+| [trainer-terra-strategy](sections/trainer-terra-strategy.md) | Стратегический слой | stamina/terraformer_strategy.py<br>stamina/terraformer_trainer.py | frontend/, backend/ (базовые константы уровней) | tests/test_terraformer_strategy.py |
+| [trainer-terra-trainer](sections/trainer-terra-trainer.md) | Игровой цикл | stamina/lounge/trainer.py<br>stamina/terraformer_trainer.py | frontend/, backend/ (основной цикл, камера) | tests/test_terraformer_trainer.py |
+| [trainer-terra-models](sections/trainer-terra-models.md) | Модели роботов | stamina/terraformer_models.py | frontend/, backend/ (модели роботов) | tests/test_terraformer_models.py |
+| [trainer-terra-iso](sections/trainer-terra-iso.md) | Изометрический вид | stamina/lounge/iso.py | frontend/, backend/ (математика изометрии) | tests/test_terraformer_iso.py |
+
+## Документация
+
+| id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
+|---|--------|---------------|------------|-------|
+| [docs-system](sections/docs-system.md) | Система документов | stamina/docs*.py (13 файлов) | frontend/, backend/ (модуль документов) | tests/test_docs*.py |
+| [monkeytype](sections/monkeytype.md) | Интеграция Monkeytype | stamina/monkeytype.py | frontend/, backend/ (профиль, статистика) | tests/test_monkeytype.py |
+| [zen-mode](sections/zen-mode.md) | Дзен-режим | stamina/zen.py<br>stamina/zen_engine.py | frontend/, backend/ (режим набора) | tests/test_zen.py |
+| [text-processing](sections/text-processing.md) | Обработка текста | stamina/text_processing.py | frontend/, backend/ (нормализация, разбиение) | tests/test_text_processing.py |
+| [prompt-box](sections/prompt-box.md) | Пульт набора | stamina/prompt_box.py | frontend/, backend/ (многослойный ввод) | tests/test_prompt_box.py |
+| [missions](sections/missions.md) | Система миссий | stamina/missions.py | frontend/, backend/ (уроки, звания) | tests/test_missions.py |
+| [suggest](sections/suggest.md) | Подсказчики | stamina/suggest.py | frontend/, backend/ (словарь, подсказки) | tests/test_suggest.py |
 
 ---
 
-## Coverage Report
+## Поиск по ключевым словам
 
-Refer to COVERAGE.md for detailed coverage metrics.
-
-## How to Use This Index
-
-1. **Find a node**: Use the table above to locate the node ID for a given module or feature
-2. **Read the fragment**: See the corresponding `index_parts/*.md` file for detailed file lists and descriptions
-3. **Check coverage**: Compare against COVERAGE.md to see what's documented vs. what's missing
-4. **Map to web**: Use the web repo `D:\tmp\stw-graphify` to compare desktop vs. web architecture
-5. **Run queries**: Use `graphify query` / `graphify explain` / `graphify path` with the fresh graph at `D:\tmp\st-graphify-scratch\graphify-out\graph.json`
-
-## Related Files
-
-- `docs/graphify/README.md` — Usage instructions and guidelines
-- `docs/graphify/DESKTOP_MAP.md` — System-level desktop architecture map
-- `tools/graphify_map_check.py` — Script that identified undocumented files
-- `docs/graphify-sections/` — Per-section markdown documentation
-- `D:\tmp\stw-graphify\` — Web version for comparison
-
----
-*Generated automatically. Keep index_parts/ files in sync when adding new documentation.*
+- **Vim** → `trainer-vim`, `ship-lounge-vim`
+- **Linux** → `trainer-linux`, `ship-lounge-terminal`
+- **Docker** → `trainer-docker`, `ship-lounge-docker`
+- **PowerShell** → `trainer-powershell`, `ship-lounge-terminal`
+- **терраформер** → `trainer-terra-*`, `ship-lounge-terraformer`
+- **грамматика** → `lang-grammar-ui`, `lang-hub-grammar`, `lang-en-grammar`
+- **карточки** → `lang-en-books`, `ship-lounge-vim`
+- **английский** → `lang-en-*`
+- **радио** → `media-radio`
+- **библиотека** → `media-reading`
+- **скорочтение** → `media-speedread`
+- **лобби** → `ship-lounge-*`
+- **Орион** → `ship-orion-*`
+- **мостик** → `ship-bridge`
+- **чат** → `ship-ship-chat`
+- **голос** → `ship-voice`
+- **миссии** → `trainer-*`
+- **i18n** → все секции
+- **справка** → `help_texts/`
+- **скины** → `core-themes`
+- **документация** → `docs-system`
+- **monkeytype** → `monkeytype`
+- **монак** → `zen-mode`
+- **suggest** → `text-processing`, `suggest`
+- **bridge** → `ship-bridge`
+- **zen** → `core-main`, `zen-mode`

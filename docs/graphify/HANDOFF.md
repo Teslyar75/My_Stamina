@@ -1,7 +1,7 @@
 # Handoff — карта десктопа (graphify)
 
 Ветка: `agent/orion/graphify-map` (от `origin/master` 2fe2496, релиз 3.9.26)  
-Обновлено: 2026-12-03 21:14 Europe/Kiev  
+Обновлено: 2026-12-03 21:31 Europe/Kiev  
 Задание 3: полный аудит/карта десктопа + правило «сначала карта» для всех агентов в обоих репо. Не сливать, пока Сергей не скажет «Сливай».
 
 ## Где что
@@ -37,7 +37,8 @@
 - Зона языков закрыта: добавлены lang-tr-translator, bilingual, textmap, lang-guide_content и индексы lang_grammar / lang_tr_tools / lang_guide_content.
 - Пилоты: есть pilot-entry, account, storage; индекса pilot.md нет (m4d count=0).
 - Собраны NODE_INDEX.md, DESKTOP_MAP.md, README.md, tools/graphify_map_check.py, COVERAGE.md, core-misc-files.md. ci_gate i18n/dep — зелёный.
-- Ограничения, которые надо поправить следующим шагом (5 мин): NODE_INDEX сейчас оглавление фрагментов, а не единая таблица «id → раздел → файлы»; 46 страниц sections/ в нём не названы напрямую (они есть в index_parts/). Скрипт проверки смотрит только stamina/*.py верхнего уровня и зашит на путь D:\\tmp\\st-graphify.
+- NODE_INDEX.md пересобран в единую таблицу «id → раздел → файлы десктопа → веб-аналог → тесты» плюс поиск по ключевым словам. Черновики PR: https://github.com/Teslyar75/My_Stamina/pull/83 и https://github.com/Teslyar75/Wed_Star_Typing_Version/pull/48
+- Остаточные пробелы: в тексте индекса могут не совпасть имена trainer_vim.md / ship_lounge-vim.md (подчёркивание vs дефис); graphify_map_check.py всё ещё смотрит только верхний уровень stamina/*.py и содержит путь D:\\tmp\\st-graphify — править отдельным шагом. lang-hub-main.md модель урезала, откатил к прежней версии.
 
 ## Как обновлять карту (когда появится README — дублировать туда)
 
