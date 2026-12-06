@@ -1002,3 +1002,69 @@ Next: `_DbContentSource` в вебе (`CONTENT_SOURCE=db`) и контрактн
 Problems: чтение/запись файлов этой сессии периодически блокируется хуком; правки писались
 через терминал. Рабочие копии веба на разных ветках, общий `git stash` между ними — после
 `stash pop` в чужом worktree всплывают посторонние правки, их нужно откатывать вручную.
+
+---
+
+## Словари языков из десктопа в общей базе + правки веба (06.12, `agent/orion/content-db`)
+
+Goal: одна база на три клиента. Десктоп — референс поведения, веб и мобильный — тонкие
+клиенты. Контент (словари, уроки, грамматика) живёт в базе, а не в файлах клиентов.
+Десктоп остаётся офлайновым: локальная копия + синхронизация.
+
+Done (десктоп):
+- `stamina/lounge/vim_course_base.py` — базовые 24 урока VIM вынесены из `vim_trainer.py`
+  в модуль данных без tkinter (`BASE_LESSONS`); тренер: `LESSONS = BASE_LESSONS + COURSE_LESSONS`.
+- `tests/test_vim_course_base.py` — уроки читаются без UI, тренер и сид видят один список.
+
+Done (веб, ветка `agent/orion/web-vim-trainer`, 22 коммита от `origin/agent/orion/web-foreign-languages`):
+- `backend/app/content_models.py` — 11 таблиц общей базы (`content_versions`, `content_languages`,
+  `content_words`, `content_examples`, `content_grammar_lessons/tables`, `content_lessons`,
+  `content_references`, `content_strings`, `trainer_progress`, `sync_events`).
+- `backend/app/content_db_source.py` — `_DbContentSource` (`CONTENT_SOURCE=db`): чтение контента
+  из базы без импорта `stamina`; формы ответов совпадают с локальным источником.
+- `backend/app/seed_content.py` — сид VIM: 55 уроков и 28 тем справки F2.
+- `backend/app/seed_vocab.py` — сид словарей DE/ES/FR/IT из десктопных JSON.
+  **Итог: 72 144 слова и 163 014 предложений.** Числа сверены с десктопом по каждому уровню.
+- `backend/app/db_vocab.py` — `DbVocabSource` с интерфейсом десктопного `VocabSource`
+  (`get_word`, `get_slugs_by_cefr`, `get_slugs_by_freq_band`, `search`, `get_set`).
+- `backend/app/language_badge.py` — уровень по XP (300 A2 / 800 B1 / 1500 B2 / 3000 C1 / 5000 C2)
+  и 10 сегментов плашки; `/api/languages` отдаёт `level`, `started`, `segments`, `xp`.
+- `backend/app/api_language_lists.py` — отсеки (списки слов) для DE/FR/ES/IT: те же маршруты,
+  что у английского, данные в прогрессе языка.
+- `backend/app/api_trainers.py` + `api_trainer_progress.py` — уроки тренажёров и прогресс VIM.
+- `backend/app/api_language_learning.py` — `_sections()`: английский получает `warehouse`,
+  `verbs`, `books` и `grammar` из своего пакета `stamina.english` (у `EnglishGrammarEngine`
+  нет `levels()`); починён унаследованный красный `test_sections_reflect_real_content`.
+- `backend/app/db.py` — регистрация контентных моделей и `api_orion` до `_ensure_columns`
+  (чистая база падала на `orion_prefs`).
+- Фронт, лобби: VIM-тренажёр (`frontend/src/lounge/vim/`) — порт `vim_engine.py` в TS,
+  полный паритет: 55 уроков из базы, справка F2 (28 тем), песочница, экзамен без подсказок,
+  макросы `q`/`@`, строка команд `:`/`/`, `:s/old/new/[gi]` с диапазонами, `:d`, `:N`.
+- Фронт, языки: плашки как на десктопе (тёмная панель, скошенный угол, зелёная рамка,
+  код и нативное имя по углам, уровень строкой, 10 сегментов); вкладка «ОТСЕКИ» для DE/FR/ES/IT.
+- Фронт, вход в кабину: пробел печатается в поле позывного («George Orwell»), Enter и пробел
+  принадлежат кнопке в фокусе; диалог Ориона больше не глушит клавиши и не блокирует Tab.
+- Фронт, грамматика: отсек языков прокручивается (единственное исключение из правила «без
+  прокрутки»); кнопка «⛶ ЭКРАН» оставляет только урок, выход — Esc или O.
+
+Проверено:
+- фронт **303 passed** (65 файлов), `tsc --noEmit` чисто, `npm run build` ок;
+- бэкенд: `test_language_learning` 17 passed, `test_seed_vocab` 2 passed, `test_language_lists`
+  7 passed, `test_language_badge` 4 passed, `test_api_trainers` + `test_trainer_progress` 8 passed;
+- совпадение с десктопом по уровням: DE 306/602/1265/2386/4670/8993, ES 233/600/1302/2464/4784/9117,
+  FR 585/587/1273/2423/4814/9362, IT 592/540/1152/2173/4162/7759;
+- Docker-стек `stw-vim` (порт 80) собран без кэша; `/api/languages` отдаёт пять языков с уровнями.
+
+Next:
+1. Переключить `_vocab()` на `DbVocabSource`, чтобы API читал словари из базы, а не импортировал
+   `stamina` в рантайме (десктопный клон останется нужен только для сида при выпуске).
+2. Секторы языка — CEFR-уровни A1–C2, как на десктопных скриншотах (сейчас частотные полосы).
+3. СЕКТОРЫ · НАБОРЫ: у английского четыре подвкладки (стандарт/CEFR/глаголы/из книги).
+
+Problems:
+- в рабочем дереве `D:\Star_Typing\web_star_typing` остаются чужие бэкапы базы (4 файла по 27 МБ)
+  и чужой `api.test.ts` — не мои, не трогал; flint-правки сохранены патчем в `_backups/flint-wip-20261206/`;
+- `git stash` общий между рабочими деревьями веба: после `stash pop` в чужом worktree всплывают
+  посторонние правки, их нужно откатывать (`git checkout HEAD -- <files>`);
+- известные падения `test_content_source.py` (4 failed / 4 errors) были и до правок — нужен
+  каталог десктопа и живой источник.
