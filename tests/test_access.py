@@ -5,8 +5,6 @@
 """
 from __future__ import annotations
 
-import time
-
 from stamina import access
 
 NOW = 1_800_000_000.0          # фиксированное «сейчас»: 2027-01-15 08:00 UTC
