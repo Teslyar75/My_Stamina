@@ -105,6 +105,22 @@ def _on_button_key(e):
         except Exception:  # noqa: BLE001
             pass
         return "break"
+    # Ctrl+цифра при фокусе на кнопке: без этого в ALT и опытном виде клавиша
+    # оставалась кнопке и раздел не открывался (в классике фокус был на окне).
+    if int(getattr(e, "state", 0) or 0) & 0x4 and len(k) == 1 and k.isdigit():
+        top = b.winfo_toplevel()
+        try:
+            fn = getattr(top, "_hotkey_multi", None)
+            if callable(fn) and fn(e) == "break":
+                return "break"
+            zones = getattr(top, "_hotkey_zones", {})
+            show = getattr(top, "show_zone", None)
+            if k in zones and callable(show):
+                show(zones[k])
+                return "break"
+        except Exception:  # noqa: BLE001
+            pass
+        return None
     # Home / PgUp / PgDn с фокуса на кнопке иначе не доходят до cockpit.bind("<Key>")
     if k in ("Home", "Prior", "Next"):
         top = b.winfo_toplevel()

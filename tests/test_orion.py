@@ -621,7 +621,8 @@ class OwnerKeyTest(unittest.TestCase):
         self.assertIn("pbkdf2_sha256", raw)
 
     def test_bad_code_rejected(self):
-        for bad in ("12", "abcdef", ""):
+        # Код владельца — тот же PIN 4–32 (цифры и буквы). «abcdef» теперь годится.
+        for bad in ("", "12", "ab cd", "abcd!", "a" * 33):
             with self.assertRaises(ValueError):
                 owner_key.set_code(bad)
         self.assertFalse(owner_key.is_set())

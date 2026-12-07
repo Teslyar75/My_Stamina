@@ -123,7 +123,7 @@ class _OwnerCodeDialog(Modal):
     def submit(self) -> None:
         code = self.pad.code
         if not pilot_pin.valid_code(code):
-            self.msg.configure(text=_t("Код — от 4 до 8 цифр"))
+            self.msg.configure(text=_t("Код — от 4 до 32 знаков: цифры и буквы"))
             self.pad.clear(RED)
             return
         if self.setup:
@@ -851,6 +851,8 @@ class OrionScreen(tk.Frame):
     # -- вкладка АГЕНТЫ ----------------------------------------------------
     # Порог ширины правой зоны (карточка+привязка): уже — стек / вкладки.
     # Логические px: на 1366×768 при UI S–XL две колонки ещё влезают (см. тесты).
+    # Узкая колонка не ломает текст: _agents_set_wrap пересчитывает wraplength
+    # под фактическую ширину, и подписи переносятся.
     AGENTS_WIDE_MIN = 480
     AGENTS_TABS_MAX = 340
 
@@ -1049,14 +1051,18 @@ class OrionScreen(tk.Frame):
         self.gh_status.pack(fill=tk.X)
         self._agents_wrap.append(self.gh_status)
 
-        bind_row = tk.Frame(bbody, bg=PANEL)
+        # Flow, не ряд: три кнопки в строку просили 598 px и распирали панель —
+        # из-за этого «две колонки» требовали больше места, чем есть на 1366×768.
+        from stamina.english.ui import Flow
+        bind_row = Flow(bbody, bg=PANEL)
         bind_row.pack(fill=tk.X, pady=(px(4), 0))
-        HudButton(bind_row, _t("ПРОВЕРИТЬ СВЯЗЬ"), self._check_binding, height=28,
-                  font_size=9, color=GREEN).pack(side=tk.LEFT)
-        HudButton(bind_row, _t("СОХРАНИТЬ ПРИВЯЗКУ"), self._save_binding, height=28,
-                  font_size=9, color=CYAN).pack(side=tk.LEFT, padx=(px(6), 0))
-        HudButton(bind_row, _t("ЗАБЫТЬ ПРИВЯЗКУ"), self._clear_binding, height=28,
-                  font_size=9, color=RED).pack(side=tk.LEFT, padx=(px(6), 0))
+        for btn in (HudButton(bind_row, _t("ПРОВЕРИТЬ СВЯЗЬ"), self._check_binding, height=28,
+                              font_size=9, color=GREEN),
+                    HudButton(bind_row, _t("СОХРАНИТЬ ПРИВЯЗКУ"), self._save_binding, height=28,
+                              font_size=9, color=CYAN),
+                    HudButton(bind_row, _t("ЗАБЫТЬ ПРИВЯЗКУ"), self._clear_binding, height=28,
+                              font_size=9, color=RED)):
+            bind_row.add(btn)
 
         self.bind_status = _label(bbody, "", fg=MUTED, size=9, bold=True, anchor="w",
                                   justify="left", wraplength=px(320))
@@ -1112,7 +1118,7 @@ class OrionScreen(tk.Frame):
         if e.widget is not getattr(self, "_agents_right", None):
             return
         if e.width < 40:
-            return
+            return        # ширина ещё не настоящая (панель скрыта) — подождём: см. _agents_relayout
         mode = self._agents_mode_for(e.width)
         if mode != self._agents_mode:
             self._layout_agents(mode)
@@ -1163,8 +1169,9 @@ class OrionScreen(tk.Frame):
         return "break"
 
     def _agents_top_wheel(self, e) -> str:
-        delta = getattr(e, "delta", 0) or (120 if getattr(e, "num", 0) == 4 else -120)
-        return self._agents_top_scroll(-1 if delta > 0 else 1, "units") if delta else "break"
+        from stamina.wheel_router import direction as _wheel_dir
+        d = _wheel_dir(e)
+        return self._agents_top_scroll(d, "units") if d else "break"
 
     def _agents_top_bind_wheel(self, w) -> None:
         w.bind("<MouseWheel>", self._agents_top_wheel)
@@ -1687,7 +1694,14 @@ class OrionScreen(tk.Frame):
             self.after_idle(self._agents_relayout)
 
     def _agents_relayout(self) -> None:
-        """После показа вкладки — подогнать колонки под фактическую ширину."""
+        """После показа вкладки — подогнать колонки под фактическую ширину.
+
+        Важно: замер потребности (_agents_need) осмыслен только когда панели
+        уже разложены. До первой укладки вкладка скрыта, ширина 1, и раньше
+        сюда попадал _on_agents_resize с этой единицей — режим навсегда
+        переключался в tabs. Теперь единица отбрасывается, а раскладка
+        досчитывается этим методом, когда ширина стала настоящей.
+        """
         right = getattr(self, "_agents_right", None)
         if right is None:
             return
@@ -1711,8 +1725,105 @@ class OrionScreen(tk.Frame):
             return True
         return False
 
-    def on_key(self, _e) -> None:
-        """Клавиши раздела: поле ввода само принимает набор и Enter."""
+    def on_key(self, e) -> None:
+        """Клавиши раздела: поле ввода само принимает набор и Enter.
+
+        Без мыши: Ctrl+↑ ↓ листают ленту чата, экипаж и находки архива,
+        Ctrl+PgUp/PgDn — страницами, Ctrl+Home/End — края, Ctrl+F — поиск
+        в архиве. Обычные стрелки и Tab остаются полю ввода и подсказкам.
+        """
+        ks = getattr(e, "keysym", "")
+        if not ks:
+            return
+        if self._in_composer(getattr(e, "widget", None)):
+            return
+        ctrl = bool(getattr(e, "state", 0) & 0x4)
+        tab = getattr(self, "current_tab", "chat")
+        if tab == "archive" and self._archive_key(e, ctrl):
+            return
+        if tab == "agents" and self._crew_key(e, ctrl):
+            return
+        if ctrl and ks in ("Up", "Down", "Prior", "Next", "Home", "End"):
+            self._feed_scroll(ks)
+
+    def _in_composer(self, widget) -> bool:
+        """Клавиша пришла из пульта набора — там свои Enter, Tab и стрелки."""
+        entry = getattr(self, "entry", None)
+        if widget is None or entry is None:
+            return False
+        try:
+            return widget is entry or str(widget).startswith(str(entry))
+        except tk.TclError:
+            return False
+
+    def _feed_scroll(self, ks: str) -> None:
+        """Лента чата с клавиатуры: Ctrl+↑ ↓ — по три строки, страницы — целиком."""
+        try:
+            if ks == "Home":
+                self.text.yview_moveto(0.0)
+            elif ks == "End":
+                self.text.yview_moveto(1.0)
+            elif ks in ("Prior", "Next"):
+                self.text.yview_scroll(-1 if ks == "Prior" else 1, "pages")
+            else:
+                self.text.yview_scroll(-3 if ks == "Up" else 3, "units")
+        except (tk.TclError, AttributeError):
+            pass
+
+    def _crew_key(self, e, ctrl: bool) -> bool:
+        """Экипаж: Ctrl+↑ ↓ водят по пассажирам, Enter открывает карточку."""
+        ks = getattr(e, "keysym", "")
+        ids = list(getattr(self, "_crew_order", []))
+        if not ctrl or not ids or ks not in ("Up", "Down", "Return", "KP_Enter"):
+            return False
+        if ks in ("Return", "KP_Enter"):
+            self._edit_agent_full(getattr(self, "_draft_id", "") or ids[0])
+            return True
+        i = ids.index(self._draft_id) if self._draft_id in ids else -1
+        if i < 0:
+            i = 0 if ks == "Down" else len(ids) - 1
+        elif ks == "Down":
+            i = min(len(ids) - 1, i + 1)
+        else:
+            i = max(0, i - 1)
+        self._edit_agent(ids[i])
+        self._refresh_crew()
+        name = (orion.get(ids[i]) or {}).get("name") or ids[i]
+        self._hint(_t("Пассажир: {0}").format(name), CYAN)
+        return True
+
+    def _archive_key(self, e, ctrl: bool) -> bool:
+        """Архив: Ctrl+↑ ↓ по находкам, Enter — открыть, Ctrl+F — в поиск, Esc — назад."""
+        ks = getattr(e, "keysym", "")
+        if ctrl and ks.lower() == "f":
+            self.arch_entry.focus_set()
+            self.arch_entry.selection_range(0, tk.END)
+            return True
+        rows = len(getattr(self, "_archive_rows", []))
+        if ctrl and ks in ("Up", "Down", "Prior", "Next"):
+            if not rows:
+                self._hint(_t("В архиве пока ничего не найдено"), MUTED)
+                return True
+            i = getattr(self, "_archive_detail_idx", -1)
+            if i < 0:
+                i = 0 if ks in ("Down", "Next") else rows - 1
+            elif ks == "Down":
+                i = min(rows - 1, i + 1)
+            elif ks == "Up":
+                i = max(0, i - 1)
+            elif ks == "Next":
+                i = min(rows - 1, i + 10)
+            else:
+                i = max(0, i - 10)
+            self._archive_open(i)
+            return True
+        if ks in ("Return", "KP_Enter") and rows and self._archive_detail_idx < 0:
+            self._archive_open(0)
+            return True
+        if ks == "Escape" and getattr(self, "_archive_detail_idx", -1) >= 0:
+            self._archive_back()
+            return True
+        return False
 
     def focus_input(self) -> None:
         if self.entry.state() != "disabled":
@@ -3019,8 +3130,9 @@ class OrionScreen(tk.Frame):
         return "break"
 
     def _crew_wheel(self, e) -> str:
-        delta = getattr(e, "delta", 0) or (120 if getattr(e, "num", 0) == 4 else -120)
-        return self._crew_scroll(-1 if delta > 0 else 1, "units") if delta else "break"
+        from stamina.wheel_router import direction as _wheel_dir
+        d = _wheel_dir(e)
+        return self._crew_scroll(d, "units") if d else "break"
 
     def _crew_bind_wheel(self, w) -> None:
         w.bind("<MouseWheel>", self._crew_wheel)
@@ -3045,6 +3157,7 @@ class OrionScreen(tk.Frame):
         self._crew_link_rows: dict[str, tuple] = {}
         self._ensure_crew_health_poll()
         reg = orion.registry()
+        self._crew_order = [a["id"] for a in reg["agents"]]
         for a in reg["agents"]:
             active = a["id"] == reg["active"]
             selected = a["id"] == self._draft_id
@@ -3614,8 +3727,13 @@ class OrionScreen(tk.Frame):
 
         Использует page_help.py для получения описания отсека.
         """
-        from stamina import page_help
+        from stamina import page_help, zone_greeting
         from stamina.voice import tts
+        # Новичку — первые пять входов в каждый отсек; опытному пилоту молчим.
+        # Счёт ведётся по отсеку, поэтому «не заходил ни разу» всё равно прозвучит.
+        if not zone_greeting.should_greet(zone):
+            return
+        zone_greeting.note_visit(zone)
         rec = self._rec()
         name = str(rec.get("name") or _t("ОРИОН")).upper()
         # Получаем описание отсека из page_help

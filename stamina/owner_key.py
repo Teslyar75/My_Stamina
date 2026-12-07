@@ -45,7 +45,7 @@ def is_set() -> bool:
 def set_code(code: str) -> None:
     """Задать код владельца: первый, кто задал, — владелец корабля.
 
-    Бросает ValueError с понятным текстом, если код не 4–8 цифр.
+    Бросает ValueError с понятным текстом, если код не 4–32 знака.
     """
     data = _read()
     data["code"] = pilot_pin.make_hash(code)

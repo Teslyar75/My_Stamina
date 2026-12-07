@@ -51,6 +51,29 @@ def test_at_edge_and_own_binding(root):
     assert wheel_router.direction(type("E", (), {"num": 5, "delta": 0})()) == 1
 
 
+def test_direction_on_tk8_and_tk9_numbering():
+    """X11-колесо: Tk 8.6 нумерует кнопки 4/5, Tk 9 — 8/9.
+
+    На Tk 9 (Windows-сборка этой машины — 9.0.4) прежний разбор знал только 4/5,
+    поэтому колесо на кнопках не крутило НИГДЕ: ни ScrollFrame, ни роутер.
+    """
+    def ev(**kw):
+        kw.setdefault("delta", 0)
+        return type("E", (), kw)()
+
+    # Tk 8.6: колесо приходит как Button-4 / Button-5
+    assert wheel_router.direction(ev(num=4)) == -1
+    assert wheel_router.direction(ev(num=5)) == 1
+    # Tk 9: те же физические кнопки, но номера 8 / 9
+    assert wheel_router.direction(ev(num=8)) == -1
+    assert wheel_router.direction(ev(num=9)) == 1
+    # Windows/macOS: MouseWheel с delta
+    assert wheel_router.direction(ev(num="??", delta=120)) == -1
+    assert wheel_router.direction(ev(num="??", delta=-120)) == 1
+    # не колесо
+    assert wheel_router.direction(ev(num=1, delta=0)) == 0
+
+
 def test_wheel_over_scrollbar_scrolls_attached_text(root):
     """Колесо над ползунком должно крутить поле, к которому он прицеплен."""
     wheel_router.install(root)
