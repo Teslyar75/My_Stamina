@@ -44,6 +44,36 @@ def valid_code(code: str) -> bool:
     return all(ch in _CODE_OK for ch in code)
 
 
+# Алфавит для генерации: цифры и латинские буквы БЕЗ похожих друг на друга.
+# Код часто диктуют голосом или переписывают с экрана на бумагу — «0/O» и «1/l/I»
+# превращаются в вечный спор «это ноль или буква О».
+_CODE_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789ABCDEFGHJKMNPQRSTUVWXYZ"
+# Без 0, O, o, 1, l, I: остаётся 31 + 30 = 55 различимых знаков.
+CODE_GEN_LEN = 12
+
+
+def generate_code(length: int = CODE_GEN_LEN) -> str:
+    """Надёжный код доступа: `secrets`, а не `random`.
+
+    `random` предсказуем: зная несколько прошлых значений, можно вычислить
+    следующие. Здесь нужен криптостойкий источник — `secrets.choice`, он берёт
+    байты из системного CSPRNG (`os.urandom` / BCryptGenRandom).
+
+    Длина по умолчанию 12 знаков из алфавита в 55 символов — это около 69 бит:
+    перебор невозможен даже без блокировок после неудачных попыток.
+    """
+    if length < CODE_MIN:
+        length = CODE_MIN
+    if length > CODE_MAX:
+        length = CODE_MAX
+    while True:
+        code = "".join(secrets.choice(_CODE_ALPHABET) for _ in range(length))
+        # Гарантируем и букву, и цифру: код читают глазами, и «одни буквы»
+        # выглядят как слово, которое легко перепутать с другим.
+        if any(c.isdigit() for c in code) and any(c.isalpha() for c in code):
+            return code
+
+
 def make_hash(code: str, salt: bytes | None = None, iterations: int = ITERATIONS) -> dict:
     if not valid_code(code):
         raise ValueError(t("Код — от 4 до 32 знаков: цифры и буквы"))

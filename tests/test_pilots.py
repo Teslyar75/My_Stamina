@@ -214,6 +214,53 @@ class PinTest(Base):
         with self.assertRaises(ValueError):
             pilot_pin.make_hash("123")
 
+    def test_generated_code_is_strong_and_valid(self):
+        """Режим «придумать код»: генерация криптостойкая и сразу годная.
+
+        `random` предсказуем — зная прошлые значения, можно вычислить следующие.
+        Поэтому генератор обязан брать `secrets`. Проверить это напрямую нельзя,
+        но можно проверить следствия: код годен, содержит и буквы, и цифры,
+        не содержит похожих друг на друга знаков, и не повторяется.
+        """
+        seen = set()
+        for _ in range(50):
+            code = pilot_pin.generate_code()
+            self.assertTrue(pilot_pin.valid_code(code), code)
+            self.assertEqual(len(code), pilot_pin.CODE_GEN_LEN)
+            self.assertTrue(any(c.isdigit() for c in code), code)
+            self.assertTrue(any(c.isalpha() for c in code), code)
+            # 0/O, 1/l/I — код диктуют голосом и переписывают с экрана
+            for bad in "0Oo1lI":
+                self.assertNotIn(bad, code, code)
+            self.assertNotIn(code, seen)
+            seen.add(code)
+
+    def test_generated_code_length_limits(self):
+        """Длина генерации зажата в те же рамки, что и ручной ввод."""
+        self.assertEqual(len(pilot_pin.generate_code(4)), pilot_pin.CODE_MIN)
+        self.assertEqual(len(pilot_pin.generate_code(99)), pilot_pin.CODE_MAX)
+        self.assertEqual(len(pilot_pin.generate_code(1)), pilot_pin.CODE_MIN)
+
+    def test_generated_code_can_be_saved_and_verified(self):
+        """Сгенерированный код проходит тот же путь, что и придуманный вручную."""
+        code = pilot_pin.generate_code()
+        rec = pilot_pin.make_hash(code)
+        self.assertTrue(pilot_pin.check_hash(rec, code))
+        self.assertFalse(pilot_pin.check_hash(rec, code[:-1] + "x"))
+
+    def test_manual_and_generated_modes_are_equal(self):
+        """Два режима — один код: ручной и сгенерированный проверяются одинаково.
+
+        Разницы в хранении нет: оба идут через make_hash/check_hash. Это важно,
+        иначе «свой привычный код» и «придуманный» вели бы себя по-разному.
+        """
+        manual = "мойКод2026"          # свой привычный: кириллица, буквы, цифры
+        generated = pilot_pin.generate_code()
+        for code in (manual, generated):
+            rec = pilot_pin.make_hash(code)
+            self.assertTrue(pilot_pin.check_hash(rec, code), code)
+            self.assertFalse(pilot_pin.check_hash(rec, code + "y"), code)
+
     def test_cyrillic_code_roundtrip(self):
         """Код кириллицей хэшируется и проверяется (раньше падало на .encode('ascii'))."""
         code = "Кот2024"
