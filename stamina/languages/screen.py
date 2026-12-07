@@ -94,6 +94,7 @@ class LanguagesScreen(tk.Frame):
         pilot_dir = pilots.pilot_dir(pilot["id"]) if pilot else None
         self.lang_cards = []
 
+        self._card_index = 0          # выбранная карточка языка (клавиши без мыши)
         for i, plugin in enumerate(plugins):
             level = self._get_current_level(plugin.code, pilot_dir)
             locked = False
@@ -117,7 +118,7 @@ class LanguagesScreen(tk.Frame):
             card = SectorCard(row, self, group, compact=True, height=132)
             card.grid(row=0, column=i, sticky="ew", padx=px(3))
             row.grid_columnconfigure(i, weight=1, uniform="lang")
-            self.lang_cards.append({"plugin": plugin, "locked": locked})
+            self.lang_cards.append({"plugin": plugin, "locked": locked, "widget": card})
         from stamina.nav_back import notify
         notify(self.app)
 
@@ -524,6 +525,37 @@ class LanguagesScreen(tk.Frame):
         )
         page.pack(fill=tk.BOTH, expand=True)
 
+    # -- выбор языка без мыши ---------------------------------------------------
+    def _grid_key(self, event) -> bool:
+        """Стрелки по карточкам языков, Enter — открыть. → True, если клавиша наша."""
+        ks = getattr(event, "keysym", "")
+        if ks not in ("Left", "Right", "Home", "End", "Return", "KP_Enter", "space"):
+            return False
+        count = len(getattr(self, "lang_cards", []))
+        if not count:
+            return False
+        i = getattr(self, "_card_index", 0)
+        if ks == "Right":
+            i = min(count - 1, i + 1)
+        elif ks == "Left":
+            i = max(0, i - 1)
+        elif ks == "Home":
+            i = 0
+        elif ks == "End":
+            i = count - 1
+        else:
+            card = self.lang_cards[i]
+            if card.get("locked"):
+                return True
+            self._select_language(card["plugin"].code)
+            return True
+        self._card_index = i
+        try:
+            self.lang_cards[i]["widget"].focus_set()
+        except (tk.TclError, KeyError, IndexError, AttributeError):
+            pass
+        return True
+
     def on_key(self, event) -> None:
         """Клавиши отсека: сканер и текущая страница сами решают, что делать."""
         page = getattr(self, "_grammar_page", None)
@@ -540,6 +572,9 @@ class LanguagesScreen(tk.Frame):
             self._scanner.on_key(event)
             return
         if getattr(self, "current_page", None) == "grammar":
+            return
+        # Сетка языков: стрелки водят по карточкам, Enter открывает — без мыши.
+        if getattr(self, "current_page", None) == "grid" and self._grid_key(event):
             return
         for child in self.page_container.winfo_children():
             handler = getattr(child, "on_key", None)
