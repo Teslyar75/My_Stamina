@@ -24,6 +24,14 @@ if TYPE_CHECKING:
     from stamina.cockpit import Cockpit
 
 
+def _SettingsScroll(master, **kw):
+    """Прокрутка панели настроек — общий ScrollFrame вкладки «Английский».
+    Импорт внутри функции: stamina.english.ui тянет много виджетов, а screens.py
+    грузится рано; кольца импортов не заводим."""
+    from stamina.english.ui import ScrollFrame
+    return ScrollFrame(master, **kw)
+
+
 def _label(master, text, *, fg=None, size=10, bold=False, mono=False, bg=None, **kw):
     fg = TEXT if fg is None else fg  # токен скина — в момент вызова, не при импорте
     bg = PANEL if bg is None else bg  # токен скина — в момент вызова, не при импорте
@@ -911,12 +919,18 @@ class SettingsScreen(tk.Frame):
         host.grid_columnconfigure(0, weight=1)
         self.tabs: dict[str, tk.Misc] = {}
         self.tab_btns: dict[str, HudButton] = {}
+        # Вкладки длиннее окна: на 1366×768 «СИСТЕМЫ» и «ЕЩЁ» не влезали, и нижние
+        # строки были недоступны даже мышью. Каждая вкладка — своя прокрутка.
+        self.tab_sf: dict[str, object] = {}
         for key, title in (("systems", _t("СИСТЕМЫ")), ("more", _t("ЕЩЁ")), ("skins", _t("СКИНЫ")),
                            ("crew", _t("ЭКИПАЖ"))):
             pnl = HudPanel(host, title)
             pnl.grid(row=0, column=0, sticky="nsew")
-            inner = tk.Frame(pnl.body, bg=PANEL)
-            inner.pack(fill=tk.BOTH, expand=True)
+            sf = _SettingsScroll(pnl.body, bg=PANEL)
+            sf.pack(fill=tk.BOTH, expand=True)
+            sf.autohide = True
+            inner = sf.inner
+            self.tab_sf[key] = sf
             self.tabs[key] = (pnl, inner)
             b = HudButton(self.tabbar, f"{title} · Alt+{len(self.tabs)}", lambda k=key: self.show_tab(k),
                           height=30, font_size=9)
@@ -1087,6 +1101,31 @@ class SettingsScreen(tk.Frame):
         tk.Misc.tkraise(self.tabs[key][0])
         for k, b in self.tab_btns.items():
             b.set_active(k == key)
+        sf = getattr(self, "tab_sf", {}).get(key)
+        if sf is not None:
+            sf.sync()
+
+    # -- прокрутка панели с клавиатуры ------------------------------------------
+    def on_key(self, e) -> None:
+        """Настройки: Ctrl+↑ ↓ прокручивают панель, Ctrl+PgUp/PgDn — страницами,
+        Ctrl+Home/End — к началу и концу. Tab и стрелки остаются обходу кнопок."""
+        ks = getattr(e, "keysym", "")
+        if not (int(getattr(e, "state", 0) or 0) & 0x4):
+            return
+        sf = getattr(self, "tab_sf", {}).get(getattr(self, "current_tab", "systems"))
+        if sf is None:
+            return
+        try:
+            if ks == "Home":
+                sf.canvas.yview_moveto(0.0)
+            elif ks == "End":
+                sf.canvas.yview_moveto(1.0)
+            elif ks in ("Prior", "Next"):
+                sf.canvas.yview_scroll(-1 if ks == "Prior" else 1, "pages")
+            elif ks in ("Up", "Down"):
+                sf.canvas.yview_scroll(-3 if ks == "Up" else 3, "units")
+        except tk.TclError:
+            pass
 
     def _row(self, title: str, desc: str) -> tk.Frame:
         row = tk.Frame(self.body, bg=PANEL)
