@@ -816,8 +816,8 @@ class LogScreen(tk.Frame):
             x = getattr(x, "master", None)
         if x is None:
             return None
-        num = getattr(e, "num", 0)
-        d = -1 if num == 4 else 1 if num == 5 else (-1 if getattr(e, "delta", 0) > 0 else 1)
+        from stamina.wheel_router import direction as _wheel_dir
+        d = _wheel_dir(e) or 1      # Tk 8.6 даёт num 4/5, Tk 9 — 8/9: разбор общий
         self.scroll.yview_scroll(2 * d, "units")
         return "break"
 

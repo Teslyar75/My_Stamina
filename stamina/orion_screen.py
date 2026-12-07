@@ -851,6 +851,8 @@ class OrionScreen(tk.Frame):
     # -- вкладка АГЕНТЫ ----------------------------------------------------
     # Порог ширины правой зоны (карточка+привязка): уже — стек / вкладки.
     # Логические px: на 1366×768 при UI S–XL две колонки ещё влезают (см. тесты).
+    # Узкая колонка не ломает текст: _agents_set_wrap пересчитывает wraplength
+    # под фактическую ширину, и подписи переносятся.
     AGENTS_WIDE_MIN = 480
     AGENTS_TABS_MAX = 340
 
@@ -1049,14 +1051,18 @@ class OrionScreen(tk.Frame):
         self.gh_status.pack(fill=tk.X)
         self._agents_wrap.append(self.gh_status)
 
-        bind_row = tk.Frame(bbody, bg=PANEL)
+        # Flow, не ряд: три кнопки в строку просили 598 px и распирали панель —
+        # из-за этого «две колонки» требовали больше места, чем есть на 1366×768.
+        from stamina.english.ui import Flow
+        bind_row = Flow(bbody, bg=PANEL)
         bind_row.pack(fill=tk.X, pady=(px(4), 0))
-        HudButton(bind_row, _t("ПРОВЕРИТЬ СВЯЗЬ"), self._check_binding, height=28,
-                  font_size=9, color=GREEN).pack(side=tk.LEFT)
-        HudButton(bind_row, _t("СОХРАНИТЬ ПРИВЯЗКУ"), self._save_binding, height=28,
-                  font_size=9, color=CYAN).pack(side=tk.LEFT, padx=(px(6), 0))
-        HudButton(bind_row, _t("ЗАБЫТЬ ПРИВЯЗКУ"), self._clear_binding, height=28,
-                  font_size=9, color=RED).pack(side=tk.LEFT, padx=(px(6), 0))
+        for btn in (HudButton(bind_row, _t("ПРОВЕРИТЬ СВЯЗЬ"), self._check_binding, height=28,
+                              font_size=9, color=GREEN),
+                    HudButton(bind_row, _t("СОХРАНИТЬ ПРИВЯЗКУ"), self._save_binding, height=28,
+                              font_size=9, color=CYAN),
+                    HudButton(bind_row, _t("ЗАБЫТЬ ПРИВЯЗКУ"), self._clear_binding, height=28,
+                              font_size=9, color=RED)):
+            bind_row.add(btn)
 
         self.bind_status = _label(bbody, "", fg=MUTED, size=9, bold=True, anchor="w",
                                   justify="left", wraplength=px(320))
@@ -1112,7 +1118,7 @@ class OrionScreen(tk.Frame):
         if e.widget is not getattr(self, "_agents_right", None):
             return
         if e.width < 40:
-            return
+            return        # ширина ещё не настоящая (панель скрыта) — подождём: см. _agents_relayout
         mode = self._agents_mode_for(e.width)
         if mode != self._agents_mode:
             self._layout_agents(mode)
@@ -1163,8 +1169,9 @@ class OrionScreen(tk.Frame):
         return "break"
 
     def _agents_top_wheel(self, e) -> str:
-        delta = getattr(e, "delta", 0) or (120 if getattr(e, "num", 0) == 4 else -120)
-        return self._agents_top_scroll(-1 if delta > 0 else 1, "units") if delta else "break"
+        from stamina.wheel_router import direction as _wheel_dir
+        d = _wheel_dir(e)
+        return self._agents_top_scroll(d, "units") if d else "break"
 
     def _agents_top_bind_wheel(self, w) -> None:
         w.bind("<MouseWheel>", self._agents_top_wheel)
@@ -1687,7 +1694,14 @@ class OrionScreen(tk.Frame):
             self.after_idle(self._agents_relayout)
 
     def _agents_relayout(self) -> None:
-        """После показа вкладки — подогнать колонки под фактическую ширину."""
+        """После показа вкладки — подогнать колонки под фактическую ширину.
+
+        Важно: замер потребности (_agents_need) осмыслен только когда панели
+        уже разложены. До первой укладки вкладка скрыта, ширина 1, и раньше
+        сюда попадал _on_agents_resize с этой единицей — режим навсегда
+        переключался в tabs. Теперь единица отбрасывается, а раскладка
+        досчитывается этим методом, когда ширина стала настоящей.
+        """
         right = getattr(self, "_agents_right", None)
         if right is None:
             return
@@ -3116,8 +3130,9 @@ class OrionScreen(tk.Frame):
         return "break"
 
     def _crew_wheel(self, e) -> str:
-        delta = getattr(e, "delta", 0) or (120 if getattr(e, "num", 0) == 4 else -120)
-        return self._crew_scroll(-1 if delta > 0 else 1, "units") if delta else "break"
+        from stamina.wheel_router import direction as _wheel_dir
+        d = _wheel_dir(e)
+        return self._crew_scroll(d, "units") if d else "break"
 
     def _crew_bind_wheel(self, w) -> None:
         w.bind("<MouseWheel>", self._crew_wheel)
