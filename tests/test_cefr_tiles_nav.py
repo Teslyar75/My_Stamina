@@ -3,15 +3,15 @@ from __future__ import annotations
 
 import pytest
 
-tk = pytest.importorskip("tkinter")
+pytest.importorskip("tkinter")
 
 from stamina.english.pages_setshub import CefrPage
 
 
 @pytest.fixture
 def page():
-    root = tk.Tk()
-    root.withdraw()
+    # Окно не нужно: _tiles_key двигает индекс и глотает отсутствие focus_set.
+    # На Windows параллельный Tk() иногда не читает init.tcl («No error»).
     pg = CefrPage.__new__(CefrPage)
     pg.COLS = 6
     pg.tiles = [type("T", (), {"w": {"slug": f"w{i}"}})() for i in range(12)]
@@ -20,7 +20,6 @@ def page():
     pg.ctx = type("Ctx", (), {"open_scanner": lambda _s, w: opened.append(w["slug"])})()
     pg._opened = opened
     yield pg
-    root.destroy()
 
 
 def _key(ks):
