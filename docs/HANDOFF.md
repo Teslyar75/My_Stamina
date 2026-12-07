@@ -1099,3 +1099,34 @@ Next: пилот проверяет на десктопе: включить «О
 книга должна продолжиться с места остановки без похода в «Свой текст».
 
 Problems: нет.
+
+---
+
+## Слайдер «Опытного пилота»: только космос (07.12, `agent/orion/content-db`)
+
+Goal: в перечне слайдов оставить только виды космического корабля и орбитальной станции.
+Убрать растения на станции, людей без скафандров и прочие некосмические кадры.
+
+Где задаётся:
+- `stamina/assets/idle_photos/spaceship/credits.json` — реестр слайдов скина `spaceship`
+  (читает `stamina/idle/images.py::_local_credits`);
+- `stamina/ui/experienced.py::_core_wallpapers` — базовые обои «Опытного пилота».
+
+Убрано 11 записей из реестра (было 64, осталось 53):
+- растения на станции: `ISS-54 Veggie-03 with lettuce plants`,
+  `ISS-44 VEGGIE Red Romaine Lettuce`, `Veggie plants`;
+- люди без скафандров: `Apollo 11 Crew`, `Crew members share a meal at a galley`,
+  `Andre Kuipers in the Unity node`;
+- наземные кадры (не со станции): `Kitt Peak` (2 шт.), `Paranal at sunset`,
+  `Eclipse-totale-2026`, `Perseid ... Luhasoo bog in Estonia`.
+
+В `_core_wallpapers` убраны `lounge.jpg` и `lounge_2.jpg` — это Veggie с салатом
+и зал экипажа; остались четыре вида мостика (`bridge*.jpg`).
+
+`tests/test_idle_photos_space_only.py` — сторож: растений, людей без скафандров и
+наземных обсерваторий в списке быть не должно; файлы слайдов существуют.
+
+Проверено: `test_idle_photos_space_only` 4 passed; `test_slideshow`,
+`test_slideshow_keys`, `test_oe_slideshow` — 33 passed.
+
+Problems: сами файлы не удалены (могут пригодиться), убраны только из перечня.

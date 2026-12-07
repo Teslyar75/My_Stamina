@@ -19,9 +19,12 @@ GAP = 4
 HOME_ID = "xp_home"
 
 
+#: Только космос: виды корабля и станции. Растения на станции (Veggie с салатом),
+#: люди без скафандров и зал экипажа (lounge_*) в слайдер «Опытного пилота» не берём —
+#: они ломали атмосферу. Не возвращать без просьбы пилота.
 def _core_wallpapers() -> list:
     base = Path(__file__).resolve().parents[1] / "assets" / "alt_wallpapers" / "starship"
-    names = ["bridge.jpg", "bridge_2.jpg", "bridge_3.jpg", "bridge_4.jpg", "lounge.jpg", "lounge_2.jpg"]
+    names = ["bridge.jpg", "bridge_2.jpg", "bridge_3.jpg", "bridge_4.jpg"]
     out = []
     for n in names:
         p = base / n
