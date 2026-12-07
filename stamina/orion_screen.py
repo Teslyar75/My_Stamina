@@ -3614,8 +3614,13 @@ class OrionScreen(tk.Frame):
 
         Использует page_help.py для получения описания отсека.
         """
-        from stamina import page_help
+        from stamina import page_help, zone_greeting
         from stamina.voice import tts
+        # Новичку — первые пять входов в каждый отсек; опытному пилоту молчим.
+        # Счёт ведётся по отсеку, поэтому «не заходил ни разу» всё равно прозвучит.
+        if not zone_greeting.should_greet(zone):
+            return
+        zone_greeting.note_visit(zone)
         rec = self._rec()
         name = str(rec.get("name") or _t("ОРИОН")).upper()
         # Получаем описание отсека из page_help
