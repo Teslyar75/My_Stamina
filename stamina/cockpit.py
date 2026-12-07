@@ -1481,8 +1481,14 @@ class Cockpit(tk.Tk):
             adapted = saved.text
         self.screens["cargo"].load_initial(adapted, original)
         if self._layout == "experienced":
-            # «Опытный пилот» начинается с пустого вида. Отсек откроется только
-            # после щелчка по кнопке в рамке чёрточки.
+            # «Опытный пилот» начинается с пустого вида, но незаконченный текст
+            # должен быть уже готов на мостике: иначе пилот искал книгу по отсекам.
+            # Вид остаётся пустым — загрузка идёт с switch=False, отсек откроется
+            # щелчком по рамке (или Enter на «ПОЛЁТ»).
+            if saved is not None and saved.is_unfinished:
+                self._start_cargo_engine(
+                    saved.text, self._original_for(saved.text, original), saved, switch=False
+                )
             return
         if saved is not None and saved.is_unfinished:
             # Продолжаем ровно там, где пилот остановился: набранный фрагмент книги
