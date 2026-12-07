@@ -118,8 +118,15 @@ class Cockpit(tk.Tk):
         self.after(800, self._fit_to_content)
         self.bind("<Key>", self._on_key)
         self.bind("<KeyRelease>", self._on_key_up, add="+")   # только для удержания T в АНГЛИЙСКОМ
+        # Ctrl+1…9 — прямая привязка. Двухзначные («10», «11», …) набираются
+        # последовательно: держим Ctrl и жмём цифры (Tk не биндит Ctrl+10).
+        self._hotkey_seq = []          # набранные цифры многоразрядного номера
+        self._hotkey_zones = {str(key): name for key, name in nav.zone_hotkeys(
+            [n for n, _t in self.SCREENS])}
         for key, name in nav.zone_hotkeys([n for n, _t in self.SCREENS]):
-            self.bind(f"<Control-Key-{key}>", lambda _e, n=name: self.show_zone(n))
+            if len(str(key)) == 1:
+                self.bind(f"<Control-Key-{key}>", lambda _e, n=name: self.show_zone(n))
+        self.bind("<KeyPress>", self._hotkey_multi, add="+")
         # Home — Орион, Prior (PgUp) — слайды, Next (PgDn) — экран (как на вебе)
         def _all_chrome(e, want: tuple[str, ...]):
             if e.keysym not in want:
@@ -1664,6 +1671,27 @@ class Cockpit(tk.Tk):
             self.toggle_fullscreen()
             return True
         return False
+
+    def _hotkey_multi(self, e: tk.Event) -> str | None:
+        """Ctrl+10, Ctrl+11… — набор цифр подряд, без отпускания Ctrl."""
+        if not (int(getattr(e, "state", 0) or 0) & 0x4):
+            return None
+        ks = getattr(e, "keysym", "") or ""
+        if len(ks) != 1 or not ks.isdigit():
+            return None
+        zones = getattr(self, "_hotkey_zones", {})
+        seq = getattr(self, "_hotkey_seq", [])
+        seq.append(ks)
+        code = "".join(seq)
+        if code in zones and not any(k.startswith(code) and k != code for k in zones):
+            self._hotkey_seq = []
+            self.show_zone(zones[code])
+            return "break"
+        if any(k.startswith(code) for k in zones):
+            self._hotkey_seq = seq
+            return "break"          # ждём следующую цифру
+        self._hotkey_seq = []
+        return None
 
     def _on_key(self, e: tk.Event) -> str | None:
         # Порядок важен: VIM-урок — «поглотитель» Esc. Он забирает клавишу раньше
