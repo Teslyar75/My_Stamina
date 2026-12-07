@@ -265,8 +265,12 @@ class SpeedReadScreen(tk.Frame):
         if isinstance(w, tk.Text) and str(w.cget("state")) == "normal" and e.keysym != "Escape":
             return
         page = self.pages.get(self.current)
+        # Сначала страница, если ей есть что сказать; иначе — общая прокрутка.
         if page is not None and hasattr(page, "on_key"):
             page.on_key(e)
+            return
+        if page is not None:
+            _scroll_keys(page, e)
 
     def on_leave(self) -> None:
         rd: ReaderPage = self.pages["reader"]
@@ -299,6 +303,7 @@ class OverviewPage(tk.Frame):
         self.ctx = ctx
         sf = ScrollFrame(self)
         sf.pack(fill=tk.BOTH, expand=True, padx=px(14), pady=(0, px(10)))
+        self.sf = sf                  # клавиши прокручивают обзор
         root = sf.inner
         top = tk.Frame(root, bg=BG)
         top.pack(fill=tk.X)
@@ -385,6 +390,35 @@ class OverviewPage(tk.Frame):
             card.grid(row=i // 4, column=i % 4, sticky="nsew", padx=px(3), pady=px(3))
         for c in range(4):
             self.cards.grid_columnconfigure(c, weight=1)
+
+
+def _scroll_keys(page, e) -> bool:
+    """Прокрутка страниц скорочтения: PgUp/PgDn, Home/End, ↑ ↓."""
+    ks = getattr(e, "keysym", "")
+    sf = getattr(page, "sf", None)
+    if sf is None:
+        return False
+    canvas = getattr(sf, "canvas", None)
+    if canvas is None:
+        return False
+    try:
+        if ks == "Next":
+            canvas.yview_scroll(1, "pages")
+        elif ks == "Prior":
+            canvas.yview_scroll(-1, "pages")
+        elif ks == "Down":
+            canvas.yview_scroll(2, "units")
+        elif ks == "Up":
+            canvas.yview_scroll(-2, "units")
+        elif ks == "Home":
+            canvas.yview_moveto(0.0)
+        elif ks == "End":
+            canvas.yview_moveto(1.0)
+        else:
+            return False
+    except Exception:  # noqa: BLE001 — лента может быть без прокрутки
+        return False
+    return True
 
 
 class ExerciseCard(tk.Frame):
@@ -882,6 +916,7 @@ class SettingsPage(tk.Frame):
         self.ctx = ctx
         sf = ScrollFrame(self)
         sf.pack(fill=tk.BOTH, expand=True, padx=px(14), pady=(0, px(10)))
+        self.sf = sf                  # клавиши прокручивают настройки
         self.root = sf.inner
         self.built = False
 
