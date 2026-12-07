@@ -21,9 +21,10 @@ def test_bridge_excluded_from_zen_in_experienced():
 
 
 def test_bridge_escape_toggles_pause():
-    """Мостик на Esc зовёт toggle_pause — одно нажатие."""
+    """Мостик на Esc ставит паузу; двойное быстрое — выход (см. test_bridge_esc_exit)."""
     from stamina.bridge import Bridge
     src = inspect.getsource(Bridge.on_key)
     start = src.index('"Escape"')
-    nearby = src[start:start + 120]
-    assert "toggle_pause" in nearby, "Esc на мостике должен ставить паузу сразу"
+    block = src[start:start + 700]
+    assert "toggle_pause" in block, "Esc на мостике должен ставить паузу"
+    assert "_exit_zone" in block, "двойное нажатие выходит из отсека"

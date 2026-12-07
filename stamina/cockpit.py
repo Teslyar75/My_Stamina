@@ -1716,9 +1716,13 @@ class Cockpit(tk.Tk):
             return "break"
         if (e.keysym == "Escape" and self._layout == "experienced"
                 and getattr(self, "_xp_work_open", False)
+                and self.current != "bridge"
                 and not (zen is not None and getattr(zen, "on", False))):
             # Зенид рабочего окна обработан выше (двойной Esc). Здесь только
             # страховка для окна, открытого без зенида.
+            # Мостик исключён: там Esc — пауза (одно нажатие) и выход (двойное),
+            # как в обычном виде. Иначе первый Esc закрывал окно, фокус терялся
+            # и выйти с мостика было нельзя.
             from stamina import zen_mode
             if not zen_mode.is_active(getattr(self, "_xp_work", None)):
                 from stamina.ui.experienced import close_work
