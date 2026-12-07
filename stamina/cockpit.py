@@ -184,8 +184,16 @@ class Cockpit(tk.Tk):
     def _take_focus(self) -> None:
         """Сделать окно кабины активным и вернуть клавиатуру пульту."""
         try:
+            if not self.winfo_exists():
+                return
             self.lift()
-            self.focus_force()
+            # focus_force зовёт XSetInputFocus. В pytest под xvfb это роняет
+            # процесс (segfault) на update(), когда окно ещё не на экране.
+            # В обычном запуске захват фокуса нужен: Windows сама его не отдаёт.
+            if os.environ.get("PYTEST_CURRENT_TEST"):
+                self.focus_set()
+            else:
+                self.focus_force()
         except tk.TclError:
             pass
 

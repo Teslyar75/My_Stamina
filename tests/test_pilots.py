@@ -246,7 +246,10 @@ class PinTest(Base):
         code = pilot_pin.generate_code()
         rec = pilot_pin.make_hash(code)
         self.assertTrue(pilot_pin.check_hash(rec, code))
-        self.assertFalse(pilot_pin.check_hash(rec, code[:-1] + "x"))
+        # Последний знак сгенерированного кода сам может быть «x»:
+        # тогда code[:-1] + "x" совпадает с кодом и проверка ложно зеленеет.
+        wrong_last = "y" if code.endswith("x") else "x"
+        self.assertFalse(pilot_pin.check_hash(rec, code[:-1] + wrong_last))
 
     def test_manual_and_generated_modes_are_equal(self):
         """Два режима — один код: ручной и сгенерированный проверяются одинаково.
