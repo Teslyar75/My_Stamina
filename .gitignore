@@ -102,3 +102,7 @@ data/vocab_sources/
 
 # Сгенерированный кэш графа (восстанавливается запуском graphify)
 graphify-out/
+
+# Личные промпты и заметки сессий (не код, не документация проекта)
+.freellmapi-intro.md
+.freellm*.md
