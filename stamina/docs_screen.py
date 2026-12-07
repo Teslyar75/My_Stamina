@@ -248,7 +248,10 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
         self.text.focus_set()
 
     def on_key(self, e):
-        """Набор принадлежит редактору; O/Щ — зенид, только вне полей ввода."""
+        """Набор принадлежит редактору; O/Щ — зенид, только вне полей ввода.
+        Список документов листается и с клавиатуры (Ctrl+↑ ↓, Ctrl+F, Enter)."""
+        if self._docs_list_key(e):
+            return "break"
         if zen_mode.was_handled(e):
             return "break"
         target = self.zen_target()
@@ -263,6 +266,44 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
             self.toggle_focus()
             return "break"
         return None
+
+    # -- список документов без мыши ------------------------------------------------
+    def _docs_list_key(self, e) -> bool:
+        """Ctrl+↑ ↓ — по списку (сразу открывает), Ctrl+PgUp/PgDn — через десять,
+        Ctrl+F — в поиск, Enter в списке — открыть. → True, если клавиша наша."""
+        ks = getattr(e, "keysym", "")
+        ctrl = bool(getattr(e, "state", 0) & 0x4)
+        if getattr(self, "_help_on", False):
+            return False                      # открыта справка по оформлению — не мешаем
+        if ctrl and ks in ("Up", "Down", "Prior", "Next"):
+            n = len(self._view)
+            if not n:
+                self._say(_t("Список документов пуст — нажмите «+ НОВЫЙ»"), MUTED)
+                return True
+            sel = self.listbox.curselection()
+            i = sel[0] if sel else -1
+            if ks == "Up":
+                i = n - 1 if i < 0 else max(0, i - 1)
+            elif ks == "Down":
+                i = 0 if i < 0 else min(n - 1, i + 1)
+            elif ks == "Prior":
+                i = max(0, i - 10)
+            else:
+                i = min(n - 1, i + 10)
+            self._pick_index(i)
+            self._mark_in_list(i)
+            return True
+        if ctrl and ks.lower() == "f":
+            self.search_entry.focus_set()
+            self.search_entry.selection_range(0, tk.END)
+            return True
+        if ks in ("Return", "KP_Enter") and getattr(e, "widget", None) is self.listbox:
+            self._on_pick()
+            return True
+        if ks == "Escape" and getattr(e, "widget", None) is self.listbox:
+            self.text.focus_set()
+            return True
+        return False
 
     # -- общий зенид (O / Щ, Ctrl+O, двойной Esc) ----------------------------------
     def zen_target(self):
@@ -399,6 +440,17 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
             self.listbox.selection_set(k)
             self.listbox.activate(k)
             self._on_pick()
+
+    def _mark_in_list(self, k: int) -> None:
+        """После открытия список перерисовывается по прежнему документу — возвращаем
+        выборку туда, куда встала клавиатура, и подкручиваем список к ней."""
+        try:
+            self.listbox.selection_clear(0, tk.END)
+            self.listbox.selection_set(k)
+            self.listbox.activate(k)
+            self.listbox.see(k)
+        except tk.TclError:
+            pass
 
     def _on_pick(self, _e=None) -> None:
         sel = self.listbox.curselection()
