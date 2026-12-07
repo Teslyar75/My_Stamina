@@ -631,7 +631,11 @@ class Cockpit(tk.Tk):
     def _zen_target(self):
         # В «Опытном пилоте» зенид относится к рабочему окну целиком: все
         # отсеки открываются одним и тем же полноэкранным режимом.
+        # Но мостик — исключение: там Esc ставит полёт на паузу, как в обычном
+        # виде. Иначе зенид съедал одиночный Esc (нужно было два нажатия).
         if getattr(self, "_layout", None) == "experienced":
+            if getattr(self, "current", None) == "bridge":
+                return None
             work = getattr(self, "_xp_work", None)
             if work is not None:
                 return work
