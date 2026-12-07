@@ -1247,3 +1247,27 @@ Done:
 
 Problems: `tests/test_keynav.py` падает на `test_tab_to_menu_and_back` и
 `test_arrows` — проверено на базовой линии без правок: падает так же, унаследовано.
+
+---
+
+## Ctrl+цифра в ALT и опытном виде (07.12, `agent/orion/content-db`)
+
+Goal: навигация должна работать одинаково во всех трёх видах интерфейса —
+`classic`, `alt`, `experienced`.
+
+Найдено: `keynav.attach` ставит кнопкам свой тег и обработчик `_on_button_key`.
+В ALT и опытном виде фокус почти всегда на кнопке меню, а в `_on_button_key` ветки
+для Ctrl+цифры не было — клавиша оставалась кнопке и не доходила до
+`cockpit.bind("<Control-Key-N>")`. В классике фокус на окне, поэтому там работало.
+
+Done:
+- `stamina/keynav.py::_on_button_key`: добавлена ветка Ctrl+цифра — сначала
+  `top._hotkey_multi(e)` (двухзначные «10», «11»), затем `_hotkey_zones` + `show_zone`.
+  Ветка стоит **до** chrome-хоткеев (Home/PgUp/PgDn), чтобы не теряться.
+- `tests/test_keynav_ctrl_digit.py` — проверяет наличие ветки и её порядок.
+
+Проверено: `test_keynav_ctrl_digit`, `test_zone_hotkeys_multidigit`,
+`test_zone_hotkeys_order` — 13 passed.
+
+Note: стрелки и Tab работают во всех видах и раньше — `keynav` общий, `install`
+вызывается в одном месте для любого `ui_layout`.
