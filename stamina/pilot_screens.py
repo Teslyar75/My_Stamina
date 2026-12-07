@@ -299,7 +299,7 @@ class SetPinDialog(Modal):
     def save(self) -> None:
         a, b = self.e1.get().strip(), self.e2.get().strip()
         if not pilot_pin.valid_code(a):
-            self.msg.configure(text=tr_("Код — от 4 до 8 цифр"))
+            self.msg.configure(text=tr_("Код — от 4 до 32 знаков: цифры и буквы"))
             return
         if a != b:
             self.msg.configure(text=tr_("Коды не совпадают"))
@@ -593,7 +593,7 @@ class ProfileDialog(Modal):
             a, b = self.e_pin1.get().strip(), self.e_pin2.get().strip()
             if a or b:
                 if not pilot_pin.valid_code(a):
-                    self.err.configure(text=tr_("Код доступа — от 4 до 8 цифр"))
+                    self.err.configure(text=tr_("Код доступа — от 4 до 32 знаков: цифры и буквы"))
                     return
                 if a != b:
                     self.err.configure(text=tr_("Коды доступа не совпадают"))

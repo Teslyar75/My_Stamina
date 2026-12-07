@@ -192,8 +192,34 @@ class PinTest(Base):
         self.assertNotEqual(a["salt"], b["salt"])
         self.assertNotEqual(a["hash"], b["hash"])
         self.assertEqual(a["iter"], 200_000)
+
+    def test_code_length_and_chars(self):
+        """Код доступа: 4–32 знака, цифры и буквы.
+
+        Раньше было «только цифры, 4–8»: четыре цифры подбираются перебором,
+        поэтому длину расширили и разрешили буквы. Старые цифровые коды годятся.
+        """
+        # прежние коды из цифр должны продолжать работать
+        for old_code in ("1234", "12345678", "0000"):
+            self.assertTrue(pilot_pin.valid_code(old_code), old_code)
+        # буквы теперь разрешены, в том числе кириллица
+        for good in ("12a4", "lodka12345", "МойКод2024", "x" * 32):
+            self.assertTrue(pilot_pin.valid_code(good), good)
+        # меньше 4 и больше 32 — нет
+        self.assertFalse(pilot_pin.valid_code("123"))
+        self.assertFalse(pilot_pin.valid_code("x" * 33))
+        # пробелы и служебные символы не годятся: код вводят на любом клиенте
+        for bad in ("12 34", "abc def", "код!"):
+            self.assertFalse(pilot_pin.valid_code(bad), bad)
         with self.assertRaises(ValueError):
-            pilot_pin.make_hash("12a4")
+            pilot_pin.make_hash("123")
+
+    def test_cyrillic_code_roundtrip(self):
+        """Код кириллицей хэшируется и проверяется (раньше падало на .encode('ascii'))."""
+        code = "Кот2024"
+        rec = pilot_pin.make_hash(code)
+        self.assertTrue(pilot_pin.check_hash(rec, code))
+        self.assertFalse(pilot_pin.check_hash(rec, "Кот2025"))
 
 
 class StatsTest(Base):

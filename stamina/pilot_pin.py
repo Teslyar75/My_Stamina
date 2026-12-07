@@ -19,22 +19,48 @@ MAX_TRIES = 5
 LOCK_STEPS = (30, 60, 120, 240, 480, 900)   # секунды, дальше — 15 минут
 
 
+# Код доступа: от 4 до 32 знаков. Раньше было «только цифры, 4–8» — четыре
+# цифры подбираются перебором за минуты, а перебор ограничен лишь задержкой
+# (MAX_TRIES/LOCK_STEPS). Разрешаем буквы и длину: короткий PIN остаётся удобным
+# на своём устройстве, длинный — по-настоящему стойким. Прежние коды из цифр
+# по-прежнему годятся, менять их не нужно.
+CODE_MIN, CODE_MAX = 4, 32
+
+# Что считаем «знаком кода»: цифры, латиница, кириллица. Пробелы и служебные
+# символы не разрешаем — код должны можно ввести на любом клиенте.
+_CODE_OK = set("0123456789"
+               "abcdefghijklmnopqrstuvwxyz"
+               "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+               "абвгдеёжзийклмнопрстуфхцчшщъыьэюя"
+               "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
+               "іїєґІЇЄҐ")
+
+
 def valid_code(code: str) -> bool:
-    return code.isdigit() and 4 <= len(code) <= 8
+    """Годен ли код доступа: 4–32 знака, цифры и буквы, без пробелов."""
+    code = code or ""
+    if not (CODE_MIN <= len(code) <= CODE_MAX):
+        return False
+    return all(ch in _CODE_OK for ch in code)
 
 
 def make_hash(code: str, salt: bytes | None = None, iterations: int = ITERATIONS) -> dict:
     if not valid_code(code):
-        raise ValueError(t("Код — от 4 до 8 цифр"))
+        raise ValueError(t("Код — от 4 до 32 знаков: цифры и буквы"))
     salt = salt or secrets.token_bytes(16)
-    h = hashlib.pbkdf2_hmac("sha256", code.encode("ascii"), salt, iterations)
+    # Кодируем в UTF-8, а не ASCII: код может быть кириллицей.
+    h = hashlib.pbkdf2_hmac("sha256", code.encode("utf-8"), salt, iterations)
     return {"algo": ALGO, "iter": iterations, "salt": salt.hex(), "hash": h.hex(), "set": pilots.now_iso()}
 
 
 def check_hash(rec: dict, code: str) -> bool:
     try:
         salt = bytes.fromhex(rec["salt"])
-        h = hashlib.pbkdf2_hmac("sha256", code.encode("ascii"), salt, int(rec["iter"]))
+        try:
+            raw = code.encode("utf-8")
+        except UnicodeEncodeError:
+            return False
+        h = hashlib.pbkdf2_hmac("sha256", raw, salt, int(rec["iter"]))
         return hmac.compare_digest(h.hex(), rec["hash"])
     except (KeyError, ValueError, UnicodeEncodeError):
         return False

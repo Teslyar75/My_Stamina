@@ -123,7 +123,7 @@ class _OwnerCodeDialog(Modal):
     def submit(self) -> None:
         code = self.pad.code
         if not pilot_pin.valid_code(code):
-            self.msg.configure(text=_t("Код — от 4 до 8 цифр"))
+            self.msg.configure(text=_t("Код — от 4 до 32 знаков: цифры и буквы"))
             self.pad.clear(RED)
             return
         if self.setup:
