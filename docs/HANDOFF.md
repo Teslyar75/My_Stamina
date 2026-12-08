@@ -1,3 +1,5 @@
+> **Сейчас в этой ветке (gent/orion/graphify-map):** карта десктопа и правило для агентов. Текущий статус — [docs/graphify/HANDOFF.md](graphify/HANDOFF.md). Ниже сохранён предыдущий handoff другой темы.
+
 # Handoff
 
 ## Инфраструктура полного курса VIM (03.12, ветка `agent/orion/vim-course`)

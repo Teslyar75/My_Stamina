@@ -1,0 +1,10 @@
+| id узла | Раздел | Файлы десктопа (ключевые, через <br>) | Веб-аналог (пути или «нет») | Тесты |
+|---|---|---|---|---|
+| `ship_lounge-vim` | VIM тренажёр | `stamina/lounge/vim_reference.py<br>vim_ref_panel.py<br>vim_engine.py<br>vim_trainer.py<br>__init__.py` | `stamina/english/` и `stamina/languages/` — панели F2, те же ключи i18n | `tests/test_vim_reference.py`, `tests/test_vim_trainer.py` |
+| `ship-lounge-terminal` | Терминальные тренажёры | `stamina/lounge/terminal_sim.py<br>linux_trainer.py<br>linux_reference.py<br>powershell_trainer.py<br>powershell_reference.py` | `D:\tmp\stw-graphify` — `linux_trainer`, `powershell_trainer` экраны есть | `tests/test_lounge_help.py`, `tests/test_terminal_trainers.py` |
+| `ship-lounge-docker` | Docker тренажёр | `stamina/lounge/docker_sim.py<br>docker_trainer.py<br>docker_ref_panel.py<br>docker_reference.py` | `D:\tmp\stw-graphify` — Docker screen, миссии 1‑8, панель F2 | `tests/test_docker_sim.py`, `tests/test_docker_trainer_input.py` |
+| `ship-lounge-games` | Классические игры | `stamina/lounge/tetris.py<br>breakout.py<br>snake.py` | `D:\tmp\stw-graphify` — `TetrisScreen`, `BreakoutScreen`, `SnakeScreen` есть | `tests/test_tetris.py`, `tests/test_breakout.py`, `tests/test_snake.py` (если есть) |
+| `ship-lounge-terraformer` | Терраформер | `stamina/lounge/trainer.py<br>iso.py` | `D:\tmp\stw-graphify` — `TerraformerScreen`, изо‑вид, миникарта, туман | `tests/test_terraformer_trainer.py`, `tests/test_terraformer_iso.py` |
+| `ship-lounge-infra` | Инфраструктура | `stamina/lounge/store.py<br>base.py<br>help_overlay.py<br>ref_list.py<br>screen.py` | `D:\tmp\stw-graphify` — `LoungeScreen`, `HelpOverlay`, `ScrollList`, сохранение рекордов | `tests/test_lounge_store.py`, `tests/test_lounge_preview.py` |
+
+*Одна строка на каждый узел. Ключевые файлы перечислены через перенос строки `<br>` для компактности в таблице.*
