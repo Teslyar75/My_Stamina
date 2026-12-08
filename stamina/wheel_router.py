@@ -49,10 +49,18 @@ def install(root: tk.Misc) -> None:
 
 
 def direction(e) -> int:
+    """Направление колеса: −1 вверх, 1 вниз, 0 — не колесо.
+
+    X11 нумерует колесо по-разному: Tk 8.6 отдаёт <Button-4>/<Button-5> как
+    num 4/5, а Tk 9 (с ним и Windows-сборки Tk 9) — как num 8/9. Раньше здесь
+    были только 4/5, и на Tk 9 колесо на кнопках не работало вовсе —
+    ни в ScrollFrame, ни в роутере, ни в лаборатории. keysym надёжнее num:
+    Tk отдаёт для колеса "??", поэтому смотрим тип события.
+    """
     num = getattr(e, "num", 0)
-    if num == 4:
+    if num in (4, 8):
         return -1
-    if num == 5:
+    if num in (5, 9):
         return 1
     delta = int(getattr(e, "delta", 0) or 0)
     return -1 if delta > 0 else (1 if delta < 0 else 0)

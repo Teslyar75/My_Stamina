@@ -250,6 +250,9 @@ class LoungeScreen(tk.Frame):
         for i in range(3):
             grid.grid_columnconfigure(i, weight=1, uniform="g")
 
+        self._grid_canvas = canvas
+        self._lobby_index = 0          # выбранная карточка (клавиши без мыши)
+        self._card_widgets: list = []  # сами HudPanel карточек, в порядке GAMES
         self.cards = []
         for i, g in enumerate(GAMES):
             card = HudPanel(grid, g["subtitle"], accent=g["color"])
@@ -271,6 +274,12 @@ class LoungeScreen(tk.Frame):
                              height=px(80))
             prev.living_skip = True
             prev.pack(fill=tk.X, pady=(px(8), px(10)))
+            # Фокус карточки = выбранная. Обводку рисуем сами: у HudPanel
+            # highlightthickness=0, иначе не видно, где стоит клавиатура.
+            card.bind("<FocusIn>", lambda _e, c=card: self._mark_card(c, True), add="+")
+            card.bind("<FocusOut>", lambda _e, c=card: self._mark_card(c, False), add="+")
+            card.takefocus = 1
+            self._card_widgets.append(card)
             self.cards.append({"id": g["id"], "rec": rec, "prev": prev, "color": g["color"]})
             self._draw_preview(prev, g["id"], g["color"])
 
@@ -729,10 +738,91 @@ class LoungeScreen(tk.Frame):
         """Backspace правит текст в игре (Docker-тренажёр), а не выходит в лобби."""
         return bool(self.game is not None and getattr(self.game, "backspace_edits", False))
 
+    # -- навигация по лобби без мыши -------------------------------------------
+    def _mark_card(self, card, on: bool) -> None:
+        """Рамка выбранной карточки — по фокусу клавиатуры."""
+        try:
+            if on:
+                card.configure(highlightthickness=2, highlightbackground=AMBER,
+                               highlightcolor=AMBER)
+                card._request_draw()
+            else:
+                card.configure(highlightthickness=0)
+                card._request_draw()
+        except (tk.TclError, AttributeError):
+            pass
+
+    def _lobby_focus(self, index: int) -> None:
+        """Выбрать карточку по номеру и прокрутить ленту к ней."""
+        if not self._card_widgets:
+            return
+        self._lobby_index = max(0, min(index, len(self._card_widgets) - 1))
+        card = self._card_widgets[self._lobby_index]
+        try:
+            card.focus_set()
+        except tk.TclError:
+            return
+        canvas = getattr(self, "_grid_canvas", None)
+        if canvas is None:
+            return
+        # Прокрутка к карточке: лента длинная, ниже экрана Tab раньше не доходил.
+        try:
+            top = card.winfo_rooty() - canvas.winfo_rooty()
+            height = card.winfo_height()
+            view = canvas.winfo_height()
+            y1, y2 = canvas.yview()
+            scroll_top = y1 * canvas.bbox("all")[3]
+            if top < 0:
+                canvas.yview_moveto(max(0.0, (scroll_top + top) / max(1, canvas.bbox("all")[3])))
+            elif top + height > view:
+                canvas.yview_moveto(
+                    min(1.0, (scroll_top + top + height - view) / max(1, canvas.bbox("all")[3]))
+                )
+        except (tk.TclError, TypeError, IndexError):
+            pass
+
+    def _lobby_key(self, e: tk.Event) -> bool:
+        """Стрелки водят по сетке карточек (3 в ряд), Enter/пробел — играть."""
+        ks = getattr(e, "keysym", "")
+        if ks not in ("Left", "Right", "Up", "Down", "Return", "KP_Enter", "space",
+                      "Home", "End", "Prior", "Next"):
+            return False
+        count = len(self._card_widgets)
+        if not count:
+            return False
+        cols = 3
+        i = getattr(self, "_lobby_index", 0)
+        if ks == "Right":
+            i = min(count - 1, i + 1)
+        elif ks == "Left":
+            i = max(0, i - 1)
+        elif ks == "Down":
+            i = min(count - 1, i + cols)
+        elif ks == "Up":
+            i = max(0, i - cols)
+        elif ks == "Home":
+            i = 0
+        elif ks == "End":
+            i = count - 1
+        elif ks == "Next":
+            i = min(count - 1, i + cols * 2)
+        elif ks == "Prior":
+            i = max(0, i - cols * 2)
+        else:
+            gid = self.cards[i]["id"]
+            self.launch(gid)
+            return True
+        self._lobby_focus(i)
+        return True
+
     def on_key(self, e: tk.Event) -> None:
         # F1 уже обрабатывает cockpit.open_help → game.on_help; не слать второй раз.
         if getattr(e, "keysym", "") == "F1":
             return
+        # В лобби клавиши водят по карточкам игр — мышь не нужна.
+        if self.game is None and self.lobby.winfo_manager():
+            if self._lobby_key(e):
+                return
         if self.game is not None:
             # Ctrl+O приходит из cockpit._on_key; здесь хелпер для прямых вызовов.
             from stamina import zen_mode

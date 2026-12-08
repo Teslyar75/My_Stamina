@@ -154,13 +154,6 @@
   "page": "https://commons.wikimedia.org/wiki/File:Falcon_9_Dragon_Night_Before_Launch.jpg"
  },
  {
-  "file": "idle_photos/spaceship/idle_23.jpg",
-  "title": "Apollo 11 Crew.jpg",
-  "author": "NASA",
-  "license": "Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Apollo_11_Crew.jpg"
- },
- {
   "file": "idle_photos/spaceship/idle_24.jpg",
   "title": "Carbon dioxide clouds over Mont Mercou, Curiosity Sol 3063 (53100058892).jpg",
   "author": "semeion.photo Credit: NASA/JPL-Caltech/MSSS/Simeon Schmauß",
@@ -175,46 +168,11 @@
   "page": "https://commons.wikimedia.org/wiki/File:PIA16453-MarsCuriosityRover-RocknestPanorama-20121126.jpg"
  },
  {
-  "file": "idle_photos/spaceship/idle_26.jpg",
-  "title": "In the photo there is one Perseid, Milky Way and Andromega galaxy and light pollution on the horizon - Luhasoo bog in Estonia.jpg",
-  "author": "Martin Mark",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:In_the_photo_there_is_one_Perseid,_Milky_Way_and_Andromega_galaxy_and_light_pollution_on_the_horizon_-_Luhasoo_bog_in_Estonia.jpg"
- },
- {
-  "file": "idle_photos/spaceship/idle_27.jpg",
-  "title": "Kitt Peak National Observatory Beneath Star Trails (noirlab2512ae).jpg",
-  "author": "DESI Collaboration/DOE/KPNO/NOIRLab/NSF/AURA/L. Tyas",
-  "license": "CC BY 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Kitt_Peak_National_Observatory_Beneath_Star_Trails_(noirlab2512ae).jpg"
- },
- {
-  "file": "idle_photos/spaceship/idle_28.jpg",
-  "title": "Star trails over Kitt Peak National Observatory (noao-mayallstars-5000x3333).jpg",
-  "author": "P. Marenfeld & NOIRLab/NSF/AURA",
-  "license": "CC BY 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Star_trails_over_Kitt_Peak_National_Observatory_(noao-mayallstars-5000x3333).jpg"
- },
- {
   "file": "idle_photos/spaceship/idle_29.jpg",
   "title": "Carina Nebula.jpg",
   "author": "ESO/T. Preibisch",
   "license": "CC BY 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Carina_Nebula.jpg"
- },
- {
-  "file": "idle_photos/spaceship/idle_30.jpg",
-  "title": "Paranal and the Pacific at sunset (dsc4088, retouched, cropped).jpg",
-  "author": "ESO/G. Hüdepohl (atacamaphoto.com)",
-  "license": "CC BY 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Paranal_and_the_Pacific_at_sunset_(dsc4088,_retouched,_cropped).jpg"
- },
- {
-  "file": "idle_photos/spaceship/idle_31.jpg",
-  "title": "Eclipse-totale-2026-couronne-Luc-Viatour.jpg",
-  "author": "Lviatour",
-  "license": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Eclipse-totale-2026-couronne-Luc-Viatour.jpg"
  },
  {
   "file": "idle_photos/spaceship/idle_32.jpg",
@@ -315,34 +273,6 @@
   "license": "Public domain"
  },
  {
-  "file": "alt_wallpapers/starship/lounge.jpg",
-  "title": "ISS-54 Veggie-03 with lettuce plants.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:ISS-54_Veggie-03_with_lettuce_plants.jpg",
-  "author": "NASA",
-  "license": "Public domain"
- },
- {
-  "file": "alt_wallpapers/starship/lounge_2.jpg",
-  "title": "ISS-44 VEGGIE Red Romaine Lettuce.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:ISS-44_VEGGIE_Red_Romaine_Lettuce.jpg",
-  "author": "NASA",
-  "license": "Public domain"
- },
- {
-  "file": "alt_wallpapers/starship/lounge_3.jpg",
-  "title": "Veggie plants.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Veggie_plants.jpg",
-  "author": "NASA",
-  "license": "Public domain"
- },
- {
-  "file": "alt_wallpapers/starship/lounge_4.jpg",
-  "title": "ISS-20 Crew members share a meal at a galley in the Unity node of the International Space Station.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:ISS-20_Crew_members_share_a_meal_at_a_galley_in_the_Unity_node_of_the_International_Space_Station.jpg",
-  "author": "National Aeronautics and Space Administration (NASA).",
-  "license": "Public domain"
- },
- {
   "file": "alt_wallpapers/starship/orion.jpg",
   "title": "Abstract Art Found in the Orion Nebula (2006-01-1825).tiff",
   "page": "https://commons.wikimedia.org/wiki/File:Abstract_Art_Found_in_the_Orion_Nebula_(2006-01-1825).tiff",
@@ -402,13 +332,6 @@
   "file": "alt_wallpapers/starship/settings.jpg",
   "title": "ISS-42 Cupola - Side Window Bump Shield.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:ISS-42_Cupola_-_Side_Window_Bump_Shield.jpg",
-  "author": "NASA",
-  "license": "Public domain"
- },
- {
-  "file": "alt_wallpapers/starship/settings_2.jpg",
-  "title": "ISS-30 Andre Kuipers in the Unity node.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:ISS-30_Andre_Kuipers_in_the_Unity_node.jpg",
   "author": "NASA",
   "license": "Public domain"
  },

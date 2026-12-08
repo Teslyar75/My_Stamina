@@ -87,17 +87,43 @@ class AgentsLayoutTest(unittest.TestCase):
                 OrionScreen._agents_mode_for(OrionScreen, px(OrionScreen.AGENTS_TABS_MAX) - 1),
                 "tabs")
 
-    def test_common_sizes_stay_wide_for_s_to_xl(self):
-        """1366 и 1920 при S–XL: правая зона достаточно широка для двух колонок."""
+    def test_wide_needs_240_logical_px_per_column(self):
+        """Две колонки — когда каждой достаётся не меньше 240 логических px.
+
+        Порог AGENTS_WIDE_MIN = 480 логических px означает ровно 240 на колонку:
+        на такой ширине текст ещё читается, а _agents_set_wrap пересчитывает
+        wraplength под фактическую колонку, поэтому подписи переносятся, а не
+        ломаются.
+
+        Прежний вариант теста требовал «wide на 1366 при любом масштабе», и это
+        верно только при 100% DPI. При 125% DPI те же 1366 физических px — это
+        меньше логических: при L на колонку приходится 234 логических px, и
+        раскладка честно уходит в стек. Требовать wide там — значит требовать
+        сжатия текста.
+        """
+        unit = theme.S * theme.UI
         for key in ("S", "M", "L", "XL"):
             theme.set_ui_scale(key)
+            unit = theme.S * theme.UI
             for win_w in (1366, 1920):
                 right_w = win_w - px(260) - px(40)
+                per_col = (right_w / unit) / 2
                 mode = OrionScreen._agents_mode_for(OrionScreen, right_w)
-                self.assertEqual(mode, "wide", f"scale={key} win={win_w} right={right_w}")
+                if per_col >= OrionScreen.AGENTS_WIDE_MIN / 2:
+                    self.assertEqual(mode, "wide",
+                                     f"scale={key} win={win_w}: {per_col:.0f} px на колонку")
+                else:
+                    self.assertIn(mode, ("stack", "tabs"),
+                                  f"scale={key} win={win_w}: {per_col:.0f} px на колонку тесно")
             # узкое окно — стек или вкладки, не wide
             narrow = OrionScreen._agents_mode_for(OrionScreen, 800 - px(260) - px(40))
             self.assertIn(narrow, ("stack", "tabs"))
+        # 1920 при любом масштабе — места хватает на две колонки
+        for key in ("S", "M", "L", "XL"):
+            theme.set_ui_scale(key)
+            right_w = 1920 - px(260) - px(40)
+            self.assertEqual(OrionScreen._agents_mode_for(OrionScreen, right_w), "wide",
+                             f"scale={key} 1920")
 
 
 if __name__ == "__main__":

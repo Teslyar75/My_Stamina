@@ -588,6 +588,7 @@ class SetsPage(tk.Frame):
         HudButton(bot, _t("УЧИТЬ КАРТОЧКАМИ"), self.learn_cards, color=AMBER, height=30, font_size=9).pack(
             side=tk.RIGHT, padx=px(3))
         self.tiles: list[Tile] = []
+        self.tile_index = 0            # выбранная плитка слова (клавиши без мыши)
         # --- альт-вид: лента карт с догрузкой по 24 (классика не затрагивается) ---
         self._bot = bot
         self.alt_grid = tk.Frame(self, bg=BG)
@@ -956,12 +957,56 @@ class SetsPage(tk.Frame):
         self.ctx.start_review(due + fresh[: p.settings["new_per_day"]])
 
     def on_key(self, e) -> None:
-        if e.keysym in ("Right", "Next"):
+        """Стрелки водят по плиткам слов (как в CEFR-наборе), Enter — сканер.
+        Страницы — PgUp/PgDn: раньше стрелки листали порции, и слово нельзя было
+        выбрать клавиатурой."""
+        ks = getattr(e, "keysym", "")
+        if ks in ("Next",):
             self.go(1)
-        elif e.keysym in ("Left", "Prior"):
+            return
+        if ks in ("Prior",):
             self.go(-1)
-        elif e.keysym == "End" and self._alt():
+            return
+        if ks == "End" and self._alt():
             self.load_more()
+            return
+        if self._tiles_key(e):
+            return
+
+    def _tiles_key(self, e) -> bool:
+        """← → ↑ ↓ по плиткам, Home/End — края, Enter — открыть слово."""
+        ks = getattr(e, "keysym", "")
+        if ks not in ("Left", "Right", "Up", "Down", "Home", "End", "Return", "KP_Enter"):
+            return False
+        count = len(self.tiles)
+        if not count:
+            return False
+        cols = getattr(self, "COLS", 6) or 6
+        i = min(getattr(self, "tile_index", 0), count - 1)
+        if ks == "Right":
+            i = min(count - 1, i + 1)
+        elif ks == "Left":
+            i = max(0, i - 1)
+        elif ks == "Down":
+            i = min(count - 1, i + cols)
+        elif ks == "Up":
+            i = max(0, i - cols)
+        elif ks == "Home":
+            i = 0
+        elif ks == "End":
+            i = count - 1
+        else:
+            tile = self.tiles[i]
+            opener = getattr(self.ctx, "open_scanner", None)
+            if callable(opener):
+                opener(tile.w)
+            return True
+        self.tile_index = i
+        try:
+            self.tiles[i].focus_set()
+        except (tk.TclError, IndexError, AttributeError):
+            pass
+        return True
 
 
 # =============================================================================

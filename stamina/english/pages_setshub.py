@@ -173,6 +173,7 @@ class CefrPage(tk.Frame):
         HudButton(bot, _t("МИССИЯ ПО НАБОРУ"), lambda: self.mission(), height=30, font_size=9).pack(
             side=tk.RIGHT, padx=px(3))
         self.tiles: list[Tile] = []
+        self.tile_index = 0            # выбранная плитка слова (клавиши без мыши)
         self._sync_when_warm()
         # ←/→ листают страницы по 24, когда открыта вкладка CEFR
         self.bind_all("<Left>", self._key_page, add="+")
@@ -416,6 +417,46 @@ class CefrPage(tk.Frame):
         else:
             self.tip.configure(text=_t("блок {0} · {1} слов · ← → по 24").format(pos, len(self.items)))
 
+    # -- выбор слова без мыши ---------------------------------------------------
+    def _tiles_key(self, e) -> bool:
+        """Стрелки водят по плиткам, Enter — открыть слово в сканере."""
+        ks = getattr(e, "keysym", "")
+        if ks not in ("Left", "Right", "Up", "Down", "Home", "End",
+                      "Return", "KP_Enter", "Prior", "Next"):
+            return False
+        count = len(self.tiles)
+        if not count:
+            return False
+        cols = self.COLS
+        i = min(getattr(self, "tile_index", 0), count - 1)
+        if ks == "Right":
+            i = min(count - 1, i + 1)
+        elif ks == "Left":
+            i = max(0, i - 1)
+        elif ks == "Down":
+            i = min(count - 1, i + cols)
+        elif ks == "Up":
+            i = max(0, i - cols)
+        elif ks in ("Home", "Prior"):
+            i = 0
+        elif ks in ("End", "Next"):
+            i = count - 1
+        else:
+            tile = self.tiles[i]
+            opener = getattr(self.ctx, "open_scanner", None)
+            if callable(opener):
+                opener(tile.w)
+            return True
+        self.tile_index = i
+        try:
+            self.tiles[i].focus_set()
+        except (tk.TclError, IndexError, AttributeError):
+            pass
+        return True
+
+    def on_key(self, e) -> None:
+        self._tiles_key(e)
+
     def render(self) -> None:
         for t in self.tiles:
             t.destroy()
@@ -424,6 +465,8 @@ class CefrPage(tk.Frame):
         pages = max(1, -(-len(self.items) // per))
         self.page = min(self.page, pages - 1)
         chunk = self.items[self.page * per:(self.page + 1) * per]
+        # выбор не должен выпадать за новую порцию
+        self.tile_index = min(getattr(self, "tile_index", 0), max(0, len(chunk) - 1))
         for i, w in enumerate(chunk):
             t = Tile(self.gridf, self.ctx, w)
             t.grid(row=i // self.COLS, column=i % self.COLS, sticky="nsew", padx=px(3), pady=px(3))

@@ -83,12 +83,51 @@ FIXED_HOTKEYS = {"lab": "0", "terraformer": None, "languages": None, "settings":
 
 
 def zone_hotkeys(names: list[str]) -> list[tuple[str, str]]:
-    """[(цифра, зона), …] для Ctrl+цифра; больше девяти по порядку не бывает.
+    """[(клавиша, зона), …] для Ctrl+цифра: 1…9, затем 10, 11, 12…
 
-    Зона в FIXED_HOTKEYS со значением None считается «закреплённой» (не входит
-    в счёт Ctrl+1…9), но клавишу не получает: биндинг для неё не создаётся.
+    Закреплённые клавиши (lab=0, settings=9) выигрывают всегда. Зона с None
+    в FIXED_HOTKEYS (терраформер) раньше не получала клавишу вовсе — теперь
+    получает номер по позиции, чтобы не было дыры: дыра сдвигала нумерацию,
+    и Ctrl+2 вёл через соседнюю чёрточку.
+
+    Номера — позиция в шапке. Больше девяти зон не обрезаются: десятая
+    получает «10» и набирается как Ctrl+1, затем Ctrl+0 (`hotkey_codes`).
     """
-    out = [(FIXED_HOTKEYS[n], n) for n in names if FIXED_HOTKEYS.get(n)]
-    rest = [n for n in names if n not in FIXED_HOTKEYS]
-    out += [(str(i), n) for i, n in enumerate(rest[:9], 1)]
-    return out
+    order = {name: i for i, name in enumerate(names)}
+    fixed_keys = {key for key in FIXED_HOTKEYS.values() if key}
+    assigned: dict[str, str] = {}
+    taken: set[str] = set()
+    for name in names:
+        key = FIXED_HOTKEYS.get(name, ...)
+        if key is not ... and key:
+            assigned[name] = key
+            taken.add(key)
+
+    position = 0
+    for name in names:
+        if name in assigned:
+            continue
+        position += 1
+        while str(position) in taken or str(position) in fixed_keys:
+            position += 1
+        assigned[name] = str(position)
+        taken.add(str(position))
+
+    rows = [(key, name) for name, key in assigned.items()]
+    rows.sort(key=lambda pair: order.get(pair[1], 10 ** 6))
+    return rows
+
+
+def hotkey_codes(key: str) -> list[str]:
+    """Раскладка номера на нажатия: «1» → [1], «10» → [1, 0], «12» → [1, 2].
+
+    Tk не биндит Ctrl+10 как одну клавишу, поэтому двухзначные зоны
+    набираются последовательно: держим Ctrl и жмём цифры по одной.
+    """
+    return list(str(key))
+
+
+def digit_for(zone: str, names: list[str] | None = None) -> str | None:
+    """Номер зоны для подсказок: «2», «10» и т.д."""
+    rows = dict((name, key) for key, name in zone_hotkeys(list(names or ZONE_ORDER)))
+    return rows.get(zone)

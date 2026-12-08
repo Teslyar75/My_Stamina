@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+import os
 from types import SimpleNamespace
 
 import pytest
@@ -354,6 +355,13 @@ def test_page_keys_survive_new_tk_after_destroy(tmp_path):
         p1.destroy()
     finally:
         try:
+            # Второй Tk() на Windows ищет tk.tcl заново и не находит listbox.tcl,
+            # если не запомнить каталоги библиотек живого интерпретатора.
+            os.environ["TCL_LIBRARY"] = r1.tk.eval("info library")
+            os.environ["TK_LIBRARY"] = r1.tk.eval("set tk_library")
+        except tk.TclError:
+            pass
+        try:
             r1.destroy()
         except tk.TclError:
             pass
@@ -361,7 +369,10 @@ def test_page_keys_survive_new_tk_after_destroy(tmp_path):
     # После destroy первого Tk tkinter всё ещё держит _default_root: в длинном
     # одноprocessном прогоне второй Tk поднимался с invalid command "tcl_findLibrary".
     tk._default_root = None
-    r2 = tk.Tk()
+    try:
+        r2 = tk.Tk()
+    except tk.TclError:
+        pytest.skip("второй Tk не поднялся")
     r2.geometry("900x500+0+0")
     r2.update()
     try:
