@@ -1005,7 +1005,7 @@ class ScannerPage(tk.Frame):
         self.strip = Strip(root)        # заголовок не показываем — имя слова и так крупно в панели
         # объединённая панель; строка действий — в полосе её заголовка (экономим высоту)
         win = HudPanel(root, _t("СКАНЕР ОБЪЕКТА"), pad=4)
-        win.pack(fill=tk.X, padx=px(8), pady=(px(1), px(2)))
+        win.pack(fill=tk.BOTH, expand=True, padx=px(8), pady=(px(1), px(2)))
         self.scan_panel = win
         bar = tk.Frame(root, bg=PANEL)
         self.actbar = bar
@@ -1031,6 +1031,7 @@ class ScannerPage(tk.Frame):
         wb = win.body
         # слово — по своей ширине; анализ и данные делят остаток (переносы внутри колонок)
         # три группы бывших окон рядом на всю ширину, доли 6:7:9, между ними тонкие разделители
+        wb.grid_rowconfigure(0, weight=1)
         for gc, wt in ((0, 6), (2, 7), (4, 9)):
             wb.grid_columnconfigure(gc, weight=wt, uniform="sc", minsize=0)
         for gc in (1, 3):
@@ -1110,8 +1111,9 @@ class ScannerPage(tk.Frame):
         bind_wraplength(self.defn, c2, margin=4)
         # канал связи — практика предложений
         self.chan = HudPanel(root, _t("КАНАЛ СВЯЗИ · ПРАКТИКА ПРЕДЛОЖЕНИЙ"), pad=4)
-        self.chan.pack(fill=tk.X, padx=px(8), pady=0)
+        self.chan.pack(fill=tk.BOTH, expand=True, padx=px(8), pady=0)
         cb = self.chan.body
+        cb.grid_rowconfigure(0, weight=1)
         cb.grid_columnconfigure(0, weight=1, minsize=0)
         cb.grid_columnconfigure(1, weight=0)
         left = tk.Frame(cb, bg=PANEL)

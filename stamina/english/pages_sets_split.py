@@ -284,26 +284,46 @@ class SetsScannerSplit(SetsPage):
     def _toggle_known(self, slug: str) -> None:
         p = self.ctx.progress
         p.set_known(slug, not p.is_known(slug))
-        self._refresh_card(slug)
-        # если слово стало "знаю" — оно должно уйти из списка (фильтр unknown)
-        # просто refresh перестроит список с учетом фильтра
+        # слово сразу уходит из списка, если стало "знаю"
         if p.is_known(slug):
-            self.refresh()
+            self.items = [w for w in self.items if w["slug"] != slug]
+            self.count.configure(text=_t("НАЙДЕНО: {0}").format(len(self.items)))
+            # если текущее выбранное слово ушло — переключить сканер на следующее
+            if self._slug == slug:
+                self._slug = self.items[0]["slug"] if self.items else None
+            self.render()
         else:
+            self._refresh_card(slug)
             self.apply(keep_page=True)
         self.ctx.changed()
 
     def _on_scanner_known_change(self, slug: str) -> None:
         """Вызывается из ScannerPage когда меняется статус 'знаю'."""
-        self._refresh_card(slug)
         p = self.ctx.progress
         if p.is_known(slug):
-            self.refresh()
+            self.items = [w for w in self.items if w["slug"] != slug]
+            self.count.configure(text=_t("НАЙДЕНО: {0}").format(len(self.items)))
+            if self._slug == slug:
+                self._slug = self.items[0]["slug"] if self.items else None
+            self.render()
         else:
+            self._refresh_card(slug)
             self.apply(keep_page=True)
 
     def _open_lists(self, slug: str, widget) -> None:
-        self.ctx.list_menu(widget, slug, None, lambda: self._refresh_card(slug))
+        def after():
+            p = self.ctx.progress
+            inl = p.lists_of(slug)
+            if inl:
+                # слово добавлено в отсек — убрать из списка
+                self.items = [w for w in self.items if w["slug"] != slug]
+                self.count.configure(text=_t("НАЙДЕНО: {0}").format(len(self.items)))
+                if self._slug == slug:
+                    self._slug = self.items[0]["slug"] if self.items else None
+                self.render()
+            else:
+                self._refresh_card(slug)
+        self.ctx.list_menu(widget, slug, None, after)
 
     def _select(self, slug: str) -> None:
         self._slug = slug
