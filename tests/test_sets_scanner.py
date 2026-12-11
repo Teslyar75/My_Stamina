@@ -490,6 +490,14 @@ def test_focus_hides_only_header_and_keeps_list_and_scanner(tmp_path):
         root.destroy()
 
 
+def _maximize(app, on: bool) -> None:
+    """Развернуть/восстановить окно: Windows понимает state("zoomed"), X11 — только -zoomed."""
+    try:
+        app.state("zoomed" if on else "normal")
+    except tk.TclError:
+        app.attributes("-zoomed", on)
+
+
 def test_resize_cycle_keeps_one_scanner_without_overlap(tmp_path):
     """maximize → restore → maximize: ровно один ScannerPage в «Наборах», сканер не наезжает на список."""
     import os, time, tempfile
@@ -537,9 +545,9 @@ def test_resize_cycle_keeps_one_scanner_without_overlap(tmp_path):
             ids = set()
             for step, action in enumerate(("zoomed", "normal", "zoomed", "normal", "zoomed")):
                 if action == "zoomed":
-                    app.state("zoomed")
+                    _maximize(app, True)
                 else:
-                    app.state("normal")
+                    _maximize(app, False)
                     app.minsize(400, 300)
                     app.geometry("700x800+0+0")
                 pump(1.5)

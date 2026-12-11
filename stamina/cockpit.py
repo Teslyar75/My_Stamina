@@ -33,6 +33,9 @@ class Cockpit(tk.Tk):
 
     def __init__(self) -> None:
         super().__init__()
+        # Окно не показываем, пока не собрана кабина и не применена геометрия:
+        # иначе оно рисуется сначала обычным, потом шире, потом развёрнутым.
+        self.withdraw()
         theme.init(self)
         self.store = Store()
         st = self.store.settings
@@ -116,6 +119,7 @@ class Cockpit(tk.Tk):
             self.bind("<Destroy>", lambda e: tk_gc.uninstall() if e.widget is self else None, add="+")
         # Окно не должно быть уже содержимого: иначе шапка, вкладки и клавиатура обрезаны
         self.after(800, self._fit_to_content)
+        self._show_when_settled()
         self.bind("<Key>", self._on_key)
         self.bind("<KeyRelease>", self._on_key_up, add="+")   # только для удержания T в АНГЛИЙСКОМ
         for key, name in nav.zone_hotkeys([n for n, _t in self.SCREENS]):
@@ -173,6 +177,18 @@ class Cockpit(tk.Tk):
         # сама, и «клавиши не работают». Забираем фокус дважды — сразу и чуть позже.
         self.after(120, self._take_focus)
         self.after(900, self._take_focus)
+
+    def _show_when_settled(self) -> None:
+        """Показать кабину один раз: после раскладки и подгонки ширины под содержимое."""
+        def show() -> None:
+            try:
+                if self.state() == "withdrawn":
+                    self.update_idletasks()
+                    self._fit_to_content()
+                    self.deiconify()
+            except tk.TclError:
+                pass
+        self.after_idle(show)
 
     def _take_focus(self) -> None:
         """Сделать окно кабины активным и вернуть клавиатуру пульту."""
@@ -283,7 +299,10 @@ class Cockpit(tk.Tk):
         if self.pilot is not None:
             geo = pilots.load_app().get("geometry") or geo  # окно — общее для экипажа
         if geo == "zoomed":
-            self.after(10, lambda: self.state("zoomed"))
+            try:
+                self.state("zoomed")   # пока окно скрыто: первый показ уже развёрнутый
+            except tk.TclError:
+                self.after(10, lambda: self.state("zoomed"))
             geo = ""
         if geo:
             try:
