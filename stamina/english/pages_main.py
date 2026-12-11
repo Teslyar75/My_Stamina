@@ -36,6 +36,7 @@ NORMAL_FONT_CAP = 3.0     # потолок «вписанного» масшта
 # глубокого сжатия normal-режима, иначе включается лишняя прокрутка. Нижняя граница
 # остаётся читаемой, но гарантирует укладку панелей без overflow.
 NORMAL_FONT_MIN = 0.66
+FIT_DEBOUNCE_MS = 140   # пауза без Configure до подгонки сканера (перетаскивание окна не блокируется)
 
 
 # =============================================================================
@@ -985,6 +986,8 @@ class ScannerPage(tk.Frame):
             self._build_compact()   # классика: всё на одном экране
             self._fit_job = None
             self._fit_settle_job = None
+            self._fitting = False      # fit уже идёт: вложенные вызовы (из update_idletasks) не входят
+            self._fit_sig = None       # размеры, под которые раскладка уже подогнана
             self.sf.canvas.bind("<Configure>", self._queue_fit, add="+")
             # Изменения внутренних блоков (например, MicPanel.refresh_mode) могут
             # менять reqheight без изменения размеров canvas.
@@ -1005,7 +1008,7 @@ class ScannerPage(tk.Frame):
         self.strip = Strip(root)        # заголовок не показываем — имя слова и так крупно в панели
         # объединённая панель; строка действий — в полосе её заголовка (экономим высоту)
         win = HudPanel(root, _t("СКАНЕР ОБЪЕКТА"), pad=4)
-        win.pack(fill=tk.X, padx=px(8), pady=(px(1), px(2)))
+        win.pack(fill=tk.BOTH, expand=True, padx=px(8), pady=(px(1), px(2)))
         self.scan_panel = win
         bar = tk.Frame(root, bg=PANEL)
         self.actbar = bar
@@ -1031,6 +1034,7 @@ class ScannerPage(tk.Frame):
         wb = win.body
         # слово — по своей ширине; анализ и данные делят остаток (переносы внутри колонок)
         # три группы бывших окон рядом на всю ширину, доли 6:7:9, между ними тонкие разделители
+        wb.grid_rowconfigure(0, weight=1)
         for gc, wt in ((0, 6), (2, 7), (4, 9)):
             wb.grid_columnconfigure(gc, weight=wt, uniform="sc", minsize=0)
         for gc in (1, 3):
@@ -1110,8 +1114,9 @@ class ScannerPage(tk.Frame):
         bind_wraplength(self.defn, c2, margin=4)
         # канал связи — практика предложений
         self.chan = HudPanel(root, _t("КАНАЛ СВЯЗИ · ПРАКТИКА ПРЕДЛОЖЕНИЙ"), pad=4)
-        self.chan.pack(fill=tk.X, padx=px(8), pady=0)
+        self.chan.pack(fill=tk.BOTH, expand=True, padx=px(8), pady=0)
         cb = self.chan.body
+        cb.grid_rowconfigure(0, weight=1)
         cb.grid_columnconfigure(0, weight=1, minsize=0)
         cb.grid_columnconfigure(1, weight=0)
         left = tk.Frame(cb, bg=PANEL)
@@ -1338,10 +1343,24 @@ class ScannerPage(tk.Frame):
         bar.lift()
 
     # -- общий зенид (O / Щ, Ctrl+O, двойной Esc) ----------------------------------
+    def _zen(self):
+        """Виджет зенида. Сканер внутри «Наборов» не прячет список слева: фокус держит
+        весь хаб, а прячется только то, что выше списка и сканера (шапка, вкладки)."""
+        node = self.master
+        while node is not None:
+            if getattr(node, "zen_hub", False):
+                return node
+            node = getattr(node, "master", None)
+        return self
+
     def in_focus(self) -> bool:
-        return zen_mode.is_active(self)
+        return zen_mode.is_active(self._zen())
 
     def toggle_focus(self, on: bool | None = None, **_kw) -> None:
+        host = self._zen()
+        if host is not self:
+            host.toggle_focus(on)
+            return
         active = zen_mode.is_active(self)
         on = (not active) if on is None else on
         if on and not active:
@@ -1351,7 +1370,7 @@ class ScannerPage(tk.Frame):
 
     def after_zen_toggle(self, on: bool) -> None:
         """Раскладка вызывается и из cockpit (Ctrl+O), и из кнопки/O/Щ."""
-        self._focus = zen_mode.mode_of(self) if on else None
+        self._focus = zen_mode.mode_of(self._zen()) if on else None
         self._grow(on)
         if not on:
             self.after_idle(self._fit_normal)
@@ -1376,6 +1395,17 @@ class ScannerPage(tk.Frame):
         return max(1.0, min(cap, cw / 512, chh / 270) * gain)
 
     def _fill(self, gain: float | None, cap: float = 4.0, calm: bool = False) -> None:
+        """Обёртка: пока идёт подгонка, вложенные подгонки (их зовёт update_idletasks) не входят."""
+        prev = getattr(self, "_fitting", False)
+        self._fitting = True
+        try:
+            self._fill_impl(gain, cap, calm)
+        finally:
+            self._fitting = prev
+            if not calm:
+                self._fit_sig = None        # фокус/сброс меняют раскладку: обычная подгонка обязана пройти заново
+
+    def _fill_impl(self, gain: float | None, cap: float = 4.0, calm: bool = False) -> None:
         """Растянуть панели сканера и канала связи по высоте окна и масштабировать шрифт
         (gain=None — вернуть исходную компактную раскладку). calm — обычный режим: каждая
         панель получает не меньше своего содержимого, остаток высоты делится 55/45.
@@ -1403,8 +1433,9 @@ class ScannerPage(tk.Frame):
                 min_k = NORMAL_FONT_MIN if calm else 1.0
                 for _ in range(12):  # защита от дребезга layout/scrollbar на границе высоты
                     self._scale(k)
-                    if not calm:
-                        self.update_idletasks()
+                    # реальная высота содержимого после переноса строк при новом k (иначе overflow
+                    # виден с опозданием: появляется полоса прокрутки, ширина падает, k прыгает туда-обратно)
+                    self.update_idletasks()
                     other = self.sf.inner.winfo_reqheight() - sp.winfo_reqheight() - ch_.winfo_reqheight()
                     avail = chh - max(0, other) - (0 if calm else px(4))
                     h1 = int(avail * 0.55)
@@ -1448,9 +1479,10 @@ class ScannerPage(tk.Frame):
             pass
 
     def _visible_for_fit(self) -> bool:
-        """Сканер лежит в том же grid, что и обзор: не пересчитывать fit, пока вкладка другая."""
-        cur = getattr(self.ctx, "current", "scanner")
-        return cur in (None, "scanner")
+        """Сканер лежит в том же grid, что и обзор: не пересчитывать fit, пока вкладка другая.
+        Отдельной вкладки больше нет: сканер живёт внутри «Наборов»."""
+        cur = getattr(self.ctx, "current", "sets")
+        return cur in (None, "sets", "scanner")
 
     def _cancel_fit_jobs(self) -> None:
         for attr in ("_fit_job", "_fit_settle_job"):
@@ -1467,53 +1499,70 @@ class ScannerPage(tk.Frame):
         self._cancel_fit_jobs()
         super().destroy()
 
+    def _fit_signature(self) -> tuple:
+        cv = self.sf.canvas
+        return (cv.winfo_width(), cv.winfo_height(), self.sf.inner.winfo_reqheight())
+
     def _fit_normal(self, force: bool = False) -> None:
-        """Обычный режим: заполнить высоту окна, шрифт — NORMAL_FONT_GAIN / NORMAL_FONT_CAP."""
+        """Обычный режим: заполнить высоту окна, шрифт — NORMAL_FONT_GAIN / NORMAL_FONT_CAP.
+
+        Один проход на одну геометрию: вложенный вызов (update_idletasks внутри подгонки
+        отдаёт отложенные задачи, среди них снова _fit_normal) раньше пересобирал раскладку
+        поверх недоделанной — сканер «дрожал», рисовался дважды и мог зациклиться."""
         self._fit_job = None
-        if (zen_mode.is_active(self) or not getattr(self, "compact", False)
+        if (getattr(self, "_fitting", False) or zen_mode.is_active(self._zen())
+                or not getattr(self, "compact", False)
                 or not self.winfo_ismapped() or not self._visible_for_fit()):
             return
         cv = self.sf.canvas
         size = (cv.winfo_width(), cv.winfo_height())
         if size[0] < 50 or size[1] < 50:
             return
-        self._fill(NORMAL_FONT_GAIN, NORMAL_FONT_CAP, calm=True)
-        # 1024×600 (canvas ~340px по высоте): на Windows метрики Segoe/Consolas
-        # иногда дают overflow после обычного fit. Для этого режима фиксируем
-        # «мягко-компактный» normal-масштаб.
-        if size[1] <= px(360) and self._k > NORMAL_FONT_MIN + 0.001:
-            self._scale(NORMAL_FONT_MIN)
-            self.sf.sync()
-        # Платформенные метрики Tk могут дать небольшой overflow после первичного fit.
-        for _ in range(4):
-            try:
-                y1 = self.sf.canvas.yview()[1]
-            except tk.TclError:
-                break
-            if y1 >= 0.995 or self._k <= NORMAL_FONT_MIN + 0.001:
-                break
-            self._scale(max(NORMAL_FONT_MIN, self._k * 0.92))
-            self.sf.sync()
-        if not force and getattr(self, "_fit_settle_job", None) is None:
-            self._fit_settle_job = self.after_idle(self._fit_settle)
+        if not force and self._fit_signature() == getattr(self, "_fit_sig", None):
+            return                          # под эту геометрию уже подогнано
+        self._fitting = True
+        try:
+            self._fill(NORMAL_FONT_GAIN, NORMAL_FONT_CAP, calm=True)
+            size = (cv.winfo_width(), cv.winfo_height())     # _fill отдал отложенную раскладку: размер мог смениться
+            # 1024×600 (canvas ~340px по высоте): на Windows метрики Segoe/Consolas
+            # иногда дают overflow после обычного fit. Для этого режима фиксируем
+            # «мягко-компактный» normal-масштаб.
+            if size[1] <= px(360) and self._k > NORMAL_FONT_MIN + 0.001:
+                self._scale(NORMAL_FONT_MIN)
+                self.sf.sync()
+            # Платформенные метрики Tk могут дать небольшой overflow после первичного fit.
+            for _ in range(4):
+                try:
+                    y1 = self.sf.canvas.yview()[1]
+                except tk.TclError:
+                    break
+                if y1 >= 0.995 or self._k <= NORMAL_FONT_MIN + 0.001:
+                    break
+                self._scale(max(NORMAL_FONT_MIN, self._k * 0.92))
+                self.sf.sync()
+        finally:
+            self._fitting = False
+        try:
+            self._fit_sig = self._fit_signature()
+        except tk.TclError:
+            self._fit_sig = None
 
     def _queue_fit(self, _e=None) -> None:
         # Trailing debounce: пересчитываем fit в финальном состоянии геометрии,
-        # а не в промежуточной фазе каскада Configure-событий.
+        # а не в промежуточной фазе каскада Configure-событий. Пока окно тянут мышью,
+        # события идут каждые ~16 мс, подгонка ждёт паузы — тяжёлая раскладка не рвёт перетаскивание.
         if not self._visible_for_fit():
             self._cancel_fit_jobs()
             return
+        if getattr(self, "_fitting", False):
+            return                          # Configure от самой подгонки: ответной подгонки не нужно
         job = getattr(self, "_fit_job", None)
         if job is not None:
             try:
                 self.after_cancel(job)
             except tk.TclError:
                 pass
-        self._fit_job = self.after(60, self._fit_normal)
-
-    def _fit_settle(self) -> None:
-        self._fit_settle_job = None
-        self._fit_normal(force=True)
+        self._fit_job = self.after(FIT_DEBOUNCE_MS, self._fit_normal)
 
     def _center(self, on: bool) -> None:
         """Focus-mode helper."""
@@ -1622,7 +1671,7 @@ class ScannerPage(tk.Frame):
     def _on_unmap(self, e) -> None:
         # страницу спрятали (другая вкладка/отсек) — фокус-режим снять, шапку вернуть
         self._cancel_fit_jobs()
-        if zen_mode.is_active(self) and e.widget in (self, self.ctx):
+        if zen_mode.is_active(self._zen()) and e.widget in (self, self.ctx):
             self.after_idle(lambda: self.toggle_focus(False))
 
     # -- данные -------------------------------------------------------------------
@@ -1825,6 +1874,9 @@ class ScannerPage(tk.Frame):
         p.set_known(self.slug, not p.is_known(self.slug))
         self.refresh()
         self.ctx.changed()
+        # уведомить левый список (SetsScannerSplit) об изменении
+        if hasattr(self, "on_known_change") and self.on_known_change:
+            self.on_known_change(self.slug)
 
     def add_card(self) -> None:
         self.ctx.progress.add_card(self.slug)
@@ -1848,8 +1900,8 @@ class ScannerPage(tk.Frame):
         from .speech_std import is_focus_key, is_hint_key
         if zen_mode.was_handled(e):
             return "break"
-        if zen_mode.is_escape(e) and zen_mode.is_active(self):
-            zen_mode.handle_key(e, self)   # первый Esc держит зенид, второй выходит
+        if zen_mode.is_escape(e) and zen_mode.is_active(self._zen()):
+            zen_mode.handle_key(e, self._zen())   # первый Esc держит зенид, второй выходит
             return "break"
         if is_mic_key(e):
             self.mic.toggle()           # единый стандарт: M — микрофон

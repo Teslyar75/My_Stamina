@@ -4346,5 +4346,10 @@
   "Экзамен: без подсказок и без пошаговой проверки. На входе — документ с опечатками, неверным портом, дублем строки и неправильным регистром. Исправь всё, используя пять и более приёмов курса: :s, диапазоны, смену регистра и т.д.": "Examen : sans indices et sans vérification étape par étape. Au départ, un document avec des fautes de frappe, un mauvais port, une ligne en double et une casse incorrecte. Corrige tout en utilisant au moins cinq techniques du cours : :s, des plages, le changement de casse, etc.",
   "Экзамен: подсказки отключены — спрашивай у себя, а не у тренажёра.": "Examen : les indices sont désactivés — interroge-toi toi-même, pas le simulateur.",
   "Экзамен: подсказки отключены. Исправь журнал любыми изученными приёмами — проверка только по итоговому тексту.": "Examen : les indices sont désactivés. Corrige le journal avec toutes les techniques apprises — la vérification se fait uniquement sur le texte final.",
-  "Язык Vim — глагол плюс объект: :s — глагол замены, шаблон — объект, флаги уточняют действие. Флаг g меняет все вхождения в строке, а i — без учёта регистра, так что ERROR тоже станет fix.": "Le langage Vim, c'est un verbe plus un objet : :s est le verbe de remplacement, le motif est l'objet, les drapeaux précisent l'action. Le drapeau g remplace toutes les occurrences de la ligne, et i ignore la casse, donc ERROR deviendra aussi fix."
+  "Язык Vim — глагол плюс объект: :s — глагол замены, шаблон — объект, флаги уточняют действие. Флаг g меняет все вхождения в строке, а i — без учёта регистра, так что ERROR тоже станет fix.": "Le langage Vim, c'est un verbe plus un objet : :s est le verbe de remplacement, le motif est l'objet, les drapeaux précisent l'action. Le drapeau g remplace toutes les occurrences de la ligne, et i ignore la casse, donc ERROR deviendra aussi fix.",
+  "«{0}» возвращено в набор": "« {0} » remis dans l’ensemble",
+  "В НАБОР": "À L’ENSEMBLE",
+  "СЕКТОР {0} · {1} · знаю {2}/{3}": "SECTEUR {0} · {1} · connus {2}/{3}",
+  "{0} · из набора {1}": "{0} · de l’ensemble {1}",
+  "СЛОВ: {0}": "MOTS : {0}"
 }
