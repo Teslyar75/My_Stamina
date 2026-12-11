@@ -351,7 +351,7 @@ class WarehousePage(tk.Frame):
                 L(self.body,
                   _t("Сюда попадают слова «знаю»/выученные с примерами.\nОтметь слово в СКАНЕРЕ и вернись сюда."),
                   fg=MUTED, size=11, justify="center").pack()
-            HudButton(self.btns, _t("ОТКРЫТЬ СКАНЕР"), lambda: self.ctx.show("scanner"),
+            HudButton(self.btns, _t("ОТКРЫТЬ СКАНЕР"), lambda: self.ctx.open_scanner(),
                       color=CYAN, height=36).pack(side=tk.LEFT, padx=px(4))
             if self.list_mode != "shelf":
                 HudButton(self.btns, _t("К СКЛАДУ"), lambda: self.set_list_mode("shelf"),

@@ -11,7 +11,7 @@ import tkinter as tk
 
 from stamina.hud import HudButton
 from stamina.i18n import t as _t
-from stamina.theme import AMBER, BG, CYAN, GREEN, LINE_HI, MUTED, PANEL, TEXT, px
+from stamina.theme import AMBER, BG, CYAN, GREEN, LINE, LINE_HI, MUTED, PANEL, TEXT, px
 
 from .pages_main import ScannerPage, SetsPage
 from .ui import DIFF_COLOR, Flow, L, ScrollFrame, entry
@@ -29,7 +29,7 @@ SORT_OPTIONS = [("random", _t("СЛУЧАЙНО")), ("freq", _t("ЧАСТОТА"
 class SetsScannerSplit(SetsPage):
     """Список набора слева, сканер выбранного слова справа."""
 
-    CHUNK = 40          # сколько карточек список строит за один заход
+    CHUNK = 30          # сколько карточек список строит за один заход
 
     def __init__(self, master, ctx) -> None:
         tk.Frame.__init__(self, master, bg=BG)
@@ -46,6 +46,7 @@ class SetsScannerSplit(SetsPage):
         self._list_btns: dict[str, HudButton] = {}
         self._slug: str | None = None
         self._built_n = 0
+        self._sig: tuple | None = None     # какие слова сейчас нарисованы
         self.shown = self.CHUNK
         self._fopen = False
         self._chunk_after = None
@@ -56,22 +57,24 @@ class SetsScannerSplit(SetsPage):
     # -- каркас ---------------------------------------------------------------
     def _build_split(self) -> None:
         self.grid_rowconfigure(0, weight=1)
-        self.grid_columnconfigure(0, weight=0, minsize=px(380))
+        # веб: grid-template-columns 280px minmax(0,1fr), gap 8px
+        self.grid_columnconfigure(0, weight=0, minsize=px(280))
         self.grid_columnconfigure(1, weight=1)
 
-        left = tk.Frame(self, bg=BG)
-        left.grid(row=0, column=0, sticky="nsew", padx=(px(8), px(4)), pady=px(4))
+        left = tk.Frame(self, bg=BG, width=px(280), highlightthickness=1, highlightbackground=LINE)
+        left.grid_propagate(False)
+        left.pack_propagate(False)       # ширина колонки фиксирована, как 280px в вебе
+        left.grid(row=0, column=0, sticky="nsw", padx=(0, px(4)))
         right = tk.Frame(self, bg=BG)
-        right.grid(row=0, column=1, sticky="nsew", padx=(px(4), px(8)), pady=px(4))
-        tk.Frame(self, bg=LINE_HI, width=1).grid(row=0, column=0, sticky="nse")
+        right.grid(row=0, column=1, sticky="nsew", padx=(px(4), 0))
 
         # наборы
         self.setrow = tk.Frame(left, bg=BG)
-        self.setrow.pack(fill=tk.X)
-        set_flow = Flow(self.setrow, gap=2)
+        self.setrow.pack(fill=tk.X, padx=px(6), pady=px(6))
+        set_flow = Flow(self.setrow, gap=4)
         set_flow.pack(fill=tk.X)
         for sid, _lim, _name, _sub, code in SETS:
-            bt = HudButton(set_flow, code, lambda s=sid: self.open_set(s), height=26, font_size=8)
+            bt = HudButton(set_flow, code, lambda s=sid: self.open_set(s), height=22, font_size=7)
             set_flow.add(bt)
             self.btn_set[sid] = bt
         self._set_flow = set_flow
@@ -85,7 +88,7 @@ class SetsScannerSplit(SetsPage):
         self.q.bind("<KeyRelease>", lambda _e: self._set("q", self.q.get()))
 
         crow = tk.Frame(left, bg=BG)
-        crow.pack(fill=tk.X, pady=(px(4), 0))
+        crow.pack(fill=tk.X, padx=px(6), pady=(0, px(4)))
         self.count = L(crow, "", fg=CYAN, size=8, bold=True, mono=True, bg=BG)
         self.count.pack(side=tk.LEFT)
         HudButton(crow, _t("✕ СБРОС"), self.reset, color=AMBER, height=24, font_size=7).pack(
@@ -96,7 +99,7 @@ class SetsScannerSplit(SetsPage):
             side=tk.RIGHT, padx=px(2))
 
         self.summary = L(left, "", fg=MUTED, size=8, bg=BG)
-        self.summary.pack(fill=tk.X, pady=(px(3), 0))
+        self.summary.pack(fill=tk.X, padx=px(6), pady=(0, px(3)))
 
         # фильтры — свёрнуты под кнопкой, чтобы список оставался высоким
         self.filter_box = tk.Frame(left, bg=PANEL)
@@ -107,7 +110,7 @@ class SetsScannerSplit(SetsPage):
         self._filter_row(self.filter_box, _t("ЧАСТЬ РЕЧИ"), "pos", POS_FILTER)
 
         self.sf = ScrollFrame(left, bg=BG)
-        self.sf.pack(fill=tk.BOTH, expand=True, pady=(px(4), 0))
+        self.sf.pack(fill=tk.BOTH, expand=True, padx=px(4), pady=(0, px(4)))
         self.sf.autohide = True
         self.sf.inner.configure(bg=BG)
 
@@ -197,6 +200,17 @@ class SetsScannerSplit(SetsPage):
         self.apply(keep_page=True)
 
     def render(self) -> None:
+        sig = tuple(w["slug"] for w in self.items)
+        if self._rows and sig == self._sig:
+            # тот же набор слов: плитки не пересобираем (самое дорогое место экрана),
+            # только освежаем «знаю / в отсек» и сканер
+            for slug in list(self._rows):
+                self._refresh_card(slug)
+            self._paint_selection()
+            if self._slug and self.scanner is not None and self.winfo_ismapped():
+                self.scanner.refresh()
+            return
+        self._sig = sig
         for row in self._rows.values():
             row.destroy()
         self._rows.clear()
@@ -229,45 +243,77 @@ class SetsScannerSplit(SetsPage):
         try:
             if not self.winfo_exists():
                 return
-            if self.shown < len(self.items) and self.sf.canvas.yview()[1] >= 0.995:
-                self.load_more()
+            if self.shown < len(self.items):
+                cv = self.sf.canvas
+                y0, y1 = cv.yview()
+                short = self.sf.inner.winfo_reqheight() <= cv.winfo_height()   # список не заполняет окно
+                if short or (y0 > 0 and y1 >= 0.995):
+                    self.load_more()
         except tk.TclError:
             return
         self._chunk_after = self.after(300, self._watch_bottom)
 
     def _row(self, parent, w: dict) -> None:
+        """Плитка списка, как .en-sm-tile в вебе: #ранг слева сверху, ⟳ справа сверху,
+        слово по центру крупно, теги (часть речи, сложность), внизу «✓ знаю» и «⊞ в отсек»."""
         slug = w["slug"]
         row = tk.Frame(parent, bg=PANEL, highlightthickness=2,
                        highlightbackground=LINE_HI, cursor="hand2")
-        row.pack(fill=tk.X, padx=px(2), pady=px(2))
+        row.pack(fill=tk.X, padx=px(2), pady=px(3))     # gap 6px между плитками
         self._rows[slug] = row
 
-        head = tk.Frame(row, bg=PANEL)
-        head.pack(fill=tk.X, padx=px(8), pady=(px(5), 0))
-        num = L(head, f"#{w['rank']}", fg=MUTED, size=7, mono=True, bg=PANEL)
-        num.pack(side=tk.LEFT)
-        word = L(head, w["word"], fg=TEXT, size=12, bold=True, bg=PANEL)
-        word.pack(side=tk.LEFT, padx=px(8))
+        body = tk.Frame(row, bg=PANEL, height=px(86))   # min-height плитки 118px = тело + подвал
+        body.pack(fill=tk.X)
+        body.pack_propagate(False)
+        num = L(body, f"#{w['rank']}", fg=MUTED, size=7, mono=True, bg=PANEL)
+        num.place(x=px(6), y=px(4))
+        flip = L(body, "⟳", fg=CYAN, size=11, bg=PANEL)
+        flip.place(relx=1.0, x=-px(6), y=px(2), anchor="ne")
+        flip.configure(cursor="hand2")
+        center = tk.Frame(body, bg=PANEL)
+        center.place(relx=0.5, rely=0.55, anchor="center")
+        word = L(center, w["word"], fg=TEXT, size=14, bold=True, bg=PANEL)
+        word.pack()
+        tags = tk.Frame(center, bg=PANEL)
+        tags.pack(pady=(px(3), 0))
         diff = w.get("difficulty", "medium")
-        L(head, DIFF_RU.get(diff, diff), fg=DIFF_COLOR.get(diff, CYAN), size=7, bold=True,
-          bg=PANEL).pack(side=tk.RIGHT)
-        L(head, POS_SHORT.get(w["pos"], (w["pos"] or "?").upper()), fg=MUTED, size=7,
-          bold=True, bg=PANEL).pack(side=tk.RIGHT, padx=px(4))
+        pos = POS_SHORT.get(w["pos"], (w["pos"] or "?").upper())
+        tag_widgets = []
+        for text, col in ((pos, MUTED), (DIFF_RU.get(diff, diff), DIFF_COLOR.get(diff, CYAN))):
+            tg = tk.Frame(tags, bg=PANEL, highlightthickness=1, highlightbackground=col)
+            tg.pack(side=tk.LEFT, padx=px(2))
+            lb_ = L(tg, text, fg=col, size=7, bold=True, bg=PANEL)
+            lb_.pack(padx=px(4))
+            tag_widgets += [tg, lb_]
+        flip.bind("<Button-1>", lambda _e, s=slug, lbl=word, ww=w: self._flip(s, lbl, ww))
 
+        tk.Frame(row, bg=LINE, height=1).pack(fill=tk.X)
         btns = tk.Frame(row, bg=PANEL)
-        btns.pack(fill=tk.X, padx=px(8), pady=(px(3), px(5)))
+        btns.pack(fill=tk.X)
         kb = HudButton(btns, _t("○ НЕ ЗНАЮ"), lambda s=slug: self._toggle_known(s),
-                       height=20, font_size=7, width=72, color=MUTED)
-        kb.pack(side=tk.LEFT)
+                       height=20, font_size=7, width=124, color=MUTED)
+        kb.pack(side=tk.LEFT, padx=(px(1), 0))
         lb = HudButton(btns, _t("⊞ В ОТСЕК"), lambda s=slug, b=kb: self._open_lists(s, b),
-                       height=20, font_size=7, width=76, color=AMBER)
-        lb.pack(side=tk.LEFT, padx=px(4))
+                       height=20, font_size=7, width=124, color=AMBER)
+        lb.pack(side=tk.LEFT, padx=(px(2), 0))
         self._known_btns[slug] = kb
         self._list_btns[slug] = lb
 
-        for widget in (row, head, num, word):
+        for widget in (row, body, center, num, word, tags, *tag_widgets):
             widget.bind("<Button-1>", lambda _e, s=slug: self._select(s))
         self._refresh_card(slug)
+
+    def _flip(self, slug: str, label, w: dict) -> None:
+        """⟳: перевод или определение вместо слова (как в вебе)."""
+        back = w.get("ru") or w.get("definition") or "—"
+        flipped = getattr(self, "_flipped", set())
+        self._flipped = flipped
+        if slug in flipped:
+            flipped.discard(slug)
+            label.configure(text=w["word"])
+        else:
+            flipped.add(slug)
+            label.configure(text=str(back)[:60])
 
     def _refresh_card(self, slug: str) -> None:
         p = self.ctx.progress
@@ -327,6 +373,14 @@ class SetsScannerSplit(SetsPage):
         self.ctx.list_menu(widget, slug, None, after)
 
     def _select(self, slug: str) -> None:
+        self._slug = slug
+        self._paint_selection()
+        if self.scanner is not None:
+            self.scanner.set_word(slug)
+            self.scanner.refresh()
+
+    def show_word(self, slug: str) -> None:
+        """Слово из поиска/склада: в сканер справа, карточка подсвечивается, если она в списке."""
         self._slug = slug
         self._paint_selection()
         if self.scanner is not None:

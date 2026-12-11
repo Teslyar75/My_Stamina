@@ -20,7 +20,7 @@ from .tts import TTS
 from .ui import L, entry
 from .vocab import Vocab
 
-SUBPAGES = [("overview", t("ОБЗОР")), ("sets", t("НАБОРЫ")), ("scanner", t("СКАНЕР")),
+SUBPAGES = [("overview", t("ОБЗОР")), ("sets", t("НАБОРЫ")),
             ("practice", t("МИССИИ")), ("review", t("ПРОВЕРКА СИСТЕМ")), ("warehouse", t("СКЛАД КАРТОЧЕК")),
             ("book", t("ИЗ КНИГИ")),
             ("lists", t("ОТСЕКИ")), ("log", t("ЖУРНАЛ")), ("settings", t("НАСТРОЙКИ")),
@@ -73,7 +73,7 @@ class EnglishScreen(tk.Frame):
     def _build(self) -> None:
         from .pages_book import BookCardsPage
         from .pages_learn import PracticePage, ReviewPage
-        from .pages_main import OverviewPage, ScannerPage
+        from .pages_main import OverviewPage
         from .pages_misc import ListsPage, LogPage, SettingsPage
         from .pages_setshub import SetsHubPage
         from .pages_warehouse import WarehousePage
@@ -123,7 +123,7 @@ class EnglishScreen(tk.Frame):
         self.body.grid_columnconfigure(0, weight=1)
         self.pages = {
             "overview": OverviewPage(self.body, self), "sets": SetsHubPage(self.body, self),
-            "scanner": ScannerPage(self.body, self), "practice": PracticePage(self.body, self),
+            "practice": PracticePage(self.body, self),
             "review": ReviewPage(self.body, self), "warehouse": WarehousePage(self.body, self),
             "book": BookCardsPage(self.body, self),
             "lists": ListsPage(self.body, self), "log": LogPage(self.body, self),
@@ -168,6 +168,9 @@ class EnglishScreen(tk.Frame):
     def show(self, name: str) -> None:
         if not self._built:
             return
+        if name == "scanner":           # отдельной вкладки больше нет: сканер живёт внутри «Наборов»
+            self.open_scanner()
+            return
         if name == "grammar":
             self._ensure_grammar()
         for pg in self.pages.values():          # фокус-режим не переживает смену вкладки
@@ -187,9 +190,6 @@ class EnglishScreen(tk.Frame):
                     close()                 # портал спряжения живёт только на своей вкладке
                 old.grid_remove()
             page.grid(row=0, column=0, sticky="nsew")
-        scan = self.pages.get("scanner")
-        if name != "scanner" and scan is not None and hasattr(scan, "_cancel_fit_jobs"):
-            scan._cancel_fit_jobs()
         if hasattr(page, "refresh"):
             page.refresh()
         if name == "grammar" and hasattr(page, "apply_session_focus"):
@@ -197,11 +197,6 @@ class EnglishScreen(tk.Frame):
                 page.after_idle(page.apply_session_focus)
             except tk.TclError:
                 page.apply_session_focus()
-        if name == "scanner" and hasattr(page, "_fit_normal"):
-            try:
-                page.after_idle(lambda: page._fit_normal(force=True))
-            except tk.TclError:
-                pass
         for n, b in self.nav.items():
             b.set_active(n == name)
         self._update_nav()
@@ -245,9 +240,6 @@ class EnglishScreen(tk.Frame):
             hb = getattr(page, "handle_back", None)
             if callable(hb) and hb():
                 return True
-        if self.current == "scanner" and hasattr(page, "go_back") and getattr(page, "slug", None):
-            page.go_back()
-            return True
         return False
 
     # рабочие страницы и их предельная ширина (для alt-оболочки; классика не вызывает)
@@ -295,10 +287,19 @@ class EnglishScreen(tk.Frame):
             if getattr(hub, "current", "") == "cefr":
                 self.after_idle(hub.cefr.refresh)
 
+    def open_scanner(self, slug: str | None = None) -> None:
+        """Сканер слова — на экране «Наборы» (слева список, справа сканер)."""
+        hub = self.pages.get("sets")
+        if hub is None:
+            return
+        self.show("sets")
+        hub.focus_standard()
+        if slug:
+            hub.show_word(slug)
+
     def open_word(self, slug: str) -> None:
         if self.vocab.get(slug):
-            self.pages["scanner"].set_word(slug, back=self.current if self.current != "scanner" else None)
-            self.show("scanner")
+            self.open_scanner(slug)
 
     def start_session(self, mode: str, source: str = "set", single: str | None = None, ids=None) -> None:
         self.pages["practice"].start(mode, source=source, single=single, ids=ids)

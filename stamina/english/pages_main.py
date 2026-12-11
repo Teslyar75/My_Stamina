@@ -1340,10 +1340,24 @@ class ScannerPage(tk.Frame):
         bar.lift()
 
     # -- общий зенид (O / Щ, Ctrl+O, двойной Esc) ----------------------------------
+    def _zen(self):
+        """Виджет зенида. Сканер внутри «Наборов» не прячет список слева: фокус держит
+        весь хаб, а прячется только то, что выше списка и сканера (шапка, вкладки)."""
+        node = self.master
+        while node is not None:
+            if getattr(node, "zen_hub", False):
+                return node
+            node = getattr(node, "master", None)
+        return self
+
     def in_focus(self) -> bool:
-        return zen_mode.is_active(self)
+        return zen_mode.is_active(self._zen())
 
     def toggle_focus(self, on: bool | None = None, **_kw) -> None:
+        host = self._zen()
+        if host is not self:
+            host.toggle_focus(on)
+            return
         active = zen_mode.is_active(self)
         on = (not active) if on is None else on
         if on and not active:
@@ -1353,7 +1367,7 @@ class ScannerPage(tk.Frame):
 
     def after_zen_toggle(self, on: bool) -> None:
         """Раскладка вызывается и из cockpit (Ctrl+O), и из кнопки/O/Щ."""
-        self._focus = zen_mode.mode_of(self) if on else None
+        self._focus = zen_mode.mode_of(self._zen()) if on else None
         self._grow(on)
         if not on:
             self.after_idle(self._fit_normal)
@@ -1450,9 +1464,10 @@ class ScannerPage(tk.Frame):
             pass
 
     def _visible_for_fit(self) -> bool:
-        """Сканер лежит в том же grid, что и обзор: не пересчитывать fit, пока вкладка другая."""
-        cur = getattr(self.ctx, "current", "scanner")
-        return cur in (None, "scanner")
+        """Сканер лежит в том же grid, что и обзор: не пересчитывать fit, пока вкладка другая.
+        Отдельной вкладки больше нет: сканер живёт внутри «Наборов»."""
+        cur = getattr(self.ctx, "current", "sets")
+        return cur in (None, "sets", "scanner")
 
     def _cancel_fit_jobs(self) -> None:
         for attr in ("_fit_job", "_fit_settle_job"):
@@ -1472,7 +1487,7 @@ class ScannerPage(tk.Frame):
     def _fit_normal(self, force: bool = False) -> None:
         """Обычный режим: заполнить высоту окна, шрифт — NORMAL_FONT_GAIN / NORMAL_FONT_CAP."""
         self._fit_job = None
-        if (zen_mode.is_active(self) or not getattr(self, "compact", False)
+        if (zen_mode.is_active(self._zen()) or not getattr(self, "compact", False)
                 or not self.winfo_ismapped() or not self._visible_for_fit()):
             return
         cv = self.sf.canvas
@@ -1624,7 +1639,7 @@ class ScannerPage(tk.Frame):
     def _on_unmap(self, e) -> None:
         # страницу спрятали (другая вкладка/отсек) — фокус-режим снять, шапку вернуть
         self._cancel_fit_jobs()
-        if zen_mode.is_active(self) and e.widget in (self, self.ctx):
+        if zen_mode.is_active(self._zen()) and e.widget in (self, self.ctx):
             self.after_idle(lambda: self.toggle_focus(False))
 
     # -- данные -------------------------------------------------------------------
@@ -1853,8 +1868,8 @@ class ScannerPage(tk.Frame):
         from .speech_std import is_focus_key, is_hint_key
         if zen_mode.was_handled(e):
             return "break"
-        if zen_mode.is_escape(e) and zen_mode.is_active(self):
-            zen_mode.handle_key(e, self)   # первый Esc держит зенид, второй выходит
+        if zen_mode.is_escape(e) and zen_mode.is_active(self._zen()):
+            zen_mode.handle_key(e, self._zen())   # первый Esc держит зенид, второй выходит
             return "break"
         if is_mic_key(e):
             self.mic.toggle()           # единый стандарт: M — микрофон

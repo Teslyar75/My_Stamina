@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import tkinter as tk
 
+from stamina import zen_mode
 from stamina.hud import HudButton, HudPanel
 from stamina.theme import AMBER, BG, CYAN, GREEN, MUTED, PANEL, TEXT, px
 
@@ -20,11 +21,15 @@ TABS = [("std", _t("СТАНДАРТ")), ("cefr", "CEFR"), ("verbs", _t("ГЛА�
 
 
 class SetsHubPage(tk.Frame):
+    zen_hub = True      # встроенные сканеры держат зенид на хабе, а не на себе
+
     def __init__(self, master, ctx) -> None:
         super().__init__(master, bg=BG)
         self.ctx = ctx
         self.current = "std"
+        self._focus = None
         row = tk.Frame(self, bg=BG)
+        self.tabs_row = row
         row.pack(fill=tk.X, padx=px(12), pady=(px(6), 0))
         self.tab_btns: dict[str, HudButton] = {}
         for key, title in TABS:
@@ -39,10 +44,22 @@ class SetsHubPage(tk.Frame):
         self.body.grid_columnconfigure(0, weight=1)
         self.pages: dict[str, tk.Frame] = {}
         self.standard = self._page("std", SetsScannerSplit)
-        self.cefr = self._page("cefr", CefrPage)
+        self._cefr = None           # второй сканер строится лениво, при первом входе в CEFR
         self.verbs = self._page("verbs", VerbsTab)
         self.book = self._page("book", BookTab)
         self.show_tab("std")
+
+    @property
+    def cefr(self):
+        if self._cefr is None:
+            self._cefr = self._page("cefr", CefrPage)
+        return self._cefr
+
+    def _tab_page(self, key: str):
+        """Страница вкладки; CEFR не создаётся, пока в неё не зашли."""
+        if key == "cefr":
+            return self.cefr
+        return {"std": self.standard, "verbs": self.verbs, "book": self.book}.get(key)
 
     def _page(self, key: str, cls) -> tk.Frame:
         """Кадр-держатель + сама страница, растянутая на весь кадр.
@@ -64,15 +81,17 @@ class SetsHubPage(tk.Frame):
 
     # -- навигация -----------------------------------------------------------
     def show_tab(self, key: str) -> None:
-        if key not in self.pages:
+        if key not in self.tab_btns:
             return
+        if key == "cefr":
+            self.cefr           # создать при первом входе
         if key != "verbs" and hasattr(self.verbs, "portal_open") and self.verbs.portal_open():
             self.verbs.portal.close()   # портал на весь экран не переживает смену вкладки
         self.current = key
         self.pages[key].tkraise()
         for k, b in self.tab_btns.items():
             b.set_active(k == key)
-        page = {"std": self.standard, "cefr": self.cefr, "verbs": self.verbs, "book": self.book}[key]
+        page = self._tab_page(key)
         if hasattr(page, "refresh"):
             page.refresh()
         self.hint.configure(text={
@@ -88,8 +107,42 @@ class SetsHubPage(tk.Frame):
             self.standard.open_set(sid)
         self.ctx.show("sets")
 
+    # -- фокус: прячется шапка над списком и сканером, список и сканер остаются ----
+    def in_focus(self) -> bool:
+        return zen_mode.is_active(self)
+
+    def toggle_focus(self, on: bool | None = None, **_kw) -> None:
+        active = zen_mode.is_active(self)
+        on = (not active) if on is None else on
+        if on and not active:
+            zen_mode.enter(self)
+        elif not on and active:
+            zen_mode.exit_zen(self)
+
+    def _active_scanner(self):
+        page = self.cefr.scanner_split if self.current == "cefr" else self.standard if self.current == "std" else None
+        return getattr(page, "scanner", None)
+
+    def after_zen_toggle(self, on: bool) -> None:
+        self._focus = zen_mode.mode_of(self) if on else None
+        row = self.tabs_row
+        try:
+            if on:
+                row.pack_forget()
+            elif not row.winfo_ismapped():
+                row.pack(fill=tk.X, padx=px(12), pady=(px(6), 0), before=self.body)
+        except tk.TclError:
+            pass
+        sc = self._active_scanner()
+        if sc is not None:
+            sc.after_zen_toggle(on)
+
     def focus_standard(self) -> None:
         self.show_tab("std")
+
+    def show_word(self, slug: str) -> None:
+        """Показать слово в сканере «Наборов» (поиск, склад, миссии, журнал)."""
+        self.standard.show_word(slug)
 
     def open_cefr(self, level: str = "A1") -> None:
         self.show_tab("cefr")
@@ -98,12 +151,12 @@ class SetsHubPage(tk.Frame):
 
     def on_key(self, e) -> None:
         """Клавиши открытой вкладки (M — микрофон, T — подсказка, где она есть)."""
-        page = {"std": self.standard, "cefr": self.cefr, "verbs": self.verbs, "book": self.book}.get(self.current)
+        page = self._tab_page(self.current)
         if page is not None and hasattr(page, "on_key"):
             page.on_key(e)
 
     def on_key_up(self, e) -> None:
-        page = {"std": self.standard, "cefr": self.cefr, "verbs": self.verbs, "book": self.book}.get(self.current)
+        page = self._tab_page(self.current)
         if page is not None and hasattr(page, "on_key_up"):
             page.on_key_up(e)
 
@@ -113,7 +166,7 @@ class SetsHubPage(tk.Frame):
             self.verbs.portal.close()
 
     def refresh(self) -> None:
-        page = {"std": self.standard, "cefr": self.cefr, "verbs": self.verbs, "book": self.book}.get(self.current)
+        page = self._tab_page(self.current)
         if page is not None and hasattr(page, "refresh"):
             page.refresh()
 
@@ -143,7 +196,7 @@ class CefrPage(tk.Frame):
         self.lv_btns: dict[str, HudButton] = {}
         for lv, title, _d in cefr.LEVELS:
             b = HudButton(self.lv_flow, lv, lambda l=lv: self.select(l),
-                          height=26, font_size=8, width=42,
+                          height=22, font_size=7, width=31,
                           active=(lv == self.level), color=GREEN)
             self.lv_flow.add(b)
             self.lv_btns[lv] = b

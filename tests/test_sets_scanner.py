@@ -384,3 +384,107 @@ def test_cefr_card_click_opens_scanner_right(tmp_path):
                 assert page.scanner_split.scanner.slug == first_slug
     finally:
         root.destroy()
+
+def _wait_vocab(root, ctx):
+    import time
+    ctx.vocab.load_async()
+    for _ in range(100):
+        if ctx.vocab.ready:
+            return
+        root.update()
+        time.sleep(0.05)
+    raise AssertionError("словарь не загрузился")
+
+
+# --- порция 30, догрузка, повторный render, ленивый CEFR, фокус ---
+
+def test_chunk_is_30_and_scroll_loads_next_portion(tmp_path):
+    """Порция списка — 30 карточек; у нижнего края подгружаются следующие 30."""
+    root = _make_root()
+    try:
+        ctx = Ctx(tmp_path)
+        _wait_vocab(root, ctx)
+        page = SetsScannerSplit(root, ctx)
+        page.pack(fill="both", expand=True)
+        root.update()
+        assert SetsScannerSplit.CHUNK == 30
+        page.open_set("top-1000")
+        root.update()
+        assert page._built_n == 30
+        page.sf.canvas.yview_moveto(1.0)
+        page._watch_bottom()
+        root.update()
+        assert page._built_n == 60
+    finally:
+        root.destroy()
+
+
+def test_render_same_items_does_not_rebuild_rows(tmp_path):
+    """Повторный apply/refresh того же набора не пересобирает плитки (экран открывался медленно)."""
+    root = _make_root()
+    try:
+        ctx = Ctx(tmp_path)
+        _wait_vocab(root, ctx)
+        page = SetsScannerSplit(root, ctx)
+        page.pack(fill="both", expand=True)
+        root.update()
+        before = dict(page._rows)
+        assert before
+        page.refresh()
+        page.render()
+        root.update()
+        assert page._rows == before
+        assert all(r.winfo_exists() for r in page._rows.values())
+    finally:
+        root.destroy()
+
+
+def test_hub_builds_cefr_scanner_lazily(tmp_path):
+    """Второй сканер (CEFR) строится при первом входе во вкладку, а не при создании хаба."""
+    from stamina.english.pages_setshub import SetsHubPage
+    root = _make_root()
+    try:
+        ctx = Ctx(tmp_path)
+        hub = SetsHubPage(root, ctx)
+        hub.pack(fill="both", expand=True)
+        root.update()
+        assert hub._cefr is None
+        hub.show_tab("cefr")
+        root.update()
+        assert hub._cefr is not None
+        assert hub.cefr.scanner_split.scanner is not None
+    finally:
+        root.destroy()
+
+
+def test_focus_hides_only_header_and_keeps_list_and_scanner(tmp_path):
+    """Фокус: прячется шапка над списком и сканером (вкладки хаба), список и сканер остаются."""
+    from stamina import zen_mode
+    from stamina.english.pages_setshub import SetsHubPage
+    root = _make_root()
+    try:
+        root.geometry("1300x800")
+        ctx = Ctx(tmp_path)
+        hub = SetsHubPage(root, ctx)
+        hub.pack(fill="both", expand=True)
+        root.update()
+        split = hub.standard
+        assert hub.tabs_row.winfo_ismapped()
+        hub.toggle_focus(True)
+        root.update()
+        assert zen_mode.is_active(hub)
+        assert not hub.tabs_row.winfo_ismapped()
+        assert split.sf.winfo_ismapped(), "список слева должен остаться"
+        assert split.scanner.winfo_ismapped(), "сканер должен остаться"
+        # из сканера тот же фокус выключается и возвращает шапку
+        split.scanner.toggle_focus(False)
+        root.update()
+        assert not zen_mode.is_active(hub)
+        assert hub.tabs_row.winfo_ismapped()
+        assert split.sf.winfo_ismapped()
+    finally:
+        try:
+            zen_mode.exit_zen(hub)
+        except Exception:
+            pass
+        root.destroy()

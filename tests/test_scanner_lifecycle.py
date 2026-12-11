@@ -120,8 +120,8 @@ def test_scanner_wraplength_stays_bounded_on_open_and_resize():
         scr = _wait_english(app)
         _pump(app, 0.3)
         assert scr.current == "overview"
-        scr.show("scanner")
-        page = scr.pages["scanner"]
+        scr.open_scanner()
+        page = scr.pages["sets"].standard.scanner
         n = _spy_wraplength(page.ptext)
         _pump(app, 0.5)
         app.geometry("1025x600+0+0")
@@ -145,11 +145,11 @@ def test_overview_then_scanner_sequence_settles():
     try:
         app.geometry("1024x600+0+0")
         scr = _wait_english(app)
-        page = scr.pages["scanner"]
+        page = scr.pages["sets"].standard.scanner
         n = _spy_wraplength(page.ptext)
         _pump(app, 0.8)
         assert scr.current == "overview"
-        scr.show("scanner")
+        scr.open_scanner()
         _pump(app, 0.8)
         assert n["n"] <= WRAPLENGTH_BOUND, f"overview→scanner wraplength {n['n']}"
         assert page.winfo_ismapped()
@@ -180,9 +180,9 @@ def test_second_cockpit_after_destroy_opens_scanner():
     try:
         app2.geometry("1280x720+0+0")
         scr = _wait_english(app2)
-        page = scr.pages["scanner"]
+        page = scr.pages["sets"].standard.scanner
         n = _spy_wraplength(page.ptext)
-        scr.show("scanner")
+        scr.open_scanner()
         _pump(app2, 0.8)
         assert n["n"] <= WRAPLENGTH_BOUND, f"вторая кабина wraplength {n['n']}"
         app2.update()
