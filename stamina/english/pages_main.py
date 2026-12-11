@@ -1825,6 +1825,9 @@ class ScannerPage(tk.Frame):
         p.set_known(self.slug, not p.is_known(self.slug))
         self.refresh()
         self.ctx.changed()
+        # уведомить левый список (SetsScannerSplit) об изменении
+        if hasattr(self, "on_known_change") and self.on_known_change:
+            self.on_known_change(self.slug)
 
     def add_card(self) -> None:
         self.ctx.progress.add_card(self.slug)

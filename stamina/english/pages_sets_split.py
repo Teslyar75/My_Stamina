@@ -117,6 +117,9 @@ class SetsScannerSplit(SetsPage):
         if all(hasattr(self.ctx, name) for name in ("asr", "say", "list_menu")):
             self.scanner = self._make_scanner(right)
             self.scanner.pack(fill=tk.BOTH, expand=True)
+            # синхронизация: когда сканер меняет "знаю", обновляем левый список
+            if hasattr(self.scanner, "on_known_change"):
+                self.scanner.on_known_change = self._on_scanner_known_change
 
     def _make_scanner(self, parent):
         """Второй ScannerPage. Тестовые заглушки контекста не знают смысла slow —
@@ -282,7 +285,22 @@ class SetsScannerSplit(SetsPage):
         p = self.ctx.progress
         p.set_known(slug, not p.is_known(slug))
         self._refresh_card(slug)
+        # если слово стало "знаю" — оно должно уйти из списка (фильтр unknown)
+        # просто refresh перестроит список с учетом фильтра
+        if p.is_known(slug):
+            self.refresh()
+        else:
+            self.apply(keep_page=True)
         self.ctx.changed()
+
+    def _on_scanner_known_change(self, slug: str) -> None:
+        """Вызывается из ScannerPage когда меняется статус 'знаю'."""
+        self._refresh_card(slug)
+        p = self.ctx.progress
+        if p.is_known(slug):
+            self.refresh()
+        else:
+            self.apply(keep_page=True)
 
     def _open_lists(self, slug: str, widget) -> None:
         self.ctx.list_menu(widget, slug, None, lambda: self._refresh_card(slug))

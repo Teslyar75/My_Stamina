@@ -154,6 +154,13 @@ class WarehousePage(tk.Frame):
         self.ctx.changed()
         self.refresh()
 
+    def return_to_set(self, slug: str) -> None:
+        wh.return_to_set(self.ctx.progress, slug)
+        self.ctx.status(_t("«{0}» возвращено в набор").format(slug), CYAN)
+        self.ctx.sfx("click")
+        self.ctx.changed()
+        self.refresh()
+
     def open_card(self, slug: str) -> None:
         if not any(c["slug"] == slug for c in self.cards):
             return
@@ -386,6 +393,8 @@ class WarehousePage(tk.Frame):
             else:
                 HudButton(actions, _t("В РАБОТУ"), lambda s=card["slug"]: self.send_to_work(s),
                           color=AMBER, height=30, font_size=8, width=120).pack(side=tk.TOP, pady=px(2))
+            HudButton(actions, _t("В НАБОР"), lambda s=card["slug"]: self.return_to_set(s),
+                      color=GREEN, height=30, font_size=8, width=120).pack(side=tk.TOP, pady=px(2))
             HudButton(actions, _t("ОТКРЫТЬ"), lambda s=card["slug"]: self.open_card(s),
                       color=CYAN, height=30, font_size=8, width=120).pack(side=tk.TOP, pady=px(2))
             for wdg in (left, *left.winfo_children()):
@@ -464,6 +473,8 @@ class WarehousePage(tk.Frame):
         else:
             HudButton(top, _t("В РАБОТУ"), lambda s=card["slug"]: self.send_to_work(s),
                       color=AMBER, height=30, font_size=9, width=110).pack(side=tk.LEFT, padx=px(4))
+        HudButton(top, _t("В НАБОР"), lambda s=card["slug"]: self.return_to_set(s),
+                  color=GREEN, height=30, font_size=9, width=110).pack(side=tk.LEFT, padx=px(4))
         L(top, _t("#{0} · {1} · отмечено {2}").format(
             card["rank"], POS_SHORT.get(card["pos"], (card["pos"] or "").upper()),
             wh.difficulty_text(n_on)),
