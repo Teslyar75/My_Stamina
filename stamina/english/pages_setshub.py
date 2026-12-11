@@ -12,7 +12,7 @@ from stamina.theme import AMBER, BG, CYAN, GREEN, MUTED, PANEL, TEXT, px
 from stamina.i18n import t as _t
 
 from . import access, cefr, quality
-from .pages_main import SetsPage
+from .pages_sets_split import SetsScannerSplit
 from .pages_verbs import VerbsTab
 from .ui import L, Strip, Tile
 
@@ -38,7 +38,7 @@ class SetsHubPage(tk.Frame):
         self.body.grid_rowconfigure(0, weight=1)
         self.body.grid_columnconfigure(0, weight=1)
         self.pages: dict[str, tk.Frame] = {}
-        self.standard = self._page("std", SetsPage)
+        self.standard = self._page("std", SetsScannerSplit)
         self.cefr = self._page("cefr", CefrPage)
         self.verbs = self._page("verbs", VerbsTab)
         self.book = self._page("book", BookTab)
@@ -56,6 +56,11 @@ class SetsHubPage(tk.Frame):
         page.pack(fill=tk.BOTH, expand=True)
         self.pages[key] = holder
         return page
+
+    @property
+    def items(self) -> list[dict]:
+        """Слова активного набора — стрелки встроенного сканера берут список отсюда."""
+        return getattr(self.standard, "items", [])
 
     # -- навигация -----------------------------------------------------------
     def show_tab(self, key: str) -> None:
