@@ -49,6 +49,8 @@ jobs:
       - name: "Системные пакеты (Linux: Tk и дисплей)"
         if: runner.os == 'Linux'
         run: |
+          # сторонний репозиторий Microsoft на раннере иногда отдаёт 403/«no longer signed» и роняет apt-get update; Tk и xvfb идут из Ubuntu-зеркала
+          sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources /etc/apt/sources.list.d/*microsoft*
           sudo apt-get update
           sudo apt-get install -y python3-tk xvfb
 
