@@ -303,7 +303,6 @@ def test_cefr_level_list_visible(tmp_path):
 def test_cefr_select_level_shows_level_label_and_source(tmp_path):
     """Выбор уровня CEFR показывает метку уровня (A1, B1.1) и источник набора."""
     from stamina.english.pages_setshub import SetsHubPage
-    from stamina.english import cefr
     root = _make_root()
     try:
         ctx = Ctx(tmp_path)
@@ -383,5 +382,112 @@ def test_cefr_card_click_opens_scanner_right(tmp_path):
             # Сканер должен показать это слово
             if page.scanner_split.scanner is not None:
                 assert page.scanner_split.scanner.slug == first_slug
+    finally:
+        root.destroy()
+
+
+def test_hub_both_tabs_have_summary_sf_scanner(tmp_path):
+    """SetsHubPage собирается и у обеих вкладок (СТАНДАРТ, CEFR) есть summary, sf, scanner."""
+    from stamina.english.pages_setshub import SetsHubPage
+    root = _make_root()
+    try:
+        ctx = Ctx(tmp_path)
+        hub = SetsHubPage(root, ctx)
+        hub.pack(fill="both", expand=True)
+        root.update()
+
+        # Вкладка СТАНДАРТ
+        hub.show_tab("std")
+        root.update()
+        std_page = hub.standard
+        assert hasattr(std_page, 'summary'), "СТАНДАРТ: нет summary"
+        assert hasattr(std_page, 'sf'), "СТАНДАРТ: нет sf"
+        assert hasattr(std_page, 'scanner'), "СТАНДАРТ: нет scanner"
+        assert std_page.summary is not None, "СТАНДАРТ: summary is None"
+        assert std_page.sf is not None, "СТАНДАРТ: sf is None"
+
+        # Вкладка CEFR
+        hub.show_tab("cefr")
+        root.update()
+        cefr_page = hub.cefr
+        assert hasattr(cefr_page, 'scanner_split'), "CEFR: нет scanner_split"
+        assert hasattr(cefr_page.scanner_split, 'summary'), "CEFR: нет summary"
+        assert hasattr(cefr_page.scanner_split, 'sf'), "CEFR: нет sf"
+        assert hasattr(cefr_page.scanner_split, 'scanner'), "CEFR: нет scanner"
+        assert cefr_page.scanner_split.summary is not None, "CEFR: summary is None"
+        assert cefr_page.scanner_split.sf is not None, "CEFR: sf is None"
+    finally:
+        root.destroy()
+
+
+def _hub(tmp_path):
+    from stamina.english.pages_setshub import SetsHubPage
+    root = _make_root()
+    ctx = Ctx(tmp_path)
+    hub = SetsHubPage(root, ctx)
+    hub.pack(fill="both", expand=True)
+    root.update()
+    return root, hub
+
+
+def test_one_slot_frequency_or_levels(tmp_path):
+    """Один слот ряда кнопок: СТАНДАРТ — только S-1000…S-DEV, CEFR — только A1…C2; баннера нет."""
+    root, hub = _hub(tmp_path)
+    try:
+        hub.show_tab("std")
+        root.update()
+        std = hub.standard
+        assert std._set_flow.winfo_manager() == "pack"
+        assert not hasattr(std, "lv_btns")
+
+        hub.show_tab("cefr")
+        root.update()
+        page = hub.cefr
+        sp = page.scanner_split
+        assert sp._set_flow.winfo_manager() == "", "в CEFR ряд S-кнопок должен быть скрыт"
+        assert page.lv_flow.winfo_manager() == "pack"
+        assert {"A1", "C2"} <= set(page.lv_btns)
+        for lv, btn in page.lv_btns.items():
+            assert btn.winfo_ismapped(), f"кнопка уровня {lv} не видна"
+        assert not hasattr(page, "strip"), "баннер УРОВНИ · CEFR должен быть убран"
+        assert page.block_row.winfo_manager() == "pack", "выбор блока должен остаться"
+
+        hub.show_tab("std")   # и обратно: у СТАНДАРТА ряд S-кнопок на месте
+        root.update()
+        assert hub.standard._set_flow.winfo_manager() == "pack"
+    finally:
+        root.destroy()
+
+
+def test_cefr_rows_have_level_label_and_are_lazy(tmp_path):
+    """В строках CEFR есть метка уровня; при первом показе строится не больше одной порции."""
+    from stamina.english.pages_setshub import SetsHubPage  # noqa: F401
+    root, hub = _hub(tmp_path)
+    try:
+        hub.show_tab("cefr")
+        root.update()
+        sp = hub.cefr.scanner_split
+        assert sp.show_level is True
+        assert sp.items, "список CEFR пуст"
+        assert len(sp._rows) <= sp.CHUNK
+        assert len(sp._rows) == min(len(sp.items), sp.CHUNK)
+        lvl = sp.items[0].get("level")
+        assert lvl, "у слова CEFR нет уровня"
+
+        def texts(w):
+            out = [w.cget("text")] if isinstance(w, tk.Label) else []
+            for c in w.winfo_children():
+                out += texts(c)
+            return out
+
+        first_row = sp._rows[sp.items[0]["slug"]]
+        assert str(lvl) in texts(first_row), "в строке нет метки уровня"
+        # частотный список метки уровня не показывает
+        hub.show_tab("std")
+        root.update()
+        std = hub.standard
+        if std.items:
+            assert str(std.items[0].get("level", "\0")) not in texts(std._rows[std.items[0]["slug"]]) \
+                or not std.items[0].get("level")
     finally:
         root.destroy()

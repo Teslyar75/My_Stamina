@@ -31,9 +31,10 @@ class SetsScannerSplit(SetsPage):
 
     CHUNK = 40          # сколько карточек список строит за один заход
 
-    def __init__(self, master, ctx) -> None:
+    def __init__(self, master, ctx, build_list: bool = True) -> None:
         tk.Frame.__init__(self, master, bg=BG)
         self.ctx = ctx
+        self.show_level = False   # метка уровня CEFR в строке слова
         self.f = {"set": ctx.progress.settings["current_set"], "q": "", "status": "all",
                   "len": "all", "pos": "all", "diff": "all", "sort": "random",
                   "seed": random.randint(1, 10 ** 6)}
@@ -51,7 +52,8 @@ class SetsScannerSplit(SetsPage):
         self._chunk_after = None
         self._build_split()
         self._watch_bottom()
-        self.apply()
+        if build_list:    # CEFR строит список сам, один раз
+            self.apply()
 
     # -- каркас ---------------------------------------------------------------
     def _build_split(self) -> None:
@@ -65,21 +67,22 @@ class SetsScannerSplit(SetsPage):
         right.grid(row=0, column=1, sticky="nsew", padx=(px(4), px(8)), pady=px(4))
         tk.Frame(self, bg=LINE_HI, width=1).grid(row=0, column=0, sticky="nse")
 
-        # наборы
-        setrow = tk.Frame(left, bg=BG)
-        setrow.pack(fill=tk.X)
-        set_flow = Flow(setrow, gap=2)
+        # наборы (частотные наборы: S-1000, S-3000, S-10K, S-20K, S-DEV)
+        self.setrow = tk.Frame(left, bg=BG)
+        self.setrow.pack(fill=tk.X)
+        set_flow = Flow(self.setrow, gap=2)
         set_flow.pack(fill=tk.X)
         for sid, _lim, _name, _sub, code in SETS:
             bt = HudButton(set_flow, code, lambda s=sid: self.open_set(s), height=26, font_size=8)
             set_flow.add(bt)
             self.btn_set[sid] = bt
+        self._set_flow = set_flow
 
         # поиск + управление списком
-        srow = tk.Frame(left, bg=BG)
-        srow.pack(fill=tk.X, pady=(px(4), 0))
-        L(srow, _t("ПОИСК"), fg=MUTED, size=8, bold=True, bg=BG).pack(side=tk.LEFT)
-        self.q = entry(srow, width=12, size=10)
+        self.srow = tk.Frame(left, bg=BG)
+        self.srow.pack(fill=tk.X, pady=(px(4), 0))
+        L(self.srow, _t("ПОИСК"), fg=MUTED, size=8, bold=True, bg=BG).pack(side=tk.LEFT)
+        self.q = entry(self.srow, width=12, size=10)
         self.q.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=px(6), ipady=px(2))
         self.q.bind("<KeyRelease>", lambda _e: self._set("q", self.q.get()))
 
@@ -120,6 +123,14 @@ class SetsScannerSplit(SetsPage):
             # синхронизация: когда сканер меняет "знаю", обновляем левый список
             if hasattr(self.scanner, "on_known_change"):
                 self.scanner.on_known_change = self._on_scanner_known_change
+
+    def hide_frequency_sets(self) -> None:
+        """Скрыть ряд частотных наборов (S-1000...S-DEV) — для режима CEFR."""
+        self._set_flow.pack_forget()
+
+    def show_frequency_sets(self) -> None:
+        """Показать ряд частотных наборов — для режима СТАНДАРТ."""
+        self._set_flow.pack(fill=tk.X)
 
     def _make_scanner(self, parent):
         """Второй ScannerPage. Тестовые заглушки контекста не знают смысла slow —
@@ -252,6 +263,8 @@ class SetsScannerSplit(SetsPage):
           bg=PANEL).pack(side=tk.RIGHT)
         L(head, POS_SHORT.get(w["pos"], (w["pos"] or "?").upper()), fg=MUTED, size=7,
           bold=True, bg=PANEL).pack(side=tk.RIGHT, padx=px(4))
+        if self.show_level and w.get("level"):
+            L(head, str(w["level"]), fg=GREEN, size=7, bold=True, bg=PANEL).pack(side=tk.RIGHT, padx=px(4))
 
         btns = tk.Frame(row, bg=PANEL)
         btns.pack(fill=tk.X, padx=px(8), pady=(px(3), px(5)))
