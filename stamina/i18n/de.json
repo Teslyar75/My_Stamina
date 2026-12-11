@@ -4346,5 +4346,10 @@
   "Экзамен: без подсказок и без пошаговой проверки. На входе — документ с опечатками, неверным портом, дублем строки и неправильным регистром. Исправь всё, используя пять и более приёмов курса: :s, диапазоны, смену регистра и т.д.": "Prüfung: ohne Hinweise und ohne schrittweise Prüfung. Vor dir liegt ein Dokument mit Tippfehlern, falschem Port, doppelter Zeile und falscher Groß-/Kleinschreibung. Korrigiere alles mit fünf oder mehr Techniken aus dem Kurs: :s, Bereiche, Groß-/Kleinschreibung ändern usw.",
   "Экзамен: подсказки отключены — спрашивай у себя, а не у тренажёра.": "Prüfung: Hinweise deaktiviert — frag dich selbst, nicht das Übungsprogramm.",
   "Экзамен: подсказки отключены. Исправь журнал любыми изученными приёмами — проверка только по итоговому тексту.": "Prüfung: Hinweise deaktiviert. Korrigiere das Journal mit allen erlernten Techniken — geprüft wird nur der endgültige Text.",
-  "Язык Vim — глагол плюс объект: :s — глагол замены, шаблон — объект, флаги уточняют действие. Флаг g меняет все вхождения в строке, а i — без учёта регистра, так что ERROR тоже станет fix.": "Die Vim-Sprache ist Verb plus Objekt: :s ist das Verb zum Ersetzen, das Muster das Objekt, Flags präzisieren die Aktion. Flag g ersetzt alle Vorkommen in der Zeile, i ignoriert die Groß-/Kleinschreibung, sodass auch ERROR zu fix wird."
+  "Язык Vim — глагол плюс объект: :s — глагол замены, шаблон — объект, флаги уточняют действие. Флаг g меняет все вхождения в строке, а i — без учёта регистра, так что ERROR тоже станет fix.": "Die Vim-Sprache ist Verb plus Objekt: :s ist das Verb zum Ersetzen, das Muster das Objekt, Flags präzisieren die Aktion. Flag g ersetzt alle Vorkommen in der Zeile, i ignoriert die Groß-/Kleinschreibung, sodass auch ERROR zu fix wird.",
+  "«{0}» возвращено в набор": "„{0}“ in den Satz zurückgelegt",
+  "В НАБОР": "ZUM SATZ",
+  "СЕКТОР {0} · {1} · знаю {2}/{3}": "SEKTOR {0} · {1} · kenne {2}/{3}",
+  "{0} · из набора {1}": "{0} · aus Satz {1}",
+  "СЛОВ: {0}": "WÖRTER: {0}"
 }

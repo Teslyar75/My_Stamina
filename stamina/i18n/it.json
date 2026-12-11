@@ -4346,5 +4346,10 @@
   "Экзамен: без подсказок и без пошаговой проверки. На входе — документ с опечатками, неверным портом, дублем строки и неправильным регистром. Исправь всё, используя пять и более приёмов курса: :s, диапазоны, смену регистра и т.д.": "Esame: senza suggerimenti e senza verifica passo passo. In input c'è un documento con refusi, una porta errata, una riga duplicata e maiuscole sbagliate. Correggi tutto usando cinque o più tecniche del corso: :s, intervalli, cambio di maiuscole, ecc.",
   "Экзамен: подсказки отключены — спрашивай у себя, а не у тренажёра.": "Esame: suggerimenti disattivati — chiedi a te stesso, non al simulatore.",
   "Экзамен: подсказки отключены. Исправь журнал любыми изученными приёмами — проверка только по итоговому тексту.": "Esame: suggerimenti disattivati. Correggi il registro con qualsiasi tecnica studiata — la verifica avviene solo sul testo finale.",
-  "Язык Vim — глагол плюс объект: :s — глагол замены, шаблон — объект, флаги уточняют действие. Флаг g меняет все вхождения в строке, а i — без учёта регистра, так что ERROR тоже станет fix.": "Il linguaggio Vim è verbo più oggetto: :s è il verbo della sostituzione, il pattern è l'oggetto, i flag precisano l'azione. Il flag g sostituisce tutte le occorrenze nella riga, mentre i ignora le maiuscole, quindi anche ERROR diventerà fix."
+  "Язык Vim — глагол плюс объект: :s — глагол замены, шаблон — объект, флаги уточняют действие. Флаг g меняет все вхождения в строке, а i — без учёта регистра, так что ERROR тоже станет fix.": "Il linguaggio Vim è verbo più oggetto: :s è il verbo della sostituzione, il pattern è l'oggetto, i flag precisano l'azione. Il flag g sostituisce tutte le occorrenze nella riga, mentre i ignora le maiuscole, quindi anche ERROR diventerà fix.",
+  "«{0}» возвращено в набор": "«{0}» restituito al set",
+  "В НАБОР": "AL SET",
+  "СЕКТОР {0} · {1} · знаю {2}/{3}": "SETTORE {0} · {1} · so {2}/{3}",
+  "{0} · из набора {1}": "{0} · dal set {1}",
+  "СЛОВ: {0}": "PAROLE: {0}"
 }

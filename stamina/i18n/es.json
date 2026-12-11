@@ -4346,5 +4346,10 @@
   "Экзамен: без подсказок и без пошаговой проверки. На входе — документ с опечатками, неверным портом, дублем строки и неправильным регистром. Исправь всё, используя пять и более приёмов курса: :s, диапазоны, смену регистра и т.д.": "Examen: sin pistas y sin comprobación paso a paso. Recibes un documento con erratas, un puerto incorrecto, una línea duplicada y mayúsculas/minúsculas incorrectas. Corrige todo usando cinco o más técnicas del curso: :s, rangos, cambio de mayúsculas, etc.",
   "Экзамен: подсказки отключены — спрашивай у себя, а не у тренажёра.": "Examen: pistas desactivadas; pregúntate a ti mismo, no al simulador.",
   "Экзамен: подсказки отключены. Исправь журнал любыми изученными приёмами — проверка только по итоговому тексту.": "Examen: pistas desactivadas. Corrige el registro con cualquier técnica aprendida; la comprobación es solo por el texto final.",
-  "Язык Vim — глагол плюс объект: :s — глагол замены, шаблон — объект, флаги уточняют действие. Флаг g меняет все вхождения в строке, а i — без учёта регистра, так что ERROR тоже станет fix.": "El lenguaje de Vim es verbo más objeto: :s es el verbo de sustitución, el patrón es el objeto y los flags precisan la acción. El flag g cambia todas las apariciones en la línea, e i ignora mayúsculas y minúsculas, así que ERROR también se convertirá en fix."
+  "Язык Vim — глагол плюс объект: :s — глагол замены, шаблон — объект, флаги уточняют действие. Флаг g меняет все вхождения в строке, а i — без учёта регистра, так что ERROR тоже станет fix.": "El lenguaje de Vim es verbo más objeto: :s es el verbo de sustitución, el patrón es el objeto y los flags precisan la acción. El flag g cambia todas las apariciones en la línea, e i ignora mayúsculas y minúsculas, así que ERROR también se convertirá en fix.",
+  "«{0}» возвращено в набор": "«{0}» devuelto al conjunto",
+  "В НАБОР": "AL CONJUNTO",
+  "СЕКТОР {0} · {1} · знаю {2}/{3}": "SECTOR {0} · {1} · sé {2}/{3}",
+  "{0} · из набора {1}": "{0} · del conjunto {1}",
+  "СЛОВ: {0}": "PALABRAS: {0}"
 }

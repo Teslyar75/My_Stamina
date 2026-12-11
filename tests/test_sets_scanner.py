@@ -303,7 +303,6 @@ def test_cefr_level_list_visible(tmp_path):
 def test_cefr_select_level_shows_level_label_and_source(tmp_path):
     """Выбор уровня CEFR показывает метку уровня (A1, B1.1) и источник набора."""
     from stamina.english.pages_setshub import SetsHubPage
-    from stamina.english import cefr
     root = _make_root()
     try:
         ctx = Ctx(tmp_path)
