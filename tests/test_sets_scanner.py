@@ -488,3 +488,77 @@ def test_focus_hides_only_header_and_keeps_list_and_scanner(tmp_path):
         except Exception:
             pass
         root.destroy()
+
+
+def test_resize_cycle_keeps_one_scanner_without_overlap(tmp_path):
+    """maximize → restore → maximize: ровно один ScannerPage в «Наборах», сканер не наезжает на список."""
+    import os, time, tempfile
+    from pathlib import Path
+    from stamina import pilots, storage
+    from stamina.english.pages_main import ScannerPage
+    tmp = tempfile.mkdtemp()
+    pilots.reset_root(Path(tmp))
+    old = os.environ.get("APPDATA")
+    os.environ["APPDATA"] = tmp
+    try:
+        from stamina.cockpit import Cockpit
+        try:
+            app = Cockpit()
+        except tk.TclError:
+            pytest.skip("нет дисплея")
+        try:
+            app.guide.stop()
+        except Exception:
+            pass
+
+        def pump(s):
+            t0 = time.time()
+            while time.time() - t0 < s:
+                app.update()
+                time.sleep(0.01)
+
+        def scanners(w, acc):
+            for c in w.winfo_children():
+                if isinstance(c, ScannerPage):
+                    acc.append(c)
+                scanners(c, acc)
+            return acc
+
+        try:
+            pump(1.0)
+            app.show("english")
+            scr = app.screens["english"]
+            t0 = time.time()
+            while not getattr(scr, "_built", True) and time.time() - t0 < 60:
+                pump(0.1)
+            scr.show("sets")
+            pump(1.5)
+            split = scr.pages["sets"].standard
+            ids = set()
+            for step, action in enumerate(("zoomed", "normal", "zoomed", "normal", "zoomed")):
+                if action == "zoomed":
+                    app.state("zoomed")
+                else:
+                    app.state("normal")
+                    app.minsize(400, 300)
+                    app.geometry("700x800+0+0")
+                pump(1.5)
+                found = [s for s in scanners(scr.pages["sets"], []) if s.winfo_ismapped()]
+                assert len(found) == 1, f"{step} {action}: сканеров на экране {len(found)}"
+                ids.add(str(found[0]))
+                left = split.grid_slaves(row=0, column=0)[0]
+                right_edge = left.winfo_rootx() + left.winfo_width()
+                assert found[0].winfo_rootx() >= right_edge - 1, f"{step} {action}: сканер наезжает на список"
+                panels = [c for c in found[0].sf.inner.winfo_children()
+                          if type(c).__name__ == "HudPanel" and c.winfo_manager()]
+                titles = [getattr(c, "title", "") for c in panels]
+                assert len(titles) == len(set(titles)), f"{step} {action}: дубли панелей {titles}"
+            assert len(ids) == 1, "сканер пересоздавался при смене размера"
+        finally:
+            app.destroy()
+    finally:
+        pilots.reset_root()
+        if old is None:
+            os.environ.pop("APPDATA", None)
+        else:
+            os.environ["APPDATA"] = old

@@ -246,9 +246,16 @@ class SetsScannerSplit(SetsPage):
             if self.shown < len(self.items):
                 cv = self.sf.canvas
                 y0, y1 = cv.yview()
-                short = self.sf.inner.winfo_reqheight() <= cv.winfo_height()   # список не заполняет окно
-                if short or (y0 > 0 and y1 >= 0.995):
-                    self.load_more()
+                # догружаем только после того, как пользователь прокрутил список вниз:
+                # при первом построении таймер не должен добавлять вторую порцию
+                if y0 > 0 and y1 >= 0.995:
+                    # одна порция за один подход к низу: пока список стоит у низа,
+                    # повторно не догружаем — снова только после ухода от низа
+                    if not getattr(self, "_bottom_done", False):
+                        self._bottom_done = True
+                        self.load_more()
+                elif y1 < 0.99:
+                    self._bottom_done = False
         except tk.TclError:
             return
         self._chunk_after = self.after(300, self._watch_bottom)
