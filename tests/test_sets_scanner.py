@@ -59,6 +59,8 @@ class Ctx:
                 return False
             def why_unavailable(self):
                 return "нет модели Vosk"
+            def stop(self):
+                pass
         return DummyASR()
 
 
@@ -225,5 +227,47 @@ def test_warehouse_list_view_has_back_to_set_button(tmp_path):
         # в _render_list создаются кнопки — проверим наличие текста "В НАБОР"
         # в actions фрейме
         assert hasattr(page, 'return_to_set')
+    finally:
+        root.destroy()
+
+
+def test_sets_scanner_lazy_load_list(tmp_path):
+    """Ленивая подгрузка списка наборов: сначала CHUNK карточек, потом load_more() добавляет ещё."""
+    root = _make_root()
+    try:
+        ctx = Ctx(tmp_path)
+        ctx.vocab.load_async()  # запустить загрузку словаря
+        page = SetsScannerSplit(root, ctx)
+        page.pack(fill="both", expand=True)
+        root.update()
+
+        # ждать, пока словарь загрузится
+        import time
+        for _ in range(100):
+            if ctx.vocab.ready:
+                break
+            root.update()
+            time.sleep(0.05)
+        assert ctx.vocab.ready, "словарь не загрузился"
+
+        # открыть набор top-1000 (в нём > CHUNK слов)
+        page.open_set("top-1000")
+        root.update()
+
+        # проверить, что items загружены и их больше CHUNK
+        assert len(page.items) > page.CHUNK
+
+        # после первого рендера построено не более CHUNK карточек
+        assert page._built_n <= page.CHUNK
+        assert page._built_n > 0
+
+        # вызвать load_more() — должно добавиться до CHUNK*2 или до размера набора
+        before = page._built_n
+        page.load_more()
+        root.update()
+
+        after = page._built_n
+        assert after > before
+        assert after <= min(len(page.items), page.CHUNK * 2)
     finally:
         root.destroy()
