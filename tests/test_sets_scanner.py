@@ -494,7 +494,7 @@ def test_resize_cycle_keeps_one_scanner_without_overlap(tmp_path):
     """maximize → restore → maximize: ровно один ScannerPage в «Наборах», сканер не наезжает на список."""
     import os, time, tempfile
     from pathlib import Path
-    from stamina import pilots, storage
+    from stamina import pilots
     from stamina.english.pages_main import ScannerPage
     tmp = tempfile.mkdtemp()
     pilots.reset_root(Path(tmp))
