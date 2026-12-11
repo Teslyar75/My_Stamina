@@ -90,7 +90,9 @@ def test_startup_shows_window_once_in_final_geometry(geometry):
             shown = maps[0]
             if geometry == "zoomed":
                 assert shown[1] == "zoomed", f"первый показ не развёрнутый: {events}"
-            later = [e for e in events if e[0] == "cfg"]
+            first_map = events.index(shown)
+            # Configure до показа (на X11 у скрытого окна state() даёт iconic) не в счёт
+            later = [e for e in events[first_map:] if e[0] == "cfg"]
             changed = [e for e in later if (e[2], e[3], e[1]) != (shown[2], shown[3], shown[1])]
             assert not changed, f"после показа геометрия менялась: {events}"
 
