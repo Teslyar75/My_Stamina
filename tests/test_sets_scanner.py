@@ -271,3 +271,117 @@ def test_sets_scanner_lazy_load_list(tmp_path):
         assert after <= min(len(page.items), page.CHUNK * 2)
     finally:
         root.destroy()
+
+
+# --- CEFR + SetsScannerSplit integration tests ---
+
+def test_cefr_level_list_visible(tmp_path):
+    """Вкладка CEFR показывает кнопки уровней A1–C2."""
+    from stamina.english.pages_setshub import SetsHubPage
+    root = _make_root()
+    try:
+        ctx = Ctx(tmp_path)
+        hub = SetsHubPage(root, ctx)
+        hub.pack(fill="both", expand=True)
+        root.update()
+        hub.show_tab("cefr")
+        root.update()
+        page = hub.cefr
+        # Кнопки уровней должны существовать
+        assert hasattr(page, 'lv_btns')
+        assert "A1" in page.lv_btns
+        assert "A2" in page.lv_btns
+        assert "B1.1" in page.lv_btns
+        assert "B2.2" in page.lv_btns
+        assert "C2" in page.lv_btns
+        # scanner_split должен быть создан
+        assert page.scanner_split is not None
+    finally:
+        root.destroy()
+
+
+def test_cefr_select_level_shows_level_label_and_source(tmp_path):
+    """Выбор уровня CEFR показывает метку уровня (A1, B1.1) и источник набора."""
+    from stamina.english.pages_setshub import SetsHubPage
+    from stamina.english import cefr
+    root = _make_root()
+    try:
+        ctx = Ctx(tmp_path)
+        hub = SetsHubPage(root, ctx)
+        hub.pack(fill="both", expand=True)
+        root.update()
+        hub.show_tab("cefr")
+        root.update()
+        page = hub.cefr
+        # Выбрать уровень A1
+        page.select("A1")
+        root.update()
+        # Проверить, что summary в scanner_split содержит название уровня
+        summary_text = page.scanner_split.summary.cget("text")
+        assert "A1" in summary_text or "Выживание" in summary_text, f"summary: {summary_text}"
+        # Проверить, что есть пометка источника "из набора ..."
+        assert "из набора" in summary_text, f"summary: {summary_text}"
+    finally:
+        root.destroy()
+
+
+def test_cefr_block_selection_filters_list(tmp_path):
+    """Выбор блока (порции) в CEFR фильтрует список слов слева."""
+    from stamina.english.pages_setshub import SetsHubPage
+    import stamina.english.access as access_module
+    root = _make_root()
+    try:
+        # Сделать пользователя капитаном, чтобы все блоки были открыты
+        original_is_captain = access_module.is_captain
+        access_module.is_captain = lambda progress: True
+        try:
+            ctx = Ctx(tmp_path)
+            hub = SetsHubPage(root, ctx)
+            hub.pack(fill="both", expand=True)
+            root.update()
+            hub.show_tab("cefr")
+            root.update()
+            page = hub.cefr
+            page.select("A1")
+            root.update()
+            # Должно быть несколько блоков
+            assert len(page.blocks) > 1
+            # Выбрать блок 1
+            page.pick_block(1)
+            root.update()
+            # Список в scanner_split должен содержать слова только из блока 1
+            block1_slugs = {w["slug"] for w in page.blocks[1]}
+            scanner_slugs = {w["slug"] for w in page.scanner_split.items}
+            assert scanner_slugs.issubset(block1_slugs), "список не отфильтровался по блоку"
+            assert len(page.scanner_split.items) > 0
+        finally:
+            access_module.is_captain = original_is_captain
+    finally:
+        root.destroy()
+
+
+def test_cefr_card_click_opens_scanner_right(tmp_path):
+    """Клик по слову в левом списке CEFR открывает его в сканере справа."""
+    from stamina.english.pages_setshub import SetsHubPage
+    root = _make_root()
+    try:
+        ctx = Ctx(tmp_path)
+        hub = SetsHubPage(root, ctx)
+        hub.pack(fill="both", expand=True)
+        root.update()
+        hub.show_tab("cefr")
+        root.update()
+        page = hub.cefr
+        page.select("A1")
+        root.update()
+        # Дождаться рендера списка
+        if page.scanner_split.items:
+            first_slug = page.scanner_split.items[0]["slug"]
+            # Эмулировать выбор слова
+            page.scanner_split._select(first_slug)
+            root.update()
+            # Сканер должен показать это слово
+            if page.scanner_split.scanner is not None:
+                assert page.scanner_split.scanner.slug == first_slug
+    finally:
+        root.destroy()

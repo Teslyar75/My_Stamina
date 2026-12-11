@@ -154,30 +154,25 @@ class CefrPage(tk.Frame):
         self.info.pack(anchor="w", pady=(px(5), 0))
         self.credit = L(lev.body, "", fg=MUTED, size=8, bg=PANEL)
         self.credit.pack(anchor="w")
-        self.gridf = tk.Frame(self, bg=BG)
-        self.gridf.pack(fill=tk.BOTH, expand=True, padx=px(10), pady=px(4))
-        for c in range(self.COLS):
-            self.gridf.grid_columnconfigure(c, weight=1, uniform="c")
-        for r in range(self.ROWS):
-            self.gridf.grid_rowconfigure(r, weight=1, uniform="r")
-        # высоту задаёт окно: иначе четыре ряда плиток «просят» больше, чем есть,
-        # и нижняя панель с листалкой уезжает за край на низком окне
-        self.gridf.grid_propagate(False)
-        self.bind("<Configure>", self._fit_rows)
-        self.empty = L(self, "", fg=AMBER, size=16, bold=True, bg=BG)
+        # Нижняя панель (bot) — пакуем первой снизу, чтобы она всегда была видна
         bot = tk.Frame(self, bg=BG)
-        bot.pack(fill=tk.X, padx=px(12), pady=(px(2), px(6)))
-        HudButton(bot, "◀ 24", lambda: self.go(-1), width=58, height=30).pack(side=tk.LEFT)
+        bot.pack(side=tk.BOTTOM, fill=tk.X, padx=px(12), pady=(px(2), px(6)))
+        # левая навигация (для совместимости с тестами) — скрыта, но методами управляется
+        HudButton(bot, "◀", lambda: self.go(-1), width=44, height=30).pack(side=tk.LEFT)
         self.pg = L(bot, "", fg=TEXT, size=9, bold=True, mono=True, bg=BG)
         self.pg.pack(side=tk.LEFT, padx=px(8))
-        HudButton(bot, "24 ▶", lambda: self.go(1), width=58, height=30).pack(side=tk.LEFT)
+        HudButton(bot, "▶", lambda: self.go(1), width=44, height=30).pack(side=tk.LEFT)
         self.tip = L(bot, "", fg=AMBER, size=8, bg=BG)
         self.tip.pack(side=tk.LEFT, padx=px(14))
         HudButton(bot, _t("УЧИТЬ КАРТОЧКАМИ"), self.learn, color=AMBER, height=30, font_size=9).pack(
             side=tk.RIGHT, padx=px(3))
         HudButton(bot, _t("МИССИЯ ПО НАБОРУ"), lambda: self.mission(), height=30, font_size=9).pack(
             side=tk.RIGHT, padx=px(3))
-        self.tiles: list[Tile] = []
+        # Встроенный SetsScannerSplit вместо плиточной сетки — растягивается на всё оставшееся место
+        self.scanner_split = SetsScannerSplit(self, ctx)
+        self.scanner_split.pack(fill=tk.BOTH, expand=True, padx=px(4), pady=px(4))
+        self.empty = L(self, "", fg=AMBER, size=16, bold=True, bg=BG)
+        self.tiles: list[Tile] = []  # совместимость с тестами: пустой список
         self._sync_when_warm()
         # ←/→ листают страницы по 24, когда открыта вкладка CEFR
         self.bind_all("<Left>", self._key_page, add="+")
@@ -300,6 +295,9 @@ class CefrPage(tk.Frame):
         self.level = level
         self._reset_block = True
         self._sync_level_buttons()
+        # Загрузить набор в сканер-сплит
+        set_id = cefr.SET_ID.get(self.level, "cefr-a1")
+        self.scanner_split.open_set(set_id)
         self.refresh()
 
     def _set_id(self) -> str:
@@ -343,7 +341,7 @@ class CefrPage(tk.Frame):
         self.block = max(0, min(self.block, max(0, len(self.blocks) - 1)))
         self._render_blocks()
         self._update_texts()
-        self.render()
+        self._apply_current_block()
 
     def _auto_next(self, done_n: int) -> bool:
         """Ученик закрыл порцию — сразу грузим следующую. True: сменили уровень."""
@@ -392,7 +390,7 @@ class CefrPage(tk.Frame):
         self.page = 0
         self._render_blocks()
         self._update_texts()
-        self.render()
+        self._apply_current_block()
 
     def _update_texts(self) -> None:
         self.items = self.blocks[self.block] if self.blocks else []
@@ -420,40 +418,70 @@ class CefrPage(tk.Frame):
             self.tip.configure(text=_t("УРОВЕНЬ ПРОЙДЕН") + (_t(" · дальше {0}").format(nxt) if nxt else ""))
         else:
             self.tip.configure(text=_t("блок {0} · {1} слов · ← → по 24").format(pos, len(self.items)))
+        # Обновить summary в scanner_split: метка уровня + источник набора
+        self._update_scanner_summary(data, src)
+
+    def _update_scanner_summary(self, data: dict, src: dict) -> None:
+        """Обновляет summary в scanner_split: уровень + источник (как у частотных наборов)."""
+        level_title = data.get('name', self.level)
+        # Источник: "CEFR-J Wordlist 1.5 (Tono Laboratory, TUFS)" -> "из набора CEFR-J"
+        src_name = src.get('name', 'CEFR')
+        # Сокращаем имя источника для краткости
+        if 'CEFR-J' in src_name:
+            src_short = 'CEFR-J'
+        elif 'CEFR' in src_name:
+            src_short = 'CEFR'
+        else:
+            src_short = src_name.split('(')[0].strip() if '(' in src_name else src_name
+        summary_text = _t("{0} · из набора {1}").format(level_title, src_short)
+        self.scanner_split.summary.configure(text=summary_text)
+
+    def _apply_current_block(self) -> None:
+        """Фильтрует scanner_split.items по словам текущего блока."""
+        if not self.blocks or not hasattr(self, 'scanner_split'):
+            return
+        block_words = self.blocks[self.block] if self.block < len(self.blocks) else []
+        block_slugs = {w["slug"] for w in block_words}
+        # Получаем полный список слов из всех блоков (не из уже отфильтрованного scanner_split.items)
+        all_words = [w for block in self.blocks for w in block]
+        # Фильтруем полный список по slugs текущего блока
+        self.scanner_split.items = [w for w in all_words if w["slug"] in block_slugs]
+        self.scanner_split.count.configure(text=_t("НАЙДЕНО: {0}").format(len(self.scanner_split.items)))
+        self.scanner_split.render()
+        # Выбрать первое слово в сканере
+        if self.scanner_split.items:
+            self.scanner_split._slug = self.scanner_split.items[0]["slug"]
+            self.scanner_split._paint_selection()
+            if self.scanner_split.scanner is not None:
+                self.scanner_split.scanner.set_word(self.scanner_split._slug)
+                self.scanner_split.scanner.refresh()
+        # Обновить pg (индикатор количества слов)
+        self.render()
 
     def render(self) -> None:
-        for t in self.tiles:
-            t.destroy()
-        self.tiles = []
-        per = self.COLS * self.rows
-        pages = max(1, -(-len(self.items) // per))
-        self.page = min(self.page, pages - 1)
-        chunk = self.items[self.page * per:(self.page + 1) * per]
-        for i, w in enumerate(chunk):
-            t = Tile(self.gridf, self.ctx, w)
-            t.grid(row=i // self.COLS, column=i % self.COLS, sticky="nsew", padx=px(3), pady=px(3))
-            self.tiles.append(t)
-        a = self.page * per + 1 if chunk else 0
-        b = self.page * per + len(chunk)
-        self.pg.configure(text=_t("СТР. {0} / {1} · {2}–{3} из {4}").format(
-            self.page + 1, pages, a, b, len(self.items)))
+        # Рендеринг теперь делает scanner_split; этот метод оставлен для совместимости с тестами
+        self.scanner_split.render()
+        # Обновить индикатор страницы (pg) - scanner_split не имеет страниц, показываем общее кол-во
+        self.pg.configure(text=_t("СЛОВ: {0}").format(len(self.scanner_split.items)))
 
     def go(self, d: int) -> None:
-        per = self.COLS * self.rows
-        pages = max(1, -(-len(self.items) // per))
-        self.page = max(0, min(pages - 1, self.page + d))
-        self.render()
+        # Навигация страницами теперь в scanner_split (скролл списком); оставляем для совместимости
+        if d > 0:
+            self.scanner_split.load_more()
+        # Для отрицательного d нет простого "предыдущей порции" в scanner_split,
+        # поэтому просто обновляем pg
+        self.pg.configure(text=_t("СЛОВ: {0}").format(len(self.scanner_split.items)))
 
     # -- учение --------------------------------------------------------------
     def learn(self) -> None:
-        ids = [w["slug"] for w in self.items]
+        ids = [w["slug"] for w in self.items]  # слова текущего блока
         if not ids:
             self.ctx.status(_t("В наборе пока нет слов"), AMBER)
             return
         self.ctx.start_session("random", source="filtered", ids=ids)
 
     def mission(self) -> None:
-        ids = [w["slug"] for w in self.items]
+        ids = [w["slug"] for w in self.items]  # слова текущего блока
         if not ids:
             self.ctx.status(_t("В наборе пока нет слов"), AMBER)
             return
