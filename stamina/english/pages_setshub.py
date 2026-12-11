@@ -72,6 +72,8 @@ class SetsHubPage(tk.Frame):
         page = cls(holder, self.ctx)
         page.pack(fill=tk.BOTH, expand=True)
         self.pages[key] = holder
+        if key != self.current:
+            holder.grid_remove()        # невидимая вкладка не должна оставаться на экране под текущей
         return page
 
     @property
@@ -88,6 +90,13 @@ class SetsHubPage(tk.Frame):
         if key != "verbs" and hasattr(self.verbs, "portal_open") and self.verbs.portal_open():
             self.verbs.portal.close()   # портал на весь экран не переживает смену вкладки
         self.current = key
+        # Раньше вкладки лежали стопкой в одной ячейке и просто поднимались (tkraise): нижние оставались
+        # на экране, у них шли свои подгонки и перерисовки, а при сужении окна из-под верхней
+        # проступал второй сканер. Теперь на экране только текущая вкладка.
+        for k, holder in self.pages.items():
+            if k != key:
+                holder.grid_remove()
+        self.pages[key].grid()
         self.pages[key].tkraise()
         for k, b in self.tab_btns.items():
             b.set_active(k == key)
