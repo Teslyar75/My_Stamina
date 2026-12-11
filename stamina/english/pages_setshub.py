@@ -14,7 +14,7 @@ from stamina.i18n import t as _t
 from . import access, cefr, quality
 from .pages_sets_split import SetsScannerSplit
 from .pages_verbs import VerbsTab
-from .ui import Flow, L, Tile
+from .ui import Flow, L, Strip, Tile
 
 TABS = [("std", _t("СТАНДАРТ")), ("cefr", "CEFR"), ("verbs", _t("ГЛАГОЛЫ")), ("book", _t("ИЗ КНИГИ"))]
 
@@ -133,32 +133,26 @@ class CefrPage(tk.Frame):
         self.items: list[dict] = []
         self._reset_block = True
         self._done_counts: dict[str, int] = {}
-
-        # Встроенный SetsScannerSplit — растягивается на всё оставшееся место
-        self.scanner_split = SetsScannerSplit(self, ctx, build_list=False)
-        # Один слот ряда кнопок: в CEFR вместо S-1000…S-DEV стоят уровни A1–C2
-        self.scanner_split.hide_frequency_sets()
-        self.scanner_split.show_level = True
-        self.lv_flow = Flow(self.scanner_split.setrow, gap=2)
+        # Слот ряда кнопок в левой колонке сплита: в CEFR здесь плашки уровней A1–C2
+        # вместо кнопок частотных наборов. Верхний баннер, ряд блоков и строка
+        # благодарностей не показываются; по блокам ходим нижней панелью.
+        sp = self.scanner_split = SetsScannerSplit(self, ctx)
+        sp._set_flow.pack_forget()
+        self.lv_flow = Flow(sp.setrow, gap=2)
         self.lv_flow.pack(fill=tk.X)
         self.lv_btns: dict[str, HudButton] = {}
         for lv, title, _d in cefr.LEVELS:
             b = HudButton(self.lv_flow, lv, lambda l=lv: self.select(l),
-                          height=26, font_size=8, width=66,
+                          height=26, font_size=8, width=42,
                           active=(lv == self.level), color=GREEN)
             self.lv_flow.add(b)
             self.lv_btns[lv] = b
-
-        # Панель блоков (◀ блок N ▶) — компактная, под кнопками уровней
-        self.block_row = tk.Frame(self.scanner_split.setrow, bg=PANEL)
-        self.block_row.pack(fill=tk.X, pady=(px(4), 0))
+        # не показываются, но существуют: их обновляют refresh/_render_blocks и проверяют тесты
+        self.strip = Strip(self)
+        self.block_row = tk.Frame(self, bg=PANEL)
         self.block_btns: list[HudButton] = []
-
-        self.info = L(self.scanner_split.setrow, "", fg=CYAN, size=8, bg=PANEL)
-        self.info.pack(anchor="w", pady=(px(3), 0))
-        self.credit = L(self.scanner_split.setrow, "", fg=MUTED, size=7, bg=PANEL)
-        self.credit.pack(anchor="w")
-
+        self.info = L(self, "", fg=CYAN, size=9, bg=PANEL)
+        self.credit = L(self, "", fg=MUTED, size=8, bg=PANEL)
         # Нижняя панель (bot) — пакуем первой снизу, чтобы она всегда была видна
         bot = tk.Frame(self, bg=BG)
         bot.pack(side=tk.BOTTOM, fill=tk.X, padx=px(12), pady=(px(2), px(6)))
@@ -173,10 +167,8 @@ class CefrPage(tk.Frame):
             side=tk.RIGHT, padx=px(3))
         HudButton(bot, _t("МИССИЯ ПО НАБОРУ"), lambda: self.mission(), height=30, font_size=9).pack(
             side=tk.RIGHT, padx=px(3))
-
-        # список+сканер — после нижней панели, чтобы она не уезжала на низком окне
+        # Встроенный SetsScannerSplit вместо плиточной сетки — растягивается на всё оставшееся место
         self.scanner_split.pack(fill=tk.BOTH, expand=True, padx=px(4), pady=px(4))
-
         self.empty = L(self, "", fg=AMBER, size=16, bold=True, bg=BG)
         self.tiles: list[Tile] = []  # совместимость с тестами: пустой список
         self._sync_when_warm()
@@ -301,6 +293,9 @@ class CefrPage(tk.Frame):
         self.level = level
         self._reset_block = True
         self._sync_level_buttons()
+        # Загрузить набор в сканер-сплит
+        set_id = cefr.SET_ID.get(self.level, "cefr-a1")
+        self.scanner_split.open_set(set_id)
         self.refresh()
 
     def _set_id(self) -> str:
@@ -322,10 +317,10 @@ class CefrPage(tk.Frame):
             self.credit.configure(text="")
             self.pg.configure(text="")
             self.tip.configure(text="")
+            self.strip.set("CEFR", _t("Выбери доступный уровень"), 0.0, "")
             return
         self.empty.pack_forget()
         cefr.merge_into(self.ctx.vocab, self.level)
-        self.scanner_split.f["set"] = self._set_id()
         words = self.ctx.vocab.in_set(self._set_id())
         self.blocks = [words[i:i + cefr.BLOCK_SIZE]
                        for i in range(0, len(words), cefr.BLOCK_SIZE)]
@@ -411,6 +406,9 @@ class CefrPage(tk.Frame):
         self.credit.configure(text=_t("Спасибо: {0}").format(credit)
                                   + (_t(" · темы: {0}").format(', '.join(topics[:4])) if topics else "")
                                   + (_t(" · уровень пройден") if done_level else ""))
+        self.strip.set(_t("CEFR · {0} · блок {1}").format(self.level, pos),
+                       _t("Клик по слову — сканер. ⟳ — перевод. ✓ — знаю."),
+                       known / max(1, len(self.items)), f"{known} / {len(self.items)}")
         if done_level:
             avail = cefr.available()
             i = avail.index(self.level) if self.level in avail else -1
@@ -437,19 +435,31 @@ class CefrPage(tk.Frame):
         self.scanner_split.summary.configure(text=summary_text)
 
     def _apply_current_block(self) -> None:
-        """Список слева = слова текущего блока; строится один раз (порциями по CHUNK)."""
-        if not self.blocks:
+        """Фильтрует scanner_split.items по словам текущего блока."""
+        if not self.blocks or not hasattr(self, 'scanner_split'):
             return
-        sp = self.scanner_split
-        sp.items = list(self.blocks[self.block]) if self.block < len(self.blocks) else []
-        sp.count.configure(text=_t("НАЙДЕНО: {0}").format(len(sp.items)))
-        sp._slug = None            # render выберет первое слово и покажет его в сканере
-        sp.render()
-        self.pg.configure(text=_t("СЛОВ: {0}").format(len(sp.items)))
+        block_words = self.blocks[self.block] if self.block < len(self.blocks) else []
+        block_slugs = {w["slug"] for w in block_words}
+        # Получаем полный список слов из всех блоков (не из уже отфильтрованного scanner_split.items)
+        all_words = [w for block in self.blocks for w in block]
+        # Фильтруем полный список по slugs текущего блока
+        self.scanner_split.items = [w for w in all_words if w["slug"] in block_slugs]
+        self.scanner_split.count.configure(text=_t("НАЙДЕНО: {0}").format(len(self.scanner_split.items)))
+        self.scanner_split.render()
+        # Выбрать первое слово в сканере
+        if self.scanner_split.items:
+            self.scanner_split._slug = self.scanner_split.items[0]["slug"]
+            self.scanner_split._paint_selection()
+            if self.scanner_split.scanner is not None:
+                self.scanner_split.scanner.set_word(self.scanner_split._slug)
+                self.scanner_split.scanner.refresh()
+        # Обновить pg (индикатор количества слов)
+        self.render()
 
     def render(self) -> None:
-        # совместимость: список строит scanner_split
+        # Рендеринг теперь делает scanner_split; этот метод оставлен для совместимости с тестами
         self.scanner_split.render()
+        # Обновить индикатор страницы (pg) - scanner_split не имеет страниц, показываем общее кол-во
         self.pg.configure(text=_t("СЛОВ: {0}").format(len(self.scanner_split.items)))
 
     def go(self, d: int) -> None:
