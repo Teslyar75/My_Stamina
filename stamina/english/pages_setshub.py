@@ -12,7 +12,7 @@ from stamina.theme import AMBER, BG, CYAN, GREEN, MUTED, PANEL, TEXT, px
 
 from stamina.i18n import t as _t
 
-from . import access, cefr, quality
+from . import access, langpack, quality
 from .pages_sets_split import SetsScannerSplit
 from .pages_verbs import VerbsTab
 from .ui import Flow, L, Strip, Tile
@@ -32,7 +32,10 @@ class SetsHubPage(tk.Frame):
         self.tabs_row = row
         row.pack(fill=tk.X, padx=px(12), pady=(px(6), 0))
         self.tab_btns: dict[str, HudButton] = {}
+        self.lang = langpack.of(ctx)
         for key, title in TABS:
+            if key not in self.lang.hub_tabs:
+                continue                # у языка нет этого набора (ГЛАГОЛЫ — только английский)
             b = HudButton(row, title, lambda k=key: self.show_tab(k), height=30, font_size=9)
             b.pack(side=tk.LEFT, padx=px(2))
             self.tab_btns[key] = b
@@ -45,7 +48,7 @@ class SetsHubPage(tk.Frame):
         self.pages: dict[str, tk.Frame] = {}
         self.standard = self._page("std", SetsScannerSplit)
         self._cefr = None           # второй сканер строится лениво, при первом входе в CEFR
-        self.verbs = self._page("verbs", VerbsTab)
+        self.verbs = self._page("verbs", VerbsTab) if "verbs" in self.lang.hub_tabs else None
         self.book = self._page("book", BookTab)
         self.show_tab("std")
 
@@ -104,10 +107,11 @@ class SetsHubPage(tk.Frame):
         if hasattr(page, "refresh"):
             page.refresh()
         self.hint.configure(text={
-            "std": _t("частотные наборы: 1000 · 3000 · 10 000 · 20 000"),
+            "std": self.lang.std_hint or _t("частотные наборы: {0}").format(
+                " · ".join(s[4] for s in self.lang.sets)),
             "cefr": _t("уровни A1–C2 · у каждого слова пять примеров"),
             "verbs": _t("12 времён · примеры с переводом и проверкой речи"),
-            "book": _t("предложения из читаемой книги · RU → EN"),
+            "book": _t("предложения из читаемой книги · RU → {0}").format(self.lang.short),
         }.get(key, ""))
 
     def open_set(self, sid: str, tab: str = "std") -> None:
@@ -183,6 +187,11 @@ class SetsHubPage(tk.Frame):
 class CefrPage(tk.Frame):
     COLS, ROWS = 6, 4          # страница = 24 карточки, как в СТАНДАРТЕ
 
+    @property
+    def cefr(self):
+        """Наборы CEFR языка экрана (английский — english.cefr, остальные — плагин языка)."""
+        return langpack.of(self.ctx).cefr
+
     def __init__(self, master, ctx) -> None:
         super().__init__(master, bg=BG)
         self.ctx = ctx
@@ -203,7 +212,7 @@ class CefrPage(tk.Frame):
         self.lv_flow = Flow(sp.setrow, gap=2)
         self.lv_flow.pack(fill=tk.X)
         self.lv_btns: dict[str, HudButton] = {}
-        for lv, title, _d in cefr.LEVELS:
+        for lv, title, _d in self.cefr.LEVELS:
             b = HudButton(self.lv_flow, lv, lambda l=lv: self.select(l),
                           height=22, font_size=7, width=31,
                           active=(lv == self.level), color=GREEN)
@@ -274,26 +283,25 @@ class CefrPage(tk.Frame):
                 return i
         return max(0, len(self.blocks) - 1)
 
-    @staticmethod
-    def _slugs(level: str) -> list[str]:
-        return cefr.slugs(level)
+    def _slugs(self, level: str) -> list[str]:
+        return self.cefr.slugs(level)
 
     def _captain(self) -> bool:
         return access.is_captain(self.ctx.progress)
 
     def _level_open(self, level: str) -> bool:
         """Правило в access.level_open: капитану всё, иначе ≥ N % предыдущего уровня."""
-        return access.level_open(self.ctx.progress, level, cefr.available(),
+        return access.level_open(self.ctx.progress, level, self.cefr.available(),
                                  self._slugs, self._done)
 
     def _level_hint(self, level: str) -> str:
-        prev, need, now = access.level_need(self.ctx.progress, level, cefr.available(),
+        prev, need, now = access.level_need(self.ctx.progress, level, self.cefr.available(),
                                             self._slugs, self._done)
         return _t("🔒 {0} откроется, когда пройдёшь {1}% уровня {2} (сейчас {3}%)").format(
             level, need, prev, now)
 
     def _level_complete(self, level: str) -> bool:
-        ws = cefr.prepared_view(level)
+        ws = self.cefr.prepared_view(level)
         return bool(ws) and all(self._done(w["slug"]) for w in ws)
 
     def _sync_when_warm(self) -> None:
@@ -303,7 +311,7 @@ class CefrPage(tk.Frame):
         thread: a worker thread can garbage-collect Tk objects off the Tk thread,
         which panics Tcl.
         """
-        todo = [lv for lv in cefr.available() if not cefr.is_warm_level(lv)]
+        todo = [lv for lv in self.cefr.available() if not self.cefr.is_warm_level(lv)]
 
         def step() -> None:
             try:
@@ -312,7 +320,7 @@ class CefrPage(tk.Frame):
             except tk.TclError:
                 return
             if todo:
-                cefr.prepared_view(todo.pop(0))
+                self.cefr.prepared_view(todo.pop(0))
                 self.after(1, step)
             else:
                 self._sync_level_buttons()
@@ -322,7 +330,7 @@ class CefrPage(tk.Frame):
             self.after(1, step)
 
     def _sync_level_buttons(self) -> None:
-        have = set(cefr.available())
+        have = set(self.cefr.available())
         for lv, b in self.lv_btns.items():
             if lv not in have:
                 b.set_text(f"{lv} ·")
@@ -340,7 +348,7 @@ class CefrPage(tk.Frame):
 
     # -- данные --------------------------------------------------------------
     def select(self, level: str) -> None:
-        if level not in cefr.available():
+        if level not in self.cefr.available():
             self.level = level
             self.block = 0
             self.page = 0
@@ -356,12 +364,12 @@ class CefrPage(tk.Frame):
         self._reset_block = True
         self._sync_level_buttons()
         # Загрузить набор в сканер-сплит
-        set_id = cefr.SET_ID.get(self.level, "cefr-a1")
+        set_id = self.cefr.SET_ID.get(self.level, "cefr-a1")
         self.scanner_split.open_set(set_id)
         self.refresh()
 
     def _set_id(self) -> str:
-        return cefr.SET_ID.get(self.level, "cefr-a1")
+        return self.cefr.SET_ID.get(self.level, "cefr-a1")
 
     def refresh(self) -> None:
         self.items = []
@@ -371,9 +379,9 @@ class CefrPage(tk.Frame):
         self.blocks = []
         self.max_open = 0
         self._sync_level_buttons()
-        if self.level not in cefr.available():
+        if self.level not in self.cefr.available():
             self._render_blocks()
-            self.empty.configure(text=_t("{0} — НАБОР ГОТОВИТСЯ").format(cefr.LEVEL_TITLE.get(self.level, self.level)))
+            self.empty.configure(text=_t("{0} — НАБОР ГОТОВИТСЯ").format(self.cefr.LEVEL_TITLE.get(self.level, self.level)))
             self.empty.pack(fill=tk.BOTH, expand=True)
             self.info.configure(text=_t("Уровень появится после проверки A1"))
             self.credit.configure(text="")
@@ -382,10 +390,10 @@ class CefrPage(tk.Frame):
             self.strip.set("CEFR", _t("Выбери доступный уровень"), 0.0, "")
             return
         self.empty.pack_forget()
-        cefr.merge_into(self.ctx.vocab, self.level)
+        self.cefr.merge_into(self.ctx.vocab, self.level)
         words = self.ctx.vocab.in_set(self._set_id())
-        self.blocks = [words[i:i + cefr.BLOCK_SIZE]
-                       for i in range(0, len(words), cefr.BLOCK_SIZE)]
+        self.blocks = [words[i:i + self.cefr.BLOCK_SIZE]
+                       for i in range(0, len(words), self.cefr.BLOCK_SIZE)]
         self._front = self._frontier()
         # капитану открыты все порции; ученику — до первой незакрытой
         self.max_open = (max(0, len(self.blocks) - 1) if self._captain() else self._front)
@@ -411,7 +419,7 @@ class CefrPage(tk.Frame):
             self.block = self._front
             self.ctx.status(_t("Блок {0} пройден · открыт блок {1}").format(done_n, done_n + 1), GREEN)
             return False
-        avail = cefr.available()
+        avail = self.cefr.available()
         i = avail.index(self.level) if self.level in avail else -1
         if 0 <= i < len(avail) - 1 and self._level_open(avail[i + 1]):
             nxt = avail[i + 1]
@@ -456,7 +464,7 @@ class CefrPage(tk.Frame):
         self.items = self.blocks[self.block] if self.blocks else []
         known = sum(1 for w in self.items if self._done(w["slug"]))
         n_sent = sum(self.ctx.vocab.sentence_count(w) for w in self.items)
-        data = cefr.load(self.level) or {}
+        data = self.cefr.load(self.level) or {}
         src = data.get("source") or {}
         pos = self.block + 1
         total = max(1, len(self.blocks))
@@ -472,7 +480,7 @@ class CefrPage(tk.Frame):
                        _t("Клик по слову — сканер. ⟳ — перевод. ✓ — знаю."),
                        known / max(1, len(self.items)), f"{known} / {len(self.items)}")
         if done_level:
-            avail = cefr.available()
+            avail = self.cefr.available()
             i = avail.index(self.level) if self.level in avail else -1
             nxt = avail[i + 1] if 0 <= i < len(avail) - 1 else ""
             self.tip.configure(text=_t("УРОВЕНЬ ПРОЙДЕН") + (_t(" · дальше {0}").format(nxt) if nxt else ""))

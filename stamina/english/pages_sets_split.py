@@ -15,7 +15,8 @@ from stamina.theme import AMBER, BG, CYAN, GREEN, LINE, LINE_HI, MUTED, PANEL, T
 
 from .pages_main import ScannerPage, SetsPage
 from .ui import DIFF_COLOR, Flow, L, ScrollFrame, entry
-from .vocab import DIFF_RU, POS_FILTER, POS_SHORT, SETS
+from . import langpack
+from .vocab import DIFF_RU, POS_FILTER, POS_SHORT
 
 STATUS_OPTIONS = [("all", _t("ВСЕ")), ("known", _t("ЗНАЮ")), ("unknown", _t("НЕ ЗНАЮ")),
                   ("review", _t("НА ПОВТОРЕНИИ"))]
@@ -73,7 +74,7 @@ class SetsScannerSplit(SetsPage):
         self.setrow.pack(fill=tk.X, padx=px(6), pady=px(6))
         set_flow = Flow(self.setrow, gap=4)
         set_flow.pack(fill=tk.X)
-        for sid, _lim, _name, _sub, code in SETS:
+        for sid, _lim, _name, _sub, code in langpack.of(self.ctx).sets:
             bt = HudButton(set_flow, code, lambda s=sid: self.open_set(s), height=22, font_size=7)
             set_flow.add(bt)
             self.btn_set[sid] = bt
@@ -185,7 +186,8 @@ class SetsScannerSplit(SetsPage):
         for key, btns in self.groups.items():
             for val, bt in btns.items():
                 bt.set_active(f[key] == val)
-        name = next((s for s in SETS if s[0] == f["set"]), SETS[0])
+        sets = langpack.of(self.ctx).sets
+        name = next((s for s in sets if s[0] == f["set"]), sets[0])
         words = self.ctx.vocab.in_set(f["set"])
         known = self.ctx.progress.known_or_learned([w["slug"] for w in words])
         self.summary.configure(text=_t("СЕКТОР {0} · {1} · знаю {2}/{3}").format(
