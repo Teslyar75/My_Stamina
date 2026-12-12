@@ -97,8 +97,12 @@ def test_startup_shows_window_once_in_final_geometry(geometry):
             assert not changed, f"после показа геометрия менялась: {events}"
 
             app.show("english")
-            _pump(app, 1.5)
-            app.screens["english"].show("sets")
+            scr = app.screens["english"]
+            t0 = time.time()
+            while not scr._built and time.time() - t0 < 90:     # словарь грузится в фоне; на медленном CI дольше 1,5 с
+                _pump(app, 0.1)
+            assert scr._built, "отсек английского не собрался"
+            scr.show("sets")
             _pump(app, 1.5)
             assert counts["Cockpit"] == 1, counts
             assert counts["EnglishScreen"] == 1, counts
