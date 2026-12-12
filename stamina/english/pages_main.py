@@ -670,7 +670,7 @@ class SetsPage(tk.Frame):
         for key, btns in self.groups.items():
             for val, bt in btns.items():
                 bt.set_active(f[key] == val)
-        name = next(s for s in SETS if s[0] == f["set"])
+        name = next((s for s in SETS if s[0] == f["set"]), SETS[0])   # в english.json мог остаться набор CEFR
         words = self.ctx.vocab.in_set(f["set"])
         known = self.ctx.progress.known_or_learned([w["slug"] for w in words])
         self.strip.set(_t("СЕКТОР {0} · {1} · ЗВЁЗДНАЯ КАРТА").format(name[4], name[2].upper()),
