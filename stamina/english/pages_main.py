@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from stamina.i18n import t as _t
 
-from stamina.english import access
+from stamina.english import access, langpack
 
 import datetime as dt
 import random
@@ -21,7 +21,7 @@ from . import tasks
 from .mic import MicPanel
 from .textutil import score_sentence, verdict, word_forms
 from .ui import WrapEntry, DIFF_COLOR, TIPS, Bar, Flow, L, MatchReadout, ScrollFrame, Segments, Strip, Tile, chip, entry, target_missed
-from .vocab import DIFF_RU, POS_FILTER, POS_SHORT, SETS
+from .vocab import DIFF_RU, POS_FILTER, POS_SHORT
 
 VCOL = {"green": GREEN, "amber": AMBER, "red": RED}
 
@@ -153,7 +153,7 @@ class OverviewPage(tk.Frame):
         frow = tk.Frame(sec, bg=BG)
         frow.pack(fill=tk.X)
         self.freq_cards = []
-        for i, (sid, lim, name, sub, code) in enumerate(SETS[:4]):
+        for i, (sid, lim, name, sub, code) in enumerate(langpack.of(ctx).sets[:4]):
             def fstats(sid=sid):
                 ws = ctx.vocab.in_set(sid)
                 return len(ws), ctx.progress.known_or_learned([w["slug"] for w in ws])
@@ -240,8 +240,10 @@ class OverviewPage(tk.Frame):
 
     def _group_defs(self) -> list[dict]:
         """Сектора-группы: CEFR, глаголы, книга. Частотные наборы — отдельными плашками ниже."""
-        from . import book_sentences as bs, cefr as cefrmod, paths as en_paths
+        from . import book_sentences as bs, paths as en_paths
         p, v = self.ctx.progress, self.ctx.vocab
+        lang = langpack.of(self.ctx)
+        cefrmod = lang.cefr
 
         def hub():
             return getattr(self.ctx, "pages", {}).get("sets")
@@ -304,7 +306,7 @@ class OverviewPage(tk.Frame):
                 h.show_tab(key)
                 self.ctx.show("sets")
 
-        return [
+        groups = [
             {"code": "S-CEFR", "name": "A1 → C2", "sub": "CEFR",
              "stats": cefr_stats, "note": cefr_note, "open": lambda: open_group("cefr")},
             {"code": "S-VRB", "name": "Irregular", "sub": _t("ГЛАГОЛЫ"),
@@ -314,6 +316,9 @@ class OverviewPage(tk.Frame):
              "stats": book_stats,
              "note": lambda: _t("для продвинутых: скорость и уровень") if book_lock() else book_note(), "open": lambda: open_group("book")},
         ]
+        # сектор показывается, только если у языка есть такая вкладка хаба (ГЛАГОЛЫ — у английского)
+        keys = {"S-CEFR": "cefr", "S-VRB": "verbs", "S-BOOK": "book"}
+        return [g for g in groups if keys[g["code"]] in lang.hub_tabs]
 
     def _open_set(self, sid: str) -> None:
         """Плашка частотного набора: открыть СТАНДАРТ с этим набором."""
@@ -383,9 +388,10 @@ class OverviewPage(tk.Frame):
             if tid:
                 meta = lib.meta(tid)
             if not meta:
-                # первая английская с позицией чтения
+                # первая книга на языке отсека с позицией чтения
+                code = langpack.of(self.ctx).code
                 for m in lib.all():
-                    if (m.get("lang") or "").lower() not in ("", "en"):
+                    if (m.get("lang") or "").lower() not in ("", code):
                         continue
                     rw = int(m.get("positions", {}).get("reading", {}).get("word", 0) or 0)
                     if rw > 0:
@@ -416,8 +422,11 @@ class OverviewPage(tk.Frame):
         self._book_tid = info["id"] if info else None
         if not info:
             self.book_title.configure(text=_t("Книга не выбрана"))
+            lang = langpack.of(self.ctx)
             self.book_meta.configure(
-                text=_t("Откройте английскую книгу в СКОРОЧТЕНИИ и полистайте — затем «СФОРМИРОВАТЬ»."))
+                text=_t("Откройте английскую книгу в СКОРОЧТЕНИИ и полистайте — затем «СФОРМИРОВАТЬ».")
+                if lang.is_english else
+                _t("Откройте книгу на языке {0} в СКОРОЧТЕНИИ и полистайте — затем «СФОРМИРОВАТЬ».").format(lang.short))
             self.book_sample.configure(text="")
             return
         title = info.get("meta_title") or info.get("title") or _t("Без названия")
@@ -538,7 +547,7 @@ class SetsPage(tk.Frame):
         r1 = tk.Frame(b, bg=PANEL)
         r1.pack(fill=tk.X)
         self.btn_set = {}
-        for sid, lim, name, sub, code in SETS:
+        for sid, lim, name, sub, code in langpack.of(self.ctx).sets:
             bt = HudButton(r1, code, lambda s=sid: self.open_set(s), height=28, font_size=9)
             bt.pack(side=tk.LEFT, padx=px(2))
             self.btn_set[sid] = bt
@@ -670,7 +679,8 @@ class SetsPage(tk.Frame):
         for key, btns in self.groups.items():
             for val, bt in btns.items():
                 bt.set_active(f[key] == val)
-        name = next((s for s in SETS if s[0] == f["set"]), SETS[0])   # в english.json мог остаться набор CEFR
+        sets = langpack.of(self.ctx).sets
+        name = next((s for s in sets if s[0] == f["set"]), sets[0])   # в english.json мог остаться набор CEFR
         words = self.ctx.vocab.in_set(f["set"])
         known = self.ctx.progress.known_or_learned([w["slug"] for w in words])
         self.strip.set(_t("СЕКТОР {0} · {1} · ЗВЁЗДНАЯ КАРТА").format(name[4], name[2].upper()),

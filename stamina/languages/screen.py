@@ -48,6 +48,8 @@ class LanguagesScreen(tk.Frame):
         self._grammar_page = None
         self.pages: dict[str, tk.Frame] = {}
         self.lang_cards: list[dict] = []
+        # открытый язык в вёрстке английского (EnglishScreen(lang=…)); None — сетка языков
+        self.lang_screen = None
 
         self._run_migration()
         self._build_ui()
@@ -73,6 +75,7 @@ class LanguagesScreen(tk.Frame):
         self._show_language_grid()
 
     def _show_language_grid(self) -> None:
+        self._close_lang_screen()
         self._exit_grammar_focus(remember=False)
         self._grammar_page = None
         self.current_page = "grid"
@@ -157,6 +160,10 @@ class LanguagesScreen(tk.Frame):
         if lang_code == "en":
             self._open_native_english()
             return
+        from stamina.english import langpack
+        if lang_code in langpack.PLUGIN_LANGS:
+            self._open_lang_screen(lang_code)
+            return
         self.current_lang = lang_code
         self._pool_slugs = None
         self._pool_title = ""
@@ -175,6 +182,55 @@ class LanguagesScreen(tk.Frame):
             open_work(self.app)
         except Exception:  # noqa: BLE001 — отсек уже открыт, decorations не критичны
             pass
+
+    # -- язык в вёрстке английского ----------------------------------------------------
+    def _open_lang_screen(self, code: str) -> None:
+        """Немецкий, испанский, итальянский, французский — тот же отсек, что у английского.
+
+        Экран один (stamina.english.screen.EnglishScreen), язык задаёт lang: словарь и
+        наборы CEFR плагина, частотные наборы, голос и прогресс языка (lang_<code>.json)."""
+        from stamina.english.screen import EnglishScreen
+        plugin = self.registry.get(code)
+        if plugin is None:
+            return
+        self._close_lang_screen()
+        for w in self.content.winfo_children():
+            w.destroy()
+        self.current_lang = code
+        self.current_page = "overview"
+        self._inner = ""
+        self._scanner = None
+        top = tk.Frame(self.content, bg=BG)
+        top.pack(fill=tk.X, pady=(0, px(4)))
+        HudButton(top, _t("← ЯЗЫКИ"), self._show_language_grid,
+                  color=MUTED, height=28, font_size=9).pack(side=tk.LEFT)
+        tk.Label(top, text=f"{plugin.flag_emoji}  {plugin.name_target}",
+                 bg=BG, fg=AMBER, font=theme.font(14, True)).pack(side=tk.LEFT, padx=px(12))
+        scr = EnglishScreen(self.content, self.app, lang=code)
+        scr.pack(fill=tk.BOTH, expand=True)
+        self.lang_screen = scr
+        from stamina.nav_back import notify
+        notify(self.app)
+
+    def _close_lang_screen(self) -> None:
+        scr, self.lang_screen = self.lang_screen, None
+        if scr is None:
+            return
+        try:
+            scr.close()                 # прогресс на диск, голос и микрофон — стоп
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            scr.destroy()
+        except tk.TclError:
+            pass
+
+    def page_help_key(self) -> str:
+        """Справка открытого языка — та же, что у английского отсека."""
+        return self.lang_screen.page_help_key() if self.lang_screen is not None else ""
+
+    def alt_working(self):
+        return self.lang_screen.alt_working() if self.lang_screen is not None else None
 
     def _build_language_ui(self, plugin) -> None:
         for w in self.content.winfo_children():
@@ -526,6 +582,9 @@ class LanguagesScreen(tk.Frame):
 
     def on_key(self, event) -> None:
         """Клавиши отсека: сканер и текущая страница сами решают, что делать."""
+        if self.lang_screen is not None:
+            self.lang_screen.on_key(event)
+            return
         page = getattr(self, "_grammar_page", None)
         if getattr(self, "current_page", None) == "grammar" and page is not None:
             if page.on_key(event) == "break":
@@ -549,6 +608,9 @@ class LanguagesScreen(tk.Frame):
 
     def on_key_up(self, event) -> None:
         """Отпускание клавиш — только сканеру (T держит перевод, отпустили — снова скрыт)."""
+        if self.lang_screen is not None:
+            self.lang_screen.on_key_up(event)
+            return
         if self._scanner is not None:
             self._scanner.on_key_up(event)
 
@@ -558,6 +620,8 @@ class LanguagesScreen(tk.Frame):
             page.toggle_focus(False, remember=remember)
 
     def focus_active(self) -> bool:
+        if self.lang_screen is not None:
+            return self.lang_screen.focus_active()
         if self._scanner is not None and self._scanner.in_focus():
             return True
         page = getattr(self, "_grammar_page", None)
@@ -565,6 +629,14 @@ class LanguagesScreen(tk.Frame):
                     and page is not None and page.in_focus())
 
     def toggle_focus(self, on: bool | None = None, *, remember: bool = True) -> None:
+        if self.lang_screen is not None:
+            target = self.lang_screen.zen_target()
+            if target is not None:
+                try:
+                    target.toggle_focus(on, remember=remember)
+                except TypeError:
+                    target.toggle_focus(on)
+            return
         if self._scanner is not None:
             self._scanner.toggle_focus(on)
             return
@@ -574,6 +646,8 @@ class LanguagesScreen(tk.Frame):
 
     def zen_target(self):
         """Виджет, на котором живёт общий зенид языкового отсека."""
+        if self.lang_screen is not None:
+            return self.lang_screen.zen_target()
         if self._scanner is not None:
             return self._scanner
         page = getattr(self, "_grammar_page", None)
@@ -594,6 +668,9 @@ class LanguagesScreen(tk.Frame):
 
         if not self.current_lang or self.current_page == "grid":
             return Place(screen=languages_hook.KEY, sub="grid")
+        if self.lang_screen is not None:
+            return Place(screen=languages_hook.KEY, lang=self.current_lang,
+                         sub=self.lang_screen.current or "overview")
         return Place(
             screen=languages_hook.KEY,
             lang=self.current_lang,
@@ -610,12 +687,18 @@ class LanguagesScreen(tk.Frame):
         if place.lang == "en":
             # Английский живёт в своём отсеке; общая вкладка «Наборы» к нему не применяется.
             return
+        if self.lang_screen is not None:
+            if place.sub:
+                self.lang_screen.show(place.sub)
+            return
         if place.sub and place.sub != "grid" and (
             self.current_page != place.sub or getattr(self, "_inner", "")
         ):
             self._show_page(place.sub)
 
     def handle_back(self) -> bool:
+        if self.lang_screen is not None:
+            return self.lang_screen.handle_back()
         page = getattr(self, "_grammar_page", None)
         hb = getattr(page, "handle_back", None) if page is not None else None
         if callable(hb) and hb():
@@ -630,6 +713,14 @@ class LanguagesScreen(tk.Frame):
 
     def on_leave(self) -> None:
         self._exit_grammar_focus(remember=False)
+        if self.lang_screen is not None:
+            for pg in getattr(self.lang_screen, "pages", {}).values():   # фокус не переживает уход с экрана
+                if getattr(pg, "_focus", None) is not None:
+                    try:
+                        pg.toggle_focus(False, remember=False)
+                    except TypeError:
+                        pg.toggle_focus(False)
+            self.lang_screen.progress.save()
 
     def _open_set(self, set_id: str, vocab, progress) -> None:
         plugin = self.registry.get(self.current_lang)

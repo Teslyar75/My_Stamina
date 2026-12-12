@@ -16,10 +16,9 @@ from stamina.hud import HudButton, HudPanel, Readouts, RingGauge, SegmentBar
 from stamina.theme import (AMBER, BG, CYAN, GREEN, LINE, MUTED, PANEL, PANEL_HI, PURPLE, RED, TEXT,
                            blend, heat_color, px)
 
-from . import paths
+from . import langpack, paths
 from .progress import ACHIEVEMENTS
 from .ui import L, ScrollFrame, hline
-from .vocab import SETS
 
 try:
     from stamina.missions import rank_for
@@ -231,7 +230,9 @@ class LogPage(tk.Frame):
                 rank = _th.skin_rank(rank)
         except Exception:  # noqa: BLE001
             pass
-        ro.set([(_t("УРОВЕНЬ"), str(lvl), CYAN), (_t("XP АНГЛИЙСКИЙ"), str(p.xp_total), AMBER),
+        lang = langpack.of(self.ctx)
+        xp_label = _t("XP АНГЛИЙСКИЙ") if lang.is_english else _t("XP {0}").format(lang.title)
+        ro.set([(_t("УРОВЕНЬ"), str(lvl), CYAN), (xp_label, str(p.xp_total), AMBER),
                 (_t("ЗВАНИЕ STAR TYPING"), rank, PURPLE), (_t("СЕРИЯ / ЛУЧШАЯ"), f"{p.streak()} / {p.data['xp'].get('best_streak', 0)}", GREEN),
                 (_t("СЕГОДНЯ"), f"{p.xp_today()} / {p.settings['daily_goal']} XP", TEXT)])
         sb = SegmentBar(tel.body, _t("ДО УРОВНЯ {0}").format(lvl + 1), color=CYAN)
@@ -240,7 +241,7 @@ class LogPage(tk.Frame):
         # -- наборы
         sets = HudPanel(top, _t("ОСВОЕНИЕ НАБОРОВ"))
         sets.grid(row=0, column=1, sticky="nsew", padx=px(6))
-        for sid, lim, name, sub, code in SETS:
+        for sid, lim, name, sub, code in lang.sets:
             slugs = [w["slug"] for w in v.in_set(sid)]
             if not slugs:
                 continue
@@ -392,9 +393,10 @@ class SettingsPage(tk.Frame):
         snd.grid(row=0, column=0, sticky="nsew", padx=(0, px(6)), pady=(0, px(8)))
         s = snd.body
         self._choice(s, "rate", _t("Скорость озвучки"), [(-4, "−4"), (-2, "−2"), (0, "0"), (2, "+2")],
-                     _t("Голос Windows (английский, Microsoft Zira). 🐢 всегда медленнее на 4."))
+                     langpack.phrase(self.ctx, "Голос Windows (английский, Microsoft Zira). 🐢 всегда медленнее на 4.",
+                                     "Голос языка {2}: Microsoft из сети (edge-tts) или голос Windows. 🐢 всегда медленнее на 4."))
         c = self._row(s, _t("Проверить голос"))
-        self.ctx.audio_button(c, _t("🔊 ТЕСТ"), lambda: "Hello, pilot. All systems are ready.", height=28,
+        self.ctx.audio_button(c, _t("🔊 ТЕСТ"), lambda: langpack.of(self.ctx).voice_test, height=28,
                   font_size=9).pack()
         self._toggle(s, "autoplay", _t("Автоозвучка слова"), _t("Слово звучит при открытии в сканере и на карточке"))
         hline(s).pack(fill=tk.X, pady=px(6))
@@ -413,7 +415,7 @@ class SettingsPage(tk.Frame):
                         "распознавания, СТРОГАЯ — только точные слова. Изучаемое слово и смысл проверяются "
                         "во всех режимах. Подробнее — F1 и docs/english/SPEECH_SCORING.md."))
         L(s, _t("Состояние: {0}").format(st), fg=col, size=8, wraplength=px(480), justify="left").pack(anchor="w")
-        L(s, _t("Модель: {0}").format(paths.vosk_model_dir() or paths.MODELS_DIR), fg=MUTED, size=8, wraplength=px(480),
+        L(s, _t("Модель: {0}").format(self._model_dir()), fg=MUTED, size=8, wraplength=px(480),
           justify="left").pack(anchor="w")
         c = self._row(s, _t("Проверить микрофон"), _t("Скажи «hello world» — ниже появится распознанный текст"))
         HudButton(c, _t("🎤 ТЕСТ"), self.mic_test, color=RED, height=28, font_size=9).pack()
@@ -425,7 +427,7 @@ class SettingsPage(tk.Frame):
         lp = HudPanel(cols, _t("ПОЛЁТНЫЙ РЕЖИМ: ОБУЧЕНИЕ"))
         lp.grid(row=0, column=1, sticky="nsew", padx=(px(6), 0), pady=(0, px(8)))
         b = lp.body
-        self._choice(b, "current_set", _t("Текущий набор"), [(sid, code) for sid, lim, name, sub, code in SETS],
+        self._choice(b, "current_set", _t("Текущий набор"), [(sid, code) for sid, lim, name, sub, code in langpack.of(self.ctx).sets],
                      _t("Откуда берутся новые слова для карточек и миссий"))
         self._choice(b, "daily_goal", _t("Дневная цель, XP"), [(10, "10"), (30, "30"), (50, "50"), (100, "100")],
                      _t("Серия дней засчитывается при выполненной цели"))
@@ -434,7 +436,8 @@ class SettingsPage(tk.Frame):
         self._choice(b, "warehouse_passes", _t("Прогонов склада до «Отработано»"),
                      [(1, "1"), (2, "2"), (3, "3"), (5, "5")],
                      _t("Сколько раз нужно полностью пройти карточку (слово + примеры) со ср. ≥ 85%. На карточке можно изменить."))
-        self._toggle(b, "reverse", _t("Обратные карточки"), _t("Сначала перевод/определение, вспомнить английское слово"))
+        self._toggle(b, "reverse", _t("Обратные карточки"), langpack.phrase(self.ctx, "Сначала перевод/определение, вспомнить английское слово",
+                                     "Сначала перевод, вспомнить слово ({2})"))
         self._toggle(b, "show_tr", _t("Сразу показывать перевод примеров"), _t("В сканере перевод предложения виден без нажатия «ПЕРЕВОД»"))
         self._toggle(b, "xp_to_rank", _t("XP идёт в звание Star Typing"),
                      _t("Опыт из «Английского» добавляется к общему опыту и званиям"))
@@ -451,6 +454,14 @@ class SettingsPage(tk.Frame):
         HudButton(r, _t("⇩ ИМПОРТ"), self.import_, height=30, font_size=9).pack(side=tk.LEFT, padx=px(4))
         HudButton(r, _t("📂 ОТКРЫТЬ ПАПКУ"), self.open_folder, height=30, font_size=9).pack(side=tk.LEFT, padx=px(4))
         HudButton(r, _t("✕ СБРОС ПРОГРЕССА"), self.reset, color=RED, height=30, font_size=9).pack(side=tk.LEFT, padx=px(4))
+
+    def _model_dir(self):
+        """Папка модели Vosk языка отсека (у английского — models/, у остальных — models/lang/)."""
+        lang = langpack.of(self.ctx)
+        if lang.is_english:
+            return paths.vosk_model_dir() or paths.MODELS_DIR
+        from stamina.languages import speech
+        return speech.expected_dir(lang.code) or paths.MODELS_DIR
 
     def mic_test(self) -> None:
         asr = self.ctx.asr
