@@ -6,6 +6,7 @@ from stamina.i18n import t as tr_
 
 import time
 import os
+import sys
 import tkinter as tk
 from tkinter import messagebox
 
@@ -191,8 +192,16 @@ class Cockpit(tk.Tk):
         self.after_idle(show)
 
     def _take_focus(self) -> None:
-        """Сделать окно кабины активным и вернуть клавиатуру пульту."""
+        """Сделать окно кабины активным и вернуть клавиатуру пульту.
+
+        Нужно на Windows: система не отдаёт фокус окну после экрана входа.
+        На Linux focus_force при нескольких процессах Tk (CI под Xvfb) роняет процесс.
+        """
+        if sys.platform != "win32":
+            return
         try:
+            if str(self.state()) == "withdrawn":
+                return
             self.lift()
             self.focus_force()
         except tk.TclError:
