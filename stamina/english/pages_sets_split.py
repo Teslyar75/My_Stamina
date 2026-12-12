@@ -173,9 +173,6 @@ class SetsScannerSplit(SetsPage):
         self.ctx.progress.settings["current_set"] = sid
         self.ctx.progress.save()
         self.page = 0
-        hub = self.ctx.pages.get("sets")
-        if hasattr(hub, "focus_standard"):
-            hub.focus_standard()
         self.apply()
 
     def apply(self, keep_page: bool = False) -> None:
