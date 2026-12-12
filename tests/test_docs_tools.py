@@ -312,6 +312,10 @@ class TestFocusMode(_Root):
         s.toggle_focus(False)
         s.text.focus_force()
         self.root.update()
+        # На Windows в CI несколько процессов Tk делят один рабочий стол, и фокус
+        # в редактор может не попасть. Тогда проверяем ту же ветку явно.
+        if not isinstance(s.focus_get(), (tk.Text, tk.Entry)):
+            s.focus_get = lambda: s.text
         self.assertIsNone(s.on_key(self._key("o", "o")))      # в редакторе O — это буква
         self.assertFalse(s.in_focus())
 

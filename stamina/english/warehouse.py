@@ -410,6 +410,29 @@ def back_to_warehouse(progress, slug: str) -> None:
     progress.save()
 
 
+def return_to_set(progress, slug: str) -> None:
+    """Убрать слово со склада обратно в набор: known=False, убрать из away/cleared/runs."""
+    wh = ensure_stats(progress)
+    # убрать из away
+    away = wh.setdefault("away", [])
+    if slug in away:
+        away.remove(slug)
+    # убрать из cleared (если было пройдено)
+    cleared = wh.setdefault("cleared", {})
+    cleared.pop(slug, None)
+    # сбросить прогонные данные
+    runs = wh.setdefault("runs", {})
+    runs.pop(slug, None)
+    best = wh.setdefault("best", {})
+    for k in list(best.keys()):
+        if k.startswith(f"{slug}:"):
+            del best[k]
+    # known = False — слово вернётся в список набора как "не знаю"
+    progress.set_known(slug, False)
+    # не добавляем карточку на проверку — просто возвращаем в набор
+    progress.save()
+
+
 def selection(progress, slug: str, n: int) -> list[bool]:
     """Какие предложения отмечены для прохождения (по умолчанию все)."""
     wh = ensure_stats(progress)

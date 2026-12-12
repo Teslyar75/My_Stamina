@@ -64,7 +64,9 @@ def test_hub_tabs_are_packed_and_visible(tmp_path):
             assert page.winfo_manager() == "pack", f"{key}: страница не упакована"
             assert page.winfo_height() > 100, f"{key}: высота {page.winfo_height()}px"
         assert hub.cefr.items, "CEFR A1 не загрузился"
-        assert hub.cefr.tiles, "CEFR не построил плитки"
+        # CEFR теперь использует SetsScannerSplit вместо плиток
+        assert hub.cefr.scanner_split is not None, "CEFR не имеет scanner_split"
+        assert hub.cefr.scanner_split.winfo_manager() == "pack", "scanner_split не упакован"
     finally:
         root.destroy()
 
@@ -82,13 +84,14 @@ def test_cefr_pages_by_24(tmp_path):
         hub.show_tab("cefr")
         hub.cefr.select("A1")
         root.update()
-        assert hub.cefr.COLS * hub.cefr.ROWS == 24
-        assert len(hub.cefr.tiles) == 24
-        assert "1 /" in hub.cefr.pg.cget("text")
-        hub.cefr.go(1)
-        root.update()
-        assert hub.cefr.page == 1
-        assert 0 < len(hub.cefr.tiles) <= 24
+        # Проверяем, что scanner_split загрузил слова уровня A1
+        assert hub.cefr.scanner_split is not None
+        assert len(hub.cefr.scanner_split.items) > 0, "scanner_split не загрузил слова"
+        # Проверяем, что блоки создались
+        assert hub.cefr.blocks, "блоки не создались"
+        # Проверяем pg (индикатор количества слов)
+        pg_text = hub.cefr.pg.cget("text")
+        assert "СЛОВ" in pg_text or "СТР" in pg_text
     finally:
         root.destroy()
 
@@ -144,7 +147,7 @@ def test_cefr_blocks_unlock_after_work(tmp_path):
 
 
 def test_cefr_fits_short_window(tmp_path):
-    """На низком окне нижняя панель не уезжает, рядов меньше, плитки не в полоску."""
+    """На низком окне scanner_split корректно отображается, нижняя панель не уезжает."""
     try:
         root = tk.Tk()
     except tk.TclError:
@@ -161,16 +164,16 @@ def test_cefr_fits_short_window(tmp_path):
 
         root.geometry("1350x500")
         root.update()
-        assert page.rows == 2
-        assert page.pg.winfo_ismapped(), "листалка уехала за край"
-        assert len(page.tiles) == page.COLS * 2
-        assert page.tiles[0].winfo_height() >= 60
+        # scanner_split должен быть виден и упакован
+        assert page.scanner_split.winfo_manager() == "pack"
+        assert page.pg.winfo_ismapped(), "индикатор уехал за край"
+        assert page.scanner_split.winfo_height() > 100
 
         root.geometry("1350x600")
         root.update()
-        assert page.rows == 3
+        assert page.scanner_split.winfo_manager() == "pack"
         assert page.pg.winfo_ismapped()
-        assert len(page.tiles) == page.COLS * 3
+        assert page.scanner_split.winfo_height() > 100
     finally:
         root.destroy()
 

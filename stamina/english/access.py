@@ -117,10 +117,14 @@ def _word_done(progress, slug: str) -> bool:
 
 def level_reached(progress, level: str) -> bool:
     """Уровень достигнут = он открыт по правилу level_open."""
-    from . import cefr
+    from . import langpack
+    cefr = langpack.for_progress(progress).cefr
     levels = cefr.available()
     if level not in levels:
-        return True
+        # у языков без деления B1.1/B1.2 тот же порог — целый уровень (B1)
+        level = level.split(".")[0]
+        if level not in levels:
+            return True
     return level_open(progress, level, levels,
                       cefr.slugs,
                       lambda s: _word_done(progress, s))
