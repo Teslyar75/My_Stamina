@@ -63,8 +63,12 @@ def test_other_languages_share_inplace_ui(monkeypatch, code):
         scr._select_language(code)
         assert scr.current_lang == code
         assert scr.current_page == "overview"
-        assert scr.page_container.winfo_children(), "встроенная страница языка должна собраться"
-        assert app.shown == []
+        # тот же экран, что у английского, остаётся внутри сетки языков
+        assert scr.lang_screen is not None, "язык открывается экраном английского отсека"
+        assert scr.lang_screen.lang.code == code
+        assert scr.lang_screen.winfo_children(), "экран языка должен собраться"
+        assert app.shown == [], "перехода в отдельный отсек нет"
+        scr._close_lang_screen()
     finally:
         root.destroy()
 
