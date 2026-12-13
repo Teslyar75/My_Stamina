@@ -162,8 +162,13 @@ def is_warm() -> bool:
 
 def merge_into(vocab, level: str) -> int:
     """Влить набор в словарь. Возвращает число слов, у которых стало больше примеров."""
+    return merge_records(vocab, prepared(level), MAX_SENTENCES)
+
+
+def merge_records(vocab, records: list[dict], max_sentences: int = MAX_SENTENCES) -> int:
+    """Влить подготовленные записи набора в словарь (общая часть для всех языков отсека)."""
     added_or_filled = 0
-    for rec in prepared(level):
+    for rec in records:
         cur = vocab.get(rec["slug"])
         if cur is None:
             rec["rank"] = rec["rank"] or vocab.next_rank()
@@ -185,7 +190,7 @@ def merge_into(vocab, level: str) -> int:
         have = {s.get("en", "").lower() for s in (cur.get("sentences") or [])}
         sents = list(cur.get("sentences") or [])
         for s in rec["sentences"]:
-            if len(sents) >= MAX_SENTENCES:
+            if len(sents) >= max_sentences:
                 break
             if s["en"].lower() not in have:
                 sents.append(s)

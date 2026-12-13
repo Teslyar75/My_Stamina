@@ -162,6 +162,9 @@ class Vocab:
 
     # -- выборки -------------------------------------------------------------
     def in_set(self, set_id: str) -> list[dict]:
+        # тематические наборы (dev-interview) — по полю sets[], без фильтра по rank
+        if set_id in THEMATIC_SETS:
+            return [w for w in self.words if set_id in (w.get("sets") or []) or w.get("level") == set_id]
         # тематические и уровневые наборы — по метке sets[], а не по rank
         if set_id not in SET_LIMIT:
             out = [w for w in self.words if set_id in (w.get("sets") or [])]

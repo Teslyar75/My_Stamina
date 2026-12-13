@@ -45,6 +45,9 @@ def _today() -> str:
 
 
 class Progress:
+    #: язык отсека; у других языков — LangProgress (english/langpack.py) со своим кодом
+    lang_code = "en"
+
     def __init__(self, path: Path | None = None, app=None) -> None:
         self.path = path or paths.PROGRESS_PATH
         self.app = app  # Cockpit Star Typing (для общего XP и званий)

@@ -1,3 +1,22 @@
+> **Сейчас (agent/orion/sets-scanner):** пять языков на одном экране английского отсека и два исправления наборов. Ветка готова к PR #88.
+
+# Handoff
+
+## Пять языков и наборы (12.12.2026, ветка `agent/orion/sets-scanner`)
+
+Goal: DE/FR/IT/ES на том же экране, что английский; выбор CEFR не прыгает на «Стандарт»; IT Interview не пустой.
+
+Done:
+- `stamina/english/langpack.py` — язык как параметр EnglishScreen; слова из прежней базы плагина.
+- `pages_sets_split.py` `open_set` — без `focus_standard`, уровень A1–C2 остаётся на вкладке CEFR.
+- `vocab.py` `in_set` — `dev-interview` по полю `sets[]` до фильтра rank (579 слов).
+- Тесты: `tests/test_cefr_levels_and_dev_set.py`, `tests/test_langs_new_ui.py` — зелёные локально.
+- Документация: `CHANGELOG.md`, `docs/english/LANGUAGES_SAME_UI.md`.
+
+Next: PR #88 в master, закрыть PR #89 («включён в #88»), дождаться CI.
+
+---
+
 > **Сейчас в этой ветке (gent/orion/graphify-map):** карта десктопа и правило для агентов. Текущий статус — [docs/graphify/HANDOFF.md](graphify/HANDOFF.md). Ниже сохранён предыдущий handoff другой темы.
 
 # Handoff
