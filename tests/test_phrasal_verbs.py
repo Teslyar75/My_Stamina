@@ -321,6 +321,58 @@ def test_phrasal_mic_scanner_checks_example_en() -> None:
         root.destroy()
 
 
+def test_phrasal_known_checkbox_border_menu_and_persistence() -> None:
+    """Чекбокс «Знаю»: зелёная рамка, карточка остаётся на месте, меню ☰ показывает счётчик, сохраняется в progress."""
+    import pytest
+    import tkinter as tk
+    try:
+        root = tk.Tk()
+    except tk.TclError:
+        pytest.skip('нет дисплея')
+    root.withdraw()
+    try:
+        from stamina.english.pages_phrasal import PhrasalPage
+        from stamina.theme import GREEN
+
+        class FakeProgress:
+            def __init__(self) -> None:
+                self.data: dict = {}
+                self.saved = 0
+
+            def save(self) -> None:
+                self.saved += 1
+
+        class FakeCtx:
+            def __init__(self) -> None:
+                self.progress = FakeProgress()
+
+        ctx = FakeCtx()
+        page = PhrasalPage(root, ctx)
+        entries = page.visible_entries()
+        eid = entries[0]['id']
+        total = len(entries)
+
+        assert page.is_known(eid) is False
+        assert page.verb_known_counts('give') == (0, total)
+
+        page.set_known(eid, True)
+        assert page.is_known(eid) is True
+        assert len(page.visible_entries()) == total  # карточка НЕ скрывается и НЕ удаляется
+        assert page._card_widgets[eid]['card'].cget('highlightbackground') == GREEN
+        assert page.verb_known_counts('give') == (1, total)
+        assert f'1/{total}' in page.verb_buttons['give'].text
+        assert eid in ctx.progress.data['phrasal_known']
+        assert ctx.progress.saved >= 1
+
+        # Пересоздание страницы с тем же progress восстанавливает отметку «Знаю»
+        page2 = PhrasalPage(root, ctx)
+        assert page2.is_known(eid) is True
+        assert page2._card_widgets[eid]['card'].cget('highlightbackground') == GREEN
+    finally:
+        root.destroy()
+
+
+
 if __name__ == "__main__":
     test_phrasal_db_load()
     test_phrasal_db_search_by_phrase()
