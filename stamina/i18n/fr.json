@@ -4401,5 +4401,9 @@
   "{1} виден · читай вслух": "{1} visible · lis à voix haute",
   "Скажи {0}:": "Dis-le {0} :",
   "Голос языка {2}: Microsoft из сети (edge-tts) или голос Windows. 🐢 всегда медленнее на 4.": "Voix {2} : Microsoft en ligne (edge-tts) ou une voix Windows. 🐢 toujours 4 plus lent.",
-  "Сначала перевод, вспомнить слово ({2})": "D'abord la traduction, retrouver le mot ({2})"
+  "Сначала перевод, вспомнить слово ({2})": "D'abord la traduction, retrouver le mot ({2})",
+  "БАЗОВЫЕ ГЛАГОЛЫ": "VERBES DE BASE",
+  "Связок: {0}": "Combinaisons : {0}",
+  "ФРАЗОВЫЕ ГЛАГОЛЫ": "VERBES À PARTICULE",
+  "☰ ГЛАГОЛЫ": "☰ VERBES"
 }

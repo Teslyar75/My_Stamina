@@ -1,0 +1,236 @@
+"""Тесты для модуля фразовых глаголов."""
+from __future__ import annotations
+
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+
+from stamina.english import phrasal
+
+
+def test_phrasal_db_load() -> None:
+    """База фразовых глаголов загружается без ошибок."""
+    data_path = os.path.join(os.path.dirname(__file__), '..', 'stamina', 'english', 'data', 'phrasal_verbs.json')
+    db = phrasal.PhrasalDB(data_path)
+    entries = db.get_all()
+    assert len(entries) > 0
+    assert db._data is not None
+    assert db._data['version'] == 1
+    # Проверяем структуру первой записи
+    first = entries[0]
+    assert 'phrase' in first
+    assert 'meaning_ru' in first
+    assert 'level' in first
+    assert 'examples' in first
+
+
+def test_phrasal_db_search_by_phrase() -> None:
+    """Поиск по фразе работает."""
+    data_path = os.path.join(os.path.dirname(__file__), '..', 'stamina', 'english', 'data', 'phrasal_verbs.json')
+    db = phrasal.PhrasalDB(data_path)
+    
+    # Поиск по части фразы
+    results = db.search("give")
+    assert len(results) > 0
+    for r in results:
+        assert "give" in r['phrase'].lower()
+
+
+def test_phrasal_db_search_by_meaning() -> None:
+    """Поиск по значению (на русском) работает."""
+    data_path = os.path.join(os.path.dirname(__file__), '..', 'stamina', 'english', 'data', 'phrasal_verbs.json')
+    db = phrasal.PhrasalDB(data_path)
+    
+    # Поиск по русскому значению
+    results = db.search("давать")
+    assert len(results) > 0
+    for r in results:
+        assert "давать" in r['meaning_ru'].lower()
+
+
+def test_phrasal_db_search_case_insensitive() -> None:
+    """Поиск нечувствителен к регистру."""
+    data_path = os.path.join(os.path.dirname(__file__), '..', 'stamina', 'english', 'data', 'phrasal_verbs.json')
+    db = phrasal.PhrasalDB(data_path)
+    
+    results_lower = db.search("give up")
+    results_upper = db.search("GIVE UP")
+    results_mixed = db.search("Give Up")
+    
+    assert len(results_lower) == len(results_upper) == len(results_mixed)
+    assert len(results_lower) > 0
+
+
+def test_phrasal_db_search_empty() -> None:
+    """Пустой запрос возвращает все записи."""
+    data_path = os.path.join(os.path.dirname(__file__), '..', 'stamina', 'english', 'data', 'phrasal_verbs.json')
+    db = phrasal.PhrasalDB(data_path)
+    
+    results = db.search("")
+    all_entries = db.get_all()
+    assert len(results) == len(all_entries)
+
+
+def test_phrasal_db_search_no_results() -> None:
+    """Несуществующий запрос возвращает пустой список."""
+    data_path = os.path.join(os.path.dirname(__file__), '..', 'stamina', 'english', 'data', 'phrasal_verbs.json')
+    db = phrasal.PhrasalDB(data_path)
+    
+    results = db.search("xyznonexistent")
+    assert results == []
+
+
+def test_phrasal_entry_structure() -> None:
+    """Проверка структуры записи Entry."""
+    data_path = os.path.join(os.path.dirname(__file__), '..', 'stamina', 'english', 'data', 'phrasal_verbs.json')
+    db = phrasal.PhrasalDB(data_path)
+    
+    entries = db.get_all()
+    for entry in entries:
+        assert isinstance(entry['phrase'], str)
+        assert isinstance(entry['meaning_ru'], str)
+        assert isinstance(entry['level'], str)
+        assert entry['level'] in ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')
+        assert isinstance(entry['examples'], list)
+        assert 'particles' in entry
+        assert isinstance(entry['particles'], list)
+        for ex in entry['examples']:
+            assert 'en' in ex
+            assert 'ru' in ex
+            assert isinstance(ex['en'], str)
+            assert isinstance(ex['ru'], str)
+            assert len(ex['en']) > 0
+            assert len(ex['ru']) > 0
+
+
+def test_phrasal_db_search_by_particles() -> None:
+    """Поиск по частицам работает."""
+    data_path = os.path.join(os.path.dirname(__file__), '..', 'stamina', 'english', 'data', 'phrasal_verbs.json')
+    db = phrasal.PhrasalDB(data_path)
+    
+    # Поиск по частице "up"
+    results = db.search("up")
+    assert len(results) > 0
+    for r in results:
+        # Минимум одна запись должна содержать "up" в фразе или частицах
+        has_up = "up" in r['phrase'].lower() or any("up" in p.lower() for p in r.get('particles', []))
+        assert has_up, f"Expected 'up' in {r['phrase']} or particles {r.get('particles', [])}"
+
+
+def test_phrasal_db_search_by_example_en() -> None:
+    """Поиск по английскому примеру работает."""
+    data_path = os.path.join(os.path.dirname(__file__), '..', 'stamina', 'english', 'data', 'phrasal_verbs.json')
+    db = phrasal.PhrasalDB(data_path)
+    
+    # Ищем в примерах
+    results = db.search("traffic")
+    assert len(results) > 0
+    found_in_example = False
+    for r in results:
+        for ex in r.get('examples', []):
+            if 'traffic' in ex['en'].lower():
+                found_in_example = True
+                break
+    assert found_in_example, "Expected to find 'traffic' in example"
+
+
+def test_phrasal_db_search_by_example_ru() -> None:
+    """Поиск по русскому примеру работает."""
+    data_path = os.path.join(os.path.dirname(__file__), '..', 'stamina', 'english', 'data', 'phrasal_verbs.json')
+    db = phrasal.PhrasalDB(data_path)
+    
+    # Ищем в русских примерах: "онлайн" существует в примере для "look up"
+    results = db.search("онлайн")
+    assert len(results) > 0
+
+
+def test_phrasal_by_verb() -> None:
+    """Фильтрация по базовому глаголу работает."""
+    data_path = os.path.join(os.path.dirname(__file__), '..', 'stamina', 'english', 'data', 'phrasal_verbs.json')
+    db = phrasal.PhrasalDB(data_path)
+    
+    # Получаем все связки для глагола "give"
+    entries = db.by_verb("give")
+    assert len(entries) > 0
+    for e in entries:
+        assert "give" in e['phrase'].lower()
+
+
+def test_phrasal_by_verb_no_entries() -> None:
+    """Фильтрация по несуществующему глаголу возвращает пустой список."""
+    data_path = os.path.join(os.path.dirname(__file__), '..', 'stamina', 'english', 'data', 'phrasal_verbs.json')
+    db = phrasal.PhrasalDB(data_path)
+    
+    entries = db.by_verb("nonexistentverb")
+    assert entries == []
+
+
+def test_phrasal_total_entries() -> None:
+    """Проверка общего количества записей и базовых глаголов."""
+    data_path = os.path.join(os.path.dirname(__file__), '..', 'stamina', 'english', 'data', 'phrasal_verbs.json')
+    db = phrasal.PhrasalDB(data_path)
+    
+    all_entries = db.get_all()
+    verbs = db.verbs()
+    
+    # Данные содержат 20 базовых глаголов и 152 записи
+    assert len(verbs) == 20, f"Expected 20 verbs, got {len(verbs)}"
+    assert len(all_entries) == 152, f"Expected 152 entries, got {len(all_entries)}"
+
+
+def test_dataset_integrity_and_screenshot_entries() -> None:
+    """Целостность общей базы: id уникальны, поля заполнены, 34 связки со скриншотов."""
+    import json
+    path = os.path.join(os.path.dirname(__file__), '..', 'stamina', 'english', 'data', 'phrasal_verbs.json')
+    data = json.load(open(path, encoding='utf-8'))
+    ids = [e['id'] for v in data['verbs'] for e in v['entries']]
+    assert len(ids) == len(set(ids)) >= 150
+    for v in data['verbs']:
+        assert v['verb'] and v['ru']
+        for e in v['entries']:
+            assert e['phrase'].startswith(v['verb']) and e['meaning_ru'] and e['examples']
+    shots = {v['verb']: sum(e['source'] == 'easy_english_academmy' for e in v['entries']) for v in data['verbs']}
+    assert {k: n for k, n in shots.items() if n} == {'give': 9, 'look': 7, 'take': 10, 'come': 8}
+
+
+def test_phrasal_tab_only_for_english() -> None:
+    from stamina.english.screen import subpages_for
+    assert 'phrasal' in [n for n, _ in subpages_for('en')]
+    assert 'phrasal' not in [n for n, _ in subpages_for('de')]
+
+
+def test_phrasal_page_builds() -> None:
+    """Страница строится: слева 20 глаголов, ☰ сворачивает, фильтр уровня работает."""
+    import pytest
+    import tkinter as tk
+    try:
+        root = tk.Tk()
+    except tk.TclError:
+        pytest.skip('нет дисплея')
+    root.withdraw()
+    try:
+        from stamina.english.pages_phrasal import PhrasalPage
+        page = PhrasalPage(root, None)
+        assert len(page.verb_buttons) == 20
+        assert page.current_verb == 'give' and len(page.visible_entries()) == 9
+        page.set_level('B1')
+        assert all(e['level'] == 'B1' for e in page.visible_entries())
+        page.set_level(None)
+        page.var_search.set('dictionary')
+        assert any(e['id'] == 'look-up' for e in page.visible_entries())
+        page.toggle_menu()
+        assert page.menu_open is False
+    finally:
+        root.destroy()
+
+
+if __name__ == "__main__":
+    test_phrasal_db_load()
+    test_phrasal_db_search_by_phrase()
+    test_phrasal_db_search_by_meaning()
+    test_phrasal_db_search_case_insensitive()
+    test_phrasal_db_search_empty()
+    test_phrasal_db_search_no_results()
+    test_phrasal_entry_structure()
+    print("All tests passed!")
