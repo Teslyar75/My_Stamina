@@ -1,0 +1,2585 @@
+{
+ "version": 1,
+ "title": "Фразовые глаголы",
+ "lang": "en",
+ "description": "Общая база фразовых глаголов Star Typing: базовый глагол → частица → значение → пример. Источник для десктопа, веба (API) и мобильного клиента.",
+ "verbs": [
+  {
+   "verb": "give",
+   "ru": "давать",
+   "entries": [
+    {
+     "id": "give-in-to",
+     "phrase": "give in to something/someone",
+     "particles": [
+      "in",
+      "to"
+     ],
+     "meaning_ru": "Уступать, поддаваться",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "I didn't want to do this, I'm sorry I gave in to you.",
+       "ru": "Я не хотел этого делать, прости, что я тебе уступил."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "give-up",
+     "phrase": "give something up",
+     "particles": [
+      "up"
+     ],
+     "meaning_ru": "Бросать, отказаться от попыток",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "I've given up trying to understand you.",
+       "ru": "Я перестал пытаться тебя понять."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "give-up-2",
+     "phrase": "give up / give in",
+     "particles": [
+      "up"
+     ],
+     "meaning_ru": "Сдаваться",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "Never give up!",
+       "ru": "Никогда не сдавайся!"
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "give-off",
+     "phrase": "give off",
+     "particles": [
+      "off"
+     ],
+     "meaning_ru": "Выделять, испускать",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "This fire is giving off a lot of smoke!",
+       "ru": "Этот костёр сильно дымит!"
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "give-away",
+     "phrase": "give something away",
+     "particles": [
+      "away"
+     ],
+     "meaning_ru": "Выдать, проболтаться",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "We wanted to throw a surprise party for Mike, but Jane gave it away by sending him an invitation.",
+       "ru": "Мы хотели устроить Майку вечеринку-сюрприз, но Джейн всё выдала, отправив ему приглашение."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "give-out",
+     "phrase": "give something out",
+     "particles": [
+      "out"
+     ],
+     "meaning_ru": "Раздавать",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "A cafe near my house is giving out free lemonade because it's so hot.",
+       "ru": "Кафе рядом с моим домом раздаёт бесплатный лимонад, потому что очень жарко."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "give-up-on",
+     "phrase": "give up on something/someone",
+     "particles": [
+      "up",
+      "on"
+     ],
+     "meaning_ru": "Перестать верить в",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "Jane, don't give up on our marriage!",
+       "ru": "Джейн, не ставь крест на нашем браке!"
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "give-back",
+     "phrase": "give something back",
+     "particles": [
+      "back"
+     ],
+     "meaning_ru": "Возвращать, отдавать",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "Give me my life back!",
+       "ru": "Верни мне мою жизнь!"
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "give-in",
+     "phrase": "give something in",
+     "particles": [
+      "in"
+     ],
+     "meaning_ru": "Сдавать письменную работу",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "I gave in my essay yesterday.",
+       "ru": "Я сдал эссе вчера."
+      }
+     ],
+     "source": "easy_english_academmy"
+    }
+   ]
+  },
+  {
+   "verb": "look",
+   "ru": "смотреть",
+   "entries": [
+    {
+     "id": "look-up",
+     "phrase": "look up",
+     "particles": [
+      "up"
+     ],
+     "meaning_ru": "Найти что-то в словаре, онлайн",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "I usually look up new words in an online dictionary.",
+       "ru": "Я обычно ищу новые слова в онлайн-словаре."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "look-over",
+     "phrase": "look over / look through",
+     "particles": [
+      "over"
+     ],
+     "meaning_ru": "Просмотреть, бегло прочитать",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "Could you please look through my essay?",
+       "ru": "Не мог бы ты просмотреть моё эссе?"
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "look-in",
+     "phrase": "look in",
+     "particles": [
+      "in"
+     ],
+     "meaning_ru": "Заглянуть к кому-то",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "I think I'll look in on my parents on Sunday.",
+       "ru": "Думаю, в воскресенье загляну к родителям."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "look-on",
+     "phrase": "look on",
+     "particles": [
+      "on"
+     ],
+     "meaning_ru": "Наблюдать",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "I just looked on as he made the barbecue.",
+       "ru": "Я просто смотрел, как он готовит барбекю."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "look-away",
+     "phrase": "look away",
+     "particles": [
+      "away"
+     ],
+     "meaning_ru": "Отвернуться",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "I looked away when the doctor gave me an injection.",
+       "ru": "Я отвернулся, когда врач делал мне укол."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "look-back",
+     "phrase": "look back",
+     "particles": [
+      "back"
+     ],
+     "meaning_ru": "Вспоминать, думать о прошлом",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "When I look back, I can see where we made a mistake.",
+       "ru": "Оглядываясь назад, я вижу, где мы ошиблись."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "look-into",
+     "phrase": "look into",
+     "particles": [
+      "into"
+     ],
+     "meaning_ru": "Расследовать, разобраться в чём-то",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "The police looked into the possible causes of the accident.",
+       "ru": "Полиция разобралась в возможных причинах аварии."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "look-after",
+     "phrase": "look after",
+     "particles": [
+      "after"
+     ],
+     "meaning_ru": "Присматривать, заботиться",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "Can you look after my cat this weekend?",
+       "ru": "Можешь присмотреть за моим котом на выходных?"
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "look-for",
+     "phrase": "look for",
+     "particles": [
+      "for"
+     ],
+     "meaning_ru": "Искать",
+     "level": "A1",
+     "examples": [
+      {
+       "en": "I'm looking for my keys.",
+       "ru": "Я ищу свои ключи."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "look-forward-to",
+     "phrase": "look forward to",
+     "particles": [
+      "forward",
+      "to"
+     ],
+     "meaning_ru": "Ждать с нетерпением",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "I'm looking forward to the holidays.",
+       "ru": "Жду не дождусь отпуска."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "look-out",
+     "phrase": "look out",
+     "particles": [
+      "out"
+     ],
+     "meaning_ru": "Быть осторожным",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "Look out! There's a car coming.",
+       "ru": "Осторожно! Едет машина."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "look-up-to",
+     "phrase": "look up to",
+     "particles": [
+      "up",
+      "to"
+     ],
+     "meaning_ru": "Уважать, равняться на",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "I've always looked up to my older brother.",
+       "ru": "Я всегда равнялся на старшего брата."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "look-down-on",
+     "phrase": "look down on",
+     "particles": [
+      "down",
+      "on"
+     ],
+     "meaning_ru": "Смотреть свысока",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "Don't look down on people who earn less than you.",
+       "ru": "Не смотри свысока на тех, кто зарабатывает меньше тебя."
+      }
+     ],
+     "source": "star_typing"
+    }
+   ]
+  },
+  {
+   "verb": "take",
+   "ru": "брать",
+   "entries": [
+    {
+     "id": "take-up",
+     "phrase": "take up",
+     "particles": [
+      "up"
+     ],
+     "meaning_ru": "Начать заниматься чем-то",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "I took up dancing when I was fifteen.",
+       "ru": "Я начал заниматься танцами в пятнадцать лет."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "take-off",
+     "phrase": "take off",
+     "particles": [
+      "off"
+     ],
+     "meaning_ru": "Взлетать",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "The airplane took off on schedule.",
+       "ru": "Самолёт взлетел по расписанию."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "take-off-2",
+     "phrase": "take off",
+     "particles": [
+      "off"
+     ],
+     "meaning_ru": "Снимать одежду",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "Take off your shirt, it's dirty!",
+       "ru": "Сними рубашку, она грязная!"
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "take-out",
+     "phrase": "take out",
+     "particles": [
+      "out"
+     ],
+     "meaning_ru": "Вывести в свет",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "My husband takes me out to dinner every weekend.",
+       "ru": "Муж каждые выходные водит меня ужинать в ресторан."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "take-on",
+     "phrase": "take on",
+     "particles": [
+      "on"
+     ],
+     "meaning_ru": "Брать на работу",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "Our company is ready to take on a new manager.",
+       "ru": "Наша компания готова взять на работу нового менеджера."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "take-down",
+     "phrase": "take down",
+     "particles": [
+      "down"
+     ],
+     "meaning_ru": "Снимать, убирать, записывать",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "I'll take down this picture, I don't like it.",
+       "ru": "Я сниму эту картину, она мне не нравится."
+      },
+      {
+       "en": "I took down his phone number.",
+       "ru": "Я записал его номер телефона."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "take-after",
+     "phrase": "take after",
+     "particles": [
+      "after"
+     ],
+     "meaning_ru": "Быть похожим на...",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "I take after my dad.",
+       "ru": "Я похож на папу."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "take-back",
+     "phrase": "take back",
+     "particles": [
+      "back"
+     ],
+     "meaning_ru": "Возвращать",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "Please take this new sweater back to the shop.",
+       "ru": "Пожалуйста, верни этот новый свитер в магазин."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "take-over",
+     "phrase": "take over",
+     "particles": [
+      "over"
+     ],
+     "meaning_ru": "Вступить во владение",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "I'll take over my father's company.",
+       "ru": "Я возьму на себя компанию отца."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "take-in",
+     "phrase": "take in",
+     "particles": [
+      "in"
+     ],
+     "meaning_ru": "Понять, осознать",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "I took in the new information.",
+       "ru": "Я усвоил новую информацию."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "take-apart",
+     "phrase": "take apart",
+     "particles": [
+      "apart"
+     ],
+     "meaning_ru": "Разбирать на части",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "He took the old radio apart.",
+       "ru": "Он разобрал старое радио."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "take-away",
+     "phrase": "take away",
+     "particles": [
+      "away"
+     ],
+     "meaning_ru": "Убирать, уносить",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "Please take these plates away.",
+       "ru": "Уберите, пожалуйста, эти тарелки."
+      }
+     ],
+     "source": "star_typing"
+    }
+   ]
+  },
+  {
+   "verb": "come",
+   "ru": "приходить",
+   "entries": [
+    {
+     "id": "come-up-to",
+     "phrase": "come up to",
+     "particles": [
+      "up",
+      "to"
+     ],
+     "meaning_ru": "Подходить к",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "I came up to the cop and said hi.",
+       "ru": "Я подошёл к полицейскому и поздоровался."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "come-out-of",
+     "phrase": "come out of",
+     "particles": [
+      "out",
+      "of"
+     ],
+     "meaning_ru": "Получаться из",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "Do you think anything good can come out of this mess?",
+       "ru": "Думаешь, из этой неразберихи может получиться что-то хорошее?"
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "come-along",
+     "phrase": "come along",
+     "particles": [
+      "along"
+     ],
+     "meaning_ru": "Появляться",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "She was a rock star before her first child came along.",
+       "ru": "Она была рок-звездой, пока не появился её первый ребёнок."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "come-along-2",
+     "phrase": "come along",
+     "particles": [
+      "along"
+     ],
+     "meaning_ru": "Идти вместе",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "We're going to the movies. Do you want to come along?",
+       "ru": "Мы идём в кино. Пойдёшь с нами?"
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "come-apart",
+     "phrase": "come apart",
+     "particles": [
+      "apart"
+     ],
+     "meaning_ru": "Распадаться",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "The book came apart in my hands.",
+       "ru": "Книга развалилась у меня в руках."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "come-through",
+     "phrase": "come through",
+     "particles": [
+      "through"
+     ],
+     "meaning_ru": "Поступать",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "The results haven't come through yet.",
+       "ru": "Результаты ещё не пришли."
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "come-off",
+     "phrase": "come off",
+     "particles": [
+      "off"
+     ],
+     "meaning_ru": "Отпадать",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "The front wheel came off my bicycle!",
+       "ru": "У моего велосипеда отвалилось переднее колесо!"
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "come-off-2",
+     "phrase": "come off",
+     "particles": [
+      "off"
+     ],
+     "meaning_ru": "Удаваться",
+     "level": "C1",
+     "examples": [
+      {
+       "en": "Your \"brilliant\" plan didn't come off, did it?",
+       "ru": "Твой «гениальный» план не сработал, да?"
+      }
+     ],
+     "source": "easy_english_academmy"
+    },
+    {
+     "id": "come-back",
+     "phrase": "come back",
+     "particles": [
+      "back"
+     ],
+     "meaning_ru": "Возвращаться",
+     "level": "A1",
+     "examples": [
+      {
+       "en": "I'll come back in an hour.",
+       "ru": "Я вернусь через час."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "come-in",
+     "phrase": "come in",
+     "particles": [
+      "in"
+     ],
+     "meaning_ru": "Входить",
+     "level": "A1",
+     "examples": [
+      {
+       "en": "Come in, the door is open.",
+       "ru": "Входи, дверь открыта."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "come-across",
+     "phrase": "come across",
+     "particles": [
+      "across"
+     ],
+     "meaning_ru": "Случайно найти, наткнуться",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "I came across an old photo of my school class.",
+       "ru": "Я наткнулся на старое фото своего класса."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "come-up-with",
+     "phrase": "come up with",
+     "particles": [
+      "up",
+      "with"
+     ],
+     "meaning_ru": "Придумать",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "She came up with a good idea for the weekend.",
+       "ru": "Она придумала хороший план на выходные."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "come-down-with",
+     "phrase": "come down with",
+     "particles": [
+      "down",
+      "with"
+     ],
+     "meaning_ru": "Заболеть (чем-то лёгким)",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "I think I'm coming down with a cold.",
+       "ru": "Кажется, я простужаюсь."
+      }
+     ],
+     "source": "star_typing"
+    }
+   ]
+  },
+  {
+   "verb": "get",
+   "ru": "получать",
+   "entries": [
+    {
+     "id": "get-up",
+     "phrase": "get up",
+     "particles": [
+      "up"
+     ],
+     "meaning_ru": "Вставать",
+     "level": "A1",
+     "examples": [
+      {
+       "en": "I get up at seven every day.",
+       "ru": "Я встаю в семь каждый день."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "get-on",
+     "phrase": "get on",
+     "particles": [
+      "on"
+     ],
+     "meaning_ru": "Садиться (в автобус, поезд)",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "We got on the bus at the station.",
+       "ru": "Мы сели в автобус на вокзале."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "get-off",
+     "phrase": "get off",
+     "particles": [
+      "off"
+     ],
+     "meaning_ru": "Выходить (из транспорта)",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "Get off at the next stop.",
+       "ru": "Выходи на следующей остановке."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "get-on-with",
+     "phrase": "get on with",
+     "particles": [
+      "on",
+      "with"
+     ],
+     "meaning_ru": "Ладить с кем-то",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "I get on well with my neighbours.",
+       "ru": "Я хорошо лажу с соседями."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "get-over",
+     "phrase": "get over",
+     "particles": [
+      "over"
+     ],
+     "meaning_ru": "Оправиться, пережить",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "It took me a month to get over the flu.",
+       "ru": "Мне понадобился месяц, чтобы оправиться от гриппа."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "get-along",
+     "phrase": "get along",
+     "particles": [
+      "along"
+     ],
+     "meaning_ru": "Справляться, ладить",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "How are you getting along at the new job?",
+       "ru": "Как ты справляешься на новой работе?"
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "get-back",
+     "phrase": "get back",
+     "particles": [
+      "back"
+     ],
+     "meaning_ru": "Вернуться",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "We got back from the trip late at night.",
+       "ru": "Мы вернулись из поездки поздно ночью."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "get-by",
+     "phrase": "get by",
+     "particles": [
+      "by"
+     ],
+     "meaning_ru": "Обходиться, сводить концы с концами",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "I don't earn much, but I get by.",
+       "ru": "Зарабатываю немного, но мне хватает."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "get-rid-of",
+     "phrase": "get rid of",
+     "particles": [
+      "rid",
+      "of"
+     ],
+     "meaning_ru": "Избавиться от",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "I want to get rid of these old boxes.",
+       "ru": "Хочу избавиться от этих старых коробок."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "get-through",
+     "phrase": "get through",
+     "particles": [
+      "through"
+     ],
+     "meaning_ru": "Дозвониться; пройти через",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "I tried to call you, but I couldn't get through.",
+       "ru": "Я пытался тебе позвонить, но не смог дозвониться."
+      }
+     ],
+     "source": "star_typing"
+    }
+   ]
+  },
+  {
+   "verb": "go",
+   "ru": "идти",
+   "entries": [
+    {
+     "id": "go-on",
+     "phrase": "go on",
+     "particles": [
+      "on"
+     ],
+     "meaning_ru": "Продолжать",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "Please go on, I'm listening.",
+       "ru": "Продолжай, пожалуйста, я слушаю."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "go-out",
+     "phrase": "go out",
+     "particles": [
+      "out"
+     ],
+     "meaning_ru": "Выходить, ходить куда-то",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "We go out for a walk every evening.",
+       "ru": "Мы выходим гулять каждый вечер."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "go-back",
+     "phrase": "go back",
+     "particles": [
+      "back"
+     ],
+     "meaning_ru": "Возвращаться",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "I want to go back to Odesa in summer.",
+       "ru": "Летом хочу вернуться в Одессу."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "go-away",
+     "phrase": "go away",
+     "particles": [
+      "away"
+     ],
+     "meaning_ru": "Уходить, уезжать",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "Go away, I'm busy.",
+       "ru": "Уйди, я занят."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "go-off",
+     "phrase": "go off",
+     "particles": [
+      "off"
+     ],
+     "meaning_ru": "Сработать, зазвонить",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "My alarm went off at six.",
+       "ru": "Мой будильник зазвонил в шесть."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "go-over",
+     "phrase": "go over",
+     "particles": [
+      "over"
+     ],
+     "meaning_ru": "Повторять, просматривать",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "Let's go over the plan once more.",
+       "ru": "Давай ещё раз пройдёмся по плану."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "go-through",
+     "phrase": "go through",
+     "particles": [
+      "through"
+     ],
+     "meaning_ru": "Переживать (трудности)",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "She went through a hard time last year.",
+       "ru": "В прошлом году ей пришлось нелегко."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "go-up",
+     "phrase": "go up",
+     "particles": [
+      "up"
+     ],
+     "meaning_ru": "Расти, подниматься",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "Prices went up again this month.",
+       "ru": "Цены опять выросли в этом месяце."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "go-down",
+     "phrase": "go down",
+     "particles": [
+      "down"
+     ],
+     "meaning_ru": "Снижаться, опускаться",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "The temperature went down at night.",
+       "ru": "Ночью температура упала."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "go-with",
+     "phrase": "go with",
+     "particles": [
+      "with"
+     ],
+     "meaning_ru": "Подходить, сочетаться",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "This tie goes with your shirt.",
+       "ru": "Этот галстук подходит к твоей рубашке."
+      }
+     ],
+     "source": "star_typing"
+    }
+   ]
+  },
+  {
+   "verb": "make",
+   "ru": "делать",
+   "entries": [
+    {
+     "id": "make-up",
+     "phrase": "make up",
+     "particles": [
+      "up"
+     ],
+     "meaning_ru": "Выдумать",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "He made up a story about his dog.",
+       "ru": "Он выдумал историю про свою собаку."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "make-up-2",
+     "phrase": "make up",
+     "particles": [
+      "up"
+     ],
+     "meaning_ru": "Мириться",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "They argued but made up the next day.",
+       "ru": "Они поссорились, но на следующий день помирились."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "make-out",
+     "phrase": "make out",
+     "particles": [
+      "out"
+     ],
+     "meaning_ru": "Разобрать, различить",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "I can't make out what he's saying.",
+       "ru": "Не могу разобрать, что он говорит."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "make-up-for",
+     "phrase": "make up for",
+     "particles": [
+      "up",
+      "for"
+     ],
+     "meaning_ru": "Возмещать, наверстать",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "I'll make up for the lost time.",
+       "ru": "Я наверстаю упущенное время."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "make-for",
+     "phrase": "make for",
+     "particles": [
+      "for"
+     ],
+     "meaning_ru": "Направляться к",
+     "level": "C1",
+     "examples": [
+      {
+       "en": "After work we made for the beach.",
+       "ru": "После работы мы направились на пляж."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "make-off-with",
+     "phrase": "make off with",
+     "particles": [
+      "off",
+      "with"
+     ],
+     "meaning_ru": "Удрать с (украденным)",
+     "level": "C1",
+     "examples": [
+      {
+       "en": "The thief made off with my bag.",
+       "ru": "Вор удрал с моей сумкой."
+      }
+     ],
+     "source": "star_typing"
+    }
+   ]
+  },
+  {
+   "verb": "put",
+   "ru": "класть",
+   "entries": [
+    {
+     "id": "put-on",
+     "phrase": "put on",
+     "particles": [
+      "on"
+     ],
+     "meaning_ru": "Надевать",
+     "level": "A1",
+     "examples": [
+      {
+       "en": "Put on your coat, it's cold.",
+       "ru": "Надень пальто, холодно."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "put-off",
+     "phrase": "put off",
+     "particles": [
+      "off"
+     ],
+     "meaning_ru": "Откладывать",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "Don't put off your homework until tomorrow.",
+       "ru": "Не откладывай домашнее задание на завтра."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "put-away",
+     "phrase": "put away",
+     "particles": [
+      "away"
+     ],
+     "meaning_ru": "Убирать на место",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "Put your toys away, please.",
+       "ru": "Убери, пожалуйста, игрушки."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "put-up-with",
+     "phrase": "put up with",
+     "particles": [
+      "up",
+      "with"
+     ],
+     "meaning_ru": "Терпеть, мириться",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "I can't put up with this noise any more.",
+       "ru": "Я больше не могу терпеть этот шум."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "put-out",
+     "phrase": "put out",
+     "particles": [
+      "out"
+     ],
+     "meaning_ru": "Тушить",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "The firefighters put out the fire quickly.",
+       "ru": "Пожарные быстро потушили огонь."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "put-down",
+     "phrase": "put down",
+     "particles": [
+      "down"
+     ],
+     "meaning_ru": "Записывать",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "Put down your name and phone number.",
+       "ru": "Запишите своё имя и номер телефона."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "put-forward",
+     "phrase": "put forward",
+     "particles": [
+      "forward"
+     ],
+     "meaning_ru": "Выдвигать (идею)",
+     "level": "C1",
+     "examples": [
+      {
+       "en": "She put forward a new plan at the meeting.",
+       "ru": "На встрече она предложила новый план."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "put-through",
+     "phrase": "put through",
+     "particles": [
+      "through"
+     ],
+     "meaning_ru": "Соединить (по телефону)",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "Could you put me through to the manager?",
+       "ru": "Не могли бы вы соединить меня с менеджером?"
+      }
+     ],
+     "source": "star_typing"
+    }
+   ]
+  },
+  {
+   "verb": "set",
+   "ru": "ставить",
+   "entries": [
+    {
+     "id": "set-up",
+     "phrase": "set up",
+     "particles": [
+      "up"
+     ],
+     "meaning_ru": "Основать, настроить",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "We set up a small company last year.",
+       "ru": "В прошлом году мы открыли небольшую компанию."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "set-off",
+     "phrase": "set off",
+     "particles": [
+      "off"
+     ],
+     "meaning_ru": "Отправляться в путь",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "We set off early in the morning.",
+       "ru": "Мы отправились в путь рано утром."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "set-out",
+     "phrase": "set out",
+     "particles": [
+      "out"
+     ],
+     "meaning_ru": "Излагать; отправляться",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "He set out his ideas in a short letter.",
+       "ru": "Он изложил свои идеи в коротком письме."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "set-back",
+     "phrase": "set back",
+     "particles": [
+      "back"
+     ],
+     "meaning_ru": "Задерживать, отбрасывать назад",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "The rain set back the building work by a week.",
+       "ru": "Дождь задержал стройку на неделю."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "set-aside",
+     "phrase": "set aside",
+     "particles": [
+      "aside"
+     ],
+     "meaning_ru": "Откладывать (деньги, время)",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "I set aside some money every month.",
+       "ru": "Каждый месяц я откладываю немного денег."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "set-in",
+     "phrase": "set in",
+     "particles": [
+      "in"
+     ],
+     "meaning_ru": "Наступать (о погоде, периоде)",
+     "level": "C1",
+     "examples": [
+      {
+       "en": "Winter set in early this year.",
+       "ru": "В этом году зима наступила рано."
+      }
+     ],
+     "source": "star_typing"
+    }
+   ]
+  },
+  {
+   "verb": "turn",
+   "ru": "поворачивать",
+   "entries": [
+    {
+     "id": "turn-on",
+     "phrase": "turn on",
+     "particles": [
+      "on"
+     ],
+     "meaning_ru": "Включать",
+     "level": "A1",
+     "examples": [
+      {
+       "en": "Turn on the light, please.",
+       "ru": "Включи, пожалуйста, свет."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "turn-off",
+     "phrase": "turn off",
+     "particles": [
+      "off"
+     ],
+     "meaning_ru": "Выключать",
+     "level": "A1",
+     "examples": [
+      {
+       "en": "Don't forget to turn off the computer.",
+       "ru": "Не забудь выключить компьютер."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "turn-up",
+     "phrase": "turn up",
+     "particles": [
+      "up"
+     ],
+     "meaning_ru": "Появляться; делать громче",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "He turned up an hour late.",
+       "ru": "Он появился на час позже."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "turn-down",
+     "phrase": "turn down",
+     "particles": [
+      "down"
+     ],
+     "meaning_ru": "Отказывать; делать тише",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "She turned down the job offer.",
+       "ru": "Она отказалась от предложения о работе."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "turn-into",
+     "phrase": "turn into",
+     "particles": [
+      "into"
+     ],
+     "meaning_ru": "Превращаться",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "The rain turned into snow.",
+       "ru": "Дождь превратился в снег."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "turn-out",
+     "phrase": "turn out",
+     "particles": [
+      "out"
+     ],
+     "meaning_ru": "Оказаться",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "The test turned out easier than I thought.",
+       "ru": "Тест оказался проще, чем я думал."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "turn-around",
+     "phrase": "turn around",
+     "particles": [
+      "around"
+     ],
+     "meaning_ru": "Поворачиваться, оборачиваться",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "Turn around and look at the sea.",
+       "ru": "Обернись и посмотри на море."
+      }
+     ],
+     "source": "star_typing"
+    }
+   ]
+  },
+  {
+   "verb": "bring",
+   "ru": "приносить",
+   "entries": [
+    {
+     "id": "bring-up",
+     "phrase": "bring up",
+     "particles": [
+      "up"
+     ],
+     "meaning_ru": "Воспитывать; поднимать тему",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "My grandmother brought me up.",
+       "ru": "Меня вырастила бабушка."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "bring-back",
+     "phrase": "bring back",
+     "particles": [
+      "back"
+     ],
+     "meaning_ru": "Возвращать; напоминать",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "This song brings back memories.",
+       "ru": "Эта песня навевает воспоминания."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "bring-about",
+     "phrase": "bring about",
+     "particles": [
+      "about"
+     ],
+     "meaning_ru": "Вызывать, приводить к",
+     "level": "C1",
+     "examples": [
+      {
+       "en": "The new law brought about big changes.",
+       "ru": "Новый закон привёл к большим переменам."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "bring-in",
+     "phrase": "bring in",
+     "particles": [
+      "in"
+     ],
+     "meaning_ru": "Приносить доход; вводить",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "The shop brings in good money.",
+       "ru": "Магазин приносит хороший доход."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "bring-out",
+     "phrase": "bring out",
+     "particles": [
+      "out"
+     ],
+     "meaning_ru": "Выпускать (продукт)",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "The company brought out a new phone.",
+       "ru": "Компания выпустила новый телефон."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "bring-down",
+     "phrase": "bring down",
+     "particles": [
+      "down"
+     ],
+     "meaning_ru": "Снижать",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "The government wants to bring down prices.",
+       "ru": "Правительство хочет снизить цены."
+      }
+     ],
+     "source": "star_typing"
+    }
+   ]
+  },
+  {
+   "verb": "break",
+   "ru": "ломать",
+   "entries": [
+    {
+     "id": "break-down",
+     "phrase": "break down",
+     "particles": [
+      "down"
+     ],
+     "meaning_ru": "Ломаться (о технике)",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "Our car broke down on the way home.",
+       "ru": "Наша машина сломалась по дороге домой."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "break-up",
+     "phrase": "break up",
+     "particles": [
+      "up"
+     ],
+     "meaning_ru": "Расставаться",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "They broke up after two years.",
+       "ru": "Они расстались через два года."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "break-into",
+     "phrase": "break into",
+     "particles": [
+      "into"
+     ],
+     "meaning_ru": "Вламываться",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "Someone broke into our garage.",
+       "ru": "Кто-то вломился в наш гараж."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "break-out",
+     "phrase": "break out",
+     "particles": [
+      "out"
+     ],
+     "meaning_ru": "Вспыхнуть, начаться",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "A fire broke out in the kitchen.",
+       "ru": "На кухне вспыхнул пожар."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "break-in",
+     "phrase": "break in",
+     "particles": [
+      "in"
+     ],
+     "meaning_ru": "Разнашивать",
+     "level": "C1",
+     "examples": [
+      {
+       "en": "I need to break in my new boots.",
+       "ru": "Мне нужно разносить новые ботинки."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "break-off",
+     "phrase": "break off",
+     "particles": [
+      "off"
+     ],
+     "meaning_ru": "Обрывать, прекращать",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "She broke off the conversation and left.",
+       "ru": "Она прервала разговор и ушла."
+      }
+     ],
+     "source": "star_typing"
+    }
+   ]
+  },
+  {
+   "verb": "run",
+   "ru": "бежать",
+   "entries": [
+    {
+     "id": "run-out-of",
+     "phrase": "run out of",
+     "particles": [
+      "out",
+      "of"
+     ],
+     "meaning_ru": "Заканчиваться (о запасах)",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "We've run out of milk.",
+       "ru": "У нас закончилось молоко."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "run-into",
+     "phrase": "run into",
+     "particles": [
+      "into"
+     ],
+     "meaning_ru": "Случайно встретить",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "I ran into my teacher at the market.",
+       "ru": "Я случайно встретил учителя на рынке."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "run-away",
+     "phrase": "run away",
+     "particles": [
+      "away"
+     ],
+     "meaning_ru": "Убегать",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "The dog ran away from home.",
+       "ru": "Собака убежала из дома."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "run-over",
+     "phrase": "run over",
+     "particles": [
+      "over"
+     ],
+     "meaning_ru": "Сбить (машиной)",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "A car almost ran over a cat.",
+       "ru": "Машина чуть не сбила кошку."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "run-through",
+     "phrase": "run through",
+     "particles": [
+      "through"
+     ],
+     "meaning_ru": "Бегло повторить",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "Let's run through the main points again.",
+       "ru": "Давайте ещё раз быстро пройдёмся по главным пунктам."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "run-up-against",
+     "phrase": "run up against",
+     "particles": [
+      "up",
+      "against"
+     ],
+     "meaning_ru": "Столкнуться (с трудностями)",
+     "level": "C1",
+     "examples": [
+      {
+       "en": "We ran up against some problems with the budget.",
+       "ru": "Мы столкнулись с проблемами в бюджете."
+      }
+     ],
+     "source": "star_typing"
+    }
+   ]
+  },
+  {
+   "verb": "keep",
+   "ru": "держать",
+   "entries": [
+    {
+     "id": "keep-on",
+     "phrase": "keep on",
+     "particles": [
+      "on"
+     ],
+     "meaning_ru": "Продолжать",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "Keep on trying, you'll get it.",
+       "ru": "Продолжай пытаться, у тебя получится."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "keep-up-with",
+     "phrase": "keep up with",
+     "particles": [
+      "up",
+      "with"
+     ],
+     "meaning_ru": "Не отставать",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "It's hard to keep up with the news.",
+       "ru": "Трудно успевать за новостями."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "keep-away-from",
+     "phrase": "keep away from",
+     "particles": [
+      "away",
+      "from"
+     ],
+     "meaning_ru": "Держаться подальше",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "Keep away from the edge.",
+       "ru": "Держись подальше от края."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "keep-out",
+     "phrase": "keep out",
+     "particles": [
+      "out"
+     ],
+     "meaning_ru": "Не впускать, не входить",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "Keep out! Private area.",
+       "ru": "Не входить! Частная территория."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "keep-up",
+     "phrase": "keep up",
+     "particles": [
+      "up"
+     ],
+     "meaning_ru": "Поддерживать (уровень)",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "Keep up the good work!",
+       "ru": "Продолжай в том же духе!"
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "keep-back",
+     "phrase": "keep back",
+     "particles": [
+      "back"
+     ],
+     "meaning_ru": "Держаться позади; утаивать",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "Please keep back from the fire.",
+       "ru": "Пожалуйста, отойдите от огня."
+      }
+     ],
+     "source": "star_typing"
+    }
+   ]
+  },
+  {
+   "verb": "hold",
+   "ru": "держать",
+   "entries": [
+    {
+     "id": "hold-on",
+     "phrase": "hold on",
+     "particles": [
+      "on"
+     ],
+     "meaning_ru": "Подождать",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "Hold on a minute, I'll get a pen.",
+       "ru": "Подожди минутку, я возьму ручку."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "hold-up",
+     "phrase": "hold up",
+     "particles": [
+      "up"
+     ],
+     "meaning_ru": "Задерживать",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "Sorry I'm late, I was held up in traffic.",
+       "ru": "Простите за опоздание, я застрял в пробке."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "hold-back",
+     "phrase": "hold back",
+     "particles": [
+      "back"
+     ],
+     "meaning_ru": "Сдерживать",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "She couldn't hold back her tears.",
+       "ru": "Она не могла сдержать слёз."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "hold-out",
+     "phrase": "hold out",
+     "particles": [
+      "out"
+     ],
+     "meaning_ru": "Протягивать; держаться",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "Hold out your hand.",
+       "ru": "Протяни руку."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "hold-off",
+     "phrase": "hold off",
+     "particles": [
+      "off"
+     ],
+     "meaning_ru": "Откладывать",
+     "level": "C1",
+     "examples": [
+      {
+       "en": "They held off the decision until Monday.",
+       "ru": "Они отложили решение до понедельника."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "hold-on-to",
+     "phrase": "hold on to",
+     "particles": [
+      "on",
+      "to"
+     ],
+     "meaning_ru": "Крепко держаться за",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "Hold on to the rail on the stairs.",
+       "ru": "Держись за перила на лестнице."
+      }
+     ],
+     "source": "star_typing"
+    }
+   ]
+  },
+  {
+   "verb": "call",
+   "ru": "звонить",
+   "entries": [
+    {
+     "id": "call-back",
+     "phrase": "call back",
+     "particles": [
+      "back"
+     ],
+     "meaning_ru": "Перезвонить",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "I'll call you back in ten minutes.",
+       "ru": "Я перезвоню тебе через десять минут."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "call-off",
+     "phrase": "call off",
+     "particles": [
+      "off"
+     ],
+     "meaning_ru": "Отменять",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "The match was called off because of the rain.",
+       "ru": "Матч отменили из-за дождя."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "call-in",
+     "phrase": "call in",
+     "particles": [
+      "in"
+     ],
+     "meaning_ru": "Заехать, заглянуть",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "I'll call in at the shop on my way home.",
+       "ru": "По дороге домой я заеду в магазин."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "call-for",
+     "phrase": "call for",
+     "particles": [
+      "for"
+     ],
+     "meaning_ru": "Требовать",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "This situation calls for quick action.",
+       "ru": "Эта ситуация требует быстрых действий."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "call-up",
+     "phrase": "call up",
+     "particles": [
+      "up"
+     ],
+     "meaning_ru": "Призывать (в армию); звонить",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "He was called up to the army last year.",
+       "ru": "В прошлом году его призвали в армию."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "call-on",
+     "phrase": "call on",
+     "particles": [
+      "on"
+     ],
+     "meaning_ru": "Навещать",
+     "level": "C1",
+     "examples": [
+      {
+       "en": "We called on our old friends in Kyiv.",
+       "ru": "Мы навестили старых друзей в Киеве."
+      }
+     ],
+     "source": "star_typing"
+    }
+   ]
+  },
+  {
+   "verb": "carry",
+   "ru": "нести",
+   "entries": [
+    {
+     "id": "carry-on",
+     "phrase": "carry on",
+     "particles": [
+      "on"
+     ],
+     "meaning_ru": "Продолжать",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "Carry on with your work, please.",
+       "ru": "Продолжайте работу, пожалуйста."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "carry-out",
+     "phrase": "carry out",
+     "particles": [
+      "out"
+     ],
+     "meaning_ru": "Выполнять, проводить",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "The team carried out the test without problems.",
+       "ru": "Команда провела тест без проблем."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "carry-away",
+     "phrase": "carry away",
+     "particles": [
+      "away"
+     ],
+     "meaning_ru": "Увлечься (be carried away)",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "I got carried away and talked for an hour.",
+       "ru": "Я увлёкся и проговорил целый час."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "carry-over",
+     "phrase": "carry over",
+     "particles": [
+      "over"
+     ],
+     "meaning_ru": "Переносить",
+     "level": "C1",
+     "examples": [
+      {
+       "en": "We'll carry this question over to next week.",
+       "ru": "Перенесём этот вопрос на следующую неделю."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "carry-off",
+     "phrase": "carry off",
+     "particles": [
+      "off"
+     ],
+     "meaning_ru": "Успешно справиться",
+     "level": "C1",
+     "examples": [
+      {
+       "en": "It was a hard role, but she carried it off.",
+       "ru": "Роль была трудной, но она справилась."
+      }
+     ],
+     "source": "star_typing"
+    }
+   ]
+  },
+  {
+   "verb": "cut",
+   "ru": "резать",
+   "entries": [
+    {
+     "id": "cut-down-on",
+     "phrase": "cut down on",
+     "particles": [
+      "down",
+      "on"
+     ],
+     "meaning_ru": "Сокращать потребление",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "I'm trying to cut down on sugar.",
+       "ru": "Я стараюсь есть меньше сахара."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "cut-off",
+     "phrase": "cut off",
+     "particles": [
+      "off"
+     ],
+     "meaning_ru": "Отключать; отрезать",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "Our electricity was cut off for two hours.",
+       "ru": "Нам на два часа отключили электричество."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "cut-out",
+     "phrase": "cut out",
+     "particles": [
+      "out"
+     ],
+     "meaning_ru": "Прекратить; вырезать",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "Cut it out! I'm trying to sleep.",
+       "ru": "Прекрати! Я пытаюсь уснуть."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "cut-in",
+     "phrase": "cut in",
+     "particles": [
+      "in"
+     ],
+     "meaning_ru": "Перебивать",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "Sorry to cut in, but we're out of time.",
+       "ru": "Простите, что перебиваю, но у нас закончилось время."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "cut-up",
+     "phrase": "cut up",
+     "particles": [
+      "up"
+     ],
+     "meaning_ru": "Нарезать",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "Cut up the vegetables for the soup.",
+       "ru": "Нарежь овощи для супа."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "cut-back",
+     "phrase": "cut back",
+     "particles": [
+      "back"
+     ],
+     "meaning_ru": "Урезать (расходы)",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "The company cut back on travel costs.",
+       "ru": "Компания урезала расходы на командировки."
+      }
+     ],
+     "source": "star_typing"
+    }
+   ]
+  },
+  {
+   "verb": "fall",
+   "ru": "падать",
+   "entries": [
+    {
+     "id": "fall-down",
+     "phrase": "fall down",
+     "particles": [
+      "down"
+     ],
+     "meaning_ru": "Падать",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "The old tree fell down in the storm.",
+       "ru": "Старое дерево упало во время бури."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "fall-apart",
+     "phrase": "fall apart",
+     "particles": [
+      "apart"
+     ],
+     "meaning_ru": "Разваливаться",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "My old shoes are falling apart.",
+       "ru": "Мои старые ботинки разваливаются."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "fall-behind",
+     "phrase": "fall behind",
+     "particles": [
+      "behind"
+     ],
+     "meaning_ru": "Отставать",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "I fell behind with my English lessons.",
+       "ru": "Я отстал по урокам английского."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "fall-out-with",
+     "phrase": "fall out with",
+     "particles": [
+      "out",
+      "with"
+     ],
+     "meaning_ru": "Поссориться",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "He fell out with his best friend.",
+       "ru": "Он поссорился с лучшим другом."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "fall-for",
+     "phrase": "fall for",
+     "particles": [
+      "for"
+     ],
+     "meaning_ru": "Попасться на уловку; влюбиться",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "Don't fall for that old trick.",
+       "ru": "Не попадись на этот старый трюк."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "fall-through",
+     "phrase": "fall through",
+     "particles": [
+      "through"
+     ],
+     "meaning_ru": "Сорваться (о плане)",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "Our trip fell through at the last minute.",
+       "ru": "Наша поездка сорвалась в последний момент."
+      }
+     ],
+     "source": "star_typing"
+    }
+   ]
+  },
+  {
+   "verb": "work",
+   "ru": "работать",
+   "entries": [
+    {
+     "id": "work-out",
+     "phrase": "work out",
+     "particles": [
+      "out"
+     ],
+     "meaning_ru": "Тренироваться",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "I work out at the gym three times a week.",
+       "ru": "Я тренируюсь в зале три раза в неделю."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "work-out-2",
+     "phrase": "work out",
+     "particles": [
+      "out"
+     ],
+     "meaning_ru": "Решить, понять",
+     "level": "B1",
+     "examples": [
+      {
+       "en": "I can't work out how this machine works.",
+       "ru": "Не могу понять, как работает эта машина."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "work-on",
+     "phrase": "work on",
+     "particles": [
+      "on"
+     ],
+     "meaning_ru": "Работать над",
+     "level": "A2",
+     "examples": [
+      {
+       "en": "I'm working on my typing speed.",
+       "ru": "Я работаю над скоростью печати."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "work-up",
+     "phrase": "work up",
+     "particles": [
+      "up"
+     ],
+     "meaning_ru": "Нагулять (аппетит), набраться (смелости)",
+     "level": "C1",
+     "examples": [
+      {
+       "en": "The long walk worked up my appetite.",
+       "ru": "После долгой прогулки я нагулял аппетит."
+      }
+     ],
+     "source": "star_typing"
+    },
+    {
+     "id": "work-through",
+     "phrase": "work through",
+     "particles": [
+      "through"
+     ],
+     "meaning_ru": "Разобрать, проработать",
+     "level": "B2",
+     "examples": [
+      {
+       "en": "Let's work through these exercises together.",
+       "ru": "Давайте вместе разберём эти упражнения."
+      }
+     ],
+     "source": "star_typing"
+    }
+   ]
+  }
+ ]
+}

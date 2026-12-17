@@ -20,11 +20,27 @@ from .tts import TTS
 from .ui import L, entry
 from .vocab import Vocab
 
-SUBPAGES = [("overview", t("ОБЗОР")), ("sets", t("НАБОРЫ")), ("scanner", t("СКАНЕР")),
+
+def subpages_for(lang_code: str) -> list[tuple[str, str]]:
+    """Вернуть список подстраниц для заданного языка.
+
+    Для неанглийских языков вкладка 'phrasal' исключается.
+    """
+    base = [("overview", t("ОБЗОР")), ("sets", t("НАБОРЫ")), ("scanner", t("СКАНЕР")),
             ("practice", t("МИССИИ")), ("review", t("ПРОВЕРКА СИСТЕМ")), ("warehouse", t("СКЛАД КАРТОЧЕК")),
             ("book", t("ИЗ КНИГИ")),
             ("lists", t("ОТСЕКИ")), ("log", t("ЖУРНАЛ")), ("settings", t("НАСТРОЙКИ")),
             ("grammar", t("ГРАММАТИКА"))]
+    if lang_code == "en":
+        # phrasal verbs только для английского
+        phrasal_item = ("phrasal", t("ФРАЗОВЫЕ ГЛАГОЛЫ"))
+        # Вставляем после "book"
+        idx = next(i for i, (name, _) in enumerate(base) if name == "book") + 1
+        return base[:idx] + [phrasal_item] + base[idx:]
+    return base
+
+
+SUBPAGES = subpages_for("en")
 
 
 class EnglishScreen(tk.Frame):
@@ -154,6 +170,16 @@ class EnglishScreen(tk.Frame):
             rowh = max(rowh, bh)
         self._tabs.configure(height=y + rowh, width=1)
 
+    def _ensure_phrasal(self) -> None:
+        """Страница фразовых глаголов собирается лениво."""
+        if "phrasal" in self.pages:
+            return
+        from .pages_phrasal import PhrasalPage
+        page = PhrasalPage(self.body, self)
+        page.grid(row=0, column=0, sticky="nsew")
+        page.grid_remove()
+        self.pages["phrasal"] = page
+
     def _ensure_grammar(self) -> None:
         """Грамматика собирается только при первом входе во вкладку, не при старте отсека."""
         if "grammar" in self.pages:
@@ -168,6 +194,8 @@ class EnglishScreen(tk.Frame):
     def show(self, name: str) -> None:
         if not self._built:
             return
+        if name == "phrasal":
+            self._ensure_phrasal()
         if name == "grammar":
             self._ensure_grammar()
         for pg in self.pages.values():          # фокус-режим не переживает смену вкладки
