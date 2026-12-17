@@ -14,6 +14,7 @@ from .ui import L, ScrollFrame, Strip
 from .verbs_portal import VerbsPortal, is_portal_key
 
 VCOL = {"green": GREEN, "amber": AMBER, "red": RED}
+VERB_SWIPE_THRESHOLD = 72
 
 
 class VerbsTab(tk.Frame):
@@ -27,6 +28,8 @@ class VerbsTab(tk.Frame):
         # как в сканере: исходно по настройке «Сразу показывать перевод», кнопка ПЕРЕВОД — показать/скрыть
         self.show_ru = bool(ctx.progress.settings.get("show_tr"))
         self._scores: dict[str, int] = {}
+        self._marks: dict[str, str] = {}
+        self._swipe_origin: tuple[int, int] | None = None
         self._build()
         self.refresh()
 
@@ -54,8 +57,13 @@ class VerbsTab(tk.Frame):
 
         head = tk.Frame(right, bg=PANEL, highlightthickness=1, highlightbackground=LINE)
         head.pack(fill=tk.X)
-        self.word_lbl = L(head, "", fg=CYAN, size=22, bold=True, mono=True, bg=PANEL)
-        self.word_lbl.pack(anchor="w", padx=px(12), pady=(px(8), 0))
+        self.head = head
+        head_top = tk.Frame(head, bg=PANEL)
+        head_top.pack(fill=tk.X, padx=px(12), pady=(px(8), 0))
+        self.word_lbl = L(head_top, "", fg=CYAN, size=22, bold=True, mono=True, bg=PANEL)
+        self.word_lbl.pack(side=tk.LEFT, anchor="w")
+        self.swipe_badge = L(head_top, "", fg=MUTED, size=9, bold=True, mono=True, bg=PANEL)
+        self.swipe_badge.pack(side=tk.RIGHT, anchor="e")
         self.ru_lbl = L(head, "", fg=TEXT, size=12, bg=PANEL)
         self.ru_lbl.pack(anchor="w", padx=px(12))
         self.forms_lbl = L(head, "", fg=MUTED, size=9, mono=True, bg=PANEL)
@@ -63,6 +71,16 @@ class VerbsTab(tk.Frame):
 
         tools = tk.Frame(head, bg=PANEL)
         tools.pack(fill=tk.X, padx=px(10), pady=(0, px(8)))
+        self.known_btn = HudButton(
+            tools, _t("ЗНАЮ"), lambda: self.toggle_mark("known"),
+            height=28, font_size=8, color=GREEN,
+        )
+        self.known_btn.pack(side=tk.LEFT, padx=px(2))
+        self.unknown_btn = HudButton(
+            tools, _t("НЕ ЗНАЮ"), lambda: self.toggle_mark("unknown"),
+            height=28, font_size=8, color=AMBER,
+        )
+        self.unknown_btn.pack(side=tk.LEFT, padx=px(2))
         self.ctx.audio_button(tools, _t("🔊 СЛОВО"), lambda: self._verb()["word"],
                               height=28, font_size=8).pack(side=tk.LEFT, padx=px(2))
         self.ctx.audio_button(tools, _t("🔊 ПРИМЕР"), lambda: self._active_sent()["en"],
@@ -75,6 +93,12 @@ class VerbsTab(tk.Frame):
                   color=GREEN).pack(side=tk.LEFT, padx=px(2))
         self.count_lbl = L(head, "", fg=MUTED, size=8, bg=PANEL)
         self.count_lbl.pack(anchor="w", padx=px(12), pady=(0, px(8)))
+
+        for wdg in (head, head_top, self.word_lbl, self.swipe_badge, self.ru_lbl,
+                    self.forms_lbl, self.count_lbl):
+            wdg.bind("<ButtonPress-1>", self._on_swipe_start, add="+")
+            wdg.bind("<B1-Motion>", self._on_swipe_move, add="+")
+            wdg.bind("<ButtonRelease-1>", self._on_swipe_end, add="+")
 
         self.rows_sf = ScrollFrame(right, bg=PANEL)
         self.rows_sf.pack(fill=tk.BOTH, expand=True, pady=(px(4), 0))
@@ -110,6 +134,7 @@ class VerbsTab(tk.Frame):
         if verbs.find(self.slug) is None:
             self.slug = verbs.entries()[0]["slug"]
         self._scores = dict(self.ctx.progress.data.get("verb_scores") or {})
+        self._marks = dict(self.ctx.progress.data.get("verb_marks") or {})
         verb = self._verb()
         sents = self._sents()
         self.active_si = max(0, min(self.active_si, len(sents) - 1))
@@ -125,6 +150,7 @@ class VerbsTab(tk.Frame):
         self._render_verbs()
         self._render_rows()
         self._render_counts()
+        self._sync_mark_ui()
         if not self.status.cget("text"):
             self.status.configure(text=_t("Выберите пример и проверьте произношение."), fg=MUTED)
 
@@ -158,7 +184,7 @@ class VerbsTab(tk.Frame):
             return
         for v in todo[:self.VERB_CHUNK]:
             on = v["slug"] == self.slug
-            b = HudButton(self.verb_sf.inner, f"{v['word']}  \u00b7  {v['ru']}",
+            b = HudButton(self.verb_sf.inner, self._verb_btn_label(v),
                           lambda s=v["slug"]: self.select_verb(s), height=32, font_size=9,
                           width=228, active=on, color=CYAN if on else None)
             b.pack(fill=tk.X, padx=px(4), pady=px(3))
@@ -329,6 +355,88 @@ class VerbsTab(tk.Frame):
         self._scores = dict(self.ctx.progress.data.get("verb_scores") or {})
         self._render_rows()
         self._render_counts()
+
+    def _verb_btn_label(self, v: dict) -> str:
+        mark = self._marks.get(v["slug"], "")
+        prefix = "✓ " if mark == "known" else ("× " if mark == "unknown" else "")
+        return f"{prefix}{v['word']}  \u00b7  {v['ru']}"
+
+    def verb_mark(self, slug: str | None = None) -> str:
+        return self._marks.get(slug or self.slug, "")
+
+    def _sync_mark_ui(self, drag_dx: int = 0) -> None:
+        mark = self.verb_mark()
+        if drag_dx > 20:
+            self.head.configure(highlightbackground=GREEN)
+            self.swipe_badge.configure(text=f"→ {_t('ЗНАЮ')}", fg=GREEN)
+        elif drag_dx < -20:
+            self.head.configure(highlightbackground=RED)
+            self.swipe_badge.configure(text=f"← {_t('НЕ ЗНАЮ')}", fg=RED)
+        elif mark == "known":
+            self.head.configure(highlightbackground=GREEN)
+            self.swipe_badge.configure(text=f"✓ {_t('ЗНАЮ')}", fg=GREEN)
+        elif mark == "unknown":
+            self.head.configure(highlightbackground=AMBER)
+            self.swipe_badge.configure(text=f"× {_t('НЕ ЗНАЮ')}", fg=AMBER)
+        else:
+            self.head.configure(highlightbackground=LINE)
+            self.swipe_badge.configure(text="", fg=MUTED)
+        self.known_btn.set_active(mark == "known")
+        self.unknown_btn.set_active(mark == "unknown")
+
+    def mark_verb(self, mark: str, *, advance: bool = False) -> None:
+        """Пометить текущий глагол как 'known', 'unknown' или '' и сохранить в progress."""
+        store = self.ctx.progress.data.setdefault("verb_marks", {})
+        if mark in ("known", "unknown"):
+            store[self.slug] = mark
+            self._marks[self.slug] = mark
+        else:
+            store.pop(self.slug, None)
+            self._marks.pop(self.slug, None)
+        self.ctx.progress.save()
+        btn = getattr(self, "_verb_btns", {}).get(self.slug)
+        if btn is not None:
+            try:
+                if btn.winfo_exists():
+                    btn.set_text(self._verb_btn_label(self._verb()))
+            except tk.TclError:
+                pass
+        self._sync_mark_ui()
+        if advance:
+            slugs = [v["slug"] for v in verbs.entries()]
+            if len(slugs) > 1:
+                i = slugs.index(self.slug) if self.slug in slugs else -1
+                self.select_verb(slugs[(i + 1) % len(slugs)])
+
+    def toggle_mark(self, mark: str) -> None:
+        self.mark_verb("" if self.verb_mark() == mark else mark, advance=False)
+
+    def _on_swipe_start(self, e) -> None:
+        self._swipe_origin = (int(getattr(e, "x_root", 0)), int(getattr(e, "y_root", 0)))
+
+    def _on_swipe_move(self, e) -> None:
+        if self._swipe_origin is None:
+            return
+        dx = int(getattr(e, "x_root", 0)) - self._swipe_origin[0]
+        dy = int(getattr(e, "y_root", 0)) - self._swipe_origin[1]
+        if abs(dx) > 10 and abs(dx) > abs(dy):
+            self._sync_mark_ui(drag_dx=dx)
+
+    def _on_swipe_end(self, e) -> None:
+        origin = self._swipe_origin
+        self._swipe_origin = None
+        if origin is None:
+            return
+        dx = int(getattr(e, "x_root", 0)) - origin[0]
+        dy = int(getattr(e, "y_root", 0)) - origin[1]
+        if abs(dx) > abs(dy):
+            if dx > VERB_SWIPE_THRESHOLD:
+                self.mark_verb("known", advance=True)
+                return
+            if dx < -VERB_SWIPE_THRESHOLD:
+                self.mark_verb("unknown", advance=True)
+                return
+        self._sync_mark_ui()
 
     def toggle_ru(self) -> None:
         self.show_ru = not self.show_ru
