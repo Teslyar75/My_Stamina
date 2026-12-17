@@ -3,8 +3,9 @@
 Данные — общая база stamina/english/data/phrasal_verbs.json (её же отдаёт веб
 через GET /api/english/phrasal-verbs, мобильный читает этот API).
 Кнопка ⛶ рядом с заголовком — тот же зенид (zen_mode), что у «Грамматики».
-Карточки поддерживают практику произношения (единый SpeechCheck / MicPanel),
-чекбокс «Скрыть перевод» (включён по умолчанию) и временную подсказку 💡.
+Карточка: сверху английский фразовый глагол + резервная строка перевода,
+снизу пример на языке интерфейса + резервная строка английского оригинала.
+Удержание 💡 временно открывает скрытые строки без скачка высоты и без смены чекбокса.
 """
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ from stamina.i18n import t as _t
 from stamina.theme import AMBER, BG, BG2, CYAN, GREEN, LINE, MUTED, PANEL, RED, TEXT, px
 
 from . import phrasal
-from .check import SpeechCheck
+from .check import HoldGrab, SpeechCheck
 from .speech_std import is_hint_key, is_mic_key, passed
 from .ui import L, ScrollFrame, entry
 
@@ -38,7 +39,8 @@ class PhrasalPage(tk.Frame):
         self._focus = None
         self.hide_ru = tk.BooleanVar(master=self, value=True)
         self.active_entry_id: str | None = None
-        self._peeked_ids: set[str] = set()
+        self._holding_id: str | None = None
+        self._grab = HoldGrab()
         self._scores: dict[str, int] = {}
         self._card_widgets: dict[str, dict] = {}
         self.verb_buttons: dict[str, HudButton] = {}
@@ -67,7 +69,7 @@ class PhrasalPage(tk.Frame):
             top,
             text=_t("Скрыть перевод"),
             variable=self.hide_ru,
-            command=self.render,
+            command=self._sync_all_visibility,
             bg=BG,
             fg=TEXT,
             selectcolor=BG2,
@@ -143,8 +145,9 @@ class PhrasalPage(tk.Frame):
         self.btn_menu.set_active(self.menu_open)
 
     def select_verb(self, verb: str | None) -> None:
+        self._grab.release()
         self.current_verb = verb
-        self._peeked_ids.clear()
+        self._holding_id = None
         self.active_entry_id = None
         for v, b in self.verb_buttons.items():
             b.set_active(v == verb)
@@ -159,20 +162,56 @@ class PhrasalPage(tk.Frame):
 
     def set_hide_translation(self, hidden: bool) -> None:
         self.hide_ru.set(bool(hidden))
-        self.render()
+        self._sync_all_visibility()
+
+    def is_hint_revealed(self, entry_id: str) -> bool:
+        """Открыты ли скрытые строки (перевод фразы + английский оригинал примера)."""
+        return (not self.hide_ru.get()) or (self._holding_id == entry_id)
 
     def is_translation_visible(self, entry_id: str) -> bool:
-        """Показываем ли перевод для конкретной карточки (учитывая временную подсказку)."""
-        return (not self.hide_ru.get()) or (entry_id in self._peeked_ids)
+        """Совместимость: видимость скрытых строк для карточки."""
+        return self.is_hint_revealed(entry_id)
 
-    def toggle_hint(self, entry_id: str) -> None:
-        """💡 Подсказка: временно показать английскую фразу/пример и перевод, не меняя чекбокс."""
-        if entry_id in self._peeked_ids:
-            self._peeked_ids.remove(entry_id)
-        else:
-            self._peeked_ids.add(entry_id)
+    def hint_down(self, entry_id: str, btn=None) -> None:
+        """Удержание 💡: показать перевод фразы и английский оригинал примера без смены чекбокса."""
+        prev = self._holding_id
+        self._holding_id = entry_id
         self.active_entry_id = entry_id
-        self.render()
+        if btn is not None:
+            self._grab.take(btn)
+        if prev and prev != entry_id:
+            self._sync_card_visibility(prev)
+        self._sync_card_visibility(entry_id)
+
+    def hint_up(self, entry_id: str | None = None) -> None:
+        """Отпускание 💡: вернуть карточку в исходный вид без изменения чекбокса."""
+        self._grab.release()
+        prev = self._holding_id
+        if entry_id is not None and prev != entry_id:
+            return
+        self._holding_id = None
+        if prev:
+            self._sync_card_visibility(prev)
+
+    def _sync_card_visibility(self, entry_id: str) -> None:
+        """Обновить видимость скрытых строк на месте — без пересоздания виджетов и скачков высоты."""
+        info = self._card_widgets.get(entry_id)
+        if not info:
+            return
+        revealed = self.is_hint_revealed(entry_id)
+        holding = self._holding_id == entry_id
+        e = info["entry"]
+        info["ru_lbl"].configure(
+            text=self._meaning_text(e) if revealed else "",
+            fg=AMBER if holding else TEXT,
+        )
+        for lbl, ex in info["ex_en_pairs"]:
+            lbl.configure(text=ex["en"] if revealed else "", fg=AMBER if holding else CYAN)
+        info["btn_hint"].set_active(holding)
+
+    def _sync_all_visibility(self) -> None:
+        for eid in list(self._card_widgets.keys()):
+            self._sync_card_visibility(eid)
 
     def select_entry(self, entry_id: str) -> None:
         self.active_entry_id = entry_id
@@ -180,14 +219,14 @@ class PhrasalPage(tk.Frame):
         if e is not None:
             target = self._target_text(e)
             self.status.configure(text=_t("Произнесите: {0}").format(target))
-        self.render()
+        for eid, info in self._card_widgets.items():
+            active = eid == self.active_entry_id
+            info["card"].configure(highlightbackground=CYAN if active else LINE)
+            info["btn_mic"].set_active(active)
 
     def start_mic(self, entry_data: dict) -> None:
-        """Выбрать карточку и запустить/остановить сканер произношения."""
-        self.active_entry_id = entry_data["id"]
-        target = self._target_text(entry_data)
-        self.status.configure(text=_t("Произнесите: {0}").format(target))
-        self.render()
+        """Выбрать карточку и запустить/остановить сканер произношения (проверяет example.en)."""
+        self.select_entry(entry_data["id"])
         self.check.toggle()
 
     def visible_entries(self) -> list:
@@ -214,7 +253,16 @@ class PhrasalPage(tk.Frame):
         return items[0]
 
     @staticmethod
+    def _meaning_text(e: dict) -> str:
+        return e.get("meaning_ru", "")
+
+    @staticmethod
+    def _example_ui_text(ex: dict) -> str:
+        return ex.get("ru", "")
+
+    @staticmethod
     def _target_text(e: dict) -> str:
+        """Ожидаемый текст для микрофона: английский оригинал нижнего примера (example.en)."""
         examples = e.get("examples") or []
         if examples and examples[0].get("en"):
             return examples[0]["en"]
@@ -259,7 +307,7 @@ class PhrasalPage(tk.Frame):
         self.render()
 
     def on_key(self, event) -> str | None:
-        """Единые хоткеи сканера: M — микрофон, T — временная подсказка."""
+        """Единые хоткеи сканера: M — микрофон, T (держать) — подсказка для активной карточки."""
         if self.focus_get() == self.ent_search:
             return None
         if is_mic_key(event):
@@ -268,15 +316,19 @@ class PhrasalPage(tk.Frame):
         if is_hint_key(event):
             e = self._active_entry()
             if e is not None:
-                self.check.hint_down(f"{e['phrase']} — {e['meaning_ru']}")
+                self.hint_down(e["id"])
+                self.check.hint_down(f"{e['phrase']} — {self._meaning_text(e)}")
             return "break"
         return None
 
     def on_key_release(self, event) -> None:
         if is_hint_key(event):
+            self.hint_up()
             self.check.hint_up()
 
     def render(self) -> None:
+        self._grab.release()
+        self._holding_id = None
         info = next((v for v in self.db.verbs() if v[0] == self.current_verb), None)
         q = self.var_search.get().strip()
         items = self.visible_entries()
@@ -303,8 +355,7 @@ class PhrasalPage(tk.Frame):
     def _card(self, e: dict) -> None:
         eid = e["id"]
         is_active = eid == self.active_entry_id
-        is_peeked = eid in self._peeked_ids
-        show_ru = self.is_translation_visible(eid)
+        revealed = self.is_hint_revealed(eid)
 
         card = tk.Frame(
             self.cards.inner,
@@ -312,7 +363,7 @@ class PhrasalPage(tk.Frame):
             highlightthickness=1,
             highlightbackground=CYAN if is_active else LINE,
         )
-        card.pack(fill=tk.X, padx=px(8), pady=px(4))
+        card.pack(fill=tk.X, padx=px(8), pady=px(5))
         head = tk.Frame(card, bg=BG2)
         head.pack(fill=tk.X, padx=px(8), pady=(px(6), 0))
         parts = set(e.get("particles", []))
@@ -331,17 +382,24 @@ class PhrasalPage(tk.Frame):
             self.ctx.audio_button(head, "🔊", lambda p=say: p,
                                   height=22, font_size=8, width=36).pack(side=tk.RIGHT, padx=(px(2), 0))
 
+        # 💡 — кнопка удержания (press-and-hold через HoldGrab)
         btn_hint = HudButton(
             head,
             "💡",
-            lambda entry_id=eid: self.toggle_hint(entry_id),
+            None,
             height=22,
             font_size=8,
             width=36,
-            active=is_peeked,
+            active=False,
             color=AMBER,
         )
         btn_hint.pack(side=tk.RIGHT, padx=(px(2), 0))
+        self._grab.bind(
+            btn_hint,
+            lambda b, entry_id=eid: self.hint_down(entry_id, b),
+            lambda entry_id=eid: self.hint_up(entry_id),
+        )
+        btn_hint.bind("<Leave>", lambda _ev, entry_id=eid: self.hint_up(entry_id) if self._grab.btn is None else None, add="+")
 
         btn_mic = HudButton(
             head,
@@ -355,47 +413,53 @@ class PhrasalPage(tk.Frame):
         )
         btn_mic.pack(side=tk.RIGHT, padx=(px(2), 0))
 
-        hint_lbl = None
-        if is_peeked:
-            hint_box = tk.Frame(card, bg=PANEL, highlightthickness=1, highlightbackground=AMBER)
-            hint_box.pack(fill=tk.X, padx=px(8), pady=(px(4), px(2)))
-            first_ex = (e.get("examples") or [{}])[0].get("en", "")
-            hint_text = f"💡 {e['phrase']}" + (f" · {first_ex}" if first_ex else "")
-            hint_lbl = L(hint_box, hint_text, fg=AMBER, size=9, bg=PANEL, justify=tk.LEFT, wraplength=px(620))
-            hint_lbl.pack(anchor="w", padx=px(6), pady=(px(3), px(1)))
+        # Зарезервированная строка под фразовым глаголом: перевод на языке интерфейса
+        ru_slot = tk.Frame(card, bg=BG2, height=px(26))
+        ru_slot.pack(fill=tk.X, padx=px(8), pady=(px(2), px(2)))
+        ru_slot.pack_propagate(False)
+        ru_lbl = L(ru_slot, self._meaning_text(e) if revealed else "", fg=TEXT, size=10, bg=BG2,
+                   justify=tk.LEFT, wraplength=px(640))
+        ru_lbl.pack(anchor="w")
 
-        ru_lbl = None
-        if show_ru:
-            ru_lbl = L(card, e["meaning_ru"], fg=TEXT, size=10, bg=BG2)
-            ru_lbl.pack(anchor="w", padx=px(8))
-
+        # Нижняя часть: пример на языке интерфейса (всегда виден) + резервная строка EN оригинала
         ex_ru_labels = []
+        ex_en_pairs = []
         for ex in e.get("examples", []):
             row = tk.Frame(card, bg=BG2)
-            row.pack(fill=tk.X, padx=px(8), pady=(px(2), px(4)))
+            row.pack(fill=tk.X, padx=px(8), pady=(px(2), px(6)))
             txt = tk.Frame(row, bg=BG2)
             txt.pack(side=tk.LEFT, fill=tk.X, expand=True)
-            L(txt, ex["en"], fg=CYAN, size=10, bg=BG2, justify=tk.LEFT,
-              wraplength=px(620)).pack(anchor="w")
-            if show_ru and ex.get("ru"):
-                xl = L(txt, ex["ru"], fg=MUTED, size=9, bg=BG2, justify=tk.LEFT,
-                       wraplength=px(620))
-                xl.pack(anchor="w")
-                ex_ru_labels.append(xl)
+            ui_ex = self._example_ui_text(ex)
+            ru_ex_lbl = L(txt, ui_ex, fg=TEXT, size=10, bg=BG2, justify=tk.LEFT,
+                          wraplength=px(620))
+            ru_ex_lbl.pack(anchor="w")
+            ex_ru_labels.append(ru_ex_lbl)
+
+            en_slot = tk.Frame(txt, bg=BG2, height=px(36))
+            en_slot.pack(fill=tk.X, pady=(px(2), 0))
+            en_slot.pack_propagate(False)
+            en_ex_lbl = L(en_slot, ex["en"] if revealed else "", fg=CYAN, size=10, bg=BG2,
+                          justify=tk.LEFT, wraplength=px(620))
+            en_ex_lbl.pack(anchor="w")
+            ex_en_pairs.append((en_ex_lbl, ex))
+
             if self.ctx is not None and hasattr(self.ctx, "audio_button"):
                 self.ctx.audio_button(row, "🔊", lambda s=ex["en"]: s,
                                       height=22, font_size=8, width=36).pack(side=tk.RIGHT, anchor="n")
 
-        for wdg in (card, head):
+        for wdg in (card, head, ru_slot, ru_lbl):
             wdg.bind("<Button-1>", lambda _ev, entry_id=eid: self.select_entry(entry_id))
 
         self._card_widgets[eid] = {
+            "entry": e,
             "card": card,
             "btn_mic": btn_mic,
             "btn_hint": btn_hint,
             "ru_lbl": ru_lbl,
-            "hint_lbl": hint_lbl,
+            "ru_slot": ru_slot,
             "ex_ru_labels": ex_ru_labels,
+            "ex_en_pairs": ex_en_pairs,
+            "ex_en_labels": [lbl for lbl, _ in ex_en_pairs],
         }
 
     # -- зенид ⛶ (как у «Грамматики») ----------------------------------------
