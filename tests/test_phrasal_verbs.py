@@ -226,7 +226,7 @@ def test_phrasal_page_builds() -> None:
 
 
 def test_phrasal_hide_translation_default_and_toggle() -> None:
-    """Перевод скрыт по умолчанию и переключается чекбоксом «Скрыть перевод»."""
+    """По умолчанию: сверху EN фраза (перевод скрыт), снизу RU пример (EN скрыт); чекбокс открывает всё."""
     import pytest
     import tkinter as tk
     try:
@@ -239,26 +239,26 @@ def test_phrasal_hide_translation_default_and_toggle() -> None:
         page = PhrasalPage(root, None)
         first = page.visible_entries()[0]
         eid = first['id']
+        w = page._card_widgets[eid]
         assert page.hide_ru.get() is True
-        assert page.is_translation_visible(eid) is False
-        assert page._card_widgets[eid]['ru_lbl'] is None
-        assert page._card_widgets[eid]['ex_ru_labels'] == []
+        assert w['ru_lbl'].cget('text') == ''
+        assert w['ex_ru_labels'][0].cget('text') == first['examples'][0]['ru']
+        assert w['ex_en_labels'][0].cget('text') == ''
 
         page.set_hide_translation(False)
         assert page.hide_ru.get() is False
-        assert page.is_translation_visible(eid) is True
-        assert page._card_widgets[eid]['ru_lbl'] is not None
-        assert len(page._card_widgets[eid]['ex_ru_labels']) > 0
+        assert w['ru_lbl'].cget('text') == first['meaning_ru']
+        assert w['ex_en_labels'][0].cget('text') == first['examples'][0]['en']
 
         page.set_hide_translation(True)
-        assert page.is_translation_visible(eid) is False
-        assert page._card_widgets[eid]['ru_lbl'] is None
+        assert w['ru_lbl'].cget('text') == ''
+        assert w['ex_en_labels'][0].cget('text') == ''
     finally:
         root.destroy()
 
 
-def test_phrasal_hint_peek_preserves_checkbox() -> None:
-    """Кнопка 💡 временно показывает английскую подсказку и перевод, не меняя чекбокс."""
+def test_phrasal_hint_hold_reveals_in_place_and_preserves_checkbox() -> None:
+    """Удержание 💡 открывает перевод фразы и EN оригинал примера; отпускание скрывает, чекбокс не меняется."""
     import pytest
     import tkinter as tk
     try:
@@ -270,27 +270,29 @@ def test_phrasal_hint_peek_preserves_checkbox() -> None:
         from stamina.english.pages_phrasal import PhrasalPage
         page = PhrasalPage(root, None)
         entries = page.visible_entries()
-        eid0, eid1 = entries[0]['id'], entries[1]['id']
+        e0, e1 = entries[0], entries[1]
+        eid0, eid1 = e0['id'], e1['id']
+        w0, w1 = page._card_widgets[eid0], page._card_widgets[eid1]
         assert page.hide_ru.get() is True
 
-        page.toggle_hint(eid0)
+        page.hint_down(eid0)
         assert page.hide_ru.get() is True
-        assert page.is_translation_visible(eid0) is True
-        assert page.is_translation_visible(eid1) is False
-        assert page._card_widgets[eid0]['hint_lbl'] is not None
-        assert page._card_widgets[eid0]['ru_lbl'] is not None
-        assert page._card_widgets[eid1]['ru_lbl'] is None
+        assert w0['ru_lbl'].cget('text') == e0['meaning_ru']
+        assert w0['ex_en_labels'][0].cget('text') == e0['examples'][0]['en']
+        assert w1['ru_lbl'].cget('text') == ''
+        assert w1['ex_en_labels'][0].cget('text') == ''
 
-        page.toggle_hint(eid0)
+        page.hint_up(eid0)
         assert page.hide_ru.get() is True
-        assert page.is_translation_visible(eid0) is False
-        assert page._card_widgets[eid0]['hint_lbl'] is None
+        assert w0['ru_lbl'].cget('text') == ''
+        assert w0['ex_en_labels'][0].cget('text') == ''
+        assert w0['ex_ru_labels'][0].cget('text') == e0['examples'][0]['ru']
     finally:
         root.destroy()
 
 
-def test_phrasal_mic_scanner_wiring() -> None:
-    """На карточках есть кнопки 🎤 и 💡, подключён единый SpeechCheck и оценка речи."""
+def test_phrasal_mic_scanner_checks_example_en() -> None:
+    """Микрофон 🎤 проверяет английский оригинал нижнего примера (example.en), не русский текст."""
     import pytest
     import tkinter as tk
     try:
@@ -308,9 +310,11 @@ def test_phrasal_mic_scanner_wiring() -> None:
         assert page._card_widgets[eid]['btn_mic'] is not None
         assert page._card_widgets[eid]['btn_hint'] is not None
 
+        target = page._target_text(first)
+        assert target == first['examples'][0]['en']
+        assert target != first['examples'][0]['ru']
         page.start_mic(first)
         assert page.active_entry_id == eid
-        target = page._target_text(first)
         page.on_speech([target], None)
         assert page._scores.get(eid, 0) >= 80
     finally:
