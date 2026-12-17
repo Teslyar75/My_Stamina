@@ -225,6 +225,98 @@ def test_phrasal_page_builds() -> None:
         root.destroy()
 
 
+def test_phrasal_hide_translation_default_and_toggle() -> None:
+    """Перевод скрыт по умолчанию и переключается чекбоксом «Скрыть перевод»."""
+    import pytest
+    import tkinter as tk
+    try:
+        root = tk.Tk()
+    except tk.TclError:
+        pytest.skip('нет дисплея')
+    root.withdraw()
+    try:
+        from stamina.english.pages_phrasal import PhrasalPage
+        page = PhrasalPage(root, None)
+        first = page.visible_entries()[0]
+        eid = first['id']
+        assert page.hide_ru.get() is True
+        assert page.is_translation_visible(eid) is False
+        assert page._card_widgets[eid]['ru_lbl'] is None
+        assert page._card_widgets[eid]['ex_ru_labels'] == []
+
+        page.set_hide_translation(False)
+        assert page.hide_ru.get() is False
+        assert page.is_translation_visible(eid) is True
+        assert page._card_widgets[eid]['ru_lbl'] is not None
+        assert len(page._card_widgets[eid]['ex_ru_labels']) > 0
+
+        page.set_hide_translation(True)
+        assert page.is_translation_visible(eid) is False
+        assert page._card_widgets[eid]['ru_lbl'] is None
+    finally:
+        root.destroy()
+
+
+def test_phrasal_hint_peek_preserves_checkbox() -> None:
+    """Кнопка 💡 временно показывает английскую подсказку и перевод, не меняя чекбокс."""
+    import pytest
+    import tkinter as tk
+    try:
+        root = tk.Tk()
+    except tk.TclError:
+        pytest.skip('нет дисплея')
+    root.withdraw()
+    try:
+        from stamina.english.pages_phrasal import PhrasalPage
+        page = PhrasalPage(root, None)
+        entries = page.visible_entries()
+        eid0, eid1 = entries[0]['id'], entries[1]['id']
+        assert page.hide_ru.get() is True
+
+        page.toggle_hint(eid0)
+        assert page.hide_ru.get() is True
+        assert page.is_translation_visible(eid0) is True
+        assert page.is_translation_visible(eid1) is False
+        assert page._card_widgets[eid0]['hint_lbl'] is not None
+        assert page._card_widgets[eid0]['ru_lbl'] is not None
+        assert page._card_widgets[eid1]['ru_lbl'] is None
+
+        page.toggle_hint(eid0)
+        assert page.hide_ru.get() is True
+        assert page.is_translation_visible(eid0) is False
+        assert page._card_widgets[eid0]['hint_lbl'] is None
+    finally:
+        root.destroy()
+
+
+def test_phrasal_mic_scanner_wiring() -> None:
+    """На карточках есть кнопки 🎤 и 💡, подключён единый SpeechCheck и оценка речи."""
+    import pytest
+    import tkinter as tk
+    try:
+        root = tk.Tk()
+    except tk.TclError:
+        pytest.skip('нет дисплея')
+    root.withdraw()
+    try:
+        from stamina.english.check import SpeechCheck
+        from stamina.english.pages_phrasal import PhrasalPage
+        page = PhrasalPage(root, None)
+        assert isinstance(page.check, SpeechCheck)
+        first = page.visible_entries()[0]
+        eid = first['id']
+        assert page._card_widgets[eid]['btn_mic'] is not None
+        assert page._card_widgets[eid]['btn_hint'] is not None
+
+        page.start_mic(first)
+        assert page.active_entry_id == eid
+        target = page._target_text(first)
+        page.on_speech([target], None)
+        assert page._scores.get(eid, 0) >= 80
+    finally:
+        root.destroy()
+
+
 if __name__ == "__main__":
     test_phrasal_db_load()
     test_phrasal_db_search_by_phrase()
