@@ -1,6 +1,6 @@
 # core-misc-files — Прочие файлы stamina/ (корневой уровень)
 
-> Карта по commit 2fe2496 (My_Stamina 3.9.26)
+> Инвентарь файлов сверён по commit `084520a` (3.9.32); описания узлов обновляются выборочно.
 
 ## Что это
 Сводная страница для файлов модуля `stamina/` на корневом уровне, которые не вошли в другие разделы карты (core-main, core-themes, core-screens). Содержит описание ролей и ключевых компонентов непокрытых файлов.
@@ -8,6 +8,7 @@
 ## Файлы десктопа
 | Путь | Роль | Ключевые классы/функции | Строк |
 |----|------|-------------------------|-------|
+| `stamina/access.py` | Решение о доступе к отсекам и сроках | `state`, `zone_allowed`, `grant_subscription`, `grant_donation`, `grant_owner`, `revoke` | ~250 |
 | `stamina/adapt.py` | Модуль адаптации UI | `layout_of`, `is_alt_like`, `make_content` | ~300 |
 | `stamina/alt2_ui.py` | Альтернативный UI-режим "опытный" | `layout_of`, `is_alt_like`, `make_content`, `SlimBar`, `HScrollStrip` | ~300 |
 | `stamina/avatars.py` | Avatars в интерфейсе | `Avatar`, `AvatarFrame` | ~150 |
@@ -63,6 +64,7 @@
 | `stamina/typing_style.py` | Стиль набора | `TypingStyle`, `get_style` | ~50 |
 | `stamina/updater.py` | Обновление приложения | `check_update`, `download_update` | ~150 |
 | `stamina/wheel_router.py` | Маршрутизация колеса | `WheelRouter`, `bind_wheel` | ~100 |
+| `stamina/zone_greeting.py` | Лимит приветствий при входе в отсек, счётчик по пилоту | `visits`, `should_greet`, `note_visit`, `reset` | ~80 |
 
 ## Точки входа
 - Загружаются динамически через механизм хуков (`*_hook.py`) при инициализации соответствующих отсеков
