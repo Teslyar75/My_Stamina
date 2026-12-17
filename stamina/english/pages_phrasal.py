@@ -42,10 +42,12 @@ class PhrasalPage(tk.Frame):
         self._holding_id: str | None = None
         self._grab = HoldGrab()
         self._scores: dict[str, int] = {}
+        self._known_ids: set[str] = self._load_known()
         self._card_widgets: dict[str, dict] = {}
         self.verb_buttons: dict[str, HudButton] = {}
         self.level_buttons: dict[str | None, HudButton] = {}
         self._build()
+        self._refresh_verb_buttons()
         first = self.db.verbs()
         self.select_verb(first[0][0] if first else None)
 
@@ -105,7 +107,7 @@ class PhrasalPage(tk.Frame):
         self.verb_sf = ScrollFrame(lp.body, bg=PANEL)
         self.verb_sf.pack(fill=tk.BOTH, expand=True)
         for verb, ru, count in self.db.verbs():
-            b = HudButton(self.verb_sf.inner, f"{verb} · {ru}  {count}",
+            b = HudButton(self.verb_sf.inner, self._verb_button_label(verb, ru, count),
                           lambda v=verb: self.select_verb(v), height=26, font_size=8)
             b.pack(fill=tk.X, padx=px(4), pady=px(1))
             self.verb_buttons[verb] = b
@@ -133,6 +135,93 @@ class PhrasalPage(tk.Frame):
 
     def _pack_left(self) -> None:
         self.left.pack(side=tk.LEFT, fill=tk.Y, padx=(px(12), px(6)), pady=px(6), before=self.right)
+
+    # -- отметка «Знаю» (сохраняется в ctx.progress) --------------------------
+    def _load_known(self) -> set[str]:
+        prog = getattr(self.ctx, "progress", None)
+        data = getattr(prog, "data", None)
+        if isinstance(data, dict):
+            raw = data.get("phrasal_known")
+            if isinstance(raw, list):
+                return {str(x) for x in raw if x}
+        return set()
+
+    def _save_known(self) -> None:
+        prog = getattr(self.ctx, "progress", None)
+        data = getattr(prog, "data", None)
+        if isinstance(data, dict):
+            data["phrasal_known"] = sorted(self._known_ids)
+            if hasattr(prog, "save"):
+                prog.save()
+
+    def is_known(self, entry_id: str) -> bool:
+        return entry_id in self._known_ids
+
+    def set_known(self, entry_id: str, known: bool) -> None:
+        if known:
+            self._known_ids.add(entry_id)
+        else:
+            self._known_ids.discard(entry_id)
+        self._save_known()
+        self._sync_card_border(entry_id)
+        self._refresh_verb_buttons()
+
+    def toggle_known(self, entry_id: str) -> None:
+        self.set_known(entry_id, entry_id not in self._known_ids)
+
+    def verb_known_counts(self, verb: str) -> tuple[int, int]:
+        entries = self.db.by_verb(verb)
+        known = sum(1 for e in entries if e["id"] in self._known_ids)
+        return known, len(entries)
+
+    def _verb_button_label(self, verb: str, ru: str, total: int) -> str:
+        known, cnt = self.verb_known_counts(verb)
+        if known > 0:
+            mark = "✓ " if known >= cnt else "• "
+            return f"{mark}{verb} · {ru}  {known}/{cnt}"
+        return f"{verb} · {ru}  {total}"
+
+    def _refresh_verb_buttons(self) -> None:
+        for verb, ru, count in self.db.verbs():
+            btn = self.verb_buttons.get(verb)
+            if btn is None:
+                continue
+            known, cnt = self.verb_known_counts(verb)
+            lbl = self._verb_button_label(verb, ru, count)
+            try:
+                btn.text = lbl
+                if known >= cnt and cnt > 0:
+                    btn.color = GREEN
+                elif known > 0:
+                    btn.color = AMBER
+                else:
+                    btn.color = CYAN
+                btn._draw()
+            except Exception:  # noqa: BLE001
+                pass
+
+    def _card_border_color(self, entry_id: str) -> str:
+        if entry_id in self._known_ids:
+            return GREEN
+        if entry_id == self.active_entry_id:
+            return CYAN
+        return LINE
+
+    def _sync_card_border(self, entry_id: str) -> None:
+        info = self._card_widgets.get(entry_id)
+        if not info:
+            return
+        known = entry_id in self._known_ids
+        info["card"].configure(
+            highlightbackground=self._card_border_color(entry_id),
+            highlightthickness=2 if known else 1,
+        )
+        var = info.get("known_var")
+        if var is not None and bool(var.get()) != known:
+            var.set(known)
+        cb = info.get("cb_known")
+        if cb is not None:
+            cb.configure(fg=GREEN if known else TEXT)
 
     # -- действия -------------------------------------------------------------
     def toggle_menu(self) -> None:
@@ -221,7 +310,7 @@ class PhrasalPage(tk.Frame):
             self.status.configure(text=_t("Произнесите: {0}").format(target))
         for eid, info in self._card_widgets.items():
             active = eid == self.active_entry_id
-            info["card"].configure(highlightbackground=CYAN if active else LINE)
+            info["card"].configure(highlightbackground=self._card_border_color(eid))
             info["btn_mic"].set_active(active)
 
     def start_mic(self, entry_data: dict) -> None:
@@ -357,11 +446,12 @@ class PhrasalPage(tk.Frame):
         is_active = eid == self.active_entry_id
         revealed = self.is_hint_revealed(eid)
 
+        is_known = eid in self._known_ids
         card = tk.Frame(
             self.cards.inner,
             bg=BG2,
-            highlightthickness=1,
-            highlightbackground=CYAN if is_active else LINE,
+            highlightthickness=2 if is_known else 1,
+            highlightbackground=self._card_border_color(eid),
         )
         card.pack(fill=tk.X, padx=px(8), pady=px(5))
         head = tk.Frame(card, bg=BG2)
@@ -400,6 +490,23 @@ class PhrasalPage(tk.Frame):
             lambda entry_id=eid: self.hint_up(entry_id),
         )
         btn_hint.bind("<Leave>", lambda _ev, entry_id=eid: self.hint_up(entry_id) if self._grab.btn is None else None, add="+")
+
+        known_var = tk.BooleanVar(master=card, value=is_known)
+        cb_known = tk.Checkbutton(
+            head,
+            text=_t("Знаю"),
+            variable=known_var,
+            command=lambda entry_id=eid, v=known_var: self.set_known(entry_id, bool(v.get())),
+            bg=BG2,
+            fg=GREEN if is_known else TEXT,
+            selectcolor=PANEL,
+            activebackground=BG2,
+            activeforeground=GREEN,
+            highlightthickness=0,
+            bd=0,
+            cursor="hand2",
+        )
+        cb_known.pack(side=tk.RIGHT, padx=(px(4), px(4)))
 
         btn_mic = HudButton(
             head,
@@ -460,6 +567,8 @@ class PhrasalPage(tk.Frame):
             "ex_ru_labels": ex_ru_labels,
             "ex_en_pairs": ex_en_pairs,
             "ex_en_labels": [lbl for lbl, _ in ex_en_pairs],
+            "known_var": known_var,
+            "cb_known": cb_known,
         }
 
     # -- зенид ⛶ (как у «Грамматики») ----------------------------------------
