@@ -29,8 +29,8 @@ def subpages_for(lang_code: str) -> list[tuple[str, str]]:
     base = [("overview", t("ОБЗОР")), ("sets", t("НАБОРЫ")), ("scanner", t("СКАНЕР")),
             ("practice", t("МИССИИ")), ("review", t("ПРОВЕРКА СИСТЕМ")), ("warehouse", t("СКЛАД КАРТОЧЕК")),
             ("book", t("ИЗ КНИГИ")),
-            ("lists", t("ОТСЕКИ")), ("log", t("ЖУРНАЛ")), ("settings", t("НАСТРОЙКИ")),
-            ("grammar", t("ГРАММАТИКА"))]
+            ("grammar", t("ГРАММАТИКА")),
+            ("lists", t("ОТСЕКИ")), ("log", t("ЖУРНАЛ")), ("settings", t("НАСТРОЙКИ"))]
     if lang_code == "en":
         # phrasal verbs только для английского
         phrasal_item = ("phrasal", t("ФРАЗОВЫЕ ГЛАГОЛЫ"))
