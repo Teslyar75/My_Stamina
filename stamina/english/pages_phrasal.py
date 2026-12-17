@@ -23,6 +23,8 @@ from .speech_std import is_hint_key, is_mic_key, passed
 from .ui import L, ScrollFrame, entry
 
 LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
+REP_TARGETS = (5, 10, 15, 20)
+REP_THRESHOLD = 80
 DATA_PATH = os.path.join(os.path.dirname(__file__), "data", "phrasal_verbs.json")
 
 
@@ -43,6 +45,9 @@ class PhrasalPage(tk.Frame):
         self._grab = HoldGrab()
         self._scores: dict[str, int] = {}
         self._known_ids: set[str] = self._load_known()
+        self._reps: dict[str, int] = self._load_reps()
+        self._rep_target: int = self._load_rep_target()
+        self.rep_target_buttons: dict[int, HudButton] = {}
         self._card_widgets: dict[str, dict] = {}
         self.verb_buttons: dict[str, HudButton] = {}
         self.level_buttons: dict[str | None, HudButton] = {}
@@ -82,6 +87,23 @@ class PhrasalPage(tk.Frame):
             cursor="hand2",
         )
         self.cb_hide_ru.pack(side=tk.RIGHT, padx=(px(8), 0))
+        rep_box = tk.Frame(top, bg=BG)
+        rep_box.pack(side=tk.RIGHT, padx=(px(8), px(4)))
+        L(rep_box, _t("Повторы:"), fg=MUTED, size=8, bg=BG).pack(side=tk.LEFT, padx=(0, px(4)))
+        for target_val in REP_TARGETS:
+            rb = HudButton(
+                rep_box,
+                str(target_val),
+                lambda tv=target_val: self.set_rep_target(tv),
+                height=22,
+                font_size=7,
+                width=28,
+                active=target_val == self._rep_target,
+                color=AMBER,
+            )
+            rb.pack(side=tk.LEFT, padx=px(1))
+            self.rep_target_buttons[target_val] = rb
+
 
         row2 = tk.Frame(self, bg=BG)
         row2.pack(fill=tk.X, padx=px(12), pady=(px(4), 0))
@@ -222,6 +244,79 @@ class PhrasalPage(tk.Frame):
         cb = info.get("cb_known")
         if cb is not None:
             cb.configure(fg=GREEN if known else TEXT)
+
+    # -- качественные повторения (5 / 10 / 15 / 20, порог строго > 80%) -------
+    def _load_reps(self) -> dict[str, int]:
+        prog = getattr(self.ctx, "progress", None)
+        data = getattr(prog, "data", None)
+        if isinstance(data, dict):
+            raw = data.get("phrasal_reps")
+            if isinstance(raw, dict):
+                return {str(k): max(0, int(v)) for k, v in raw.items() if isinstance(v, (int, float))}
+        return {}
+
+    def _load_rep_target(self) -> int:
+        prog = getattr(self.ctx, "progress", None)
+        data = getattr(prog, "data", None)
+        if isinstance(data, dict):
+            raw = data.get("phrasal_rep_target")
+            if isinstance(raw, int) and raw in REP_TARGETS:
+                return raw
+        return 5
+
+    def _save_reps(self) -> None:
+        prog = getattr(self.ctx, "progress", None)
+        data = getattr(prog, "data", None)
+        if isinstance(data, dict):
+            data["phrasal_reps"] = dict(self._reps)
+            data["phrasal_rep_target"] = self._rep_target
+            if hasattr(prog, "save"):
+                prog.save()
+
+    def rep_count(self, entry_id: str) -> int:
+        return int(self._reps.get(entry_id, 0))
+
+    def rep_target(self) -> int:
+        return self._rep_target
+
+    def is_rep_completed(self, entry_id: str) -> bool:
+        return self.rep_count(entry_id) >= self._rep_target
+
+    def set_rep_target(self, target: int) -> None:
+        if target not in REP_TARGETS:
+            return
+        self._rep_target = target
+        for tv, btn in self.rep_target_buttons.items():
+            btn.set_active(tv == target)
+        self._save_reps()
+        self._sync_all_rep_badges()
+
+    def record_rep(self, entry_id: str, score: int) -> bool:
+        """Засчитать качественное повторение строго при score > 80."""
+        if int(score) <= REP_THRESHOLD:
+            return False
+        self._reps[entry_id] = self.rep_count(entry_id) + 1
+        self._save_reps()
+        self._sync_rep_badge(entry_id)
+        return True
+
+    def _rep_badge_text_and_color(self, entry_id: str) -> tuple[str, str]:
+        cnt = self.rep_count(entry_id)
+        done = cnt >= self._rep_target
+        if done:
+            return f"✓ {cnt}/{self._rep_target}", GREEN
+        return f"{cnt}/{self._rep_target}", (AMBER if cnt > 0 else MUTED)
+
+    def _sync_rep_badge(self, entry_id: str) -> None:
+        info = self._card_widgets.get(entry_id)
+        if not info or "rep_lbl" not in info:
+            return
+        txt, col = self._rep_badge_text_and_color(entry_id)
+        info["rep_lbl"].configure(text=txt, fg=col)
+
+    def _sync_all_rep_badges(self) -> None:
+        for eid in list(self._card_widgets.keys()):
+            self._sync_rep_badge(eid)
 
     # -- действия -------------------------------------------------------------
     def toggle_menu(self) -> None:
@@ -389,6 +484,7 @@ class PhrasalPage(tk.Frame):
         prev = self._scores.get(e["id"], 0)
         if score > prev:
             self._scores[e["id"]] = score
+        self.record_rep(e["id"], score)
         if self.ctx is not None:
             self.check.judge(score, self._advance_entry, lambda eid=e["id"]: self.active_entry_id == eid)
         elif passed(score):
@@ -491,6 +587,10 @@ class PhrasalPage(tk.Frame):
         )
         btn_hint.bind("<Leave>", lambda _ev, entry_id=eid: self.hint_up(entry_id) if self._grab.btn is None else None, add="+")
 
+        rep_txt, rep_col = self._rep_badge_text_and_color(eid)
+        rep_lbl = L(head, rep_txt, fg=rep_col, size=9, bold=True, mono=True, bg=PANEL)
+        rep_lbl.pack(side=tk.RIGHT, padx=(px(4), px(4)))
+
         known_var = tk.BooleanVar(master=card, value=is_known)
         cb_known = tk.Checkbutton(
             head,
@@ -569,6 +669,7 @@ class PhrasalPage(tk.Frame):
             "ex_en_labels": [lbl for lbl, _ in ex_en_pairs],
             "known_var": known_var,
             "cb_known": cb_known,
+            "rep_lbl": rep_lbl,
         }
 
     # -- зенид ⛶ (как у «Грамматики») ----------------------------------------

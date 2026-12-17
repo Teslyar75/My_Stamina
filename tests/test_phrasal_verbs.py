@@ -373,6 +373,70 @@ def test_phrasal_known_checkbox_border_menu_and_persistence() -> None:
 
 
 
+def test_phrasal_quality_reps_threshold_target_and_persistence() -> None:
+    """Повторы >80%: 80 не считается, 81+ считается; цель 5/10/15/20, статус выполнения и сохранение в progress."""
+    import pytest
+    import tkinter as tk
+    try:
+        root = tk.Tk()
+    except tk.TclError:
+        pytest.skip('нет дисплея')
+    root.withdraw()
+    try:
+        from stamina.english.pages_phrasal import PhrasalPage
+
+        class FakeProgress:
+            def __init__(self) -> None:
+                self.data: dict = {}
+                self.saved = 0
+
+            def save(self) -> None:
+                self.saved += 1
+
+        class FakeCtx:
+            def __init__(self) -> None:
+                self.progress = FakeProgress()
+
+        ctx = FakeCtx()
+        page = PhrasalPage(root, ctx)
+        first = page.visible_entries()[0]
+        eid = first['id']
+
+        assert page.rep_target() == 5
+        assert page.rep_count(eid) == 0
+        assert page.is_rep_completed(eid) is False
+        assert page._card_widgets[eid]['rep_lbl'].cget('text') == '0/5'
+
+        # Строго > 80: 80 НЕ засчитывается, 81 засчитывается
+        assert page.record_rep(eid, 80) is False
+        assert page.rep_count(eid) == 0
+        assert page.record_rep(eid, 81) is True
+        assert page.rep_count(eid) == 1
+        assert page._card_widgets[eid]['rep_lbl'].cget('text') == '1/5'
+
+        for _ in range(4):
+            assert page.record_rep(eid, 90) is True
+        assert page.rep_count(eid) == 5
+        assert page.is_rep_completed(eid) is True
+        assert page._card_widgets[eid]['rep_lbl'].cget('text') == '✓ 5/5'
+
+        # Смена цели на 10 -> снова не завершено, отображается 5/10
+        page.set_rep_target(10)
+        assert page.rep_target() == 10
+        assert page.is_rep_completed(eid) is False
+        assert page._card_widgets[eid]['rep_lbl'].cget('text') == '5/10'
+        assert ctx.progress.data['phrasal_reps'][eid] == 5
+        assert ctx.progress.data['phrasal_rep_target'] == 10
+
+        # Пересоздание страницы восстанавливает счётчик и цель
+        page2 = PhrasalPage(root, ctx)
+        assert page2.rep_target() == 10
+        assert page2.rep_count(eid) == 5
+    finally:
+        root.destroy()
+
+
+
 if __name__ == "__main__":
     test_phrasal_db_load()
     test_phrasal_db_search_by_phrase()
