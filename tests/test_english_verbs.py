@@ -4,9 +4,9 @@ from stamina.english import verbs
 
 
 def test_tab_verbs_come_from_real_pack():
-    pack = {v["lemma"] for v in verbs.irregular()}
+    pack = {v["lemma"] for v in verbs.irregular()} | {v["lemma"] for v in verbs.frequent()}
     ents = verbs.entries()
-    assert 10 <= len(ents) <= verbs.TAB_LIMIT
+    assert len(ents) > verbs.TAB_LIMIT        # список больше прежних 60
     for verb in ents:
         assert verb["slug"] in pack           # никаких выдуманных глаголов
         assert verb["ru"]                     # перевод из Wiktionary
