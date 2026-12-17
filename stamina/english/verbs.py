@@ -24,7 +24,26 @@ TENSES = [
 # Вкладка «ГЛАГОЛЫ» берёт глаголы только из настоящих паков (data/verbs/*.json):
 # формы и перевод — Kaikki/Wiktionary, пример — Tatoeba. Фраза для произношения в
 # каждом времени строится правилами conjugation.py (это грамматика, а не данные).
-TAB_LIMIT = 60  # сколько частых неправильных глаголов показывать в списке вкладки
+TAB_LIMIT = 60  # прежний лимит списка вкладки (оставлен для совместимости; список больше не обрезается)
+
+# Правильные глаголы для вкладки «ГЛАГОЛЫ · 12 ВРЕМЁН»: повседневные и рабочие/IT.
+# Только леммы из пака frequent_1000.json (формы, перевод и примеры Tatoeba — оттуда),
+# без записей с пустым переводом, статусом incomplete или неверными формами.
+REGULAR_TAB: tuple[str, ...] = (
+    "like", "want", "look", "thank", "need", "talk", "love", "work", "wait", "help",
+    "call", "try", "stop", "live", "ask", "stay", "believe", "listen", "play", "remember",
+    "start", "use", "watch", "open", "hope", "guess", "laugh", "phone", "seem", "worry",
+    "change", "walk", "check", "close", "answer", "wish", "order", "save", "pick", "follow",
+    "dance", "hurry", "promise", "return", "continue", "clean", "explain", "finish", "enjoy",
+    "visit", "study", "search", "smile", "cook", "jump", "decide", "create", "prepare",
+    "discuss", "add", "arrive", "depend", "mention", "appear", "remind", "fill", "enter",
+    "include", "correct", "happen", "miss", "care", "turn", "end", "pull", "push", "drop",
+    "carry", "count", "join", "offer", "share", "support", "consider", "allow", "prefer",
+    "manage", "invite", "introduce", "repeat", "receive", "collect", "solve", "describe",
+    "develop", "improve", "compare", "borrow", "earn", "repair", "chat", "reply",
+    "email", "download", "delete", "update", "edit", "print", "load", "connect", "cancel",
+    "confirm", "replace", "remove", "click", "type", "install",
+)
 
 
 def _first(form: str) -> str:
@@ -39,9 +58,22 @@ def _entry(v: dict) -> dict:
             "forms": {"base": base, "past": past, "pp": pp, "ing": v.get("ing") or cj.ing_form(base)}}
 
 
+def _tab_ready(v: dict) -> bool:
+    """Запись годится для вкладки: есть перевод и данные полные."""
+    return bool(v.get("ru")) and v.get("status", "ok") == "ok"
+
+
 def entries() -> list[dict]:
-    """Глаголы вкладки: частые неправильные из пака, по частотности."""
-    pool = sorted(irregular(), key=lambda v: v.get("rank") or 10 ** 6)[:TAB_LIMIT]
+    """Глаголы вкладки: все неправильные из пака с переводом (по частотности),
+    затем правильные из REGULAR_TAB (из пака frequent_1000), без повторов."""
+    pool = [v for v in sorted(irregular(), key=lambda v: v.get("rank") or 10 ** 6) if _tab_ready(v)]
+    seen = {v["lemma"] for v in pool}
+    by_lemma = {v["lemma"]: v for v in frequent()}
+    for lemma in REGULAR_TAB:
+        v = by_lemma.get(lemma)
+        if v is not None and lemma not in seen and _tab_ready(v):
+            pool.append(v)
+            seen.add(lemma)
     return [_entry(v) for v in pool]
 
 
