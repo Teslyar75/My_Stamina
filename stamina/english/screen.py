@@ -30,9 +30,10 @@ def subpages_for(lang_code: str) -> list[tuple[str, str]]:
     if lang_code == "en":
         # phrasal verbs только для английского
         phrasal_item = ("phrasal", t("ФРАЗОВЫЕ ГЛАГОЛЫ"))
+        wf_item = ("word_formation", t("СЛОВООБРАЗОВАНИЕ"))
         # Вставляем после "book"
         idx = next(i for i, (name, _) in enumerate(base) if name == "book") + 1
-        return base[:idx] + [phrasal_item] + base[idx:]
+        return base[:idx] + [phrasal_item, wf_item] + base[idx:]
     return base
 
 
@@ -184,6 +185,17 @@ class EnglishScreen(tk.Frame):
         page.grid_remove()
         self.pages["phrasal"] = page
 
+
+    def _ensure_word_formation(self) -> None:
+        """Ленивая догрузка вкладки «Словообразование»."""
+        if "word_formation" in self.pages:
+            return
+        from .pages_word_formation import WordFormationPage
+        page = WordFormationPage(self.body, self)
+        page.grid(row=0, column=0, sticky="nsew")
+        page.grid_remove()
+        self.pages["word_formation"] = page
+
     def _ensure_grammar(self) -> None:
         """Грамматика собирается только при первом входе во вкладку, не при старте отсека."""
         if "grammar" in self.pages:
@@ -209,6 +221,8 @@ class EnglishScreen(tk.Frame):
             return
         if name == "phrasal":
             self._ensure_phrasal()
+        if name == "word_formation":
+            self._ensure_word_formation()
         if name == "grammar":
             self._ensure_grammar()
         for pg in self.pages.values():          # фокус-режим не переживает смену вкладки
