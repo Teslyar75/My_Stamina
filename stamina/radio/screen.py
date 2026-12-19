@@ -36,6 +36,7 @@ class RadioScreen(tk.Frame):
         self._stations: list[dict] = []
         self._cards: dict[str, dict] = {}
         self._list_cols = 0
+        self._card_index = 0           # выбранная станция в списке (клавиши без мыши)
         self._reflow_job = None
         self._pulse = 0
         self._eq_job = None
@@ -113,7 +114,40 @@ class RadioScreen(tk.Frame):
         if k == "Left":
             self.eng.prev_favorite()
             return "break"
+        # Список станций: ↑ ↓ водят по плашкам, Enter включает волну.
+        # ← → остаются за переключением избранного — так было, не ломаем.
+        if k in ("Up", "Down", "Home", "End", "Return", "KP_Enter"):
+            if self._stations_key(e):
+                return "break"
         return None
+
+    def _stations_key(self, e) -> bool:
+        """↑ ↓ по списку станций, Home/End — края, Enter — включить."""
+        cards = list(self._cards.values())
+        if not cards:
+            return False
+        k = e.keysym
+        i = min(getattr(self, "_card_index", 0), len(cards) - 1)
+        cols = max(1, getattr(self, "_list_cols", 1) or 1)
+        if k == "Down":
+            i = min(len(cards) - 1, i + cols)
+        elif k == "Up":
+            i = max(0, i - cols)
+        elif k == "Home":
+            i = 0
+        elif k == "End":
+            i = len(cards) - 1
+        else:
+            st = cards[i].get("st") or {}
+            if st:
+                self.eng.play_station(st)
+            return True
+        self._card_index = i
+        try:
+            cards[i]["card"].focus_set()
+        except (tk.TclError, KeyError, AttributeError):
+            pass
+        return True
 
     def show(self, name: str) -> None:
         self.current = name

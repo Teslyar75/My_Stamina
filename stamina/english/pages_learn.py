@@ -13,7 +13,7 @@ from stamina.hud import HudButton, HudPanel, Readouts, RingGauge
 from stamina.theme import AMBER, BG, CYAN, FAINT, GREEN, LINE_HI, MUTED, PANEL, RED, TEXT, px
 
 from .speech_std import advance_later, passed as std_passed
-from . import sm2
+from . import langpack, sm2
 from .check import SpeechCheck
 from .tasks import MODES, TYPE_TITLE, TaskFactory
 from .textutil import score_sentence, score_word, verdict, word_forms
@@ -550,7 +550,7 @@ class PracticePage(tk.Frame):
         self._speak_box(t, t["sentence"]["en"])
 
     def _t_S3(self, t, w) -> None:
-        L(self.tb, _t("Скажи по-английски:"), fg=MUTED, size=9).pack(anchor="w", pady=(px(6), 0))
+        L(self.tb, langpack.phrase(self.ctx, "Скажи по-английски:", "Скажи {0}:"), fg=MUTED, size=9).pack(anchor="w", pady=(px(6), 0))
         self._big(t["sentence"]["ru"], size=16, mono=False)
         L(self.tb, _t("подсказка: в предложении есть слово «{0}»").format(w['word']), fg=MUTED, size=8).pack(anchor="w")
         self._speak_box(t, "")

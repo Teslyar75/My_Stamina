@@ -144,9 +144,18 @@ class AgentChoiceDialog(Modal):
 
 # ===================================================================== код доступа
 class PinPad(tk.Frame):
-    """Ячейки-точки + цифровая клавиатура."""
+    """Ячейки-точки + клавиатура для кода доступа.
 
-    def __init__(self, master, on_enter, max_len=8) -> None:
+    Код теперь 4–32 знака и может содержать буквы, поэтому:
+    - цифровая клавиатура на экране остаётся (её удобно тыкать пальцем);
+    - обычная клавиатура принимает и буквы — иначе длинный код не набрать;
+    - рисуем максимум 12 ячеек и на длинном коде показываем «…», иначе
+      дорожка из 32 точек не влезает и ломает окно.
+    """
+
+    VISIBLE_CELLS = 12
+
+    def __init__(self, master, on_enter, max_len=pilot_pin.CODE_MAX) -> None:
         super().__init__(master, bg=PANEL)
         self.code = ""
         self.max_len = max_len
@@ -169,14 +178,19 @@ class PinPad(tk.Frame):
         elif k == "✓":
             self.on_enter()
             return
-        elif k.isdigit() and len(self.code) < self.max_len:
+        elif self._ok_char(k) and len(self.code) < self.max_len:
             self.code += k
         self.flash = None
         self.draw()
 
+    def _ok_char(self, ch: str) -> bool:
+        """Что можно ввести: те же знаки, что допускает pilot_pin.valid_code."""
+        return len(ch) == 1 and ch in pilot_pin._CODE_OK
+
     def key(self, e) -> None:
-        if e.char and e.char.isdigit():
-            self.press(e.char)
+        ch = e.char
+        if ch and self._ok_char(ch):
+            self.press(ch)
         elif e.keysym == "BackSpace":
             self.press("⌫")
         elif e.keysym in ("Return", "KP_Enter"):
@@ -190,17 +204,23 @@ class PinPad(tk.Frame):
     def draw(self) -> None:
         c = self.cells
         c.delete("all")
-        n = max(4, len(self.code))
+        # На длинном коде ячейки не влезают: показываем последние VISIBLE_CELLS
+        # и многоточие слева, чтобы было видно, что ввод продолжается.
+        over = len(self.code) > self.VISIBLE_CELLS
+        shown = self.code[-self.VISIBLE_CELLS:] if over else self.code
+        n = max(4, len(shown))
         w = int(c.cget("width"))
         cw = px(34)
         x0 = (w - n * (cw + px(6))) / 2
         for i in range(n):
             x = x0 + i * (cw + px(6))
-            filled = i < len(self.code)
+            filled = i < len(shown)
             col = self.flash or (AMBER if filled else LINE_HI)
             c.create_polygon(chamfer(x, px(4), x + cw, px(42), px(6)), fill=blend(col, BG, 0.85), outline=col)
             if filled:
                 c.create_oval(x + cw / 2 - px(6), px(17), x + cw / 2 + px(6), px(29), fill=col, outline=col)
+        if over:
+            c.create_text(x0 - px(14), px(23), text="…", fill=MUTED, font=theme.font(11, True))
 
 
 class PinDialog(Modal):
@@ -274,21 +294,23 @@ class SetPinDialog(Modal):
         super().__init__(master, tr_("Задайте код доступа"), AMBER)
         self.pilot = pilot
         L(self.body, pilot["callsign"], size=16, bold=True).pack(anchor="w")
-        L(self.body, (tr_("Вы решили защитить пилота кодом доступа. Задайте его сейчас: 4–8 цифр.\nКод хранится только в виде солёного хэша; это защита от случайного входа,\nа не шифрование данных.")) if first_time else tr_("Новый код: 4–8 цифр."),
+        L(self.body, (tr_("Вы решили защитить пилота кодом доступа. Задайте его сейчас: от 4 до 32 знаков,\nцифры и буквы. Короткий код удобен, длинный — надёжнее.\nКод хранится только в виде солёного хэша; это защита от случайного входа,\nа не шифрование данных.")) if first_time else tr_("Новый код: от 4 до 32 знаков, цифры и буквы."),
           fg=MUTED, size=9, justify="left").pack(anchor="w", pady=(px(4), px(10)))
         g = tk.Frame(self.body, bg=PANEL)
         g.pack(anchor="w")
         L(g, tr_("НОВЫЙ КОД"), fg=MUTED, size=9, bold=True).grid(row=0, column=0, sticky="w", pady=px(4))
-        self.e1 = entry(g, width=12, size=16, show="●", mono=True)
+        self.e1 = entry(g, width=32, size=14, show="●", mono=True)
         self.e1.grid(row=0, column=1, padx=px(10))
         L(g, tr_("ПОВТОРИТЕ КОД"), fg=MUTED, size=9, bold=True).grid(row=1, column=0, sticky="w", pady=px(4))
-        self.e2 = entry(g, width=12, size=16, show="●", mono=True)
+        self.e2 = entry(g, width=32, size=14, show="●", mono=True)
         self.e2.grid(row=1, column=1, padx=px(10))
         self.msg = L(self.body, "", fg=RED, size=9, bold=True)
         self.msg.pack(anchor="w", pady=px(6))
         row = tk.Frame(self.body, bg=PANEL)
         row.pack(fill=tk.X)
         HudButton(row, tr_("✓ СОХРАНИТЬ КОД"), self.save, color=AMBER, height=38).pack(side=tk.LEFT)
+        HudButton(row, tr_("⚄ ПРИДУМАТЬ"), self.suggest, height=38,
+                  font_size=9).pack(side=tk.LEFT, padx=px(6))
         HudButton(row, tr_("ПОЗЖЕ") if first_time else tr_("ОТМЕНА"), self.later, height=38).pack(side=tk.LEFT, padx=px(6))
         if first_time:
             HudButton(row, tr_("БЕЗ КОДА"), self.no_pin, color=MUTED, height=38).pack(side=tk.LEFT)
@@ -296,10 +318,28 @@ class SetPinDialog(Modal):
         self.e1.bind("<Return>", lambda _e: self.e2.focus_set())
         self.e2.bind("<Return>", lambda _e: self.save())
 
+    def suggest(self) -> None:
+        """Подставить надёжный код в оба поля: вписать дважды руками его не надо.
+
+        Код показывается открыто, чтобы пилот успел записать: после сохранения
+        останется только хэш, и восстановить код будет нельзя. Это второй режим —
+        рядом с ручным вводом своего привычного кода. Оба работают одинаково.
+        """
+        code = pilot_pin.generate_code()
+        for field in (self.e1, self.e2):
+            field.delete(0, tk.END)
+            field.insert(0, code)
+        # Показываем открыто: скрытые точки не дадут записать код на бумагу.
+        self.e1.configure(show="")
+        self.e2.configure(show="")
+        self.msg.configure(text=tr_("Запишите код: после сохранения его нельзя будет посмотреть"),
+                           fg=AMBER)
+        self.e2.focus_set()
+
     def save(self) -> None:
         a, b = self.e1.get().strip(), self.e2.get().strip()
         if not pilot_pin.valid_code(a):
-            self.msg.configure(text=tr_("Код — от 4 до 8 цифр"))
+            self.msg.configure(text=tr_("Код — от 4 до 32 знаков: цифры и буквы"))
             return
         if a != b:
             self.msg.configure(text=tr_("Коды не совпадают"))
@@ -443,11 +483,11 @@ class ProfileDialog(Modal):
         pinbox = tk.Frame(left, bg=PANEL)
         pinbox.pack(anchor="w")
         if pid is None:
-            self.e_pin1 = entry(pinbox, width=10, size=12, show="●", mono=True)
+            self.e_pin1 = entry(pinbox, width=28, size=12, show="●", mono=True)
             self.e_pin1.grid(row=0, column=0)
-            self.e_pin2 = entry(pinbox, width=10, size=12, show="●", mono=True)
+            self.e_pin2 = entry(pinbox, width=28, size=12, show="●", mono=True)
             self.e_pin2.grid(row=0, column=1, padx=px(6))
-            L(pinbox, tr_("код · повторите (4–8 цифр)"), fg=FAINT, size=8).grid(row=1, column=0, columnspan=2, sticky="w")
+            L(pinbox, tr_("код · повторите (4–32 знака)"), fg=FAINT, size=8).grid(row=1, column=0, columnspan=2, sticky="w")
         else:
             has = pilot_pin.has_pin(pid)
             L(pinbox, tr_("🔒 КОД ЗАДАН") if has else tr_("КОДА НЕТ"), fg=AMBER if has else MUTED, size=9,
@@ -593,7 +633,7 @@ class ProfileDialog(Modal):
             a, b = self.e_pin1.get().strip(), self.e_pin2.get().strip()
             if a or b:
                 if not pilot_pin.valid_code(a):
-                    self.err.configure(text=tr_("Код доступа — от 4 до 8 цифр"))
+                    self.err.configure(text=tr_("Код доступа — от 4 до 32 знаков: цифры и буквы"))
                     return
                 if a != b:
                     self.err.configure(text=tr_("Коды доступа не совпадают"))

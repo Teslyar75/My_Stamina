@@ -9,7 +9,7 @@ from stamina import theme
 from stamina.hud import HudButton, HudPanel
 from stamina.theme import AMBER, BG, BG2, CYAN, GREEN, LINE, MUTED, PANEL, PANEL_HI, RED, TEXT, px
 
-from . import access
+from . import access, langpack
 from . import book_sentences as bs
 from . import sm2
 from .check import HoldGrab, SpeechCheck
@@ -303,7 +303,8 @@ class BookCardsPage(tk.Frame):
         due = bs.count_due(self.ctx.progress)
         self.strip.set(
             _t("ИЗ КНИГИ · {0}").format(ready),
-            _t("Предложения только из прочитанного. Карточка: русский → скажи по-английски."),
+            langpack.phrase(self.ctx, "Предложения только из прочитанного. Карточка: русский → скажи по-английски.",
+                            "Предложения только из прочитанного. Карточка: русский → скажи {0}."),
             (due / max(1, ready)) if ready else 0.0,
             _t("к повтору {0} · книг {1}").format(due, len(books)),
         )
@@ -319,17 +320,22 @@ class BookCardsPage(tk.Frame):
                       font_size=9, width=150).pack(side=tk.LEFT)
 
         L(self.body,
-          _t("Карточки = предложения до вашей позиции в книге (СКОРОЧТЕНИЕ → КАРТОЧКИ). "
-             "Практика: русский → скажи по-английски."),
+          langpack.phrase(self.ctx, "Карточки = предложения до вашей позиции в книге (СКОРОЧТЕНИЕ → КАРТОЧКИ). "
+                          "Практика: русский → скажи по-английски.",
+                          "Карточки = предложения до вашей позиции в книге (СКОРОЧТЕНИЕ → КАРТОЧКИ). "
+                          "Практика: русский → скажи {0}."),
           fg=MUTED, size=9, wraplength=px(820), justify="left").pack(anchor="w", pady=(0, px(6)))
 
         if not books:
             L(self.body, _t("ПОКА НЕТ КАРТОЧЕК ИЗ КНИГ"), fg=AMBER, size=20, bold=True).pack(
                 pady=(px(40), px(8)))
             L(self.body,
-              _t("1) СКОРОЧТЕНИЕ → откройте английскую книгу и полистайте страницы\n"
-                 "2) Нажмите «КАРТОЧКИ» в панели книги — или кнопку выше\n"
-                 "3) Дождитесь перевода (UPLINK) и нажмите «ПРАКТИКА»"),
+              langpack.phrase(self.ctx, "1) СКОРОЧТЕНИЕ → откройте английскую книгу и полистайте страницы\n"
+                              "2) Нажмите «КАРТОЧКИ» в панели книги — или кнопку выше\n"
+                              "3) Дождитесь перевода (UPLINK) и нажмите «ПРАКТИКА»",
+                              "1) СКОРОЧТЕНИЕ → откройте книгу на языке {2} и полистайте страницы\n"
+                              "2) Нажмите «КАРТОЧКИ» в панели книги — или кнопку выше\n"
+                              "3) Дождитесь перевода (UPLINK) и нажмите «ПРАКТИКА»"),
               fg=MUTED, size=11, justify="left").pack()
             return
 
@@ -400,8 +406,10 @@ class BookCardsPage(tk.Frame):
         total = len(self.queue)
         self.strip.set(
             _t("ИЗ КНИГИ · {0}/{1}").format(self.i + 1, total),
-            _t("Русский на карточке → скажи по-английски (≥ {0}%). "
-               "💡 ПОДСКАЗКА или T — удерживай, чтобы увидеть EN. M — микрофон.").format(bs.FLIP_OK),
+            langpack.phrase(self.ctx, "Русский на карточке → скажи по-английски (≥ {0}%). "
+                            "💡 ПОДСКАЗКА или T — удерживай, чтобы увидеть EN. M — микрофон.",
+                            "Русский на карточке → скажи {0} (≥ {3}%). "
+                            "💡 ПОДСКАЗКА или T — удерживай, чтобы увидеть {2}. M — микрофон.", bs.FLIP_OK),
             self.i / max(1, total),
             (sent.get("title") or "")[:40],
         )
@@ -425,7 +433,7 @@ class BookCardsPage(tk.Frame):
         card_row.pack(fill=tk.X, pady=(px(4), px(4)), padx=px(2))
         mid = tk.Frame(card_row, bg=BG2)
         mid.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=px(14), pady=px(12))
-        L(mid, _t("ПРЕДЛОЖЕНИЕ · скажи по-английски"), fg=MUTED, size=8, bold=True, bg=BG2).pack(anchor="w")
+        L(mid, langpack.phrase(self.ctx, "ПРЕДЛОЖЕНИЕ · скажи по-английски", "ПРЕДЛОЖЕНИЕ · скажи {0}"), fg=MUTED, size=8, bold=True, bg=BG2).pack(anchor="w")
         self._face_lab = L(mid, self._face_ru, fg=TEXT, size=16, bold=True, bg=BG2, wraplength=px(620),
                            justify="left", anchor="w")
         self._face_lab.pack(anchor="w", pady=(px(6), 0))
@@ -439,7 +447,7 @@ class BookCardsPage(tk.Frame):
         hb = HudButton(right, _t("💡 ПОДСКАЗКА"), None, color=AMBER, height=32, font_size=9, width=130)
         hb.pack(pady=(px(2), 0))
         self._grab.bind(hb, self._hint_down, self._hint_up)
-        self.ctx.audio_button(right, _t("🔊 EN"), lambda: self._face_en,
+        self.ctx.audio_button(right, langpack.phrase(self.ctx, "🔊 EN", "🔊 {2}"), lambda: self._face_en,
                               height=30, font_size=8, width=90).pack(pady=(px(4), 0))
         self.ctx.audio_button(right, _t("🐢 МЕДЛЕННО"), lambda: self._face_en, slow=True,
                               height=28, font_size=8, width=90).pack(pady=(px(2), 0))
@@ -452,13 +460,13 @@ class BookCardsPage(tk.Frame):
 
         box = tk.Frame(host, bg=PANEL)
         box.pack(fill=tk.X, pady=(px(8), 0))
-        L(box, _t("АКТИВНО · скажи по-английски:"), fg=MUTED, size=8, bg=PANEL).pack(anchor="w")
+        L(box, langpack.phrase(self.ctx, "АКТИВНО · скажи по-английски:", "АКТИВНО · скажи {0}:"), fg=MUTED, size=8, bg=PANEL).pack(anchor="w")
         tools = tk.Frame(box, bg=PANEL)
         tools.pack(anchor="w", pady=(px(4), 0))
         hb2 = HudButton(tools, _t("💡 ПОДСКАЗКА"), None, color=AMBER, height=30, font_size=9, width=120)
         hb2.pack(side=tk.LEFT, padx=(0, px(4)))
         self._grab.bind(hb2, self._hint_down, self._hint_up)
-        self.ctx.audio_button(tools, _t("🔊 ОЗВУЧИТЬ EN"), lambda: self._face_en,
+        self.ctx.audio_button(tools, langpack.phrase(self.ctx, "🔊 ОЗВУЧИТЬ EN", "🔊 ОЗВУЧИТЬ {2}"), lambda: self._face_en,
                               height=30, font_size=9, width=140).pack(side=tk.LEFT)
         L(tools, _t("→ затем проверка микрофоном"), fg=MUTED, size=8, bg=PANEL).pack(
             side=tk.LEFT, padx=px(10))
@@ -470,7 +478,8 @@ class BookCardsPage(tk.Frame):
         self.fb.pack(anchor="w")
 
         L(host,
-          _t("Удерживай «ПОДСКАЗКА», чтобы мельком увидеть английский — как на складе карточек."),
+          langpack.phrase(self.ctx, "Удерживай «ПОДСКАЗКА», чтобы мельком увидеть английский — как на складе карточек.",
+                          "Удерживай «ПОДСКАЗКА», чтобы мельком увидеть {1} — как на складе карточек."),
           fg=MUTED, size=9, bg=PANEL).pack(anchor="w", pady=(px(8), px(12)))
 
         if not self.shown:
@@ -573,7 +582,7 @@ class BookCardsPage(tk.Frame):
         if self._holding or self._face_lab is None:
             return
         if not self._face_en:
-            self.ctx.status(_t("Нет английского образца"), AMBER)
+            self.ctx.status(langpack.phrase(self.ctx, "Нет английского образца", "Нет образца ({2})"), AMBER)
             return
         self._holding = True
         self._grab.take(btn)
@@ -582,7 +591,7 @@ class BookCardsPage(tk.Frame):
             self._face_lab.configure(text=self._face_en, fg=CYAN, font=theme.font(16, True))
         except tk.TclError:
             pass
-        self.ctx.status(_t("Подсказка (держи) · английский"), AMBER)
+        self.ctx.status(langpack.phrase(self.ctx, "Подсказка (держи) · английский", "Подсказка (держи) · {1}"), AMBER)
 
     def _hint_up(self) -> None:
         if not self._holding:

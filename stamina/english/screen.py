@@ -13,32 +13,51 @@ from tkinter import font as tkfont
 
 from stamina.theme import AMBER, BG, BG2, CYAN, LINE_HI, MUTED, PANEL, RED, TEXT, px
 
-from . import paths
-from .asr import ASR
-from .progress import Progress
+from . import langpack, paths
 from .tts import TTS
 from .ui import L, entry
-from .vocab import Vocab
 
-SUBPAGES = [("overview", t("ОБЗОР")), ("sets", t("НАБОРЫ")), ("scanner", t("СКАНЕР")),
+def subpages_for(lang_code: str) -> list[tuple[str, str]]:
+    """Вернуть список подстраниц для заданного языка.
+
+    Для неанглийских языков вкладка 'phrasal' исключается.
+    """
+    base = [("overview", t("ОБЗОР")), ("sets", t("НАБОРЫ")),
             ("practice", t("МИССИИ")), ("review", t("ПРОВЕРКА СИСТЕМ")), ("warehouse", t("СКЛАД КАРТОЧЕК")),
             ("book", t("ИЗ КНИГИ")),
-            ("lists", t("ОТСЕКИ")), ("log", t("ЖУРНАЛ")), ("settings", t("НАСТРОЙКИ")),
-            ("grammar", t("ГРАММАТИКА"))]
+            ("grammar", t("ГРАММАТИКА")),
+            ("lists", t("ОТСЕКИ")), ("log", t("ЖУРНАЛ")), ("settings", t("НАСТРОЙКИ"))]
+    if lang_code == "en":
+        # phrasal verbs только для английского
+        phrasal_item = ("phrasal", t("ФРАЗОВЫЕ ГЛАГОЛЫ"))
+        wf_item = ("word_formation", t("СЛОВООБРАЗОВАНИЕ"))
+        # Вставляем после "book"
+        idx = next(i for i, (name, _) in enumerate(base) if name == "book") + 1
+        return base[:idx] + [phrasal_item, wf_item] + base[idx:]
+    return base
+
+
+SUBPAGES = subpages_for("en")
 
 
 class EnglishScreen(tk.Frame):
+    """Отсек языка. Образец — английский; немецкий, испанский, итальянский и французский
+    открываются этим же экраном (lang="de" …): меняются только данные языка (см. langpack)."""
+
     TITLE = t("АНГЛИЙСКИЙ")
 
-    def __init__(self, master, app) -> None:
+    def __init__(self, master, app, lang: str = "en") -> None:
         super().__init__(master, bg=BG)
         self.app = app
-        self.vocab = Vocab()
-        self.progress = Progress(app=app)
+        self.lang = langpack.get(lang)
+        self.cefr = self.lang.cefr
+        self.TITLE = self.lang.title
+        self.vocab = self.lang.make_vocab()
+        self.progress = self.lang.make_progress(app)
         self.progress.dict_tr = lambda slug: (self.vocab.get(slug) or {}).get("ru") or ""
         self.progress.on_change.append(self._on_progress_event)
         self.tts = TTS()
-        self.asr = ASR()
+        self.asr = self.lang.make_asr()
         self.current = None
         self._built = False
         self._search_pop = None
@@ -57,7 +76,9 @@ class EnglishScreen(tk.Frame):
     def _on_loaded(self) -> None:
         self._loading.destroy()
         if self.vocab.error or not self.vocab.words:
-            L(self, t("Словарь не загрузился: {0}\nОжидается файл {1}").format(self.vocab.error or t("пустой файл"), paths.VOCAB_PATH), fg=AMBER, size=11, bg=BG,
+            L(self, t("Словарь не загрузился: {0}\nОжидается файл {1}").format(
+                self.vocab.error or t("пустой файл"),
+                paths.VOCAB_PATH if self.lang.is_english else self.cefr.folder), fg=AMBER, size=11, bg=BG,
               justify="left").place(relx=0.5, rely=0.4, anchor="center")
             return
         self._build()
@@ -73,7 +94,7 @@ class EnglishScreen(tk.Frame):
     def _build(self) -> None:
         from .pages_book import BookCardsPage
         from .pages_learn import PracticePage, ReviewPage
-        from .pages_main import OverviewPage, ScannerPage
+        from .pages_main import OverviewPage
         from .pages_misc import ListsPage, LogPage, SettingsPage
         from .pages_setshub import SetsHubPage
         from .pages_warehouse import WarehousePage
@@ -123,7 +144,7 @@ class EnglishScreen(tk.Frame):
         self.body.grid_columnconfigure(0, weight=1)
         self.pages = {
             "overview": OverviewPage(self.body, self), "sets": SetsHubPage(self.body, self),
-            "scanner": ScannerPage(self.body, self), "practice": PracticePage(self.body, self),
+            "practice": PracticePage(self.body, self),
             "review": ReviewPage(self.body, self), "warehouse": WarehousePage(self.body, self),
             "book": BookCardsPage(self.body, self),
             "lists": ListsPage(self.body, self), "log": LogPage(self.body, self),
@@ -154,12 +175,39 @@ class EnglishScreen(tk.Frame):
             rowh = max(rowh, bh)
         self._tabs.configure(height=y + rowh, width=1)
 
+    def _ensure_phrasal(self) -> None:
+        """Страница фразовых глаголов собирается лениво."""
+        if "phrasal" in self.pages:
+            return
+        from .pages_phrasal import PhrasalPage
+        page = PhrasalPage(self.body, self)
+        page.grid(row=0, column=0, sticky="nsew")
+        page.grid_remove()
+        self.pages["phrasal"] = page
+
+
+    def _ensure_word_formation(self) -> None:
+        """Ленивая догрузка вкладки «Словообразование»."""
+        if "word_formation" in self.pages:
+            return
+        from .pages_word_formation import WordFormationPage
+        page = WordFormationPage(self.body, self)
+        page.grid(row=0, column=0, sticky="nsew")
+        page.grid_remove()
+        self.pages["word_formation"] = page
+
     def _ensure_grammar(self) -> None:
         """Грамматика собирается только при первом входе во вкладку, не при старте отсека."""
         if "grammar" in self.pages:
             return
-        from .pages_grammar import GrammarPage
-        page = GrammarPage(self.body, self)
+        if self.lang.is_english:
+            from .pages_grammar import GrammarPage
+            page = GrammarPage(self.body, self)
+        else:
+            # грамматика языка — его курс A1–C2 и открытые источники (тот же GrammarSpread)
+            from stamina.languages.grammar_page import build_grammar_page
+            page = _GrammarHost(self.body)
+            page.inner = build_grammar_page(page, self.lang.plugin, self.progress, self.app)
         page.grid(row=0, column=0, sticky="nsew")
         page.grid_remove()
         self.pages["grammar"] = page
@@ -168,6 +216,13 @@ class EnglishScreen(tk.Frame):
     def show(self, name: str) -> None:
         if not self._built:
             return
+        if name == "scanner":           # отдельной вкладки больше нет: сканер живёт внутри «Наборов»
+            self.open_scanner()
+            return
+        if name == "phrasal":
+            self._ensure_phrasal()
+        if name == "word_formation":
+            self._ensure_word_formation()
         if name == "grammar":
             self._ensure_grammar()
         for pg in self.pages.values():          # фокус-режим не переживает смену вкладки
@@ -187,9 +242,6 @@ class EnglishScreen(tk.Frame):
                     close()                 # портал спряжения живёт только на своей вкладке
                 old.grid_remove()
             page.grid(row=0, column=0, sticky="nsew")
-        scan = self.pages.get("scanner")
-        if name != "scanner" and scan is not None and hasattr(scan, "_cancel_fit_jobs"):
-            scan._cancel_fit_jobs()
         if hasattr(page, "refresh"):
             page.refresh()
         if name == "grammar" and hasattr(page, "apply_session_focus"):
@@ -197,11 +249,6 @@ class EnglishScreen(tk.Frame):
                 page.after_idle(page.apply_session_focus)
             except tk.TclError:
                 page.apply_session_focus()
-        if name == "scanner" and hasattr(page, "_fit_normal"):
-            try:
-                page.after_idle(lambda: page._fit_normal(force=True))
-            except tk.TclError:
-                pass
         for n, b in self.nav.items():
             b.set_active(n == name)
         self._update_nav()
@@ -245,9 +292,6 @@ class EnglishScreen(tk.Frame):
             hb = getattr(page, "handle_back", None)
             if callable(hb) and hb():
                 return True
-        if self.current == "scanner" and hasattr(page, "go_back") and getattr(page, "slug", None):
-            page.go_back()
-            return True
         return False
 
     # рабочие страницы и их предельная ширина (для alt-оболочки; классика не вызывает)
@@ -295,10 +339,19 @@ class EnglishScreen(tk.Frame):
             if getattr(hub, "current", "") == "cefr":
                 self.after_idle(hub.cefr.refresh)
 
+    def open_scanner(self, slug: str | None = None) -> None:
+        """Сканер слова — на экране «Наборы» (слева список, справа сканер)."""
+        hub = self.pages.get("sets")
+        if hub is None:
+            return
+        self.show("sets")
+        hub.focus_standard()
+        if slug:
+            hub.show_word(slug)
+
     def open_word(self, slug: str) -> None:
         if self.vocab.get(slug):
-            self.pages["scanner"].set_word(slug, back=self.current if self.current != "scanner" else None)
-            self.show("scanner")
+            self.open_scanner(slug)
 
     def start_session(self, mode: str, source: str = "set", single: str | None = None, ids=None) -> None:
         self.pages["practice"].start(mode, source=source, single=single, ids=ids)
@@ -334,7 +387,8 @@ class EnglishScreen(tk.Frame):
         if not hasattr(self, "_tts_btns"):
             self._tts_btns: dict[int, tuple] = {}
             self._tts_polling = False
-        sid = self.tts.speak(text, rate - 4 if slow else rate, network=True)
+        sid = self.tts.speak(text, rate - 4 if slow else rate, culture=self.lang.culture, network=True,
+                             lang=self.lang.code)
         self._tts_until = time.time() + 12  # ловим ошибки и без кнопки (озвучка с клавиатуры)
         if btn is not None and sid:
             for k, (b, *_r) in list(self._tts_btns.items()):
@@ -541,6 +595,8 @@ class EnglishScreen(tk.Frame):
     def zen_target(self):
         """Виджет зенида: только страницы со своим общим зенидом."""
         page = self.pages.get(self.current) if self._built else None
+        if isinstance(page, _GrammarHost):
+            return page.inner           # зенид живёт на самой странице грамматики языка
         return page if page is not None and hasattr(page, "toggle_focus") else None
 
     def focus_active(self) -> bool:
@@ -561,3 +617,42 @@ class EnglishScreen(tk.Frame):
         self.progress.save()
         self.tts.close()
         self.asr.stop()
+
+
+class _GrammarHost(tk.Frame):
+    """Рамка вкладки «Грамматика» языка (de/es/it/fr).
+
+    Страница грамматики языка (languages.grammar_page.GrammarPage) — не виджет: она кладёт
+    свой разворот в родителя через pack. Тело отсека раскладывает вкладки сеткой, поэтому
+    страница живёт в этой рамке, а рамка передаёт ей клавиши, фокус и «назад».
+    """
+
+    def __init__(self, master) -> None:
+        super().__init__(master, bg=BG)
+        self.inner = None
+
+    @property
+    def _focus(self):
+        return True if self.in_focus() else None
+
+    def in_focus(self) -> bool:
+        fn = getattr(self.inner, "in_focus", None)
+        return bool(fn()) if callable(fn) else False
+
+    def toggle_focus(self, on=None, *, remember: bool = True) -> None:
+        fn = getattr(self.inner, "toggle_focus", None)
+        if callable(fn):
+            fn(on, remember=remember)
+
+    def on_key(self, e):
+        fn = getattr(self.inner, "on_key", None)
+        return fn(e) if callable(fn) else None
+
+    def handle_back(self) -> bool:
+        fn = getattr(self.inner, "handle_back", None)
+        return bool(fn()) if callable(fn) else False
+
+    def apply_session_focus(self) -> None:
+        fn = getattr(self.inner, "apply_session_focus", None)
+        if callable(fn):
+            fn()

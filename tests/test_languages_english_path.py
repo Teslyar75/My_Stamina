@@ -63,8 +63,12 @@ def test_other_languages_share_inplace_ui(monkeypatch, code):
         scr._select_language(code)
         assert scr.current_lang == code
         assert scr.current_page == "overview"
-        assert scr.page_container.winfo_children(), "встроенная страница языка должна собраться"
-        assert app.shown == []
+        # тот же экран, что у английского, остаётся внутри сетки языков
+        assert scr.lang_screen is not None, "язык открывается экраном английского отсека"
+        assert scr.lang_screen.lang.code == code
+        assert scr.lang_screen.winfo_children(), "экран языка должен собраться"
+        assert app.shown == [], "перехода в отдельный отсек нет"
+        scr._close_lang_screen()
     finally:
         root.destroy()
 
@@ -110,3 +114,32 @@ def test_english_place_does_not_rebuild_generic_page(monkeypatch):
         assert container is None or not container.winfo_children()
     finally:
         root.destroy()
+
+
+@pytest.mark.parametrize("code", ["en", "xx"])
+def test_unknown_plugin_has_no_shared_grammar_catalog(code):
+    """`en` и неизвестные коды не должны тихо уйти в GermanGrammarCatalog."""
+    from types import SimpleNamespace
+
+    from stamina.languages import grammar_page
+
+    with pytest.raises(ValueError, match=f"Нет каталога грамматики для языка '{code}'"):
+        grammar_page._catalog_for_plugin(SimpleNamespace(code=code))
+
+
+@pytest.mark.parametrize(
+    ("code", "catalog"),
+    [
+        ("de", "GermanGrammarCatalog"),
+        ("fr", "FrenchGrammarCatalog"),
+        ("es", "SpanishGrammarCatalog"),
+        ("it", "ItalianGrammarCatalog"),
+    ],
+)
+def test_shared_grammar_catalogs_are_explicit(code, catalog):
+    from types import SimpleNamespace
+
+    from stamina.languages import grammar_page
+
+    result = grammar_page._catalog_for_plugin(SimpleNamespace(code=code))
+    assert result.__name__ == catalog

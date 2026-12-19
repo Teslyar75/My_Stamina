@@ -87,6 +87,10 @@ class MissionStrip(tk.Canvas):
                          font=theme.font(9, True, mono=True))
 
 
+#: Окно двойного Esc: второе нажатие быстрее — выход из отсека.
+ESC_EXIT_WINDOW = 0.6
+
+
 class Bridge(tk.Frame):
     # Сколько текста держим в памяти вокруг курсора. Набранное, ушедшее с экрана,
     # отпускается: книга в 100 000 слов не висит в памяти целиком, а позиция
@@ -377,12 +381,22 @@ class Bridge(tk.Frame):
         ks = e.keysym
         eng = self.engine
         if ks in ("Escape", "Delete"):
+            # Одно нажатие — пауза. Второе быстрое подряд — выход из отсека:
+            # в «Опытном пилоте» это пустой вид (фото и чёрточки), в обычном —
+            # экран миссий. Так же, как двойной Esc в отсеках с зенидом.
+            now = time.monotonic()
+            again = now - getattr(self, "_esc_at", 0.0) <= ESC_EXIT_WINDOW
+            self._esc_at = 0.0 if again else now
+            if again:
+                self._exit_zone()
+                return
             self.toggle_pause()
             return
         if eng is None or eng.finished:
             return
         if self.state == "pause":
-            if ks in ("space", "Return", "Delete", "Escape"):
+            # Esc/Delete уже обработаны выше (пауза/выход по двойному).
+            if ks in ("space", "Return"):
                 self.resume()
             return
         if e.state & 0x4:      # Ctrl+что-то — не печать
@@ -470,6 +484,18 @@ class Bridge(tk.Frame):
             self.resume()
         elif self.state in ("run", "ready"):
             self.pause()
+
+    def _exit_zone(self) -> None:
+        """Двойной Esc: выйти из отсека — в «Опытном пилоте» в пустой вид."""
+        self._esc_at = 0.0
+        if getattr(self.app, "_layout", None) == "experienced" and getattr(
+            self.app, "_xp_work_open", False
+        ):
+            from stamina.ui.experienced import close_work
+
+            close_work(self.app)
+            return
+        self.app.show("missions")
 
     def pause(self, sub: str = "") -> None:
         if self.engine is None or self.state not in ("run", "ready"):

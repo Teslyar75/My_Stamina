@@ -507,5 +507,38 @@ class CommScreen(tk.Frame):
     def page_help_key(self) -> str:
         return "comm"
 
-    def on_key(self, _e) -> None:
-        """Клавиши раздела: поле ввода само обрабатывает набор и Enter."""
+    def on_key(self, e) -> None:
+        """Клавиши раздела: поле ввода само обрабатывает набор и Enter.
+
+        Лента сообщений — обычный Text, поэтому клавиши страниц прокручивают её:
+        без мыши иначе до старых сообщений не добраться.
+        """
+        ks = getattr(e, "keysym", "")
+        if not ks:
+            return
+        # Поле ввода — PromptBox (не Entry), поэтому проверяем по вложенному Text
+        entry = getattr(self, "entry", None)
+        widget = getattr(e, "widget", None)
+        if entry is not None and widget is not None:
+            try:
+                if widget is entry or str(widget).startswith(str(entry)):
+                    return
+            except tk.TclError:
+                pass
+        if isinstance(widget, tk.Entry):
+            return
+        scroll = {
+            "Prior": -1, "Next": 1, "Home": "top", "End": "bottom",
+            "Up": -3, "Down": 3,
+        }.get(ks)
+        if scroll is None:
+            return
+        try:
+            if scroll == "top":
+                self.text.yview_moveto(0.0)
+            elif scroll == "bottom":
+                self.text.yview_moveto(1.0)
+            else:
+                self.text.yview_scroll(scroll, "units")
+        except (tk.TclError, AttributeError):
+            pass
