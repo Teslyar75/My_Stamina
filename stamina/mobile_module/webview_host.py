@@ -11,8 +11,14 @@ Windows 10/11 есть среда WebView2 Runtime. Здесь элемент
 Поток Tk не инициализирует COM, а .NET (coreclr) по умолчанию делает его MTA —
 тогда WebView2 падает с `RPC_E_CHANGED_MODE`. Поэтому ДО загрузки pythonnet
 поток переводится в STA (`CoInitializeEx(COINIT_APARTMENTTHREADED)`).
-Сообщения WinForms прокачиваются таймером Tk (`Application.DoEvents`), свой
-цикл сообщений не запускается.
+Сообщения окна браузера прокачивает сам цикл Tk (`mainloop`): окно WebView2 —
+дочернее окно Tk, поэтому отдельный `Application.DoEvents()` не нужен.
+
+События WebView2 (`.NET`-делегаты pythonnet) приходят прямо внутри цикла
+сообщений Tk, когда GIL отпущен. Вызывать оттуда Tk (`self.host.after(...)`)
+нельзя: на Python 3.14 + Tk 9 это роняет весь процесс (`PyEval_RestoreThread:
+... the GIL is released`, abort в ucrtbase.dll). Поэтому делегаты только
+кладут событие в `queue.SimpleQueue`, а разбирает его таймер Tk (`_pump`).
 
 Если чего-то нет (не Windows, нет pywebview/pythonnet/Runtime) — `available()`
 возвращает причину, а модуль показывает запасной экран.
@@ -21,6 +27,7 @@ from __future__ import annotations
 
 import ctypes
 import os
+import queue
 import sys
 from pathlib import Path
 
@@ -45,6 +52,7 @@ def available() -> tuple[bool, str]:
         import webview  # noqa: F401
     except Exception:  # noqa: BLE001
         return False, "Не установлен пакет pywebview (он содержит компоненты WebView2)."
+    _sta()   # STA нужен ДО загрузки pythonnet
     try:
         import clr  # noqa: F401
     except Exception:  # noqa: BLE001
@@ -105,6 +113,7 @@ class EmbeddedBrowser:
         self.error: str | None = None
         self._pending_url: str | None = None
         self._pump_job = None
+        self._events: queue.SimpleQueue = queue.SimpleQueue()   # события .NET -> таймер Tk
         self._refs: list = []          # держим делегаты .NET, чтобы их не собрал GC
         _load()
         if _state["error"]:
@@ -127,17 +136,22 @@ class EmbeddedBrowser:
         bg = self.background.lstrip("#")
         wv.DefaultBackgroundColor = Color.FromArgb(255, int(bg[0:2], 16), int(bg[2:4], 16), int(bg[4:6], 16))
 
+        # Делегаты .NET НЕ трогают Tk (см. шапку модуля): только кладут событие в очередь.
         def ready(_s, e):
-            self.host.after(0, lambda: self._on_core_ready(bool(e.IsSuccess), str(e.InitializationException or "")))
+            try:
+                ok, err = bool(e.IsSuccess), str(e.InitializationException or "")
+            except Exception:  # noqa: BLE001
+                ok, err = False, ""
+            self._events.put(("ready", ok, err))
 
         def nav_done(s, e):
             try:
                 url = s.Source.ToString()
                 status = int(e.HttpStatusCode)
+                ok = bool(e.IsSuccess)
             except Exception:  # noqa: BLE001
-                url, status = "", 0
-            ok = bool(e.IsSuccess)
-            self.host.after(0, lambda: self.on_navigated and self.on_navigated(ok, status, url))
+                url, status, ok = "", 0, False
+            self._events.put(("nav", ok, status, url))
 
         wv.CoreWebView2InitializationCompleted += ready
         wv.NavigationCompleted += nav_done
@@ -210,11 +224,23 @@ class EmbeddedBrowser:
         self._pump_job = None
         if self.wv is None:
             return
-        try:
-            _state["forms"].DoEvents()
-        except Exception:  # noqa: BLE001
-            pass
+        self._drain_events()
         self._schedule_pump()
+
+    def _drain_events(self) -> None:
+        """Разобрать события WebView2 в обычном контексте Tk (таймер after)."""
+        while self.wv is not None:
+            try:
+                ev = self._events.get_nowait()
+            except queue.Empty:
+                break
+            try:
+                if ev[0] == "ready":
+                    self._on_core_ready(ev[1], ev[2])
+                elif ev[0] == "nav" and self.on_navigated:
+                    self.on_navigated(ev[1], ev[2], ev[3])
+            except Exception:  # noqa: BLE001
+                pass
 
     # ---------------------------------------------------------------- actions
     def fit(self) -> None:
@@ -256,6 +282,11 @@ class EmbeddedBrowser:
             except Exception:  # noqa: BLE001
                 pass
             self._pump_job = None
+        while True:
+            try:
+                self._events.get_nowait()
+            except queue.Empty:
+                break
         wv, self.wv, self.hwnd = self.wv, None, 0
         if wv is not None:
             try:
