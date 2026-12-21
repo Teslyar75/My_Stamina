@@ -9,7 +9,10 @@
 Отличия от радио: плашку можно растягивать по ширине и высоте за края и углы,
 а внутри — встроенный браузер WebView2 (webview_host.py) с адресом
 http://127.0.0.1:8000/mobile-module/ (MyLingoStar Mobile, который отдаёт
-бэкенд Star Typing Web). Положение и размер запоминаются в настройках пилота.
+бэкенд Star Typing Web). Если сервер :8000 не запущен или модуль там не найден,
+используется встроенная копия сборки stamina/mobile_module/bundle, которую
+отдаёт лёгкий локальный http.server на свободном порту 127.0.0.1.
+Положение и размер запоминаются в настройках пилота.
 """
 from __future__ import annotations
 
@@ -75,13 +78,98 @@ def probe() -> tuple[str, str]:
         dev = _http_status(DEV_URL, 1.5)
         if dev is not None and 200 <= dev < 400:
             return "ok", DEV_URL
+        bundled = _bundle_fallback()
+        if bundled:
+            return bundled
         return "down", _t("Локальный сервер http://127.0.0.1:8000 не запущен.")
     if st == 404:
         dev = _http_status(DEV_URL, 1.5)
         if dev is not None and 200 <= dev < 400:
             return "ok", DEV_URL
+        bundled = _bundle_fallback()
+        if bundled:
+            return bundled
         return "missing", _t("Сервер работает, но мобильный модуль по адресу {0} пока не найден.").format(MODULE_URL)
+    bundled = _bundle_fallback()
+    if bundled:
+        return bundled
     return "missing", _t("Сервер ответил кодом {0} на {1}.").format(st, MODULE_URL)
+
+
+BUNDLE_DIR = Path(__file__).resolve().parent / "bundle"   # встроенная копия веб-сборки MyLingoStar Mobile
+BUNDLE_PREFIX = "/mobile-module"
+_bundle_lock = threading.Lock()
+_bundle_server: dict = {"url": None}
+
+
+def bundle_available() -> bool:
+    return (BUNDLE_DIR / "index.html").is_file()
+
+
+def _bundle_handler_class():
+    import functools
+    from http.server import SimpleHTTPRequestHandler
+
+    class _BundleHandler(SimpleHTTPRequestHandler):
+        """Отдаёт stamina/mobile_module/bundle по адресам /mobile-module/... (как бэкенд Star Typing Web)."""
+
+        extensions_map = {
+            **SimpleHTTPRequestHandler.extensions_map,
+            ".js": "text/javascript",
+            ".mjs": "text/javascript",
+            ".json": "application/json",
+            ".wasm": "application/wasm",
+            ".ico": "image/x-icon",
+            ".svg": "image/svg+xml",
+            ".ttf": "font/ttf",
+            ".woff": "font/woff",
+            ".woff2": "font/woff2",
+        }
+
+        def translate_path(self, path: str) -> str:
+            from urllib.parse import unquote, urlsplit
+            rel = unquote(urlsplit(path).path)
+            if rel == BUNDLE_PREFIX:
+                rel = "/"
+            elif rel.startswith(BUNDLE_PREFIX + "/"):
+                rel = rel[len(BUNDLE_PREFIX):]
+            else:
+                return str(BUNDLE_DIR / "__not_found__")
+            parts = [x for x in rel.split("/") if x and x not in (".", "..")]
+            target = BUNDLE_DIR.joinpath(*parts)
+            if target.is_dir() and (target / "index.html").is_file():
+                target = target / "index.html"
+            return str(target)
+
+        def log_message(self, format: str, *args) -> None:  # noqa: A002
+            pass
+
+    return functools.partial(_BundleHandler, directory=str(BUNDLE_DIR))
+
+
+def start_bundle_server() -> str | None:
+    """Запустить (один раз) локальный http.server со встроенной сборкой; вернуть её URL или None."""
+    if not bundle_available():
+        return None
+    with _bundle_lock:
+        url = _bundle_server["url"]
+        if url and _http_status(url, 1.5) == 200:
+            return url
+        try:
+            from http.server import ThreadingHTTPServer
+            srv = ThreadingHTTPServer(("127.0.0.1", 0), _bundle_handler_class())
+            srv.daemon_threads = True
+            threading.Thread(target=srv.serve_forever, name="mobile-module-bundle", daemon=True).start()
+            url = f"http://127.0.0.1:{srv.server_address[1]}{BUNDLE_PREFIX}/"
+            _bundle_server["url"] = url
+            return url
+        except Exception:  # noqa: BLE001
+            return None
+
+
+def _bundle_fallback() -> tuple[str, str] | None:
+    url = start_bundle_server()
+    return ("ok", url) if url else None
 
 
 def _web_repo() -> Path | None:
