@@ -6,6 +6,7 @@ from stamina.i18n import t as tr_
 
 import time
 import os
+import sys
 import tkinter as tk
 from tkinter import messagebox
 
@@ -33,6 +34,9 @@ class Cockpit(tk.Tk):
 
     def __init__(self) -> None:
         super().__init__()
+        # Окно не показываем, пока не собрана кабина и не применена геометрия:
+        # иначе оно рисуется сначала обычным, потом шире, потом развёрнутым.
+        self.withdraw()
         theme.init(self)
         self.store = Store()
         st = self.store.settings
@@ -116,10 +120,18 @@ class Cockpit(tk.Tk):
             self.bind("<Destroy>", lambda e: tk_gc.uninstall() if e.widget is self else None, add="+")
         # Окно не должно быть уже содержимого: иначе шапка, вкладки и клавиатура обрезаны
         self.after(800, self._fit_to_content)
+        self._show_when_settled()
         self.bind("<Key>", self._on_key)
         self.bind("<KeyRelease>", self._on_key_up, add="+")   # только для удержания T в АНГЛИЙСКОМ
+        # Ctrl+1…9 — прямая привязка. Двухзначные («10», «11», …) набираются
+        # последовательно: держим Ctrl и жмём цифры (Tk не биндит Ctrl+10).
+        self._hotkey_seq = []          # набранные цифры многоразрядного номера
+        self._hotkey_zones = {str(key): name for key, name in nav.zone_hotkeys(
+            [n for n, _t in self.SCREENS])}
         for key, name in nav.zone_hotkeys([n for n, _t in self.SCREENS]):
-            self.bind(f"<Control-Key-{key}>", lambda _e, n=name: self.show_zone(n))
+            if len(str(key)) == 1:
+                self.bind(f"<Control-Key-{key}>", lambda _e, n=name: self.show_zone(n))
+        self.bind("<KeyPress>", self._hotkey_multi, add="+")
         # Home — Орион, Prior (PgUp) — слайды, Next (PgDn) — экран (как на вебе)
         def _all_chrome(e, want: tuple[str, ...]):
             if e.keysym not in want:
@@ -174,11 +186,39 @@ class Cockpit(tk.Tk):
         self.after(120, self._take_focus)
         self.after(900, self._take_focus)
 
+    def _show_when_settled(self) -> None:
+        """Показать кабину один раз: после раскладки и подгонки ширины под содержимое."""
+        def show() -> None:
+            try:
+                if self.state() == "withdrawn":
+                    self.update_idletasks()
+                    self._fit_to_content()
+                    self.deiconify()
+            except tk.TclError:
+                pass
+        self.after_idle(show)
+
     def _take_focus(self) -> None:
-        """Сделать окно кабины активным и вернуть клавиатуру пульту."""
+        """Сделать окно кабины активным и вернуть клавиатуру пульту.
+
+        Нужно на Windows: система не отдаёт фокус окну после экрана входа.
+        На Linux focus_force при нескольких процессах Tk (CI под Xvfb) роняет процесс.
+        """
+        if sys.platform != "win32":
+            return
         try:
+            if not self.winfo_exists():
+                return
+            if str(self.state()) == "withdrawn":
+                return
             self.lift()
-            self.focus_force()
+            # focus_force зовёт XSetInputFocus. В pytest под xvfb это роняет
+            # процесс (segfault) на update(), когда окно ещё не на экране.
+            # В обычном запуске захват фокуса нужен: Windows сама его не отдаёт.
+            if os.environ.get("PYTEST_CURRENT_TEST"):
+                self.focus_set()
+            else:
+                self.focus_force()
         except tk.TclError:
             pass
 
@@ -283,7 +323,10 @@ class Cockpit(tk.Tk):
         if self.pilot is not None:
             geo = pilots.load_app().get("geometry") or geo  # окно — общее для экипажа
         if geo == "zoomed":
-            self.after(10, lambda: self.state("zoomed"))
+            try:
+                self.state("zoomed")   # пока окно скрыто: первый показ уже развёрнутый
+            except tk.TclError:
+                self.after(10, lambda: self.state("zoomed"))
             geo = ""
         if geo:
             try:
@@ -631,7 +674,11 @@ class Cockpit(tk.Tk):
     def _zen_target(self):
         # В «Опытном пилоте» зенид относится к рабочему окну целиком: все
         # отсеки открываются одним и тем же полноэкранным режимом.
+        # Но мостик — исключение: там Esc ставит полёт на паузу, как в обычном
+        # виде. Иначе зенид съедал одиночный Esc (нужно было два нажатия).
         if getattr(self, "_layout", None) == "experienced":
+            if getattr(self, "current", None) == "bridge":
+                return None
             work = getattr(self, "_xp_work", None)
             if work is not None:
                 return work
@@ -1481,8 +1528,14 @@ class Cockpit(tk.Tk):
             adapted = saved.text
         self.screens["cargo"].load_initial(adapted, original)
         if self._layout == "experienced":
-            # «Опытный пилот» начинается с пустого вида. Отсек откроется только
-            # после щелчка по кнопке в рамке чёрточки.
+            # «Опытный пилот» начинается с пустого вида, но незаконченный текст
+            # должен быть уже готов на мостике: иначе пилот искал книгу по отсекам.
+            # Вид остаётся пустым — загрузка идёт с switch=False, отсек откроется
+            # щелчком по рамке (или Enter на «ПОЛЁТ»).
+            if saved is not None and saved.is_unfinished:
+                self._start_cargo_engine(
+                    saved.text, self._original_for(saved.text, original), saved, switch=False
+                )
             return
         if saved is not None and saved.is_unfinished:
             # Продолжаем ровно там, где пилот остановился: набранный фрагмент книги
@@ -1655,6 +1708,27 @@ class Cockpit(tk.Tk):
             return True
         return False
 
+    def _hotkey_multi(self, e: tk.Event) -> str | None:
+        """Ctrl+10, Ctrl+11… — набор цифр подряд, без отпускания Ctrl."""
+        if not (int(getattr(e, "state", 0) or 0) & 0x4):
+            return None
+        ks = getattr(e, "keysym", "") or ""
+        if len(ks) != 1 or not ks.isdigit():
+            return None
+        zones = getattr(self, "_hotkey_zones", {})
+        seq = getattr(self, "_hotkey_seq", [])
+        seq.append(ks)
+        code = "".join(seq)
+        if code in zones and not any(k.startswith(code) and k != code for k in zones):
+            self._hotkey_seq = []
+            self.show_zone(zones[code])
+            return "break"
+        if any(k.startswith(code) for k in zones):
+            self._hotkey_seq = seq
+            return "break"          # ждём следующую цифру
+        self._hotkey_seq = []
+        return None
+
     def _on_key(self, e: tk.Event) -> str | None:
         # Порядок важен: VIM-урок — «поглотитель» Esc. Он забирает клавишу раньше
         # голосового вызова, старого зенида, ЭКРАНа и двойного Esc. Вызов через
@@ -1706,9 +1780,13 @@ class Cockpit(tk.Tk):
             return "break"
         if (e.keysym == "Escape" and self._layout == "experienced"
                 and getattr(self, "_xp_work_open", False)
+                and self.current != "bridge"
                 and not (zen is not None and getattr(zen, "on", False))):
             # Зенид рабочего окна обработан выше (двойной Esc). Здесь только
             # страховка для окна, открытого без зенида.
+            # Мостик исключён: там Esc — пауза (одно нажатие) и выход (двойное),
+            # как в обычном виде. Иначе первый Esc закрывал окно, фокус терялся
+            # и выйти с мостика было нельзя.
             from stamina import zen_mode
             if not zen_mode.is_active(getattr(self, "_xp_work", None)):
                 from stamina.ui.experienced import close_work

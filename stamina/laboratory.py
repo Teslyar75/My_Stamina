@@ -365,6 +365,45 @@ class LabScreen(tk.Frame):
             self._full_cache = self._raw_graph(now)
         return self._full_cache
 
+    def on_key(self, e) -> None:
+        """Клавиши лаборатории: стрелки вращают вид, Enter открывает узел,
+        R — сброс вида, M — «ещё связи». Мышь работает как раньше."""
+        ks = getattr(e, "keysym", "")
+        if ks in ("Left", "Right", "Up", "Down"):
+            step = 0.08
+            if ks == "Left":
+                self.yaw -= step
+            elif ks == "Right":
+                self.yaw += step
+            elif ks == "Up":
+                self.pitch = max(-1.2, self.pitch - step)
+            else:
+                self.pitch = min(1.2, self.pitch + step)
+            self._redraw()
+            return
+        if ks in ("plus", "equal", "KP_Add"):
+            self.zoom = min(4.0, self.zoom * 1.1)
+            self._redraw()
+            return
+        if ks in ("minus", "KP_Subtract"):
+            self.zoom = max(0.25, self.zoom / 1.1)
+            self._redraw()
+            return
+        if ks in ("Return", "KP_Enter"):
+            self._open_selected()
+            return
+        if ks.lower() in ("r", "к"):
+            self.reset_view()
+            return
+        if ks.lower() in ("m", "ь"):
+            self.show_more_neighbors()
+
+    def _open_selected(self) -> None:
+        """Enter: раскрыть выбранную звезду (1-hop соседей, как мышью)."""
+        node = getattr(self, "selected_id", None)
+        if node:
+            self.select_star(node)
+
     def reload(self) -> None:
         now = time.time()
         self._full_cache = None

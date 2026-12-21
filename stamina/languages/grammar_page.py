@@ -822,16 +822,26 @@ class ItalianGrammarCatalog(BaseGrammarCatalog):
         paint_title_flag(slot, "it")
 
 
+_SHARED_CATALOGS = {
+    "de": GermanGrammarCatalog,
+    "fr": FrenchGrammarCatalog,
+    "es": SpanishGrammarCatalog,
+    "it": ItalianGrammarCatalog,
+}
+
+
 def _catalog_for_plugin(plugin) -> type[BaseGrammarCatalog]:
-    """Вернуть класс каталога для кода языка плагина."""
+    """Вернуть класс каталога для кода языка плагина.
+
+    Английский сюда не попадает: ``build_grammar_page`` направляет его в
+    ``stamina.english.pages_grammar``. Явная ошибка не даёт тихо показать
+    немецкий каталог для любого неизвестного кода языка.
+    """
     code = getattr(plugin, "code", "de")
-    if code == "fr":
-        return FrenchGrammarCatalog
-    if code == "es":
-        return SpanishGrammarCatalog
-    if code == "it":
-        return ItalianGrammarCatalog
-    return GermanGrammarCatalog
+    try:
+        return _SHARED_CATALOGS[code]
+    except KeyError as exc:
+        raise ValueError(f"Нет каталога грамматики для языка {code!r}") from exc
 
 
 class GrammarPage:

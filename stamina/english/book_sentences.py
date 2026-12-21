@@ -118,21 +118,29 @@ def warm_up(lib) -> None:
 _EXTRACT: dict[tuple, list] = {}
 
 
+def lang_of(progress) -> str:
+    """Язык предложений: прогресс отсека знает свой язык (у английского — en).
+
+    Поле предложения "en" — текст на изучаемом языке (имя осталось от английского отсека)."""
+    return getattr(progress, "lang_code", "en") or "en"
+
+
 def sync_book(progress, lib, tid: str, *, save: bool = True, changed: list | None = None) -> dict | None:
     """Обновить список предложений книги по позиции чтения. Возвращает запись книги."""
     m = lib.meta(tid)
     if not m:
         return None
+    code = lang_of(progress)
     lang = (m.get("lang") or "").lower()
-    if lang and lang != "en":
+    if lang and lang != code:
         return None
     text = lib.reading_text(tid)
     if not text or not text.strip():
         return None
-    # без явного lang — только если текст похож на английский
+    # без явного lang — только если текст похож на язык отсека
     if not lang:
         from stamina.langdetect import detect
-        if detect(text[:4000]) != "en":
+        if detect(text[:4000]) != code:
             return None
 
     pos = reading_word(lib, tid)
@@ -288,7 +296,7 @@ def fill_ru_from_cache(progress, translator, tl: str = "ru") -> int:
             en = (s.get("en") or "").strip()
             if not en:
                 continue
-            hit = translator.cached(en, "en", tl)
+            hit = translator.cached(en, lang_of(progress), tl)
             if hit:
                 s["ru"] = hit.strip()
                 n += 1
@@ -310,9 +318,9 @@ def request_missing_ru(progress, translator, tl: str = "ru", *, limit: int = MAX
             en = (s.get("en") or "").strip()
             if not en:
                 continue
-            if translator.cached(en, "en", tl):
+            if translator.cached(en, lang_of(progress), tl):
                 continue
-            translator.request(en, "en", tl, priority=4, group="book_cards")
+            translator.request(en, lang_of(progress), tl, priority=4, group="book_cards")
             n += 1
             if n >= limit:
                 return n

@@ -18,7 +18,7 @@ from .mic import MicPanel
 from .speech_std import is_hint_key, is_mic_key
 from .textutil import score_sentence, score_word, verdict
 from .ui import L, MatchReadout, ScrollFrame, Strip, target_missed
-from . import quality
+from . import langpack, quality
 from . import warehouse as wh
 from .vocab import POS_SHORT
 
@@ -154,6 +154,13 @@ class WarehousePage(tk.Frame):
         self.ctx.changed()
         self.refresh()
 
+    def return_to_set(self, slug: str) -> None:
+        wh.return_to_set(self.ctx.progress, slug)
+        self.ctx.status(_t("«{0}» возвращено в набор").format(slug), CYAN)
+        self.ctx.sfx("click")
+        self.ctx.changed()
+        self.refresh()
+
     def open_card(self, slug: str) -> None:
         if not any(c["slug"] == slug for c in self.cards):
             return
@@ -231,10 +238,10 @@ class WarehousePage(tk.Frame):
         """Озвучить английский образец (не русский текст на экране)."""
         en = self._en_for(key)
         if not en:
-            self.ctx.status(_t("Нет английского образца"), AMBER)
+            self.ctx.status(langpack.phrase(self.ctx, "Нет английского образца", "Нет образца ({2})"), AMBER)
             return
         self.ctx.say(en)
-        self.ctx.status(_t("Образец (EN)"), CYAN)
+        self.ctx.status(langpack.phrase(self.ctx, "Образец (EN)", "Образец ({2})"), CYAN)
 
     def _side_controls(self, parent, key: int, bg: str) -> tk.Frame:
         """ПОДСКАЗКА (удерживай) + 🔊 EN рядом."""
@@ -243,7 +250,7 @@ class WarehousePage(tk.Frame):
         hb = HudButton(right, _t("💡 ПОДСКАЗКА"), None, color=AMBER, height=28, font_size=8, width=110)
         hb.pack(pady=(px(2), 0))
         self._bind_hint(hb, key)
-        self.ctx.audio_button(right, _t("🔊 EN"), lambda k=key: self._en_for(k),
+        self.ctx.audio_button(right, langpack.phrase(self.ctx, "🔊 EN", "🔊 {2}"), lambda k=key: self._en_for(k),
                               height=28, font_size=8, width=70).pack(pady=(px(2), 0))
         return right
 
@@ -253,7 +260,7 @@ class WarehousePage(tk.Frame):
             return
         lab, _ru, en, size = face
         if not en:
-            self.ctx.status(_t("Нет английского образца"), AMBER)
+            self.ctx.status(langpack.phrase(self.ctx, "Нет английского образца", "Нет образца ({2})"), AMBER)
             return
         self._holding = key
         self._grab.take(btn)
@@ -267,7 +274,7 @@ class WarehousePage(tk.Frame):
                 self._active_face.configure(text=en, fg=CYAN, font=theme.font(16, True))
             except tk.TclError:
                 pass
-        self.ctx.status(_t("Подсказка (держи) · английский"), AMBER)
+        self.ctx.status(langpack.phrase(self.ctx, "Подсказка (держи) · английский", "Подсказка (держи) · {1}"), AMBER)
 
     def _hint_up(self, key: int | None) -> None:
         if key is None or self._holding != key:
@@ -344,7 +351,7 @@ class WarehousePage(tk.Frame):
                 L(self.body,
                   _t("Сюда попадают слова «знаю»/выученные с примерами.\nОтметь слово в СКАНЕРЕ и вернись сюда."),
                   fg=MUTED, size=11, justify="center").pack()
-            HudButton(self.btns, _t("ОТКРЫТЬ СКАНЕР"), lambda: self.ctx.show("scanner"),
+            HudButton(self.btns, _t("ОТКРЫТЬ СКАНЕР"), lambda: self.ctx.open_scanner(),
                       color=CYAN, height=36).pack(side=tk.LEFT, padx=px(4))
             if self.list_mode != "shelf":
                 HudButton(self.btns, _t("К СКЛАДУ"), lambda: self.set_list_mode("shelf"),
@@ -386,6 +393,8 @@ class WarehousePage(tk.Frame):
             else:
                 HudButton(actions, _t("В РАБОТУ"), lambda s=card["slug"]: self.send_to_work(s),
                           color=AMBER, height=30, font_size=8, width=120).pack(side=tk.TOP, pady=px(2))
+            HudButton(actions, _t("В НАБОР"), lambda s=card["slug"]: self.return_to_set(s),
+                      color=GREEN, height=30, font_size=8, width=120).pack(side=tk.TOP, pady=px(2))
             HudButton(actions, _t("ОТКРЫТЬ"), lambda s=card["slug"]: self.open_card(s),
                       color=CYAN, height=30, font_size=8, width=120).pack(side=tk.TOP, pady=px(2))
             for wdg in (left, *left.winfo_children()):
@@ -464,6 +473,8 @@ class WarehousePage(tk.Frame):
         else:
             HudButton(top, _t("В РАБОТУ"), lambda s=card["slug"]: self.send_to_work(s),
                       color=AMBER, height=30, font_size=9, width=110).pack(side=tk.LEFT, padx=px(4))
+        HudButton(top, _t("В НАБОР"), lambda s=card["slug"]: self.return_to_set(s),
+                  color=GREEN, height=30, font_size=9, width=110).pack(side=tk.LEFT, padx=px(4))
         L(top, _t("#{0} · {1} · отмечено {2}").format(
             card["rank"], POS_SHORT.get(card["pos"], (card["pos"] or "").upper()),
             wh.difficulty_text(n_on)),
@@ -515,7 +526,7 @@ class WarehousePage(tk.Frame):
         wrow.pack(fill=tk.X, pady=px(3), padx=px(2))
         mid_w = tk.Frame(wrow, bg=w_bg)
         mid_w.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=px(10), pady=px(6))
-        L(mid_w, _t("СЛОВО · скажи по-английски"), fg=MUTED, size=8, bold=True, bg=w_bg).pack(anchor="w")
+        L(mid_w, langpack.phrase(self.ctx, "СЛОВО · скажи по-английски", "СЛОВО · скажи {0}"), fg=MUTED, size=8, bold=True, bg=w_bg).pack(anchor="w")
         ru_w = card["ru"] or _t("(нет перевода)")
         face_w = L(mid_w, ru_w, fg=TEXT, size=18, bold=True, bg=w_bg, wraplength=px(340))
         face_w.pack(anchor="w")
@@ -588,11 +599,11 @@ class WarehousePage(tk.Frame):
 
         en_target = ""
         if self.active_si == WORD_KEY:
-            label = _t("АКТИВНО · скажи по-английски:")
+            label = langpack.phrase(self.ctx, "АКТИВНО · скажи по-английски:", "АКТИВНО · скажи {0}:")
             show = card["ru"] or _t("(нет перевода)")
             en_target = card["word"]
         elif 0 <= self.active_si < len(sents) and sel[self.active_si]:
-            label = _t("АКТИВНО · скажи по-английски:")
+            label = langpack.phrase(self.ctx, "АКТИВНО · скажи по-английски:", "АКТИВНО · скажи {0}:")
             show = sents[self.active_si].get("ru") or _t("(нет перевода)")
             en_target = sents[self.active_si]["en"]
         else:
@@ -614,7 +625,7 @@ class WarehousePage(tk.Frame):
             hb = HudButton(tools, _t("💡 ПОДСКАЗКА"), None, color=AMBER, height=30, font_size=9, width=120)
             hb.pack(side=tk.LEFT, padx=(0, px(4)))
             self._bind_hint(hb, self.active_si)
-            self.ctx.audio_button(tools, _t("🔊 ОЗВУЧИТЬ EN"), lambda t=en_target: t,
+            self.ctx.audio_button(tools, langpack.phrase(self.ctx, "🔊 ОЗВУЧИТЬ EN", "🔊 ОЗВУЧИТЬ {2}"), lambda t=en_target: t,
                                   height=30, font_size=9, width=140).pack(side=tk.LEFT)
 
             self.check = SpeechCheck(panel, self.ctx, self.on_speech)
@@ -710,8 +721,8 @@ class WarehousePage(tk.Frame):
         for key, title in (("C", _t("ПЕРЕВОД")), ("B", _t("ЧТЕНИЕ")), ("D", _t("АУДИО"))):
             HudButton(row, title, lambda k=key: self.set_mode(k), height=26, font_size=8, width=96,
                       active=(self.mode == key)).pack(side=tk.LEFT, padx=px(2))
-        L(row, {"C": _t("русский виден · английский скрыт"),
-                "B": _t("английский виден · читай вслух"),
+        L(row, {"C": langpack.phrase(self.ctx, "русский виден · английский скрыт", "русский виден · {1} скрыт"),
+                "B": langpack.phrase(self.ctx, "английский виден · читай вслух", "{1} виден · читай вслух"),
                 "D": _t("послушай 🔊, затем повтори")}.get(self.mode, ""),
           fg=MUTED, size=8, bg=PANEL).pack(side=tk.LEFT, padx=px(8))
 
