@@ -53,6 +53,102 @@ class LanguagesScreen(tk.Frame):
 
         self._run_migration()
         self._build_ui()
+        # Вход в отсек: выбор «Стандартный вариант» / «Мобильный модуль».
+        self._mode_left = True
+        self.bind("<Unmap>", self._mode_on_unmap, add="+")
+        self.bind("<Map>", self._mode_on_map, add="+")
+
+    # -- выбор режима при входе в отсек ------------------------------------------------
+    def _mode_on_unmap(self, event) -> None:
+        if event.widget is not self:
+            return
+        try:
+            # свёрнутое окно программы — не выход из отсека
+            if str(self.winfo_toplevel().state()) == "iconic":
+                return
+        except tk.TclError:
+            pass
+        self._mode_left = True
+
+    def _mode_on_map(self, event) -> None:
+        if event.widget is not self or not getattr(self, "_mode_left", False):
+            return
+        self._mode_left = False
+        self._cancel_mode_choice()
+        self._mode_job = self.after_idle(self._run_mode_choice)
+
+    def _cancel_mode_choice(self) -> None:
+        job, self._mode_job = getattr(self, "_mode_job", None), None
+        if job is not None:
+            try:
+                self.after_cancel(job)
+            except tk.TclError:
+                pass
+
+    def _run_mode_choice(self) -> None:
+        self._mode_job = None
+        self._show_mode_choice()
+
+    def _show_mode_choice(self) -> None:
+        # Экран входа: выбор режима
+        try:
+            if not self.winfo_exists():
+                return
+        except tk.TclError:
+            return
+        self._close_lang_screen()
+        self._exit_grammar_focus(remember=False)
+        self._grammar_page = None
+        self.current_lang = None
+        self.current_page = "mode"
+        self._inner = ""
+        for w in self.content.winfo_children():
+            w.destroy()
+        self.lang_cards = []
+        host = tk.Frame(self.content, bg=BG)
+        host.pack(fill=tk.BOTH, expand=True, anchor="n")
+        tk.Label(host, text=_t("ВЫБЕРИТЕ РЕЖИМ"), bg=BG, fg=MUTED,
+                 font=theme.font(9, True), anchor="w").pack(anchor="w", pady=(px(2), px(6)))
+        row = tk.Frame(host, bg=BG)
+        row.pack(fill=tk.X, anchor="n")
+        modes = [
+            ("▣", _t("Стандартный вариант"), _t("Обычный отсек «Иностранные языки»: языки, наборы, грамматика"),
+             CYAN, self._choose_standard),
+            ("📱", _t("Мобильный модуль"), _t("MyLingoStar Mobile в плавающем окне: двигается и растягивается"),
+             AMBER, self._choose_mobile),
+        ]
+        for i, (icon, name, note, col, cmd) in enumerate(modes):
+            card = tk.Frame(row, bg=PANEL, highlightthickness=2, highlightbackground=col, cursor="hand2")
+            card.grid(row=0, column=i, sticky="nsew", padx=px(6), pady=px(4))
+            row.grid_columnconfigure(i, weight=1, uniform="mode")
+            tk.Label(card, text=icon, bg=PANEL, fg=col, font=theme.font(26, True)).pack(pady=(px(18), px(4)))
+            tk.Label(card, text=name, bg=PANEL, fg=TEXT, font=theme.font(14, True)).pack()
+            tk.Label(card, text=note, bg=PANEL, fg=MUTED, font=theme.font(9), wraplength=px(320),
+                     justify="center").pack(padx=px(12), pady=(px(4), px(10)))
+            HudButton(card, _t("ОТКРЫТЬ"), cmd, color=col, height=32, font_size=10).pack(pady=(0, px(18)))
+            for w in (card, *card.winfo_children()):
+                w.bind("<Button-1>", lambda _e, c=cmd: c(), add="+")
+        self._mode_cards = row
+        from stamina.nav_back import notify
+        notify(self.app)
+
+    def _choose_standard(self) -> None:
+        self._show_language_grid()
+
+    def _choose_mobile(self) -> None:
+        # Открыть плавающий модуль
+        self._show_language_grid()
+        try:
+            from stamina.mobile_module.panel import open_module
+            open_module(self.app)
+        except Exception:  # noqa: BLE001
+            import traceback
+            try:
+                from stamina.pilots import ROOT_DIR
+                with open(Path(ROOT_DIR) / "mobile_module_error.log", "a", encoding="utf-8") as f:
+                    f.write(traceback.format_exc() + "\n")
+            except Exception:  # noqa: BLE001
+                pass
 
     def _run_migration(self) -> None:
         try:
@@ -75,6 +171,8 @@ class LanguagesScreen(tk.Frame):
         self._show_language_grid()
 
     def _show_language_grid(self) -> None:
+        self._mode_left = False
+        self._cancel_mode_choice()
         self._close_lang_screen()
         self._exit_grammar_focus(remember=False)
         self._grammar_page = None
@@ -96,6 +194,9 @@ class LanguagesScreen(tk.Frame):
         pilot = pilots.active()
         pilot_dir = pilots.pilot_dir(pilot["id"]) if pilot else None
         self.lang_cards = []
+        HudButton(row_top := tk.Frame(host, bg=BG), _t("📱 МОБИЛЬНЫЙ МОДУЛЬ"), self._choose_mobile,
+                  color=AMBER, height=26, font_size=8).pack(side=tk.RIGHT)
+        row_top.pack(fill=tk.X, before=row)
 
         self._card_index = 0          # выбранная карточка языка (клавиши без мыши)
         for i, plugin in enumerate(plugins):
@@ -152,6 +253,8 @@ class LanguagesScreen(tk.Frame):
             return None
 
     def _select_language(self, lang_code: str) -> None:
+        self._mode_left = False
+        self._cancel_mode_choice()
         self._exit_grammar_focus(remember=False)
         self._grammar_page = None
         # Вход в английский — та же карточка в сетке, что у остальных языков,
@@ -632,6 +735,8 @@ class LanguagesScreen(tk.Frame):
             return
         if getattr(self, "current_page", None) == "grammar":
             return
+        if getattr(self, "current_page", None) == "mode":
+            return
         # Сетка языков: стрелки водят по карточкам, Enter открывает — без мыши.
         if getattr(self, "current_page", None) == "grid" and self._grid_key(event):
             return
@@ -701,6 +806,8 @@ class LanguagesScreen(tk.Frame):
         from stamina import languages_hook
         from stamina.nav_back import Place
 
+        if self.current_page == "mode":
+            return Place(screen=languages_hook.KEY, sub="mode")
         if not self.current_lang or self.current_page == "grid":
             return Place(screen=languages_hook.KEY, sub="grid")
         if self.lang_screen is not None:
@@ -714,6 +821,9 @@ class LanguagesScreen(tk.Frame):
         )
 
     def restore_place(self, place) -> None:
+        if place.sub == "mode":
+            self._show_mode_choice()
+            return
         if place.sub == "grid" or not place.lang:
             self._show_language_grid()
             return
@@ -743,6 +853,9 @@ class LanguagesScreen(tk.Frame):
             return True
         if getattr(self, "_inner", "") == "set":
             self._show_page("sets")
+            return True
+        if self.current_page == "grid":
+            self._show_mode_choice()
             return True
         return False
 
