@@ -1,6 +1,18 @@
-> **Сейчас (agent/orion/sets-scanner):** пять языков на одном экране английского отсека и два исправления наборов. Ветка готова к PR #88.
+> **Сейчас (agent/orion/lessons-tab-2026-12-22):** в «Стандартном варианте» добавлена вкладка «Уроки» — та же разбивка, что в «Мобильном модуле». Работа в worktree `D:\tmp\st-lessons`, ветка от `origin/master`.
 
 # Handoff
+
+## Вкладка «Уроки» в «Стандартном варианте» (23.12.2026, ветка `agent/orion/lessons-tab-2026-12-22`)
+
+Goal: в «Иностранных языках» вкладка «Уроки» повторяет меню «Учить» мобильного модуля (`LearnMenu.tsx`): те же 9 карточек в том же порядке, иконки, названия, подсказки, стрелка, фильтр по разделам языка и переход в соответствующие разделы/подвкладки «Стандартного варианта».
+
+Done (desktop, `D:\tmp\st-lessons`):
+- `stamina/english/pages_lessons.py` — `LESSONS`, `visible_lessons`, `lessons_for_pack`, `LessonsPage`; 9 уроков: Найти слово, Склад слов, Книги, Грамматика, Склонение глаголов, Фразовые глаголы, Словообразование, Наборы слов A1 — C2, Другие наборы слов; для DE/ES/FR/IT только доступные разделы + подсказки плагина.
+- `stamina/english/screen.py` — вкладка `lessons` после «Обзора» в `subpages_for`; ленивая сборка `_ensure_lessons`; `open_lesson(target)` ведёт в сканер, склад, книгу, грамматику, `sets` (`verbs`/`cefr`/`std`), фразовые глаголы, словообразование.
+- `stamina/i18n/*.json` — переводы новых подписей и подсказок (ru/en/uk/de/es/fr/it), `tools/i18n_check.py` — exit 0.
+- `stamina/page_help.py` — справка `english.lessons`; `stamina/themes/old_england.json` — «Склад слов» → «Картотека слов» в голосах скина.
+- Тесты: новый `tests/test_lessons_tab.py`; обновлены `SUBS` в `test_english_loads.py`, `test_langs_new_ui.py`. Зелёные: `test_lessons_tab.py`, `test_english_loads.py`, `test_langs_new_ui.py`, `test_old_england.py`.
+- Веб-часть — в `D:\Star Typing Web` (worktree `D:\tmp\stw-lessons`, та же ветка), см. `docs/HANDOFF.md` веба.
 
 ## Пять языков и наборы (12.12.2026, ветка `agent/orion/sets-scanner`)
 
