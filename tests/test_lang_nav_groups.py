@@ -95,3 +95,18 @@ def test_languages_opens_without_mode_screen(scr):
     app.show("languages")
     _pump(app, 0.3)
     assert ls.lang_screen is not None, "возвращение в отсек оставляет открытый язык"
+
+
+def test_mobile_module_button_is_visible_inside_a_language(scr, monkeypatch):
+    from stamina.mobile_module import panel
+    app, s = scr
+    opened = []
+    monkeypatch.setattr(panel, "open_module", opened.append)
+    for size in ("1280x800", "1000x700"):
+        app.geometry(size)
+        _pump(app, 0.4)
+        b = s.mobile_btn
+        assert b.winfo_ismapped()
+        assert b.winfo_rootx() >= s.winfo_rootx() and b.winfo_rootx() + b.winfo_width() <= s.winfo_rootx() + s.winfo_width()
+    s._open_mobile()
+    assert opened == [app]

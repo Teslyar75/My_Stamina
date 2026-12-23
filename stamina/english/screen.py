@@ -105,6 +105,10 @@ class EnglishScreen(tk.Frame):
                 return "english.verbs"
         return f"english.{sub}"
 
+    def _open_mobile(self) -> None:
+        from stamina.languages.screen import open_mobile_module
+        open_mobile_module(self.app)
+
     def _build(self) -> None:
         from .pages_book import BookCardsPage
         from .pages_learn import PracticePage, ReviewPage
@@ -150,6 +154,9 @@ class EnglishScreen(tk.Frame):
             sbox.pack(side=tk.RIGHT)
         else:
             sbox.grid(row=0, column=1, sticky="ne", padx=(px(6), 0))
+        # модуль открывается из любого языка, а не только с экрана выбора
+        self.mobile_btn = HudButton(sbox, t("📱 МОБИЛЬНЫЙ МОДУЛЬ"), self._open_mobile, height=28, font_size=8, color=AMBER)
+        self.mobile_btn.pack(side=tk.LEFT, padx=(0, px(8)))
         L(sbox, "⌕", fg=CYAN, size=13, bold=True, bg=BG).pack(side=tk.LEFT, padx=(0, px(4)))
         # alt: поле шире, чтобы подсказка <СКАНИРОВАТЬ СЛОВО:> не обрезалась; классика - как была
         self.search = entry(sbox, width=24 if alt else 16, size=10)

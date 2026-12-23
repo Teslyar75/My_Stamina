@@ -19,7 +19,7 @@
 | stamina/mobile_module/bundle/ | сборка модуля (одинаковая с вебом) | — |
 
 ## Entry Points
-- «Языки» → переключатель «Мобильный модуль» → `MobileModulePanel`
+- «Языки» → кнопка «Мобильный модуль» (выбор языка и шапка каждого языка) → `MobileModulePanel`
 - Файлы пилота: `web_ticket.json`, `web_sync.json`, `backups/web-sync/`
 
 ## Navigation

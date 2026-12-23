@@ -31,6 +31,21 @@ SUBPAGES = [
 ]
 
 
+def open_mobile_module(app) -> None:
+    """Плавающее окно MyLingoStar; ошибка — в журнал, отсек не падает."""
+    try:
+        from stamina.mobile_module.panel import open_module
+        open_module(app)
+    except Exception:  # noqa: BLE001
+        import traceback
+        try:
+            from stamina.pilots import ROOT_DIR
+            with open(Path(ROOT_DIR) / "mobile_module_error.log", "a", encoding="utf-8") as f:
+                f.write(traceback.format_exc() + "\n")
+        except Exception:  # noqa: BLE001
+            pass
+
+
 class LanguagesScreen(tk.Frame):
     def __init__(self, master, app) -> None:
         super().__init__(master, bg=BG)
@@ -55,18 +70,7 @@ class LanguagesScreen(tk.Frame):
         self._build_ui()
 
     def _choose_mobile(self) -> None:
-        # Открыть плавающий модуль
-        try:
-            from stamina.mobile_module.panel import open_module
-            open_module(self.app)
-        except Exception:  # noqa: BLE001
-            import traceback
-            try:
-                from stamina.pilots import ROOT_DIR
-                with open(Path(ROOT_DIR) / "mobile_module_error.log", "a", encoding="utf-8") as f:
-                    f.write(traceback.format_exc() + "\n")
-            except Exception:  # noqa: BLE001
-                pass
+        open_mobile_module(self.app)
 
     def _run_migration(self) -> None:
         try:
