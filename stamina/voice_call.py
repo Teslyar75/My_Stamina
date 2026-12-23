@@ -197,13 +197,13 @@ class VoiceCall:
             self._tts = tts
         return self._tts
 
-    def _save(self, role: str, text: str, session=None) -> None:
+    def _save(self, role: str, text: str, session=None, **extra) -> None:
         try:
             if self._remember is not None:
-                self._remember(self.rec["id"], role, text, session=session)
+                self._remember(self.rec["id"], role, text, session=session, **extra)
             else:
                 from stamina import orion
-                orion.remember(self.rec["id"], role, text, session=session, kind="voice")
+                orion.remember(self.rec["id"], role, text, session=session, kind="voice", **extra)
         except Exception:  # noqa: BLE001
             pass
 
@@ -385,7 +385,9 @@ class VoiceCall:
     def _on_answer(self, gen: int, res) -> None:
         reply = "" if isinstance(res, Exception) else str(getattr(res, "reply", "") or "").strip()
         if reply:
-            self._save("orion", reply, session=getattr(res, "session", None))
+            by = str(getattr(res, "agent_name", "") or "")      # ответил запасной агент
+            self._save("orion", reply, session=getattr(res, "session", None),
+                       **({"by": by} if by else {}))
         else:
             err = self._error_text(res)
             self._save("system", err)

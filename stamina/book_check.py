@@ -156,7 +156,7 @@ class FixesWindow(tk.Toplevel):
 
 def ask_agent(rec: dict, prompt: str) -> str:
     """Один вопрос агенту (профиль доклада): так проверка не меняет файлы."""
-    res = orion.run_profile(rec, prompt, profile="orion-recon")
+    res = orion.run_profile(rec, prompt, profile="orion-recon", talk=False)
     if res.error or not res.reply:
         return ""
     return res.reply

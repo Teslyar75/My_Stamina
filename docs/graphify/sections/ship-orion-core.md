@@ -1,5 +1,10 @@
 # Orion Core (`stamina/orion.py`)
 
+> **Актуально (23.12.2026), сверено с `stamina/orion.py`.** Классов `AccessLevel`, `AgentSpec`, `AgentSession`, `OrionCore`, описанных ниже, в коде нет — опирайтесь на этот блок.
+> - Агент — словарь в `agents.json` (`registry`, `agents`, `active`, `set_active`, `upsert`, `remove`); виды `opencode | openai_compat | github_bridge`; доступ `commander | observer | crew`.
+> - Запрос: `run_profile` → `_run_once` (один агент) → при сбое `ask_spares`. Порядок запасных — `spares`: назначенный (`fallback`, `set_spare`), затем остальные готовые (`can_answer`), если включена `auto_switch`. Активный агент не меняется; ответ подписан `Result.agent_name` и полем `by` в истории.
+> - Веб-аналог: `backend/app/api_orion.py` (`chat`, `_spares`, `_ask_agent`, `/auto-switch`, `/agents/{id}/spare`), `frontend/src/orion/` (`sparesOf`, `AgentsPage`, `OrionPanel`). Ключи запасных идут из браузера заголовком `X-Orion-Spare-Keys` и не сохраняются.
+
 ## Назначение
 Модуль-ядро подсистемы «Орион» — реестр агентов, управление сессиями диалога, вызов CLI `opencode` и контроль доступа (командир / наблюдатель / команда).
 

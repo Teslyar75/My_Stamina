@@ -175,6 +175,11 @@ def _cache_get(key: str) -> Health | None:
         return Health(**{**data.__dict__, "cached": True})
 
 
+def last_health(agent: dict) -> Health | None:
+    """Последняя известная связь с агентом (из кэша, без обращения к сети)."""
+    return _cache_get(_cache_key(agent))
+
+
 def _cache_put(key: str, data: Health) -> Health:
     with _cache_lock:
         _cache[key] = (time.monotonic(), data)
