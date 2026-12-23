@@ -6,6 +6,8 @@ Goal: My_Stamina, веб и New_MyLingoStar работают одним пило
 
 Done: `stamina/mobile_module/{bridge,service,sync}.py`, новая сборка модуля, тесты, узел карты `lang-mobile-module`, описание `docs/mobile-module/INTEGRATION.md`.
 
+Done (23.12, продолжение): разделы «Основной / Знаю / Не знаю»; «Свой текст» → «Из карточек слов» (`english/typing_cards.py`, `typing_cards_dialog.py`); перевод карточек на языке интерфейса (`english/glossing.py`, кэш `cache/glosses.json`). Узел карты — `bridge-own-text`.
+
 Next: проверить панель на Windows (WebView2); затем этап 2 — собственный экран «Путь» (A1–C2) на десктопе и в вебе; этап 3 — оптимизация, начиная с замеров.
 
 ---
