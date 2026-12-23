@@ -106,7 +106,7 @@
 
 | id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
 |---|--------|---------------|------------|-------|
-| [ship-orion-core](sections/ship-orion-core.md) | Ядро Орион | stamina/orion.py | нет (часть системы агентов) | tests/test_orion.py |
+| [ship-orion-core](sections/ship-orion-core.md) | Ядро Орион | stamina/orion.py | backend/app/api_orion.py, frontend/src/orion/ | tests/test_orion.py, tests/test_orion_auto_switch.py |
 | [ship-orion-screen](sections/ship-orion-screen.md) | UI экрана Орион | stamina/orion_screen.py | нет (чат с агентами) | tests/test_orion_screen.py |
 | [ship-orion-link](sections/ship-orion-link.md) | Deep link Орион | stamina/orion_link.py | нет (ссылки на агентов) | tests/test_orion_link.py |
 | [ship-ship-chat](sections/ship-ship-chat.md) | Чат | stamina/ship_chat.py | нет (история диалогов) | tests/test_ship_chat.py |

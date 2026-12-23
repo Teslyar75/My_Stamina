@@ -39,6 +39,18 @@ def subpages_for(lang_code: str) -> list[tuple[str, str]]:
 
 SUBPAGES = subpages_for("en")
 
+#: Строка вкладок: четыре группы, рядом — страницы открытой группы. «НАСТРОЙКИ» — значок ⚙ справа.
+GROUPS = [
+    ("today", t("СЕГОДНЯ"), ("overview", "practice", "review")),
+    ("words", t("СЛОВА"), ("sets", "warehouse", "lists", "book")),
+    ("grammar", t("ГРАММАТИКА"), ("grammar", "phrasal", "word_formation")),
+    ("log", t("ЖУРНАЛ"), ("log",)),
+]
+
+
+def group_of(page: str) -> str:
+    return next((g for g, _title, pages in GROUPS if page in pages), "")
+
 
 class EnglishScreen(tk.Frame):
     """Отсек языка. Образец — английский; немецкий, испанский, итальянский и французский
@@ -105,6 +117,9 @@ class EnglishScreen(tk.Frame):
         top.pack(fill=tk.X, padx=px(12) if alt else px(8), pady=(px(8), px(2)) if alt else (px(4), px(2)))
         self.top = top
         self.nav: dict[str, HudButton] = {}
+        self.groups: dict[str, HudButton] = {}
+        self._group = ""
+        self._last = {g: pages[0] for g, _title, pages in GROUPS}   # группа открывает свою последнюю страницу
         if alt:
             tabs = top
         else:
@@ -112,17 +127,25 @@ class EnglishScreen(tk.Frame):
             top.grid_columnconfigure(0, weight=1, minsize=0)
             tabs = tk.Frame(top, bg=BG)
             tabs.grid(row=0, column=0, sticky="nsew")
-        for name, title in SUBPAGES:
-            b = HudButton(tabs, title, lambda n=name: self.show(n), height=30 if alt else 20, font_size=8)
+        sbox = tk.Frame(top, bg=BG)
+        for gid, title, _pages in GROUPS:
+            b = HudButton(tabs, title, lambda g=gid: self.show_group(g), height=30 if alt else 24, font_size=9)
             if alt:
                 b.pack(side=tk.LEFT, padx=px(2))
-            self.nav[name] = b
+            self.groups[gid] = b
+        for name, title in SUBPAGES:
+            if name == "settings":
+                self.nav[name] = HudButton(sbox, "⚙", lambda: self.show("settings"), height=28, font_size=11, width=32)
+                continue
+            if name == "grammar":       # внутри группы «ГРАММАТИКА»
+                title = t("ПРАВИЛА")
+            self.nav[name] = HudButton(tabs, title, lambda n=name: self.show(n), height=30 if alt else 24,
+                                       font_size=8, color=MUTED)
+        self._tabs = None if alt else tabs
         if not alt:
-            self._tabs = tabs
             self._tabs_w = 0
             tabs.bind("<Configure>", lambda e: self._flow_tabs(e.width), add="+")
             self._flow_tabs(0)
-        sbox = tk.Frame(top, bg=BG)
         if alt:
             sbox.pack(side=tk.RIGHT)
         else:
@@ -133,6 +156,7 @@ class EnglishScreen(tk.Frame):
         self.search.pack(side=tk.LEFT, ipady=px(4))
         HudButton(sbox, "?", lambda: self.app.open_help(), height=28, font_size=10,
                   width=32, color=AMBER).pack(side=tk.LEFT, padx=(px(6), 0))
+        self.nav["settings"].pack(side=tk.LEFT, padx=(px(4), 0))
         self._ph = t("СКАНИРОВАТЬ СЛОВО…")
         self._placeholder(True)
         self.search.bind("<FocusIn>", lambda _e: self._placeholder(False))
@@ -163,19 +187,43 @@ class EnglishScreen(tk.Frame):
 
     def _flow_tabs(self, width: int) -> None:
         """Классика: разложить кнопки вкладок по рядам под текущую ширину (перенос, а не обрезка)."""
-        if width == self._tabs_w and width:
-            return
         self._tabs_w = width
         gap = px(2)
         x = y = rowh = 0
-        for b in self.nav.values():
+        subs = self._subs()
+        for b in (*self.groups.values(), *subs):
             bw, bh = b.winfo_reqwidth(), b.winfo_reqheight()
+            if subs and b is subs[0]:   # страницы группы — рядом с группами или все вместе строкой ниже
+                x += px(14)
+                if width > 1 and x + sum(s.winfo_reqwidth() + gap for s in subs) - gap > width:
+                    x, y, rowh = 0, y + rowh + gap, 0
             if width > 1 and x and x + bw > width:
                 x, y, rowh = 0, y + rowh + gap, 0
             b.place(x=x, y=y)
             x += bw + gap
             rowh = max(rowh, bh)
         self._tabs.configure(height=y + rowh, width=1)
+
+    def _subs(self) -> list[HudButton]:
+        """Кнопки страниц открытой группы; единственную страницу открывает сама группа."""
+        pages = next((ps for g, _title, ps in GROUPS if g == self._group), ())
+        return [self.nav[n] for n in pages] if len(pages) > 1 else []
+
+    def _show_subs(self, group: str) -> None:
+        if group == self._group:
+            return
+        for b in self._subs():
+            b.pack_forget() if self._tabs is None else b.place_forget()
+        self._group = group
+        if self._tabs is None:          # альт-вид: одна строка
+            for i, b in enumerate(self._subs()):
+                b.pack(side=tk.LEFT, padx=(px(14) if not i else px(2), px(2)))
+        else:
+            self._flow_tabs(self._tabs_w)
+
+    def show_group(self, group: str) -> None:
+        """Группа открывает страницу, на которой её оставили."""
+        self.show(self._last[group])
 
     def _ensure_phrasal(self) -> None:
         """Страница фразовых глаголов собирается лениво."""
@@ -251,8 +299,16 @@ class EnglishScreen(tk.Frame):
                 page.after_idle(page.apply_session_focus)
             except tk.TclError:
                 page.apply_session_focus()
+        group = group_of(name)
+        if group:
+            self._last[group] = name
+        self._show_subs(group)
         for n, b in self.nav.items():
             b.set_active(n == name)
+            if n != "settings":
+                b.set_color(AMBER if n == name else MUTED)
+        for g, b in self.groups.items():
+            b.set_active(g == group)
         self._update_nav()
         hook = getattr(self.app, "_alt_page_hook", None)   # есть только в alt-оболочке
         if hook is not None:
@@ -312,6 +368,8 @@ class EnglishScreen(tk.Frame):
     def _update_nav(self) -> None:
         due = len(self.progress.due_cards())
         self.nav["review"].set_text(t("ПРОВЕРКА СИСТЕМ ({0})").format(due) if due else t("ПРОВЕРКА СИСТЕМ"))
+        today = t("СЕГОДНЯ")
+        self.groups["today"].set_text(f"{today} ({due})" if due else today)
         try:
             from . import warehouse as wh
             n = wh.count_cards(self.progress, self.vocab)
@@ -330,6 +388,8 @@ class EnglishScreen(tk.Frame):
                 self.nav["book"].set_text(t("ИЗ КНИГИ"))
         except Exception:
             pass
+        if self._tabs is not None:
+            self._flow_tabs(self._tabs_w)   # счётчики меняют ширину кнопок
 
     def changed(self) -> None:
         self._update_nav()

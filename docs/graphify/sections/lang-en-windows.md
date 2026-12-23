@@ -16,19 +16,16 @@
 ## Общая рамка экрана «АНГЛИЙСКИЙ»
 
 - **Файл / класс / сборка:** `stamina/english/screen.py`, `EnglishScreen._build`, заголовок класса `TITLE = t("АНГЛИЙСКИЙ")`.
-- **Вкладки** (`SUBPAGES`, слева направо; в классике ряды переносятся в `_flow_tabs`, в альт-виде — в один ряд):
+- **Вкладки — 4 группы** (`GROUPS`, `show_group`; активная подвкладка янтарная). Веб: `frontend/src/languages/PageGroups.tsx`.
 
-  1. `overview` — **ОБЗОР** → `OverviewPage`
-  2. `sets` — **НАБОРЫ** → `SetsHubPage`
-  3. `scanner` — **СКАНЕР** → `ScannerPage`
-  4. `practice` — **МИССИИ** → `PracticePage`
-  5. `review` — **ПРОВЕРКА СИСТЕМ** → `ReviewPage`
-  6. `warehouse` — **СКЛАД КАРТОЧЕК** → `WarehousePage`
-  7. `book` — **ИЗ КНИГИ** → `BookCardsPage`
-  8. `lists` — **ОТСЕКИ** → `ListsPage`
-  9. `log` — **ЖУРНАЛ** → `LogPage`
-  10. `settings` — **НАСТРОЙКИ** → `SettingsPage`
-  11. `grammar` — **ГРАММАТИКА** → `GrammarPage` (создаётся лениво в `_ensure_grammar`)
+  | Группа | Окна (ключ → подпись → класс) |
+  |---|---|
+  | **СЕГОДНЯ** (n — сколько пора повторить) | `overview` **ОБЗОР** `OverviewPage` · `practice` **МИССИИ** `PracticePage` · `review` **ПРОВЕРКА СИСТЕМ** `ReviewPage` |
+  | **СЛОВА** | `sets` **НАБОРЫ** `SetsHubPage` · `warehouse` **СКЛАД КАРТОЧЕК** `WarehousePage` · `lists` **ОТСЕКИ** `ListsPage` · `book` **ИЗ КНИГИ** `BookCardsPage` |
+  | **ГРАММАТИКА** | `grammar` **ПРАВИЛА** `GrammarPage` · `phrasal` фразовые глаголы · `word_formation` словообразование |
+  | **ЖУРНАЛ** | `log` `LogPage` |
+
+  **НАСТРОЙКИ** (`settings`) — кнопка ⚙ справа, у поиска. Отдельной вкладки «СКАНЕР» нет: сканер открывается внутри НАБОРОВ.
 
 - **Справа от вкладок:** значок `⌕`, поле поиска с подсказкой **СКАНИРОВАТЬ СЛОВО…**, кнопка **?**.
 - **Старт:** после загрузки словаря `show("overview")`. Пока словарь грузится — **ЗАГРУЗКА СЛОВАРЯ…**.
