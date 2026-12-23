@@ -215,6 +215,32 @@ def merge_lang(lang: str, data: dict, server: dict, base: dict) -> tuple[bool, d
     push["known"], push["unmark"] = sorted(known - s_known), sorted(s_known - known)
     snap["known"] = sorted(known)
 
+    # -- «Не знаю» и слова, возвращённые в конец основного списка
+    l_un = {s for s, w in words.items() if _dict(w).get("unsure") and not w.get("known")}
+    s_un = set(_list(server.get("unsure")))
+    unsure = merge_set(set(_list(base.get("unsure"))), l_un, s_un) - known
+    for slug in unsure - l_un:
+        words.setdefault(slug, {})["unsure"] = True
+        changed = True
+    for slug in l_un - unsure:
+        words[slug].pop("unsure", None)
+        changed = True
+    push["unsure"], push["unsure_off"] = sorted(unsure - s_un), sorted(s_un - unsure)
+    snap["unsure"] = sorted(unsure)
+    s_back = {str(k): _int(v) for k, v in _dict(server.get("back")).items()}
+    push["back"] = {}
+    for slug in set(s_back) | {s for s, w in words.items() if _dict(w).get("back")}:
+        mine = _int(_dict(words.get(slug)).get("back"))
+        at = 0 if slug in known or slug in unsure else max(mine, s_back.get(slug, 0))
+        if at != mine:
+            w = words.setdefault(slug, {})
+            w["back"] = at
+            if not at:
+                del w["back"]
+            changed = True
+        if at > s_back.get(slug, 0):
+            push["back"][slug] = at
+
     # -- свои переводы
     b_tr, s_tr = _dict(base.get("tr")), _dict(server.get("tr"))
     l_tr = {s: str(_dict(w).get("tr") or "") for s, w in words.items() if _dict(w).get("tr")}

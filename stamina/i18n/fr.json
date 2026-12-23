@@ -4461,5 +4461,11 @@
   "✓ прогресс общий": "✓ progrès partagés",
   "прогресс только здесь": "progrès ici seulement",
   "Применить эту тему ко всей программе? Она перезапустится, прогресс сохранится.": "Appliquer ce thème à tout le programme ? Il redémarrera, les progrès seront conservés.",
-  "Применить этот язык ко всей программе? Она перезапустится, прогресс сохранится.": "Appliquer cette langue à tout le programme ? Il redémarrera, les progrès seront conservés."
+  "Применить этот язык ко всей программе? Она перезапустится, прогресс сохранится.": "Appliquer cette langue à tout le programme ? Il redémarrera, les progrès seront conservés.",
+  "Основной список": "Liste principale",
+  "Не знаю": "Je ne sais pas",
+  "✕ НЕ ЗНАЮ": "✕ INCONNU",
+  "↩ В ОСНОВНОЙ": "↩ PRINCIPALE",
+  "«✓» — в «Знаю», «✕» — в «Не знаю»": "✓ vers « Je sais », ✕ vers « Je ne sais pas »",
+  "«↩ В ОСНОВНОЙ» вернёт слово в конец основного списка": "« ↩ PRINCIPALE » remet le mot à la fin de la liste principale"
 }

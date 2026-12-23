@@ -1025,6 +1025,7 @@ class SetsPage(tk.Frame):
 # =============================================================================
 
 class ScannerPage(tk.Frame):
+    on_known_change = None      # список наборов слушает отметку «знаю»
     def __init__(self, master, ctx) -> None:
         super().__init__(master, bg=BG)
         self.ctx = ctx
@@ -1930,7 +1931,7 @@ class ScannerPage(tk.Frame):
         self.refresh()
         self.ctx.changed()
         # уведомить левый список (SetsScannerSplit) об изменении
-        if hasattr(self, "on_known_change") and self.on_known_change:
+        if self.on_known_change:
             self.on_known_change(self.slug)
 
     def add_card(self) -> None:

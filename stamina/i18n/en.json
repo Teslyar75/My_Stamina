@@ -4461,5 +4461,11 @@
   "✓ прогресс общий": "✓ progress shared",
   "прогресс только здесь": "progress stays here",
   "Применить эту тему ко всей программе? Она перезапустится, прогресс сохранится.": "Apply this theme to the whole app? It will restart; your progress is saved.",
-  "Применить этот язык ко всей программе? Она перезапустится, прогресс сохранится.": "Apply this language to the whole app? It will restart; your progress is saved."
+  "Применить этот язык ко всей программе? Она перезапустится, прогресс сохранится.": "Apply this language to the whole app? It will restart; your progress is saved.",
+  "Основной список": "Main list",
+  "Не знаю": "Don't know",
+  "✕ НЕ ЗНАЮ": "✕ DON'T KNOW",
+  "↩ В ОСНОВНОЙ": "↩ TO MAIN",
+  "«✓» — в «Знаю», «✕» — в «Не знаю»": "✓ moves to Know, ✕ to Don't know",
+  "«↩ В ОСНОВНОЙ» вернёт слово в конец основного списка": "“↩ TO MAIN” returns the word to the end of the main list"
 }

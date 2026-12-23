@@ -120,8 +120,37 @@ class Progress:
     def is_known(self, slug: str) -> bool:
         return bool(self.data["words"].get(slug, {}).get("known"))
 
+    # Быстрая сортировка — те же три раздела, что в «Мобильном модуле» и вебе:
+    # "" — основной список, "known" — «Знаю», "unknown" — «Не знаю».
+    def mark(self, slug: str) -> str:
+        w = self.data["words"].get(slug) or {}
+        return "known" if w.get("known") else "unknown" if w.get("unsure") else ""
+
+    def returned_at(self, slug: str) -> int:
+        """Когда слово вернули в основной список (мс); 0 — не возвращали."""
+        return int((self.data["words"].get(slug) or {}).get("back") or 0)
+
+    def set_mark(self, slug: str, mark: str) -> None:
+        if mark == "known":
+            self.set_known(slug, True)
+            return
+        if self.is_known(slug):
+            self.set_known(slug, False)
+        w = self._w(slug)
+        if mark == "unknown":
+            w["unsure"] = True
+            w.pop("back", None)
+        elif w.pop("unsure", None):
+            w["back"] = int(time.time() * 1000)
+        self.save()
+
     def set_known(self, slug: str, value: bool) -> None:
         w = self._w(slug)
+        if value:
+            w.pop("unsure", None)
+            w.pop("back", None)
+        elif w.get("known"):
+            w["back"] = int(time.time() * 1000)     # вернули — слово встанет в конец набора
         w["known"] = value
         if value:
             w["known_at"] = _today()
