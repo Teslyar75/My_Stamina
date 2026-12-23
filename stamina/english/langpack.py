@@ -240,11 +240,14 @@ def word_record(entry, *, level: str, set_id: str, order: int, source: dict, dif
             break
     # перевод: русский, иначе английский глосс — как показывал прежний экран (sqlite_vocab.glosses)
     trs = entry.translations or {}
-    tr = [x for x in (trs.get("ru") or []) if x]
-    gloss_lang = "ru"
-    if not tr:
-        tr = [x for x in (trs.get("en") or []) if x]
-        gloss_lang = "en" if tr else ""
+    # (интерфейс английский — сначала английский); на другие языки переводит glossing
+    from stamina import i18n
+    tr, gloss_lang = [], ""
+    for code in ("en", "ru") if i18n.language() == "en" else ("ru", "en"):
+        tr = [x for x in (trs.get(code) or []) if x]
+        if tr:
+            gloss_lang = code
+            break
     pos = (entry.pos or "noun").lower()
     pos = _POS.get(pos, pos)
     morph = entry.morphology
@@ -289,9 +292,10 @@ def plugin_vocab_class():
         Все уровни CEFR; частотные наборы — по метке полосы (goethe-a1 …). Поиск сканера,
         если в базе есть слово вне учебных уровней (общая база Kaikki), добирает его оттуда."""
 
-        def __init__(self, cefr: PluginCefr) -> None:
+        def __init__(self, cefr: PluginCefr, lang: str = "") -> None:
             super().__init__()
             self.cefr = cefr
+            self.lang = lang
 
         def load(self) -> None:
             try:
@@ -458,7 +462,7 @@ def _plugin_pack(plugin) -> LangPack:
         culture=speech.culture_for(code), all_sets=sets,
         hub_tabs=("std", "cefr", "book"),           # ГЛАГОЛЫ — пак времён английского, у языка его нет
         std_hint="",
-        cefr=cefr, make_vocab=lambda: vocab_cls(cefr), make_progress=make_progress,
+        cefr=cefr, make_vocab=lambda: vocab_cls(cefr, code), make_progress=make_progress,
         make_asr=make_asr, plugin=plugin, voice_test=VOICE_TEST.get(code, ""))
 
 

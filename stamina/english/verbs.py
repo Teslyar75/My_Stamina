@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from stamina.i18n import t
 
+from . import glossing
+
 TENSES = [
     ("present_simple", "Present Simple", t("Настоящее простое"), t("регулярное действие")),
     ("present_continuous", "Present Continuous", t("Настоящее длительное"), t("прямо сейчас")),
@@ -35,7 +37,7 @@ def _entry(v: dict) -> dict:
     from . import conjugation as cj
     base = v["lemma"]
     past, pp = _first(v.get("v2")) or cj.regular_past(base), _first(v.get("v3")) or cj.regular_past(base)
-    return {"slug": base, "word": base, "ru": v.get("ru") or "", "pack": v,
+    return {"slug": base, "word": base, "ru": glossing.tr(v.get("ru")), "pack": v,
             "forms": {"base": base, "past": past, "pp": pp, "ing": v.get("ing") or cj.ing_form(base)}}
 
 
@@ -65,7 +67,7 @@ def sentences(verb: dict) -> list[dict]:
     for key, en_name, ru_name, hint in TENSES:
         en = cj.conjugate(verb["slug"], key, "I", v2=pv.get("v2"), v3=pv.get("v3"))
         ex = example_for(pv, key) if pv.get("examples") else None
-        ru = f"{ex['en']} — {ex.get('ru') or ''} (tatoeba.org #{ex['source_id']})" if ex else ""
+        ru = f"{ex['en']} — {glossing.tr(ex.get('ru'))} (tatoeba.org #{ex['source_id']})" if ex else ""
         out.append({"key": key, "tense": en_name, "tense_ru": ru_name, "hint": hint,
                     "en": en, "ru": ru, "example": ex})
     return out

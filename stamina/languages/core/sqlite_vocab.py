@@ -51,7 +51,11 @@ def glosses(word: WordEntry, lang: str = "ru") -> list[str]:
     for code in (lang, "ru", "en"):
         values = [v for v in (tr.get(code) or []) if v]
         if values:
-            return values[:3]
+            from stamina import i18n
+            from stamina.english import glossing
+            if lang != i18n.language():
+                return values[:3]
+            return [glossing.tr(v, getattr(word, "language", "") or "") for v in values[:3]]
     return []
 
 

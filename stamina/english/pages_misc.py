@@ -160,7 +160,7 @@ class ListsPage(tk.Frame):
             wr.writerow(["word", "rank", "pos", "my_translation", "ru", "definition", "example"])
             for w in words:
                 s = self.ctx.vocab.sentences(w)
-                wr.writerow([w["word"], w["rank"], w["pos"], p.my_tr(w["slug"]), w.get("ru") or "", w.get("definition", ""),
+                wr.writerow([w["word"], w["rank"], w["pos"], p.my_tr(w["slug"]), p.dict_tr(w["slug"]), w.get("definition", ""),
                              s[0]["en"] if s else ""])
         self.ctx.status(_t("Отсек сохранён: {0}").format(path), GREEN)
 

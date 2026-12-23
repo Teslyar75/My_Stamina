@@ -370,7 +370,7 @@ class SetsScannerSplit(SetsPage):
 
     def _flip(self, slug: str, label, w: dict) -> None:
         """⟳: перевод или определение вместо слова (как в вебе)."""
-        back = w.get("ru") or w.get("definition") or "—"
+        back = self.ctx.progress.dict_tr(slug) or w.get("definition") or "—"
         flipped = getattr(self, "_flipped", set())
         self._flipped = flipped
         if slug in flipped:

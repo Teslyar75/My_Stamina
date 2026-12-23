@@ -258,6 +258,9 @@ class CargoScreen(tk.Frame):
         _label(top, _t("ПОДГОТОВКА ТЕКСТА — ЗАГРУЗКА ГРУЗА"), size=16, bold=True, bg=BG).pack(side=tk.LEFT)
         HudButton(top, "?", lambda: self.app.open_help(), height=30, font_size=10,
                   width=32, color=AMBER).pack(side=tk.RIGHT)
+        # в строке заголовка: ряд инструментов ниже уже полон, лишняя кнопка вытеснила бы крайние
+        HudButton(top, _t("ИЗ КАРТОЧЕК СЛОВ"), self._open_cards, height=30, font_size=9,
+                  color=AMBER).pack(side=tk.RIGHT, padx=px(8))
         _label(self, _t("1) Откройте файл или вставьте текст  →  2) выберите обработку справа  →  3) проверьте предпросмотр  →  4) «Сохранить на борт» или «Старт». Оригинал текста сохраняется: по нему работает переводчик UPLINK."),
                fg=MUTED, size=9, bg=BG, wraplength=px(900), justify="left").pack(anchor="w", padx=px(16))
         from stamina.adapt import FlowFrame
@@ -373,10 +376,23 @@ class CargoScreen(tk.Frame):
             b.set_color(GREEN if on else MUTED)
             b.set_active(on)
 
+    def _opts_for(self, text: str) -> dict:
+        """Опции для этого текста: предложения из немецких, французских… карточек не режем
+        как склейки — и до «Применить к тексту в поле», и после него."""
+        from stamina.english.typing_cards import keep_glue
+        o = dict(self._opts())
+        if o.get("glue"):
+            o["glue"] = keep_glue(text, True)
+            src = self._original
+            if o["glue"] and src and src != text and not keep_glue(src, True):
+                plain = {k: o[k] for k in ("lower", "punct", "spaces", "translit", "yo")}
+                o["glue"] = process_text(src, **plain, glue=False) != process_text(text, **plain, glue=False)
+        return o
+
     def _process(self, text: str) -> str:
         """process_text с памятью на последний результат: на книге это ~1 с, а вызывают
         его при каждом показе экрана и на каждую проверку."""
-        o = self._opts()
+        o = self._opts_for(text)
         key = (text, tuple(sorted(o.items())))
         memo = getattr(self, "_proc_memo", None)
         if memo is not None and memo[0] == key:
@@ -389,7 +405,7 @@ class CargoScreen(tk.Frame):
     def _process_async(self, text: str, done) -> None:
         """Длинный текст обрабатываем в фоне, чтобы клик по экрану не терялся; результат
         забираем в главном потоке опросом after (Tk из чужого потока не трогаем)."""
-        o = self._opts()
+        o = self._opts_for(text)
         key = (text, tuple(sorted(o.items())))
         memo = getattr(self, "_proc_memo", None)
         if (memo is not None and memo[0] == key) or len(text) < ASYNC_MIN:
@@ -615,6 +631,21 @@ class CargoScreen(tk.Frame):
         if res:
             self._original = res[0]
             self._set(res[0])
+
+    def _open_cards(self) -> None:
+        """Предложения с изучаемыми словами из отсека «Языки»."""
+        from stamina.english.typing_cards_dialog import TypingCardsDialog
+        TypingCardsDialog(self, self.app, self._cards_text)
+
+    def _cards_text(self, text: str, append: bool) -> None:
+        old = self._get().rstrip()
+        if append and old:
+            text = old + "\n" + text
+        elif old and not messagebox.askyesno(_t("Заменить текст?"), _t("Заменить текст в поле предложениями из карточек?"),
+                                             parent=self):
+            return
+        self._original = text
+        self._set(text)
 
     def _paste(self) -> None:
         try:
@@ -963,7 +994,8 @@ class SettingsScreen(tk.Frame):
                          _t("Перевод текущего предложения своего текста через интернет (Google / MyMemory). Кэш: папка cache рядом с программой."))
         up = self._row(_t("UPLINK: перевод на"), _t("Язык книги определяется сам (немецкий, английский, русский, украинский…). Перевод — на выбранный язык; АВТО — язык интерфейса. Русский или украинский текст переводится на английский. Нужен интернет (Google / MyMemory); без сети — только уже переведённые фразы из кэша."))
         self.up_btns = {}
-        for code, name in (("", _t("АВТО")), ("ru", "RU"), ("uk", "UK"), ("en", "EN"), ("de", "DE")):
+        for code, name in (("", _t("АВТО")), ("ru", "RU"), ("uk", "UK"), ("en", "EN"), ("de", "DE"),
+                           ("es", "ES"), ("fr", "FR"), ("it", "IT")):
             b = HudButton(up, name, lambda c=code: self._set_uplink(c), height=30, font_size=9,
                           width=None if code == "" else 52)
             b.pack(side=tk.LEFT, padx=px(3))

@@ -42,7 +42,8 @@ _SENTENCE_RE = re.compile(r"(?<=[.!?…])[\"'»”)\]]*\s+")
 class Segments:
     """Фрагменты адаптированного текста с исходным текстом для перевода."""
 
-    def __init__(self, adapted: str, original: str | None = None, process=None) -> None:
+    def __init__(self, adapted: str, original: str | None = None, process=None, known=()) -> None:
+        self._known = known                      # предложения из карточек: каждое — свой фрагмент
         self._process = process or adapt_for_typing
         self.starts: list[int] = []
         self.ends: list[int] = []
@@ -73,9 +74,8 @@ class Segments:
         process = self._process
         if process(original) != adapted:
             return False
-        flat = " ".join(original.split())
-        sentences = [s.strip() for s in _SENTENCE_RE.split(flat) if s.strip()]
-        if len(sentences) < 2 and len(words) > CHUNK_WORDS * 2:
+        sentences = self._sentences(original)
+        if not self._known and len(sentences) < 2 and len(words) > CHUNK_WORDS * 2:
             return False
         counts = [len(process(s).split()) for s in sentences]
         if sum(counts) != len(words):
@@ -87,13 +87,30 @@ class Segments:
             start = offsets[wi]
             last = wi + n - 1
             end = offsets[last] + len(words[last])
-            if n <= 2 and self.starts:
+            if n <= 2 and self.starts and sentence not in self._known:
                 self.ends[-1] = end
                 self.sources[-1] = (self.sources[-1] + " " + sentence)[:MAX_SOURCE_CHARS]
             else:
                 self._add(start, end, sentence)
             wi += n
         return True
+
+    def _sentences(self, original: str) -> list[str]:
+        chunks, plain = [], []
+
+        def flush() -> None:
+            chunks.extend(s.strip() for s in _SENTENCE_RE.split(" ".join(plain)) if s.strip())
+            plain.clear()
+
+        for line in original.split("\n") if self._known else [original]:
+            line = " ".join(line.split())
+            if line in self._known:
+                flush()
+                chunks.append(line)
+            else:
+                plain.append(line)
+        flush()
+        return chunks
 
     def __len__(self) -> int:
         return len(self.starts)
@@ -134,7 +151,7 @@ def _mymemory(text: str, sl: str, tl: str) -> str:
     return result.strip()
 
 
-TARGETS = ("ru", "uk", "en", "de")
+TARGETS = ("ru", "uk", "en", "de", "es", "fr", "it")
 
 
 def default_target() -> str:
@@ -193,6 +210,14 @@ class Translator:
 
     def cached(self, text: str, sl: str, tl: str) -> str | None:
         return self.cache.get(self.key(text, sl, tl))
+
+    def put_many(self, pairs: dict[str, str], sl: str, tl: str) -> None:
+        """Готовые переводы (из карточек слов): сеть для них не нужна."""
+        with self._lock:
+            for src, tr in pairs.items():
+                if tr:
+                    self.cache[self.key(src[:MAX_SOURCE_CHARS], sl, tl)] = tr
+                    self._dirty = True
 
     def request(self, text: str, sl: str, tl: str, *,
                 priority: int = 5, group: str = "default") -> None:

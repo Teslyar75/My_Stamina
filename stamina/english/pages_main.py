@@ -1946,7 +1946,8 @@ class ScannerPage(tk.Frame):
         p, text = self.ctx.progress, self.tr.get().strip()
         if text == p.my_tr(self.slug):
             return
-        if not p.my_tr(self.slug) and text == (p.dict_tr(self.slug) or "").strip():
+        if not p.my_tr(self.slug) and text in (
+                (p.dict_tr(self.slug) or "").strip(), (self._cur_word().get("ru") or "").strip()):
             return  # словарный перевод не трогали — не сохраняем как «свой»
         p.set_my_tr(self.slug, text)
 

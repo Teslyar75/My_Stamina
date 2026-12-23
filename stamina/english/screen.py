@@ -13,7 +13,7 @@ from tkinter import font as tkfont
 
 from stamina.theme import AMBER, BG, BG2, CYAN, LINE_HI, MUTED, PANEL, RED, TEXT, px
 
-from . import langpack, paths
+from . import glossing, langpack, paths
 from .tts import TTS
 from .ui import L, entry
 
@@ -54,7 +54,9 @@ class EnglishScreen(tk.Frame):
         self.TITLE = self.lang.title
         self.vocab = self.lang.make_vocab()
         self.progress = self.lang.make_progress(app)
-        self.progress.dict_tr = lambda slug: (self.vocab.get(slug) or {}).get("ru") or ""
+        self.vocab.lang = self.lang.code
+        self.progress.dict_tr = lambda slug: glossing.word(self.vocab.get(slug), self.lang.code)
+        glossing.attach(self.winfo_toplevel())
         self.progress.on_change.append(self._on_progress_event)
         self.tts = TTS()
         self.asr = self.lang.make_asr()

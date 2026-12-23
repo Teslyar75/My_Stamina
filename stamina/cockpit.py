@@ -1293,21 +1293,27 @@ class Cockpit(tk.Tk):
         self._last_action = lambda: self.start_repair(lang)
         self.show("bridge")
 
-    def cargo_process(self):
-        """Функция подготовки своего текста по текущим опциям."""
-        opts = dict(self.store.settings.get("cargo_opts") or {})
+    def cargo_process(self, original: str = ""):
+        """Функция подготовки своего текста по текущим опциям (original — весь исходный текст)."""
+        opts = self._cargo_opts(original)
         lower, punct, spaces = (bool(opts.get(k, True)) for k in ("lower", "punct", "spaces"))
         translit, yo = bool(opts.get("translit", False)), bool(opts.get("yo", False))
         glue = bool(opts.get("glue", True))
         return lambda t: process_text(t, lower=lower, punct=punct, spaces=spaces, translit=translit,
                                       yo=yo, glue=glue)
 
+    def _cargo_opts(self, original: str) -> dict:
+        from stamina.english.typing_cards import keep_glue
+        opts = dict(self.store.settings.get("cargo_opts") or {})
+        opts["glue"] = keep_glue(original, bool(opts.get("glue", True)))
+        return opts
+
     def start_cargo(self, adapted: str, original: str, switch: bool = True) -> None:
         self.store.save_cargo(adapted, original)
         spd = self.screens.get(speedread_hook.KEY)
         if spd is not None:  # общая библиотека: текст сразу доступен и для чтения
             try:
-                spd.lib.upsert_from_cargo(adapted, original, self.store.settings.get("cargo_opts"))
+                spd.lib.upsert_from_cargo(adapted, original, self._cargo_opts(original))
             except Exception:  # noqa: BLE001
                 speedread_hook._log(__import__("traceback").format_exc())
         clear_session()
@@ -1319,7 +1325,7 @@ class Cockpit(tk.Tk):
             self.show("cargo")
             return
         adapted, original = self.store.load_cargo()
-        if not original or self.cargo_process()(original) != saved.text:
+        if not original or self.cargo_process(original)(original) != saved.text:
             original = ""
         self._start_cargo_engine(saved.text, original, saved)
 
@@ -1329,7 +1335,7 @@ class Cockpit(tk.Tk):
         case_sensitive = resume.case_sensitive if resume is not None else not lower
         self.screens["bridge"].start(
             text, mode="cargo", resume=resume, original=original,
-            case_sensitive=case_sensitive, process=self.cargo_process(),
+            case_sensitive=case_sensitive, process=self.cargo_process(original),
             title=tr_("СВОЙ ТЕКСТ · ДОСТАВКА ГРУЗА"),
             subtitle=tr_("«{0}» · прогресс сохраняется автоматически, можно закрыть программу").format(preview)
                      + (tr_(" · с заглавными буквами") if case_sensitive else ""))
@@ -1504,7 +1510,7 @@ class Cockpit(tk.Tk):
     def _original_for(self, text: str, cargo_original: str) -> str:
         """Оригинал для продолженного текста: из груза или из библиотеки (по совпадению)."""
         try:
-            if cargo_original and self.cargo_process()(cargo_original) == text:
+            if cargo_original and self.cargo_process(cargo_original)(cargo_original) == text:
                 return cargo_original
         except Exception:  # noqa: BLE001
             pass

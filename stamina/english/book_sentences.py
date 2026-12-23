@@ -277,8 +277,9 @@ def sync_in_background(widget, progress, lib_factory, on_done=None, *, tid: str 
 
 
 def uplink_tl(app) -> str:
+    from stamina.translator import default_target
     try:
-        return (app.store.settings.get("uplink_target") or "ru").lower()
+        return (app.store.settings.get("uplink_target") or default_target()).lower()
     except Exception:
         return "ru"
 
