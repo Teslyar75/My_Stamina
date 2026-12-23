@@ -20,6 +20,7 @@ import time
 
 LANGS = ("en", "de", "es", "fr", "it")
 MAX_RUNS = 500
+MARKS = ("known", "unknown")
 #: Набор меньше этого может опустеть по воле пилота, больше — считаем потерей файла или базы.
 WIPE_GUARD = 3
 
@@ -169,6 +170,22 @@ def _merge_lists(base: dict, data: dict, server: list) -> tuple[bool, list, dict
     return changed, push, snap
 
 
+def merge_marks(base: dict, local: dict, server: dict) -> dict:
+    """Отметки глаголов «знаю / не знаю»: берётся сторона, которая изменилась; обе — десктоп."""
+    out = {}
+    for key in set(base) | set(local) | set(server):
+        b, l, s = base.get(key, ""), local.get(key, ""), server.get(key, "")
+        # Опустевшая целиком сторона — сбой, а не «пилот снял все отметки».
+        if len(base) > WIPE_GUARD:
+            l, s = (l if local else b), (s if server else b)
+        val = s if l == b else l
+        if l != b and not l and s and s != b:
+            val = s                           # сняли здесь, переставили там — новая отметка важнее
+        if val:
+            out[key] = val
+    return out
+
+
 # ------------------------------------------------------------------------- язык
 def merge_lang(lang: str, data: dict, server: dict, base: dict) -> tuple[bool, dict, dict]:
     """Слить один язык прямо в `data` (формат english.json / lang_<код>.json).
@@ -267,6 +284,14 @@ def merge_lang(lang: str, data: dict, server: dict, base: dict) -> tuple[bool, d
                 data[src] = {**mine, **up}
                 changed = True
             push[field] = {k: _int(v) for k, v in mine.items() if _int(v) > _int(theirs.get(k))}
+        mine = {str(k): v for k, v in _dict(data.get("verb_marks")).items() if v in MARKS}
+        theirs = {str(k): v for k, v in _dict(server.get("marks")).items() if v in MARKS}
+        both = merge_marks(_dict(base.get("marks")), mine, theirs)
+        if both != mine:
+            data["verb_marks"] = both
+            changed = True
+        push["marks"] = {k: both.get(k, "") for k in set(both) | set(theirs) if both.get(k) != theirs.get(k)}
+        snap["marks"] = both
         for field, src in (("phrasal", "phrasal_known"), ("wf", "wf_known")):
             mine = {str(x) for x in _list(data.get(src))}
             theirs = {str(x) for x in _list(server.get(field))}

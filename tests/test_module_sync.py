@@ -81,6 +81,18 @@ def test_list_items_removed_on_one_side_do_not_return() -> None:
     assert d["lists"] == []
 
 
+def test_verb_marks_take_the_changed_side() -> None:
+    base = {"marks": {"go": "known", "be": "unknown", "do": "known", "have": "known"}}
+    d = local(verb_marks={"go": "unknown", "be": "unknown", "do": "known"})          # go переставлен, have снят
+    _, push, snap = sync.merge_lang(
+        "en", d, server(marks={"go": "known", "be": "known", "have": "known"}), base)  # be переставлен, do снят
+    assert d["verb_marks"] == {"go": "unknown", "be": "known"} == snap["marks"]
+    assert push["marks"] == {"go": "unknown", "have": ""}
+    d = local(verb_marks=dict(base["marks"]))
+    _, push, _ = sync.merge_lang("en", d, server(), base)                            # сервер стёрт
+    assert d["verb_marks"] == base["marks"] == push["marks"]
+
+
 def test_scores_reps_grammar_and_xp_only_grow() -> None:
     d = local(verb_scores={"go:past_simple": 70, "be:past_simple": 95}, wf_reps={"x": 3},
               grammar={"units": {"7": {"done": True}}})
