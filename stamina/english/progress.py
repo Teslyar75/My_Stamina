@@ -60,6 +60,8 @@ class Progress:
         d = {}
         try:
             d = json.loads(self.path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            d = self._migrated()
         except (OSError, ValueError):
             d = {}
         base = {"version": 2, "settings": dict(DEFAULT_SETTINGS), "words": {}, "lists": [], "cards": {},
@@ -79,6 +81,16 @@ class Progress:
         cutoff = time.time() - 90 * 86400
         d["attempts"] = [a for a in d["attempts"] if a.get("ts", 0) >= cutoff]
         return d
+
+    def _migrated(self) -> dict:
+        """Отсек «Языки» мог перенести english.json в lang_en.json — прогресс там, а не пропал."""
+        if self.path.name != "english.json":
+            return {}
+        try:
+            d = json.loads(self.path.with_name("lang_en.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+        return d if isinstance(d, dict) else {}
 
     def save(self) -> None:
         try:
