@@ -1,5 +1,4 @@
 """Перевод карточек на языке интерфейса (stamina/english/glossing.py)."""
-import time
 
 import pytest
 
