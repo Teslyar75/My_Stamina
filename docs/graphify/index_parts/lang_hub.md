@@ -8,6 +8,7 @@ Nodes (sections):
   - `lang-hub-vocab` — Vocabulary and words pages
   - `lang-hub-settings` — Settings page
   - `lang-hub-stats` — Statistics and progress tracking
+  - `lang-mobile-module` — Mobile module panel, bridge and progress sync
 
 ## Связь с файлами .py (зона `stamina/languages/`)
 

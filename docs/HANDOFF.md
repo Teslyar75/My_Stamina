@@ -1,3 +1,15 @@
+# Handoff
+
+## Связь с «Мобильным модулем» (23.12.2026, ветка `agent/claude/module-integration`)
+
+Goal: My_Stamina, веб и New_MyLingoStar работают одним пилотом с общим прогрессом.
+
+Done: `stamina/mobile_module/{bridge,service,sync}.py`, новая сборка модуля, тесты, узел карты `lang-mobile-module`, описание `docs/mobile-module/INTEGRATION.md`.
+
+Next: проверить панель на Windows (WebView2); затем этап 2 — собственный экран «Путь» (A1–C2) на десктопе и в вебе; этап 3 — оптимизация, начиная с замеров.
+
+---
+
 > **Сейчас (agent/orion/sets-scanner):** пять языков на одном экране английского отсека и два исправления наборов. Ветка готова к PR #88.
 
 # Handoff
