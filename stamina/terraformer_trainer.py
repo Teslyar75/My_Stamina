@@ -1097,7 +1097,9 @@ class TrainerModel:
                 cell = (nx, ny)
                 if cell in self.finds or self.on_site(nx, ny):
                     continue
-                f = strategy.find_for_cell(self.seed, nx, ny)
+                # координаты планеты, а не карты: после перезагрузки находки те же
+                f = strategy.find_for_cell(
+                    self.seed, nx + self._elev_shift[0], ny + self._elev_shift[1])
                 if f:
                     self.finds[cell] = f
         self._update_explored()
@@ -1866,6 +1868,14 @@ class TrainerModel:
                 model._elev_shift = [int(shift[0]), int(shift[1])]
             except (TypeError, ValueError):
                 pass
+        dx, dy = model._elev_shift
+        if (dx or dy) and w * h > GRID_W * GRID_H:
+            # карта росла влево или вверх: находки остались на своих местах планеты
+            sx, sy, sw, sh = SITE
+            model.finds = {
+                (x, y): f for y in range(h) for x in range(w)
+                if not (sx <= x + dx < sx + sw and sy <= y + dy < sy + sh) and (f := find_for_cell(model.seed, x + dx, y + dy))
+            }
 
         robot = d.get("robot")
         if isinstance(robot, (list, tuple)) and len(robot) >= 2:
