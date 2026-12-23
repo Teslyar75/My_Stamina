@@ -102,10 +102,12 @@ def _user_data_dir() -> str:
 class EmbeddedBrowser:
     """WebView2 внутри `host` (Tk-виджет). Колбэки зовутся в потоке Tk."""
 
-    def __init__(self, host, *, on_ready=None, on_navigated=None, background: str = "#03060C") -> None:
+    def __init__(self, host, *, on_ready=None, on_navigated=None, on_message=None,
+                 background: str = "#03060C") -> None:
         self.host = host
         self.on_ready = on_ready
         self.on_navigated = on_navigated
+        self.on_message = on_message   # (адрес страницы, JSON-строка)
         self.background = background
         self.wv = None
         self.hwnd = 0
@@ -204,6 +206,15 @@ class EmbeddedBrowser:
                 except Exception:  # noqa: BLE001
                     pass
 
+            def message(_s, args):
+                # как и остальные делегаты: Tk не трогаем, только очередь
+                try:
+                    self._events.put(("msg", str(args.Source), str(args.WebMessageAsJson)))
+                except Exception:  # noqa: BLE001
+                    pass
+
+            core.WebMessageReceived += message
+            self._refs.append(message)
             core.PermissionRequested += perm
             core.NewWindowRequested += new_window
             self._refs += [perm, new_window]
@@ -239,6 +250,8 @@ class EmbeddedBrowser:
                     self._on_core_ready(ev[1], ev[2])
                 elif ev[0] == "nav" and self.on_navigated:
                     self.on_navigated(ev[1], ev[2], ev[3])
+                elif ev[0] == "msg" and self.on_message:
+                    self.on_message(ev[1], ev[2])
             except Exception:  # noqa: BLE001
                 pass
 
@@ -268,6 +281,15 @@ class EmbeddedBrowser:
             return
         try:
             self.wv.CoreWebView2.Reload()
+        except Exception:  # noqa: BLE001
+            pass
+
+    def post_json(self, text: str) -> None:
+        """Сообщение странице: window.chrome.webview, событие «message»."""
+        if self.wv is None or not self.core_ready:
+            return
+        try:
+            self.wv.CoreWebView2.PostWebMessageAsJson(text)
         except Exception:  # noqa: BLE001
             pass
 

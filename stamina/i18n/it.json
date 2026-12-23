@@ -4456,5 +4456,10 @@
   "Показано: {0} из {1}": "Mostrati: {0} di {1}",
   "Поиск": "Cerca",
   "Показать ещё ({0})": "Mostra altri ({0})",
-  "СЛОВООБРАЗОВАНИЕ": "FORMAZIONE DELLE PAROLE"
+  "СЛОВООБРАЗОВАНИЕ": "FORMAZIONE DELLE PAROLE",
+  "⇅ обмен…": "⇅ sincronizzo…",
+  "✓ прогресс общий": "✓ progressi condivisi",
+  "прогресс только здесь": "progressi solo qui",
+  "Применить эту тему ко всей программе? Она перезапустится, прогресс сохранится.": "Applicare questo tema a tutto il programma? Si riavvierà, i progressi saranno salvati.",
+  "Применить этот язык ко всей программе? Она перезапустится, прогресс сохранится.": "Applicare questa lingua a tutto il programma? Si riavvierà, i progressi saranno salvati."
 }

@@ -4456,5 +4456,10 @@
   "Показано: {0} из {1}": "Shown: {0} of {1}",
   "Поиск": "Search",
   "Показать ещё ({0})": "Show more ({0})",
-  "СЛОВООБРАЗОВАНИЕ": "WORD FORMATION"
+  "СЛОВООБРАЗОВАНИЕ": "WORD FORMATION",
+  "⇅ обмен…": "⇅ syncing…",
+  "✓ прогресс общий": "✓ progress shared",
+  "прогресс только здесь": "progress stays here",
+  "Применить эту тему ко всей программе? Она перезапустится, прогресс сохранится.": "Apply this theme to the whole app? It will restart; your progress is saved.",
+  "Применить этот язык ко всей программе? Она перезапустится, прогресс сохранится.": "Apply this language to the whole app? It will restart; your progress is saved."
 }
