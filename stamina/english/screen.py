@@ -22,7 +22,7 @@ def subpages_for(lang_code: str) -> list[tuple[str, str]]:
 
     Для неанглийских языков вкладка 'phrasal' исключается.
     """
-    base = [("overview", t("ОБЗОР")), ("path", t("ПУТЬ")), ("sets", t("НАБОРЫ")),
+    base = [("overview", t("ОБЗОР")), ("path", t("ПУТЬ")), ("drills", t("ТРЕНАЖЁРЫ")), ("sets", t("НАБОРЫ")),
             ("practice", t("МИССИИ")), ("review", t("ПРОВЕРКА СИСТЕМ")), ("warehouse", t("СКЛАД КАРТОЧЕК")),
             ("book", t("ИЗ КНИГИ")),
             ("grammar", t("ГРАММАТИКА")),
@@ -39,10 +39,11 @@ def subpages_for(lang_code: str) -> list[tuple[str, str]]:
 
 SUBPAGES = subpages_for("en")
 
-#: Строка вкладок: пять групп, рядом — страницы открытой группы. «НАСТРОЙКИ» — значок ⚙ справа.
+#: Строка вкладок: шесть групп, рядом — страницы открытой группы. «НАСТРОЙКИ» — значок ⚙ справа.
 GROUPS = [
     ("today", t("СЕГОДНЯ"), ("overview", "practice", "review")),
     ("path", t("ПУТЬ"), ("path",)),
+    ("drills", t("ТРЕНАЖЁРЫ"), ("drills",)),
     ("words", t("СЛОВА"), ("sets", "warehouse", "lists", "book")),
     ("grammar", t("ГРАММАТИКА"), ("grammar", "phrasal", "word_formation")),
     ("log", t("ЖУРНАЛ"), ("log",)),
@@ -254,6 +255,21 @@ class EnglishScreen(tk.Frame):
         page.grid_remove()
         self.pages["path"] = page
 
+    def _ensure_drills(self) -> None:
+        """«Тренажёры»: диктант, род и артикль."""
+        if "drills" in self.pages:
+            return
+        from stamina.languages.drills_page import DrillsPage
+        page = DrillsPage(self.body, self)
+        page.grid(row=0, column=0, sticky="nsew")
+        page.grid_remove()
+        self.pages["drills"] = page
+
+    def open_drill(self, name: str, level: str, lesson: int) -> None:
+        """Тренажёр со словами урока «Пути»."""
+        self.show("drills")
+        self.pages["drills"].open_lesson(name, level, lesson)
+
     def _ensure_word_formation(self) -> None:
         """Ленивая догрузка вкладки «Словообразование»."""
         if "word_formation" in self.pages:
@@ -289,6 +305,8 @@ class EnglishScreen(tk.Frame):
             return
         if name == "path":
             self._ensure_path()
+        if name == "drills":
+            self._ensure_drills()
         if name == "phrasal":
             self._ensure_phrasal()
         if name == "word_formation":
@@ -366,7 +384,7 @@ class EnglishScreen(tk.Frame):
                     return True
             except tk.TclError:
                 pass
-        if self.current in ("grammar", "path"):
+        if self.current in ("grammar", "path", "drills"):
             hb = getattr(page, "handle_back", None)
             if callable(hb) and hb():
                 return True

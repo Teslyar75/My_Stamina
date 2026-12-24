@@ -16,6 +16,7 @@ from stamina.hud import HudButton
 from stamina.i18n import t as _t
 from stamina.theme import AMBER, BG, BG2, CYAN, LINE, MUTED, PANEL, TEXT, px
 
+from . import drills
 from . import lesson_path as lp
 from .path_data import PathCourse, course
 
@@ -309,7 +310,19 @@ class PathPage(tk.Frame):
                             lambda k=b["kind"]: self.open_block(k), height=26, font_size=8,
                             color=CYAN if status == lp.NOT_STARTED else STATUS[status][0], active=b["kind"] == self.kind)
             self.blocks.add(btn)
+        self._draw_drills(lesson)
         self._draw_set()
+
+    def _draw_drills(self, lesson: dict) -> None:
+        """Тренажёры со словами этого урока. В процент урока не входят: он общий с «Мобильным модулем»."""
+        from .drills_page import TITLE
+        self.blocks.add(L(self.blocks, _t("Тренажёры урока:"), fg=MUTED, size=9))
+        words = drills.words_of([lesson])
+        for name in drills.names(self.lang):
+            b = HudButton(self.blocks, TITLE[name], lambda n=name: self.ctx.open_drill(n, self.level, self.lesson_no),
+                          height=26, font_size=8, color=AMBER)
+            b.set_enabled(bool(drills.pick(self.lang, self.level, name, words)))
+            self.blocks.add(b)
 
     def _draw_set(self) -> None:
         block = self.block
