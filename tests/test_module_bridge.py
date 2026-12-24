@@ -85,6 +85,8 @@ def test_exchange_backs_up_then_writes(pilot, monkeypatch) -> None:
            "langs": {c: dict(empty) for c in service.sync.LANGS}}
     doc["langs"]["en"]["known"] = ["dog"]
     doc["langs"]["de"]["known"] = ["haus"]
+    doc["path"] = {"w:case": {"known": True, "examples": {}, "at": 5}}
+    storage.write_json(folder / "path.json", {"v": 1, "progress": {"v:be": {"known": True, "examples": {}, "at": 7}}})
 
     def fake(method, path, body=None, token=None, timeout=60):
         calls.append((method, path, body, token))
@@ -108,6 +110,9 @@ def test_exchange_backs_up_then_writes(pilot, monkeypatch) -> None:
     assert storage._read_json(copies[0] / "english.json") == {"words": {"cat": {"known": True}}}
     post = [c for c in calls if c[0] == "POST" and c[1].endswith("/sync")]
     assert len(post) == 1 and post[0][2]["langs"]["en"]["known"] == ["cat"] and post[0][3] == "T"
+    assert post[0][2]["path"] == {"v:be": {"known": True, "examples": {}, "at": 7}}
+    assert set(storage._read_json(folder / "path.json")["progress"]) == {"w:case", "v:be"}
+    assert set(storage._read_json(copies[0] / "path.json")["progress"]) == {"v:be"}
     assert (folder / service.BASE_FILE).is_file()
 
 

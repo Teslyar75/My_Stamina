@@ -18,6 +18,8 @@ from __future__ import annotations
 import datetime as dt
 import time
 
+from stamina.languages.lesson_path import merge_item
+
 LANGS = ("en", "de", "es", "fr", "it")
 MAX_RUNS = 500
 MARKS = ("known", "unknown")
@@ -389,7 +391,22 @@ def merge_stats(stats: dict, server: dict) -> tuple[bool, dict]:
     return changed, {k: v for k, v in push.items() if v}
 
 
+def merge_path(local: dict[str, dict], server: dict[str, dict]) -> tuple[dict[str, dict], dict[str, dict]]:
+    """Уроки «Пути» (правила склейки — lesson_path.merge_item): (записать у себя, отправить на сервер)."""
+    keep, push = {}, {}
+    for key in local.keys() | server.keys():
+        mine, theirs = local.get(key), server.get(key)
+        both = merge_item(mine, theirs) if mine and theirs else mine or theirs
+        if not isinstance(both, dict):
+            continue
+        if both != mine:
+            keep[key] = both
+        if both != theirs:
+            push[key] = both
+    return keep, push
+
+
 def is_empty(push: dict, server_xp: int) -> bool:
     """Отправлять нечего: сервер уже знает всё."""
     return (not push.get("langs") and _int(push.get("xp")) <= server_xp
-            and not any(push.get(k) for k in ("missions", "keys", "runs")))
+            and not any(push.get(k) for k in ("missions", "keys", "runs", "path")))

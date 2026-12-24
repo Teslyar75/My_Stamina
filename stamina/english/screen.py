@@ -22,7 +22,7 @@ def subpages_for(lang_code: str) -> list[tuple[str, str]]:
 
     Для неанглийских языков вкладка 'phrasal' исключается.
     """
-    base = [("overview", t("ОБЗОР")), ("sets", t("НАБОРЫ")),
+    base = [("overview", t("ОБЗОР")), ("path", t("ПУТЬ")), ("sets", t("НАБОРЫ")),
             ("practice", t("МИССИИ")), ("review", t("ПРОВЕРКА СИСТЕМ")), ("warehouse", t("СКЛАД КАРТОЧЕК")),
             ("book", t("ИЗ КНИГИ")),
             ("grammar", t("ГРАММАТИКА")),
@@ -39,9 +39,10 @@ def subpages_for(lang_code: str) -> list[tuple[str, str]]:
 
 SUBPAGES = subpages_for("en")
 
-#: Строка вкладок: четыре группы, рядом — страницы открытой группы. «НАСТРОЙКИ» — значок ⚙ справа.
+#: Строка вкладок: пять групп, рядом — страницы открытой группы. «НАСТРОЙКИ» — значок ⚙ справа.
 GROUPS = [
     ("today", t("СЕГОДНЯ"), ("overview", "practice", "review")),
+    ("path", t("ПУТЬ"), ("path",)),
     ("words", t("СЛОВА"), ("sets", "warehouse", "lists", "book")),
     ("grammar", t("ГРАММАТИКА"), ("grammar", "phrasal", "word_formation")),
     ("log", t("ЖУРНАЛ"), ("log",)),
@@ -243,6 +244,16 @@ class EnglishScreen(tk.Frame):
         self.pages["phrasal"] = page
 
 
+    def _ensure_path(self) -> None:
+        """«Путь» A1–C2: уроки собираются при первом входе."""
+        if "path" in self.pages:
+            return
+        from stamina.languages.path_page import PathPage
+        page = PathPage(self.body, self)
+        page.grid(row=0, column=0, sticky="nsew")
+        page.grid_remove()
+        self.pages["path"] = page
+
     def _ensure_word_formation(self) -> None:
         """Ленивая догрузка вкладки «Словообразование»."""
         if "word_formation" in self.pages:
@@ -276,6 +287,8 @@ class EnglishScreen(tk.Frame):
         if name == "scanner":           # отдельной вкладки больше нет: сканер живёт внутри «Наборов»
             self.open_scanner()
             return
+        if name == "path":
+            self._ensure_path()
         if name == "phrasal":
             self._ensure_phrasal()
         if name == "word_formation":
@@ -353,7 +366,7 @@ class EnglishScreen(tk.Frame):
                     return True
             except tk.TclError:
                 pass
-        if self.current == "grammar":
+        if self.current in ("grammar", "path"):
             hb = getattr(page, "handle_back", None)
             if callable(hb) and hb():
                 return True

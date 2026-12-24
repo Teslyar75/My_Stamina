@@ -19,6 +19,7 @@ import urllib.request
 from pathlib import Path
 
 from stamina import pilots, storage
+from stamina.languages import path_data
 from stamina.mobile_module import sync
 
 SERVER = "http://127.0.0.1:8000"
@@ -82,7 +83,7 @@ def backup_pilot(pilot_dir: Path, keep: int = KEEP_BACKUPS) -> Path:
         n += 1
         dest = root / f"{stamp}-{n:02d}"
     dest.mkdir(parents=True)
-    names = ["english.json", "stats.json", BASE_FILE] + [f"lang_{c}.json" for c in sync.LANGS]
+    names = ["english.json", "stats.json", path_data.FILE, BASE_FILE] + [f"lang_{c}.json" for c in sync.LANGS]
     for name in names:
         src = pilot_dir / name
         if src.is_file():
@@ -275,8 +276,15 @@ class SyncService:
         stats = copy.deepcopy(self.app.store.stats)
         stats_changed, delta = sync.merge_stats(stats, server)
         push.update(delta)
-        if writes or stats_changed:
+        store = path_data.Store.of(folder)       # «Путь»: уроки одни на все три клиента
+        path = {}
+        if isinstance(server.get("path"), dict):  # старый сервер об уроках не знает
+            path, push["path"] = sync.merge_path(store.progress, server["path"])
+        if writes or stats_changed or path:
             backup_pilot(folder)
+            if path:
+                store.progress.update(path)
+                store.save()
             for scr, prog, data in writes:
                 prog.data.clear()            # тот же словарь: на него ссылаются страницы
                 prog.data.update(data)
@@ -288,6 +296,11 @@ class SyncService:
                 self.app.store.stats.update(stats)
                 self.app.store.save_stats()
                 self.app.update_rank()
+            if path:
+                for lang in sync.LANGS:
+                    scr = _live(self.app, lang)[0]
+                    if scr is not None and getattr(scr, "current", "") == "path":
+                        _refresh_screen(scr)
 
         def saved(_reply) -> None:
             storage.write_json(folder / BASE_FILE, {"v": 1, "at": pilots.now_iso(), "langs": snaps})

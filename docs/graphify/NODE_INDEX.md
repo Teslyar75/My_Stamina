@@ -57,6 +57,7 @@
 |---|--------|---------------|------------|-------|
 | [lang-hub-main](sections/lang-hub-main.md) | Главный экран языков | stamina/languages/screen.py | frontend/, backend/ (сетка языков, карточки) | tests/test_languages_screen.py |
 | [lang-mobile-module](sections/lang-mobile-module.md) | Мобильный модуль и обмен прогрессом | stamina/mobile_module/panel.py<br>stamina/mobile_module/webview_host.py<br>stamina/mobile_module/bridge.py<br>stamina/mobile_module/service.py<br>stamina/mobile_module/sync.py | frontend/src/mobileModule/<br>backend/app/api_integration.py<br>backend/app/desktop_sync.py | tests/test_module_sync.py<br>tests/test_module_bridge.py<br>tests/test_mobile_module_bundle.py |
+| [lang-path](sections/lang-path.md) | «Путь»: уроки A1–C2 | stamina/languages/lesson_path.py<br>stamina/languages/path_data.py<br>stamina/languages/path_page.py | backend/app/lesson_path.py<br>backend/app/api_path.py<br>frontend/src/languages/PathPage.tsx | tests/test_path_course.py |
 | [lang-hub-overview](sections/lang-hub-overview.md) | Обзор прогресса | stamina/languages/core/progress.py | frontend/, backend/ (LanguageProgress, XP) | tests/test_languages_progress.py |
 | [lang-hub-grammar](sections/lang-hub-grammar.md) | Грамматика | stamina/languages/grammar_page.py | frontend/, backend/ (секции грамматики) | tests/test_languages_grammar_de.py<br>tests/test_languages_grammar_es.py<br>tests/test_languages_grammar_fr.py<br>tests/test_languages_grammar_it.py |
 | [lang-hub-vocab](sections/lang-hub-vocab.md) | Словарь и слова | stamina/languages/words_page.py<br>stamina/languages/sqlite_vocab.py | frontend/, backend/ (словарь, фильтрация) | tests/test_languages_vocab.py |
@@ -180,6 +181,7 @@
 - **свой текст**, **из карточек слов**, **язык перевода** → `bridge-own-text`
 - **мостик** → `ship-bridge`
 - **мобильный модуль**, **обмен прогрессом** → `lang-mobile-module`
+- **путь**, **уроки A1–C2** → `lang-path`
 - **чат** → `ship-ship-chat`
 - **голос** → `ship-voice`
 - **миссии** → `lang-en-windows`, `trainer-*`

@@ -292,7 +292,7 @@ class ZenOverlay(tk.Frame):
         self.f_ui.configure(size=-max(11, int(H * 0.0215)))
         self.f_small.configure(size=-max(9, int(H * 0.018)))
         lh = self.f_words.metrics("linespace")
-        self.words.configure(spacing3=int(lh * 0.25))
+        self.words.configure(spacing2=int(lh * 0.25), spacing3=int(lh * 0.25))   # 2 — между перенесёнными строками
         self.words_y = int(H * 0.435)
         self.words.place(x=self.col0, y=self.words_y, width=self.colw, height=int(lh * 1.25 * 3))
         self._draw_chrome()
@@ -587,7 +587,7 @@ class ZenOverlay(tk.Frame):
             n = 0
         if n >= 2 and te.wi > self.top_word:
             # первое слово второй строки
-            line2 = tx.index("1.0+1displaylines linestart")
+            line2 = tx.index("1.0+1displaylines")   # linestart вернул бы начало всего абзаца
             off = int(tx.count("1.0", line2, "chars")[0]) if tx.count("1.0", line2, "chars") else 0
             nk = next((k for k, s in sorted(self._wstart.items()) if s >= off), None)
             if nk is not None and nk > self.top_word:
@@ -606,6 +606,7 @@ class ZenOverlay(tk.Frame):
         tx = self.words
         idx = f"1.0+{self._caret_index}c"
         try:
+            tx.see(idx)                      # слово длиннее трёх строк (ссылка, текст без пробелов)
             bb = tx.bbox(idx)
         except tk.TclError:
             bb = None

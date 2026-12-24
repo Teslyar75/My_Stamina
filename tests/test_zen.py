@@ -61,6 +61,29 @@ class ZenCockpitTest(unittest.TestCase):
         self.app.destroy()
         pilots.reset_root()
 
+    def test_long_text_scrolls_with_the_caret(self):
+        """Длинный текст: курсор всегда на видимой строке, набранные строки уходят вверх."""
+        self.app.geometry("1000x700")
+        self.app.show("bridge")
+        self.app.zen.toggle(True)
+        self.app.update()
+        ov = self.app.zen.overlay
+        ov._layout()
+        ov.src_words = [w for i in range(60) for w in ("орбитальная", "станция", "и", "маршрут")] + ["длинное" * 60]
+        for start, count in ((0, 120), (240, 1)):
+            ov.src_pos = start
+            ov.st["zen_mt_mode"], ov.st["zen_mt_counts"] = "words", {"words": count}
+            ov.new_test()
+            for k in range(min(100, count)):
+                for ch in (ov.test.words[k] + " ")[:300]:
+                    ov.test.type_char(ch)
+                ov._after_input()
+                self.app.update_idletasks()
+                box = ov.words.bbox(f"1.0+{ov._caret_index}c")
+                self.assertTrue(box and box[1] + box[3] <= ov.words.winfo_height(), k)
+            if count > 1:
+                self.assertGreater(ov.top_word, 0)
+
     def test_toggle_keeps_position(self):
         a = self.app
         a.show("bridge")
