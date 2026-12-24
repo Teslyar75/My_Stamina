@@ -18,7 +18,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from stamina import pilots, storage
+from stamina import i18n, pilots, storage
 from stamina.languages import path_data
 from stamina.mobile_module import sync
 
@@ -60,7 +60,7 @@ class _SameHost(urllib.request.HTTPRedirectHandler):
 
 def _request(method: str, path: str, body: dict | None = None, token: str | None = None,
              timeout: float = 60, base: str = "") -> dict:
-    headers = {"User-Agent": "StarTyping-MobileModule"}
+    headers = {"User-Agent": "StarTyping-MobileModule", "X-UI-Lang": i18n.language()}
     data = None
     if body is not None:
         headers["Content-Type"] = "application/json"

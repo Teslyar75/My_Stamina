@@ -41,7 +41,7 @@ ZONE_TITLES = {
 
 # экраны вне зон: показываем отдельной строкой пути
 EXTRA_TITLES = {"help": t("СПРАВКА"), "honor": t("ДОСКА ПОЧЁТА"),
-                "achievements": t("ДОСТИЖЕНИЯ")}
+                "achievements": t("ДОСТИЖЕНИЯ"), "homework": t("ЗАДАНИЯ")}
 
 _BRIDGE_SCREENS = {k for k, _ in BRIDGE_LEAVES}
 

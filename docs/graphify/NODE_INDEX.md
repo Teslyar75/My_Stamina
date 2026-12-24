@@ -60,6 +60,7 @@
 | [lang-path](sections/lang-path.md) | «Путь»: уроки A1–C2 | stamina/languages/lesson_path.py<br>stamina/languages/path_data.py<br>stamina/languages/path_page.py | backend/app/lesson_path.py<br>backend/app/api_path.py<br>frontend/src/languages/PathPage.tsx | tests/test_path_course.py |
 | [lang-drills](sections/lang-drills.md) | «Тренажёры»: диктант, род и артикль | stamina/languages/drills.py<br>stamina/languages/drills_data.py<br>stamina/languages/drills_page.py<br>stamina/languages/genders.json | backend/app/drills.py<br>backend/app/api_drills.py<br>frontend/src/languages/DrillsPage.tsx | tests/test_drills.py |
 | [achievements](sections/achievements.md) | Достижения | stamina/achievements.py<br>stamina/pilot_achievements.py<br>stamina/achievements_page.py | backend/app/achievements.py<br>backend/app/api_achievements.py<br>frontend/src/achievements/ | tests/test_achievements.py<br>tests/test_achievements_ui.py |
+| [homework](sections/homework.md) | Задания и кабинет учителя | stamina/homework.py<br>stamina/homework_page.py<br>stamina/teacher_page.py | backend/app/teacher_cabinet.py<br>backend/app/practice_check.py<br>frontend/src/teacher/ | tests/test_homework.py<br>tests/test_homework_ui.py |
 | [lang-hub-overview](sections/lang-hub-overview.md) | Обзор прогресса | stamina/languages/core/progress.py | frontend/, backend/ (LanguageProgress, XP) | tests/test_languages_progress.py |
 | [lang-hub-grammar](sections/lang-hub-grammar.md) | Грамматика | stamina/languages/grammar_page.py | frontend/, backend/ (секции грамматики) | tests/test_languages_grammar_de.py<br>tests/test_languages_grammar_es.py<br>tests/test_languages_grammar_fr.py<br>tests/test_languages_grammar_it.py |
 | [lang-hub-vocab](sections/lang-hub-vocab.md) | Словарь и слова | stamina/languages/words_page.py<br>stamina/languages/sqlite_vocab.py | frontend/, backend/ (словарь, фильтрация) | tests/test_languages_vocab.py |
@@ -186,6 +187,7 @@
 - **путь**, **уроки A1–C2** → `lang-path`
 - **тренажёры**, **диктант**, **род и артикль** → `lang-drills`
 - **достижения** → `achievements`
+- **задания**, **учитель**, **группа** → `homework`
 - **чат** → `ship-ship-chat`
 - **голос** → `ship-voice`
 - **миссии** → `lang-en-windows`, `trainer-*`

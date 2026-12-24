@@ -16,6 +16,7 @@ from stamina import (APP_NAME, __version__, avatars, comm, comm_hook, english_ho
                       missions, nav, docs_hook, orion_hook, lab_hook, terraformer_hook, pilots,
                       radio_hook, speedread_hook, theme, languages_hook)
 from stamina.achievements_page import AchievementsScreen
+from stamina.homework_page import HomeworkScreen
 from stamina.bridge import Bridge
 from stamina import safe_mode
 from stamina import ontop
@@ -183,6 +184,8 @@ class Cockpit(tk.Tk):
         self.journal = Sender(self)      # журнал занятий → общий сервер, когда он доступен
         from stamina.pilot_achievements import Watcher
         self.achievements = Watcher(self, self._new_achievements)
+        from stamina import homework
+        self.homework = homework.Watcher(self, self._new_homework)
         self.after(200, self.zen.apply)  # бортовой гид: шутки/факты и голосовая справка (офлайн)
         self.after(60, self._bootstrap)
         self.after(100, self._tick)
@@ -502,6 +505,7 @@ class Cockpit(tk.Tk):
             "help": HelpScreen(self.content, self),
             "honor": self._make_honor(),
             "achievements": AchievementsScreen(self.content, self),
+            "homework": HomeworkScreen(self.content, self),
         }
         # Тяжёлые отсеки собираем только по требованию (show / _ensure_screen).
         # Фоновый _build_pending больше не гоняет все фабрики — иначе RSS и CPU
@@ -1189,6 +1193,15 @@ class Cockpit(tk.Tk):
         if self.current == "achievements":
             self.screens["achievements"].refresh()
 
+    def _new_homework(self, n: int) -> None:
+        self.set_status(tr_("✎ НОВОЕ ОТ УЧИТЕЛЯ. Заданий: {0}. Бортжурнал → «Задания»").format(n), AMBER)
+        try:
+            self.sound.bell()
+        except Exception:  # noqa: BLE001 — без звука тоже видно
+            pass
+        if self.current == "homework":
+            self.screens["homework"].news()
+
     def update_rank(self) -> None:
         xp = self.store.stats["xp"]
         rank, lo, hi = missions.rank_for(xp)
@@ -1240,6 +1253,7 @@ class Cockpit(tk.Tk):
             m.add_separator()
         m.add_command(label=tr_("★  ДОСКА ПОЧЁТА"), command=lambda: self.show("honor"))
         m.add_command(label=tr_("☆  ДОСТИЖЕНИЯ"), command=lambda: self.show("achievements"))
+        m.add_command(label=tr_("✎  ЗАДАНИЯ"), command=lambda: self.show("homework"))
         c = self.rank_label
         m.tk_popup(c.winfo_rootx(), c.winfo_rooty() + c.winfo_height())
 
@@ -1922,7 +1936,7 @@ class Cockpit(tk.Tk):
             self.screens[docs_hook.KEY].on_key(e)
         elif self.current == orion_hook.KEY:
             self.screens[orion_hook.KEY].on_key(e)
-        elif self.current in ("honor", "achievements"):
+        elif self.current in ("honor", "achievements", "homework"):
             self.screens[self.current].on_key(e)
 
     def _on_key_up(self, e: tk.Event) -> None:
