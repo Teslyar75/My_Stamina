@@ -176,8 +176,8 @@ class Sender:
         from stamina.mobile_module import service
         self.app, self.net = app, service.SyncService(app)
         self._thread: threading.Thread | None = None
-        self._old_server = False
-        self._met = ""                       # с каким пилотом достижения уже сверяли после запуска
+        self._old_server = ""                # адрес сервера, который журнала не знает
+        self._met: tuple = ()                # с каким пилотом и сервером достижения уже сверяли после запуска
         app.after(FIRST_MS, self._tick)
 
     def _tick(self) -> None:
@@ -186,11 +186,11 @@ class Sender:
 
     def send(self) -> None:
         cur = self.net.pilot()
-        if cur is None or self._old_server or (self._thread is not None and self._thread.is_alive()):
+        if cur is None or self._old_server == self.net.server() or (self._thread is not None and self._thread.is_alive()):
             return
         folder = cur[1]
         from stamina import pilot_achievements
-        if (self._met == str(folder) and not waiting(folder, 1)[1] and not pilot_achievements.waiting(folder)
+        if (self._met == (str(folder), self.net.server()) and not waiting(folder, 1)[1] and not pilot_achievements.waiting(folder)
                 and (storage._read_json(folder / STATE) or {}).get("history")):
             return                               # нового нет — сервер не беспокоим
         self._thread = threading.Thread(target=self._run, args=cur, name="journal", daemon=True)
@@ -203,10 +203,10 @@ class Sender:
             flush(folder, lambda rows: self.net.call(pilot, folder, "POST", {"events": rows}, "/api/journal"))
             pilot_achievements.exchange(
                 folder, lambda body: self.net.call(pilot, folder, "POST", body, "/api/achievements"))
-            self._met = str(folder)
+            self._met = (str(folder), self.net.server())
         except SyncError as exc:
             if exc.status in (404, 405):
-                self._old_server = True          # сервер без журнала: спросим после перезапуска
+                self._old_server = self.net.server()     # сервер без журнала: спросим после перезапуска
             elif exc.status not in (0, 401, 503):
                 pilots.log_error(f"journal: {exc}", "web_sync_error.log")
         except Exception as exc:  # noqa: BLE001 — записи остались в файле, попробуем позже

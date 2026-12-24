@@ -21,7 +21,7 @@ PERIOD_MS = 5 * 60 * 1000                 # пока окно открыто
 def parse(origin: str, source: str, text: str) -> dict | None:
     """Сообщение модуля или None. Чужие страницы (и чужой адрес) не слушаем."""
     a, b = urlsplit(origin), urlsplit(source)
-    if (a.scheme, a.netloc) != (b.scheme, b.netloc) or b.hostname != "127.0.0.1":
+    if (a.scheme, a.netloc) != (b.scheme, b.netloc) or not (b.hostname == "127.0.0.1" or b.scheme == "https"):
         return None
     try:
         msg = json.loads(text)
@@ -47,7 +47,7 @@ class Bridge:
         from stamina.mobile_module import service
         self.url = url
         self._ticket_sent = False
-        if not url.startswith(service.SERVER + "/"):
+        if not url.startswith(service.SyncService.server() + "/"):
             self._state("off")                # встроенная копия без сервера: обмениваться не с кем
             return
         if self.sync is None:
@@ -114,10 +114,8 @@ class Bridge:
         """Один вход за открытие: если пилот сам вышел в модуле, обратно не втягиваем."""
         if self._ticket_sent or self.sync is None:
             return
-        msg = self.sync.module_ticket()
-        if msg:
-            self._ticket_sent = True
-            self.send(**msg)
+        self._ticket_sent = True
+        self.sync.module_ticket(lambda msg: self.send(**msg))
 
     def _pilot(self, msg: dict) -> None:
         pilot = getattr(self.app, "pilot", None) or {}

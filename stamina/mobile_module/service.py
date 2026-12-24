@@ -1,4 +1,4 @@
-"""Служба обмена с общим сервером: вход без повторного PIN, сеть, копии, запись.
+"""Служба обмена с общим сервером: вход без повторного PIN или в аккаунт (account.py), сеть, копии, запись.
 
 Потоки: сеть — в фоне, всё, что трогает прогресс и Tk, — в потоке Tk (таймер
 `after`). Перед каждой записью прогресса файлы пилота копируются в
@@ -31,9 +31,9 @@ _ticket_lock = threading.Lock()        # билет просят и поток �
 
 
 class SyncError(Exception):
-    def __init__(self, status: int, text: str = "") -> None:
-        super().__init__(f"HTTP {status} {text}".strip())
-        self.status = status
+    def __init__(self, status: int, text: str = "", code: str = "") -> None:
+        super().__init__(f"HTTP {status} {code} {text}".strip())
+        self.status, self.code = status, code       # code — причина словами сервера: bad_credentials, bad_code…
 
 
 # ----------------------------------------------------------------------- билет
@@ -51,8 +51,15 @@ def issue_ticket(pilot_dir: Path) -> str:
 
 
 # ------------------------------------------------------------------------ сеть
+class _SameHost(urllib.request.HTTPRedirectHandler):
+    """Переадресация на другой адрес унесла бы туда пароль или токен: не идём."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def _request(method: str, path: str, body: dict | None = None, token: str | None = None,
-             timeout: float = 60) -> dict:
+             timeout: float = 60, base: str = "") -> dict:
     headers = {"User-Agent": "StarTyping-MobileModule"}
     data = None
     if body is not None:
@@ -60,14 +67,20 @@ def _request(method: str, path: str, body: dict | None = None, token: str | None
         data = json.dumps(body, ensure_ascii=False).encode()
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(SERVER + path, data=data, headers=headers, method=method)
-    # Локальный адрес: системный прокси здесь только мешает.
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    base = base or SERVER
+    req = urllib.request.Request(base + path, data=data, headers=headers, method=method)
+    # Локальный адрес: системный прокси здесь только мешает. Для сервера в сети он может быть нужен.
+    opener = urllib.request.build_opener(_SameHost, *([urllib.request.ProxyHandler({})]
+                                                      if base.startswith("http://") else []))
     try:
         with opener.open(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
-        raise SyncError(exc.code) from exc
+        try:
+            detail = json.loads(exc.read(4000).decode("utf-8")).get("detail")
+        except (ValueError, OSError, AttributeError):
+            detail = None
+        raise SyncError(exc.code, code=str(detail.get("code") or "") if isinstance(detail, dict) else "") from exc
     except (OSError, ValueError) as exc:
         raise SyncError(0, str(exc)) from exc
 
@@ -136,6 +149,26 @@ def _refresh_screen(scr) -> None:
         pass
 
 
+def run(app, work, done) -> None:
+    """`work()` в фоне, затем `done(результат, ошибка)` в потоке Tk."""
+    box: list = []
+
+    def job() -> None:
+        try:
+            box.append((work(), None))
+        except Exception as exc:  # noqa: BLE001 — ошибку показывает тот, кто просил
+            box.append((None, exc))
+
+    def look() -> None:
+        if box:
+            done(*box[0])
+        else:
+            app.after(120, look)
+
+    threading.Thread(target=job, name="web-call", daemon=True).start()
+    app.after(120, look)
+
+
 class SyncService:
     """Один на программу. `request()` можно звать сколько угодно: обмены не накладываются."""
 
@@ -143,7 +176,7 @@ class SyncService:
         self.app = app
         self.on_state = on_state or (lambda _state: None)   # "run" | "ok" | "off"
         self._token: str | None = None
-        self._token_pilot: str | None = None
+        self._token_for: tuple | None = None         # (пилот, сервер)
         self._busy = False
         self._again = False
         self._results: queue.SimpleQueue = queue.SimpleQueue()
@@ -156,12 +189,26 @@ class SyncService:
         p = pilots.active()
         return (p, Path(pilots.active_dir())) if p else None
 
-    def module_ticket(self) -> dict | None:
-        """Сообщение для модуля: войти тем же пилотом."""
+    @classmethod
+    def server(cls) -> str:
+        """Адрес, с которым обменивается этот пилот."""
+        from stamina.mobile_module import account
+        cur = cls.pilot()
+        acc = account.load(cur[1]) if cur else None
+        return acc["url"] if acc else SERVER
+
+    def module_ticket(self, send) -> None:
+        """Сообщение для модуля: войти тем же пилотом. Пропуск удалённого сервера ждём в фоне."""
+        from stamina.mobile_module import account
         cur = self.pilot()
         if cur is None:
-            return None
-        return {"type": "ticket", "callsign": cur[0]["callsign"], "ticket": issue_ticket(cur[1])}
+            return
+        pilot, folder = cur
+        if account.load(folder) is None:
+            send({"type": "ticket", "callsign": pilot["callsign"], "ticket": issue_ticket(folder)})
+            return
+        run(self.app, lambda: self.call(pilot, folder, "POST", {}, "/api/v1/auth/ticket"),
+            lambda res, exc: exc is None and send({"type": "ticket", **res}))
 
     # -- запуск
     def request(self, delay_ms: int = 0) -> None:
@@ -219,7 +266,7 @@ class SyncService:
 
     def _finish(self, exc: Exception | None = None) -> None:
         self._busy = False
-        if exc is not None and not (isinstance(exc, SyncError) and exc.status in (0, 404, 503)):
+        if exc is not None and not (isinstance(exc, SyncError) and exc.status in (0, 401, 404, 503)):
             pilots.log_error(f"web-sync: {type(exc).__name__}: {exc}", "web_sync_error.log")
         self.on_state("off" if exc else "ok")
         if self._again and exc is None:
@@ -229,15 +276,27 @@ class SyncService:
 
     # -- сеть (фоновый поток)
     def _login(self, pilot: dict, folder: Path) -> str:
-        if self._token and self._token_pilot == pilot["id"]:
+        from stamina.mobile_module import account
+        acc = account.load(folder)
+        if acc is not None:
+            token = account.token(folder)
+            if not token:
+                raise SyncError(401, code="sign_in")     # нужен пароль: спросит окно «Аккаунт»
+            return token
+        key = (pilot["id"], SERVER)
+        if self._token and self._token_for == key:
             return self._token
         res = _request("POST", "/api/integration/desktop-ticket",
                        {"callsign": pilot["callsign"], "ticket": issue_ticket(folder)})
-        self._token, self._token_pilot = res["token"], pilot["id"]
+        self._token, self._token_for = res["token"], key
         return self._token
 
     def call(self, pilot: dict, folder: Path, method: str, body: dict | None = None,
              path: str = "/api/integration/sync") -> dict:
+        from stamina.mobile_module import account
+        acc = account.load(folder)
+        if acc is not None:
+            return _request(method, path, body, self._login(pilot, folder), base=acc["url"])
         try:
             return _request(method, path, body, self._login(pilot, folder))
         except SyncError as exc:
@@ -247,8 +306,11 @@ class SyncService:
             return _request(method, path, body, self._login(pilot, folder))
 
     def _pull(self, pilot: dict, folder: Path) -> dict:
+        from stamina.mobile_module import account
+        acc = account.load(folder)
+        want = acc["callsign"] if acc else pilot["callsign"]     # на сервере пилота могут звать иначе
         doc = self.call(pilot, folder, "GET")
-        if doc.get("v") != 1 or str(doc.get("callsign") or "").casefold() != pilot["callsign"].casefold():
+        if doc.get("v") != 1 or str(doc.get("callsign") or "").casefold() != want.casefold():
             raise SyncError(409, "callsign")
         return doc
 
@@ -259,7 +321,7 @@ class SyncService:
             return
         base = storage._read_json(folder / BASE_FILE) or {}
         base_langs = base.get("langs") if isinstance(base.get("langs"), dict) else {}
-        push: dict = {"callsign": pilot["callsign"], "langs": {}}
+        push: dict = {"callsign": server["callsign"], "langs": {}}
         snaps: dict = {}
         writes = []
         for lang in sync.LANGS:

@@ -74,6 +74,14 @@ def _port_open(port: int) -> bool:
 
 def probe() -> tuple[str, str]:
     """('ok', url) — модуль доступен; иначе ('down' | 'missing', пояснение)."""
+    from stamina.mobile_module import service
+    server = service.SyncService.server()
+    if server != service.SERVER:                # пилот вошёл в аккаунт: модуль — с того же сервера
+        url = server + "/mobile-module/"
+        if _http_status(url, 8) == 200:
+            return "ok", url
+        # Сервер недоступен: копия из программы работает и без него, но без обмена.
+        return _bundle_fallback() or ("missing", _t("Сервер {0} не отвечает.").format(server))
     st = _http_status(MODULE_URL)
     if st is not None and 200 <= st < 400:
         return "ok", MODULE_URL

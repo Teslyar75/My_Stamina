@@ -1106,6 +1106,10 @@ class SettingsScreen(tk.Frame):
                   font_size=9).pack(side=tk.LEFT, padx=px(2))
         HudButton(cr, _t("✎  ЛИЧНОЕ ДЕЛО"), lambda: self.app.edit_pilot(), height=30,
                   font_size=9).pack(side=tk.LEFT, padx=px(2))
+        acc = self._row(_t("Аккаунт"), _t("Один ник и пароль для программы, сайта и телефона. Прогресс общий, а после переустановки системы возвращается сам. Можно и без аккаунта."))
+        HudButton(acc, _t("🔑  АККАУНТ И СЕРВЕР"), self._account, height=30, font_size=9).pack(side=tk.LEFT, padx=px(2))
+        dev = self._row(_t("Права разработчика"), _t("Все разделы и уровни сразу — соавторам репозитория My_Stamina. Вход через GitHub, без паролей и токенов в программе."))
+        HudButton(dev, _t("ВОЙТИ ЧЕРЕЗ GITHUB"), self._github, height=30, font_size=9).pack(side=tk.LEFT, padx=px(2))
         cr2 = self._row(_t("Экспорт и почёт"), _t("Файл пилота для переноса на другой компьютер; таблица рекордов экипажа."))
         HudButton(cr2, _t("⇪  ЭКСПОРТ ПИЛОТА"), lambda: self.app.export_pilot(), height=30,
                   font_size=9).pack(side=tk.LEFT, padx=px(2))
@@ -1178,6 +1182,14 @@ class SettingsScreen(tk.Frame):
                 sf.canvas.yview_scroll(-3 if ks == "Up" else 3, "units")
         except tk.TclError:
             pass
+
+    def _github(self) -> None:
+        from stamina import github_dialog
+        github_dialog.open_dialog(self.app)
+
+    def _account(self) -> None:
+        from stamina.mobile_module import account_dialog
+        account_dialog.open_dialog(self.app)
 
     def _row(self, title: str, desc: str) -> tk.Frame:
         row = tk.Frame(self.body, bg=PANEL)
