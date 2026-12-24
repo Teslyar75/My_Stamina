@@ -113,6 +113,20 @@ def average_pace(d: dict | None = None, n: int = 10) -> int | None:
     return round(sum(last) / len(last)) if last else None
 
 
+def pace_for(kind: str, mode: str, mode2: int, d: dict | None = None) -> int | None:
+    """Скорость каретки темпа: average — средняя, plus — на 5 быстрее, last — прошлый тест, best — рекорд."""
+    res = [r for r in (d if d is not None else load()).get("results") or [] if isinstance(r, dict)]
+    if not res or kind == "off":
+        return None
+    if kind == "last":
+        return round(res[-1].get("wpm", 0)) or None
+    if kind == "best":
+        same = [r for r in res if r.get("mode") == mode and int(r.get("mode2") or 0) == int(mode2 or 0)]
+        return round(max(r.get("wpm", 0) for r in same or res)) or None
+    v = average_pace({"results": res})
+    return (v + 5 if kind == "plus" else v) if v else None
+
+
 def merge(ours: dict | None, mt: dict | None, today: dt.date | None = None) -> dict:
     """Общая таблица: наши данные в приоритете, сайт — где наших нет.
 

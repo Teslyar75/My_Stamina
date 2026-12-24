@@ -58,7 +58,8 @@ def kogasa(cov: float) -> float:
 class PortalTest:
     """Один тест: список слов, ввод по словам, счётчики и посекундные отсчёты."""
 
-    def __init__(self, words: list[str], *, mode: str = "words", limit: int = 0) -> None:
+    def __init__(self, words: list[str], *, mode: str = "words", limit: int = 0,
+                 opts: dict | None = None) -> None:
         self.words = list(words) or ["…"]
         self.mode = mode
         self.limit = limit              # секунд для time, слов для words; 0 — без ограничения
@@ -73,6 +74,11 @@ class PortalTest:
         self._sec_err = 0
         self._sec_next = 0.0
         self.bursts: list[float] = []
+        self.opts = opts or {}          # настройки тренировки (stamina/zen_options.py)
+        self.failed = ""                # чем прерван тест: word / key / acc / wpm
+        self.note = ""                  # подсказка к последней клавише: shift / word
+        self.last_ok = True
+        self.err_words: list[int] = []  # слова, где была хоть одна ошибка
 
     # -- состояние -----------------------------------------------------
     @property
@@ -103,18 +109,36 @@ class PortalTest:
         self.correct_keys += 1 if ok else 0
         self._sec_keys += 1
         self._sec_err += 0 if ok else 1
+        self.last_ok = ok
+        if not ok and self.wi not in self.err_words:
+            self.err_words.append(self.wi)
         self.tick(now)
 
-    def type_char(self, ch: str, now: float | None = None) -> None:
+    def _fail(self, why: str, now: float) -> None:
+        if not self.finished:
+            self.failed = why
+            self.finish(now)
+
+    def type_char(self, ch: str, now: float | None = None, *, shift_ok: bool = True) -> None:
+        """Один знак. shift_ok=False — прописная набрана не тем Shift (настройка opp_shift)."""
         if self.finished or not ch:
             return
         now = time.perf_counter() if now is None else now
+        hard, stop = self.opts.get("difficulty", "normal"), self.opts.get("stop", "off")
+        self.note = ""
         if ch == " ":
             cur = self.inputs[self.wi]
             if not cur:
                 return                       # пробел в начале слова ничего не делает
             self._begin(now)
-            self._key(cur == self.words[self.wi], now)
+            ok = cur == self.words[self.wi]
+            self._key(ok, now)
+            if not ok and hard != "normal":
+                self._fail("word", now)
+                return
+            if not ok and stop != "off":
+                self.note = "word"           # сначала исправить слово
+                return
             if self.wi + 1 >= len(self.words):
                 self.finish(now)
                 return
@@ -129,20 +153,27 @@ class PortalTest:
         ok = len(cur) < len(target) and target[len(cur)] == ch
         if len(cur) >= len(target) + 20:     # не больше 20 лишних букв
             return
-        self.inputs[self.wi] = cur + ch
+        if not shift_ok:
+            ok, self.note = False, "shift"
+        if shift_ok and (ok or stop != "letter"):
+            self.inputs[self.wi] = cur + ch
         self._key(ok, now)
+        if not ok and hard == "master":
+            self._fail("key", now)
+            return
         if self.wi == len(self.words) - 1 and self.inputs[self.wi] == target:
             self.finish(now)
 
     def backspace(self, word: bool = False) -> None:
-        if self.finished:
+        conf = self.opts.get("confidence", "off")
+        if self.finished or conf == "max":
             return
         cur = self.inputs[self.wi]
         if cur:
             self.inputs[self.wi] = "" if word else cur[:-1]
             return
         # назад — только в слово с ошибкой (верное слово «заперто»)
-        if self.wi > 0 and not self.word_ok(self.wi - 1):
+        if conf == "off" and self.wi > 0 and not self.word_ok(self.wi - 1):
             self.inputs.pop()
             self.wi -= 1
             if word:
@@ -158,7 +189,31 @@ class PortalTest:
             self.samples.append((self.wpm(el), self._sec_keys * 60 / 5, self._sec_err))
             self._sec_keys = self._sec_err = 0
             self._sec_next += 1.0
+            why = self._below(el) if self.wi >= 3 else ""   # первые слова — разгон
+            if why:
+                self._fail(why, self._sec_next - 1.0)
+                return
         self._check_end(now)
+
+    def _below(self, el: float) -> str:
+        """Порог, ниже которого опустился набор: acc / wpm / пусто."""
+        if self.acc() < float(self.opts.get("min_acc") or 0):
+            return "acc"
+        return "wpm" if self.wpm(el) < float(self.opts.get("min_wpm") or 0) else ""
+
+    def pace_at(self, wpm: float, now: float | None = None) -> tuple[int, int] | None:
+        """Где сейчас каретка темпа: (слово, буква). None — темп выключен или уже закончил."""
+        if not wpm or not self.started:
+            return None
+        n = int(wpm * 5 / 60 * self.elapsed(now))
+        for k, w in enumerate(self.words):
+            if n <= len(w):
+                return k, n
+            n -= len(w) + 1
+        return None
+
+    def wrong_words(self) -> list[str]:
+        return list(dict.fromkeys(self.words[k] for k in self.err_words if k < len(self.words)))
 
     def _check_end(self, now: float) -> None:
         if self.mode == "time" and self.limit and self.t0 is not None and now - self.t0 >= self.limit:
@@ -171,6 +226,8 @@ class PortalTest:
         if self.t0 is None:
             self.t0 = now
         self.t_end = now
+        if not self.failed:
+            self.failed = self._below(self.elapsed())
 
     # -- подсчёт -------------------------------------------------------
     def chars(self) -> dict:

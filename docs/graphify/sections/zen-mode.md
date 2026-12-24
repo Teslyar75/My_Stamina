@@ -8,6 +8,8 @@
 |------|------|-------------------------|-------|
 | `stamina/zen.py` | Основной экран дзен-режима: ZenOverlay, ZenController, отрисовка, хотkeys, режим, итоги | `ZenOverlay`, `ZenController`, `is_zen_hotkey`, `HOTKEY_LABEL`, `ESC_DOUBLE_MS`, `SERIKA_DARK`, `CARET_STYLES`, `PALETTES`, `FONT_FILE`, `FALLBACK_WORDS`, `_palette()`, `_mono_family()`, `is_zen_hotkey()`, `toggle()`, `apply()`, `set_palette()`, `handle_key()`, `key()` | 1058 |
 | `stamina/zen_engine.py` | Логика теста: подготовка слов, счетчики, состояние PortalTest,.progress_label, .samples, .wi, .inputs, .finished, .started, .finish(), .tick(),.type_char(), .backspace(), .elapsed(), .result(), .samples | `COUNTS`, `PortalTest`, `prepare_words`, `quote_slice` | — |
+| `stamina/zen_options.py` | Настройки тренировки: список, пояснения, программы, выгрузка для веба | `GROUPS`, `DEFAULTS`, `PROGRAMS`, `FAILS`, `normalize()`, `change()`, `with_program()`, `program_of()`, `export()` | — |
+| `stamina/zen_settings.py` | Экран настроек (Canvas) | `draw()` | — |
 
 ## Точки входа
 Открывается через горячую клавишу Ctrl+M на любом экране (мостик, лобби и др.) — вызов `app.zen.toggle()` или `app.zen.show()`. Также доступно через меню настроек и кнопку «⟵ на борт» в угле экрана дзен-режима. ПервыйEsc — возвращается к набору, второй Esc (≤400мс) — выход на борт.
@@ -19,6 +21,8 @@
 - **Набор**: `key(e)` — обрабатывает каждую нажатую клавишу, `type_char(ch)` — добавление символа, `backspace(word=ctrl)` — удаление слова (Ctrl+BackSpace) или символа (обычный BackSpace)
 - **Результат**: `show_result(res)` — итоговая страница с WPM, accuracy, график wpm/raw, нижняя строка с режимом и данными Monkeytype personal best
 - **Режим переноса слов**: при достижении края экрана прокручивание строк автоматически (алгоритм в `render()` — проверка `top_word` и `caret`)
+- **Настройки тренировки**: ⚙, строка языка или Ctrl+«,» → `show_settings()`; Esc — `hide_settings()`, новый тест на тех же словах. Значения — `zen_opts` (каретка — прежний `zen_caret`). «Стоп на ошибке» и «без возврата» исключают друг друга. Прерванный тест (`PortalTest.failed`: word/key/acc/wpm) не записывается, мостик не двигает, следующий — на тех же словах
+- **Веб-аналог настроек**: `frontend/src/zen/zenOptions.ts` + `zenOptions.json` (выгрузка `python -m stamina.zen_options`), `ZenSettings.tsx`, `ZenKeys.tsx`, `ZenPortal.tsx`
 - **Двойной Esc**: если открыт аккаунт — закрыть аккаунт; иначе если режим ожидания Esc_job — выход на борт, иначе начать таймер `ESC_DOUBLE_MS = 400мс`, при повторном Esc в течение 400мс — `toggle(False)` (скрыть дзен-режим, вернуться на борт)
 - **Цветовые схемы**: `serika` (по умолчанию, темная с желтым акцентом) и `skin` (использует тему приложения)
 - **Шрифт**: Roboto Mono (Variable Font) или Consolas/DejaVu Sans Mono как fallback
