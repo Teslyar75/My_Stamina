@@ -206,7 +206,8 @@ class Store:
         rec["best_acc"] = max(rec.get("best_acc", 0), round(acc, 1))
 
     def is_unlocked(self, mission: dict) -> bool:
-        if mission["num"] == 1:
+        from stamina import pilots
+        if mission["num"] == 1 or pilots.is_captain():
             return True
         prev = f"{mission['lang']}-{mission['num'] - 1:02d}"
         return self.mission_record(prev).get("stars", 0) > 0
