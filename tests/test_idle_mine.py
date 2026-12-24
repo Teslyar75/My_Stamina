@@ -60,7 +60,7 @@ class MineTest(unittest.TestCase):
         self.assertTrue((self.root / "a.jpg").exists())
 
     def test_bad_file_and_broken_list(self):
-        (self.root / "x.jpg").write_text("это не картинка")
+        (self.root / "x.jpg").write_text("это не картинка", encoding="utf-8")
         with self.assertRaises(Exception):
             mine.prepare(self.root / "x.jpg", mine.folder())
         (mine.folder() / "slides.json").write_text("{", encoding="utf-8")

@@ -189,6 +189,8 @@ class Store:
         run.setdefault("ts", time.time())
         self.stats["runs"].append(run)
         self.stats["runs"] = self.stats["runs"][-MAX_RUNS:]
+        from stamina import journal
+        journal.add_run(STATS_PATH.parent, run)
         self.stats["total_time"] += run.get("elapsed", 0.0)
         self.stats["total_chars"] += run.get("chars", 0)
         self.stats["xp"] += run.get("xp", 0)

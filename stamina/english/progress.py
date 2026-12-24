@@ -9,6 +9,8 @@ import math
 import time
 from pathlib import Path
 
+from stamina import journal
+
 from . import paths, quality, sm2
 
 DEFAULT_SETTINGS = {
@@ -363,6 +365,9 @@ class Progress:
         u.update({"ok": int(ok), "total": int(total), "at": _today()})
         if total > 0 and ok >= max(1, (total + 1) // 2):
             u["done"] = True
+        if total > 0:
+            journal.add(self.path.parent, "grammar", lang=self.lang_code, ref=key, score=100 * ok / total,
+                        ok=ok >= max(1, (total + 1) // 2))
         self.save()
         if first and u.get("done"):
             self.award_once(f"grammar:{key}", 25)
@@ -370,11 +375,16 @@ class Progress:
         return False
 
     # -- журнал ответов ------------------------------------------------------
+    def log_spoken(self, section: str, ref: str, score: int, ok: bool) -> None:
+        """Только общий журнал занятий: повторения фразовых глаголов и словообразования."""
+        journal.add(self.path.parent, section, lang=self.lang_code, ref=ref, ok=ok, score=score)
+
     def record_attempt(self, slug: str, mode: str, task: str, correct: bool, q: int, score=None) -> None:
         a = {"ts": time.time(), "day": _today(), "slug": slug, "mode": mode, "task": task, "ok": bool(correct), "q": q}
         if score is not None:
             a["score"] = score
         self.data["attempts"].append(a)
+        journal.add(self.path.parent, mode, lang=self.lang_code, ref=slug, ok=bool(correct), score=score, at=a["ts"])
         self.check_achievements()
         self.save()
 

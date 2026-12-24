@@ -178,6 +178,8 @@ class Cockpit(tk.Tk):
         self.guide = GuideController(self)
         from stamina.zen import ZenController
         self.zen = ZenController(self)   # минималистичный набор: Ctrl+M / Esc
+        from stamina.journal import Sender
+        self.journal = Sender(self)      # журнал занятий → общий сервер, когда он доступен
         self.after(200, self.zen.apply)  # бортовой гид: шутки/факты и голосовая справка (офлайн)
         self.after(60, self._bootstrap)
         self.after(100, self._tick)

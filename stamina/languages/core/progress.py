@@ -240,8 +240,11 @@ class LanguageProgress:
                 pass
 
     def record_attempt(self, slug: str, correct: bool, mode: str, latency_ms: int = 0, quality: int | None = None) -> None:
+        from stamina import journal          # не вверху: ядро читает и сервер, журнал ему не нужен
+        now = time.time()
+        journal.add(self.path.parent, mode or "practice", lang=self.lang_code, ref=slug, ok=bool(correct), at=now)
         self.data["attempts"].append({
-            "ts": time.time(),
+            "ts": now,
             "slug": slug,
             "correct": correct,
             "mode": mode,
@@ -337,6 +340,8 @@ class LanguageProgress:
         entry["ts"] = time.time()
         entry["attempts"] = entry.get("attempts", 0) + 1
         self.data["grammar"][lesson_id] = entry
+        from stamina import journal
+        journal.add(self.path.parent, "grammar", lang=self.lang_code, ref=lesson_id, ok=entry["done"], score=100 * score)
 
         # XP за первый проход
         if entry["done"] and entry["attempts"] == 1:

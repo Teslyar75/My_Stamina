@@ -16,21 +16,26 @@
 | stamina/mobile_module/bridge.py | протокол v1: вход, тема, язык, сигнал о прогрессе | Bridge, parse |
 | stamina/mobile_module/service.py | билет, сеть, копии, запись | SyncService, issue_ticket, backup_pilot |
 | stamina/mobile_module/sync.py | правила слияния без Tk и сети | merge_lang, merge_stats |
+| stamina/journal.py | журнал занятий: файл пилота, фоновая отправка | add, add_run, history, flush, Sender |
 | stamina/mobile_module/bundle/ | сборка модуля (одинаковая с вебом) | — |
 
 ## Entry Points
 - «Языки» → кнопка «Мобильный модуль» (выбор языка и шапка каждого языка) → `MobileModulePanel`
-- Файлы пилота: `web_ticket.json`, `web_sync.json`, `backups/web-sync/`
+- Файлы пилота: `web_ticket.json`, `web_sync.json`, `backups/web-sync/`,
+  `journal.jsonl` (ждёт отправки), `journal.json`
 
 ## Navigation
 Панель открыта → обмен → модуль сообщает `ready` → программа шлёт `context` и `ticket` →
 модуль сообщает `progress` → обмен → панель закрыта → последний обмен.
 
 ## Testing
-- `tests/test_module_sync.py`, `tests/test_module_bridge.py`, `tests/test_mobile_module_bundle.py`
+- `tests/test_module_sync.py`, `tests/test_module_bridge.py`, `tests/test_mobile_module_bundle.py`,
+  `tests/test_journal.py`
 
 ## Web Version Parallels
 - `frontend/src/mobileModule/` (MobileModuleWidget, moduleBridge, useModuleBridge),
   `backend/app/api_integration.py`, `backend/app/desktop_sync.py`
+- Журнал занятий: `backend/app/study_log.py`, `backend/app/api_journal.py`,
+  `frontend/src/journal/StudyLine.tsx`
 - Отличия: в вебе билет не нужен (общая cookie сайта); тема и язык применяются сразу,
   без перезапуска и вопроса.

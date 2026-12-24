@@ -293,6 +293,9 @@ class PhrasalPage(tk.Frame):
 
     def record_rep(self, entry_id: str, score: int) -> bool:
         """Засчитать качественное повторение строго при score > 80."""
+        log = getattr(getattr(self.ctx, "progress", None), "log_spoken", None)
+        if log is not None:
+            log("phrasal", f"pv:{entry_id}", int(score), int(score) > REP_THRESHOLD)
         if int(score) <= REP_THRESHOLD:
             return False
         self._reps[entry_id] = self.rep_count(entry_id) + 1

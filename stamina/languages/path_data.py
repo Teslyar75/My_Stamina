@@ -11,6 +11,7 @@ import zlib
 from functools import lru_cache
 from pathlib import Path
 
+from stamina import journal
 from stamina.english import access, conjugation, langpack, verbs
 from . import lesson_path as lp
 
@@ -184,6 +185,9 @@ class VerbDeck:
         else:
             rec = lp.set_manual(lp.record_example(rec, step, score), step, "")   # свежая оценка важнее отметки
         self.store.put(f"v:{lemma}", rec)
+        if score is not None:
+            journal.add(self.store.path.parent, "verbs", lang="en", ref=f"v:{lemma}:{step}" if step >= 0 else f"v:{lemma}",
+                        ok=score >= lp.PASS_SCORE, score=score)
 
 
 # ---------------------------------------------------------------------- «Путь»
@@ -235,6 +239,9 @@ class PathCourse:
         else:
             rec = lp.set_known(rec, mark == "known")
         self.store.put(it["key"], rec)
+        if score is not None:
+            journal.add(self.store.path.parent, "path", lang=self.pack.code, ref=it["key"], ok=score >= lp.PASS_SCORE,
+                        score=score)
         if it["kind"] == "verb":
             self._share_verb(it["source_id"], step, score, mark)
 

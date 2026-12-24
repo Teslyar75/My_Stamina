@@ -236,17 +236,18 @@ class SyncService:
         self._token, self._token_pilot = res["token"], pilot["id"]
         return self._token
 
-    def _call(self, pilot: dict, folder: Path, method: str, body: dict | None = None) -> dict:
+    def call(self, pilot: dict, folder: Path, method: str, body: dict | None = None,
+             path: str = "/api/integration/sync") -> dict:
         try:
-            return _request(method, "/api/integration/sync", body, self._login(pilot, folder))
+            return _request(method, path, body, self._login(pilot, folder))
         except SyncError as exc:
             if exc.status != 401 or not self._token:
                 raise
             self._token = None               # билет сервера истёк (72 часа) — входим заново
-            return _request(method, "/api/integration/sync", body, self._login(pilot, folder))
+            return _request(method, path, body, self._login(pilot, folder))
 
     def _pull(self, pilot: dict, folder: Path) -> dict:
-        doc = self._call(pilot, folder, "GET")
+        doc = self.call(pilot, folder, "GET")
         if doc.get("v") != 1 or str(doc.get("callsign") or "").casefold() != pilot["callsign"].casefold():
             raise SyncError(409, "callsign")
         return doc
@@ -309,4 +310,4 @@ class SyncService:
         if sync.is_empty(push, int(server.get("xp") or 0)):
             saved(None)
         else:
-            self._thread(lambda: self._call(pilot, folder, "POST", push), saved)
+            self._thread(lambda: self.call(pilot, folder, "POST", push), saved)
