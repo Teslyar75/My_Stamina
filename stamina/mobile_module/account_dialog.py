@@ -91,7 +91,8 @@ class AccountDialog(Modal):
             e.grid(row=i, column=1, padx=px(10), sticky="ew")
             e.bind("<Return>", lambda _e: self.enter())
             self.fields[key] = e
-        L(self.box, _t("Код вместо пароля: на сайте «Аккаунт» → «Код для другого устройства»."),
+        L(self.box, _t("Входите через Google или не помните пароль? Возьмите код на сайте: «Аккаунт» → «Код "
+                       "для другого устройства»."),
           fg=MUTED, size=8, wraplength=px(520), justify="left").pack(anchor="w", pady=(px(2), px(8)))
         row = tk.Frame(self.box, bg=PANEL)
         row.pack(fill=tk.X)

@@ -4743,7 +4743,7 @@
   "НИК": "NICKNAME",
   "ПАРОЛЬ": "PASSWORD",
   "ИЛИ КОД С САЙТА": "OR A CODE FROM THE WEBSITE",
-  "Код вместо пароля: на сайте «Аккаунт» → «Код для другого устройства».": "A code instead of a password: on the website, “Account” → “Code for another device”.",
+  "Входите через Google или не помните пароль? Возьмите код на сайте: «Аккаунт» → «Код для другого устройства».": "Signing in with Google or forgot your password? Get a code on the site: on the website, “Account” → “Code for another device”.",
   "НЕТ АККАУНТА ИЛИ ЗАБЫЛИ ПАРОЛЬ?": "NO ACCOUNT, OR FORGOT YOUR PASSWORD?",
   "Готово: прогресс общий.": "Done: your progress is shared.",
   "Не получилось. Проверьте интернет или войдите заново.": "That did not work. Check your internet connection or sign in again.",
