@@ -11,6 +11,7 @@ import tkinter as tk
 from stamina import theme
 from stamina import safe_mode
 from stamina.i18n import t as _t
+from stamina.idle import mine
 from stamina.idle import (DRIFT, FADE_MS, GIF_MAX_FRAMES, RADIO_TARGET, SLIDE_MS, XFADE_MS,
                           XFADE_STEPS, fade_volume, is_idle, order_stations,
                           settings_of, start_index, station_genre)
@@ -102,7 +103,7 @@ class Slideshow(tk.Frame):
         self.app = app
         self.on_close = on_close
         self.cfg = settings_of(app.store.settings)
-        self.items: list[dict] = []
+        self.photos = mine.mode_of(app.store.settings)
         self.bag = None
         self.cur: dict | None = None
         self._busy = False
@@ -167,6 +168,7 @@ class Slideshow(tk.Frame):
     # -- картинки
     def _load(self, skin: str, ss: dict) -> None:
         from stamina.idle.images import load_images
+        own = mine.slides() if self.photos != "skin" else []
 
         def add(batch: list[dict]) -> None:
             try:
@@ -174,15 +176,22 @@ class Slideshow(tk.Frame):
             except (tk.TclError, RuntimeError):
                 pass
 
+        if own:
+            try:
+                self.after(0, lambda: self._got(own, own=True))
+            except (tk.TclError, RuntimeError):
+                return
+            if self.photos == "mine":
+                return
         load_images(skin, ss, on_add=add)
 
-    def _got(self, batch: list[dict]) -> None:
+    def _got(self, batch: list[dict], own: bool = False) -> None:
         if not self.winfo_exists():
             return
-        from stamina.idle.images import ShuffleBag
         if self.bag is None:
-            self.bag = ShuffleBag(batch)
-            self.items = self.bag.items
+            self.bag = mine.Deck(batch if own else [])
+            if not own:
+                self.bag.add(batch)
             self.cur = self.bag.next()
             self._paint()
             self._job = self.after(SLIDE_MS, self._next)
@@ -215,7 +224,8 @@ class Slideshow(tk.Frame):
         src = Image.open(it["path"])
         n = getattr(src, "n_frames", 1)
         if n <= 1:
-            return [self._fit(src, w, h)], [0]
+            whole = mine.fit_whole(src, w, h) if it.get("source") == "mine" else None
+            return [whole or self._fit(src, w, h)], [0]
         frames, durs = [], []
         for i in range(min(n, GIF_MAX_FRAMES)):
             src.seek(i)
@@ -360,7 +370,7 @@ class Slideshow(tk.Frame):
         w, h = self._size()
         self.cv.delete("cap")
         cap = " · ".join(x for x in (it.get("title", "")[:60], it.get("author", ""), it.get("license", ""),
-                                     it.get("source", "")) if x and x != "skin")
+                                     it.get("source", "")) if x and x not in ("skin", "mine"))
         lim = max(24, w // 8 - 34)  # не наезжать на «Любая клавиша — вернуться»
         if len(cap) > lim:
             cap = cap[:lim - 1].rstrip() + "…"

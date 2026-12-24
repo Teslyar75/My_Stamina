@@ -80,6 +80,7 @@ DEFAULT_SETTINGS = {
     "guide_voice": "male",  # male — Павел, female — Ирина
     # ONLINE: редко вставлять шутку/факт в чат Ориона, когда агент свободен (по умолчанию вкл.)
     "guide_online_jokes": True,
+    "idle_photos": "mix",  # слайды: skin / mix / mine (stamina/idle/mine.py)
     "idle_minutes": 1,  # простой: слайдшоу + радио скина (только скины со slideshow)
     "idle_radio": True,
     "idle_after": "stop",
@@ -87,6 +88,7 @@ DEFAULT_SETTINGS = {
     "zen_mode": False,  # «Слепая печать» в дзен-виде (Ctrl+M), stamina/zen.py
     "zen_palette": "serika", "zen_mt_mode": "words", "zen_mt_counts": {}, "zen_punct": False,
     "zen_numbers": False, "zen_acct_src": "all", "mt_prompt_done": False,
+    "zen_opts": {},            # настройки тренировки портала (stamina/zen_options.py)
     "zen_caret": "underline",  # каретка портала: underline / line / block  # дзен: skin — цвета скина, serika — как Monkeytype «serika dark»
     "mt_username": "",  # Monkeytype: имя для публичного профиля (импорт, только чтение)
     "mt_apekey": "",    # Monkeytype ApeKey (необязательно) — только локально, в settings.json  # скин UI: stamina/themes/<id>.json
@@ -187,6 +189,8 @@ class Store:
         run.setdefault("ts", time.time())
         self.stats["runs"].append(run)
         self.stats["runs"] = self.stats["runs"][-MAX_RUNS:]
+        from stamina import journal
+        journal.add_run(STATS_PATH.parent, run)
         self.stats["total_time"] += run.get("elapsed", 0.0)
         self.stats["total_chars"] += run.get("chars", 0)
         self.stats["xp"] += run.get("xp", 0)
@@ -202,7 +206,8 @@ class Store:
         rec["best_acc"] = max(rec.get("best_acc", 0), round(acc, 1))
 
     def is_unlocked(self, mission: dict) -> bool:
-        if mission["num"] == 1:
+        from stamina import pilots
+        if mission["num"] == 1 or pilots.is_captain():
             return True
         prev = f"{mission['lang']}-{mission['num'] - 1:02d}"
         return self.mission_record(prev).get("stars", 0) > 0

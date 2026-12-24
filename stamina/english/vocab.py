@@ -14,7 +14,7 @@ import os
 import random
 import threading
 
-from . import paths
+from . import glossing, paths
 from . import vocab_lazy as vlazy
 from .textutil import lev
 
@@ -43,7 +43,15 @@ def _force_full_load() -> bool:
     return os.environ.get("STAR_TYPING_VOCAB_FULL", "").strip() in ("1", "true", "yes")
 
 
+def _quiet_tr(tr, slug: str) -> str:
+    """Перевод для поиска: только готовое, без запросов в сеть по всему словарю."""
+    with glossing.quiet():
+        return (tr(slug) or "").lower()
+
+
 class Vocab:
+    lang = "en"          # изучаемый язык словаря
+
     def __init__(self) -> None:
         self.words: list[dict] = []
         self.by_slug: dict[str, dict] = {}
@@ -226,7 +234,7 @@ class Vocab:
             elif lw.startswith(q):
                 if len(prefix) < limit:
                     prefix.append(w)
-            elif extra and q in (extra(w["slug"]) or "").lower():
+            elif extra and q in _quiet_tr(extra, w["slug"]):
                 ru.append(w)
         res = exact + prefix + ru
         if len(res) < limit and len(q) >= 4:
@@ -245,7 +253,7 @@ class Vocab:
         q = query.strip().lower()
         out = []
         for w in self.in_set(set_id):
-            if q and q not in w["word"].lower() and not (progress and q in progress.tr(w["slug"]).lower()):
+            if q and q not in w["word"].lower() and not (progress and q in _quiet_tr(progress.tr, w["slug"])):
                 continue
             if progress and status != "all":
                 known = progress.is_known(w["slug"])
@@ -292,4 +300,4 @@ class Vocab:
         s = [x for x in (w.get("sentences") or []) if x.get("en")]
         if not s and w.get("example"):
             s = [{"en": w["example"], "ru": w.get("example_ru"), "context": None, "context_ru": None}]
-        return s
+        return glossing.sentences(s, self.lang)

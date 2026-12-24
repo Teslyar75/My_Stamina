@@ -56,6 +56,11 @@
 | id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
 |---|--------|---------------|------------|-------|
 | [lang-hub-main](sections/lang-hub-main.md) | Главный экран языков | stamina/languages/screen.py | frontend/, backend/ (сетка языков, карточки) | tests/test_languages_screen.py |
+| [lang-mobile-module](sections/lang-mobile-module.md) | Мобильный модуль и обмен прогрессом | stamina/mobile_module/panel.py<br>stamina/mobile_module/webview_host.py<br>stamina/mobile_module/bridge.py<br>stamina/mobile_module/service.py<br>stamina/mobile_module/sync.py | frontend/src/mobileModule/<br>backend/app/api_integration.py<br>backend/app/desktop_sync.py | tests/test_module_sync.py<br>tests/test_module_bridge.py<br>tests/test_mobile_module_bundle.py |
+| [lang-path](sections/lang-path.md) | «Путь»: уроки A1–C2 | stamina/languages/lesson_path.py<br>stamina/languages/path_data.py<br>stamina/languages/path_page.py | backend/app/lesson_path.py<br>backend/app/api_path.py<br>frontend/src/languages/PathPage.tsx | tests/test_path_course.py |
+| [lang-drills](sections/lang-drills.md) | «Тренажёры»: диктант, повтор за диктором, род, звуки, смысл фразы | stamina/languages/drills.py<br>stamina/languages/drills_data.py<br>stamina/languages/drills_page.py<br>stamina/languages/genders.json<br>stamina/languages/contrasts.json | backend/app/drills.py<br>backend/app/api_drills.py<br>frontend/src/languages/DrillsPage.tsx | tests/test_drills.py |
+| [achievements](sections/achievements.md) | Достижения | stamina/achievements.py<br>stamina/pilot_achievements.py<br>stamina/achievements_page.py | backend/app/achievements.py<br>backend/app/api_achievements.py<br>frontend/src/achievements/ | tests/test_achievements.py<br>tests/test_achievements_ui.py |
+| [homework](sections/homework.md) | Задания и кабинет учителя | stamina/homework.py<br>stamina/homework_page.py<br>stamina/teacher_page.py | backend/app/teacher_cabinet.py<br>backend/app/practice_check.py<br>frontend/src/teacher/ | tests/test_homework.py<br>tests/test_homework_ui.py |
 | [lang-hub-overview](sections/lang-hub-overview.md) | Обзор прогресса | stamina/languages/core/progress.py | frontend/, backend/ (LanguageProgress, XP) | tests/test_languages_progress.py |
 | [lang-hub-grammar](sections/lang-hub-grammar.md) | Грамматика | stamina/languages/grammar_page.py | frontend/, backend/ (секции грамматики) | tests/test_languages_grammar_de.py<br>tests/test_languages_grammar_es.py<br>tests/test_languages_grammar_fr.py<br>tests/test_languages_grammar_it.py |
 | [lang-hub-vocab](sections/lang-hub-vocab.md) | Словарь и слова | stamina/languages/words_page.py<br>stamina/languages/sqlite_vocab.py | frontend/, backend/ (словарь, фильтрация) | tests/test_languages_vocab.py |
@@ -105,12 +110,13 @@
 
 | id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
 |---|--------|---------------|------------|-------|
-| [ship-orion-core](sections/ship-orion-core.md) | Ядро Орион | stamina/orion.py | нет (часть системы агентов) | tests/test_orion.py |
+| [ship-orion-core](sections/ship-orion-core.md) | Ядро Орион | stamina/orion.py | backend/app/api_orion.py, frontend/src/orion/ | tests/test_orion.py, tests/test_orion_auto_switch.py |
 | [ship-orion-screen](sections/ship-orion-screen.md) | UI экрана Орион | stamina/orion_screen.py | нет (чат с агентами) | tests/test_orion_screen.py |
 | [ship-orion-link](sections/ship-orion-link.md) | Deep link Орион | stamina/orion_link.py | нет (ссылки на агентов) | tests/test_orion_link.py |
 | [ship-ship-chat](sections/ship-ship-chat.md) | Чат | stamina/ship_chat.py | нет (история диалогов) | tests/test_ship_chat.py |
 | [ship-agent-dialog](sections/ship-agent-dialog.md) | Создание агента | stamina/agent_dialog.py | нет (конструкция агентов) | tests/test_agent_dialog.py |
 | [ship-agent-connect](sections/ship-agent-connect.md) | Подключение агента | stamina/agent_connect.py | нет (приём/отправка приглашений) | tests/test_agent_connect.py |
+| [bridge-own-text](sections/bridge-own-text.md) | Свой текст, предложения из карточек, перевод на язык интерфейса | stamina/screens.py<br>stamina/english/typing_cards.py<br>stamina/english/typing_cards_dialog.py<br>stamina/english/glossing.py | frontend/src/cargo, backend/app/api_typing_cards.py, backend/app/localize.py | tests/test_typing_cards.py<br>tests/test_glossing.py |
 | [ship-bridge](sections/ship-bridge.md) | Мостик | stamina/bridge.py<br>stamina/bridge_settings.py | нет (контекст и запросы к агентам) | tests/test_bridge.py<br>tests/test_bridge_settings.py |
 | [ship-comm-screen](sections/ship-comm-screen.md) | Экран связи | stamina/comm_screen.py | нет (каналы сообщений) | tests/test_comm_screen.py |
 | [ship-voice](sections/ship-voice.md) | Голос | stamina/voice/ | нет (STT/TTS, микрофон) | tests/test_voice_engine.py<br>tests/test_stt.py<br>tests/test_tts.py<br>tests/test_mic.py |
@@ -175,7 +181,13 @@
 - **скорочтение** → `media-speedread`
 - **лобби** → `ship-lounge-*`
 - **Орион** → `ship-orion-*`
+- **свой текст**, **из карточек слов**, **язык перевода** → `bridge-own-text`
 - **мостик** → `ship-bridge`
+- **мобильный модуль**, **обмен прогрессом** → `lang-mobile-module`
+- **путь**, **уроки A1–C2** → `lang-path`
+- **тренажёры**, **диктант**, **род и артикль**, **звуки**, **смысл фразы**, **повтор за диктором** → `lang-drills`
+- **достижения** → `achievements`
+- **задания**, **учитель**, **группа** → `homework`
 - **чат** → `ship-ship-chat`
 - **голос** → `ship-voice`
 - **миссии** → `lang-en-windows`, `trainer-*`

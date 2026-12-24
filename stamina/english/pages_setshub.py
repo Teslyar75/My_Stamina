@@ -146,9 +146,9 @@ class SetsHubPage(tk.Frame):
                 row.pack(fill=tk.X, padx=px(12), pady=(px(6), 0), before=self.body)
         except tk.TclError:
             pass
-        sc = self._active_scanner()
-        if sc is not None:
-            sc.after_zen_toggle(on)
+        inner = self.verbs if self.current == "verbs" else self._active_scanner()
+        if hasattr(inner, "after_zen_toggle"):
+            inner.after_zen_toggle(on)
 
     def focus_standard(self) -> None:
         self.show_tab("std")

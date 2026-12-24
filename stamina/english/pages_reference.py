@@ -16,7 +16,7 @@ from stamina.i18n import t as _t
 from stamina.theme import px
 
 from . import conjugation as cj
-from . import verbs
+from . import glossing, verbs
 from .check import SpeechCheck
 from .speech_std import is_hint_key, is_mic_key, passed
 from .ui import L, ScrollFrame, entry
@@ -199,7 +199,7 @@ class ReferencePanel(tk.Frame):
             locked = v["lemma"] in closed
             on = self.verb is not None and v["lemma"] == self.verb["lemma"]
             sel = i == self.list_i
-            label = ("🔒 " if locked else "") + f"{v['lemma']}  ·  {v.get('ru') or '—'}"
+            label = ("🔒 " if locked else "") + f"{v['lemma']}  ·  {glossing.tr(v.get('ru')) or '—'}"
             b = HudButton(self.list_sf.inner, label, lambda vv=v: self.open_verb(vv), height=28,
                           font_size=8, width=236, active=on or sel,
                           color=th.MUTED if locked else (th.CYAN if on else None))
@@ -217,7 +217,7 @@ class ReferencePanel(tk.Frame):
             return
         self.word_lbl.configure(text=v["lemma"])
         self.ipa_lbl.configure(text=v.get("ipa") or "")
-        self.ru_lbl.configure(text=v.get("ru") or "—")
+        self.ru_lbl.configure(text=glossing.tr(v.get("ru")) or "—")
         for c in self.forms_row.winfo_children():
             c.destroy()
         irr = cj.irregular_tokens(v["lemma"], v.get("v2"), v.get("v3"))
@@ -280,7 +280,7 @@ class ReferencePanel(tk.Frame):
           bg=th.PANEL).pack(anchor="w", padx=px(10), pady=(px(6), 0))
         L(self.example, ex["en"], fg=th.TEXT, size=11, bg=th.PANEL, wraplength=px(620),
           justify="left").pack(anchor="w", padx=px(10))
-        L(self.example, ex.get("ru") or "", fg=th.MUTED, size=9, bg=th.PANEL, wraplength=px(620),
+        L(self.example, glossing.tr(ex.get("ru")), fg=th.MUTED, size=9, bg=th.PANEL, wraplength=px(620),
           justify="left").pack(anchor="w", padx=px(10))
         L(self.example, f"tatoeba.org #{ex['source_id']} · {ex.get('license', '')}", fg=th.MUTED, size=7,
           bg=th.PANEL).pack(anchor="w", padx=px(10), pady=(0, px(6)))
@@ -326,10 +326,10 @@ class ReferencePanel(tk.Frame):
         if self.verb is None:
             return ""
         v = self.verb
-        parts = [f"V1 {v['lemma']} · V2 {v.get('v2', '')} · V3 {v.get('v3', '')}", v.get("ru") or ""]
+        parts = [f"V1 {v['lemma']} · V2 {v.get('v2', '')} · V3 {v.get('v3', '')}", glossing.tr(v.get("ru"))]
         ex = verbs.example_for(v, self.tense)
         if ex:
-            parts.append(f"{ex['en']} — {ex.get('ru') or ''}")
+            parts.append(f"{ex['en']} — {glossing.tr(ex.get('ru'))}")
         return "\n".join(p for p in parts if p)
 
     def on_speech(self, alts, self_score) -> None:

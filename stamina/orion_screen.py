@@ -259,6 +259,7 @@ class OrionScreen(tk.Frame):
         self._master_mode = False          # режим активного ока (мастер)
         self._last_mouse_pos = None
         self._last_hint_time = 0
+        self._on_spare = ""                # id запасного, если отвечает он, а не основной
         self._stream = ""                  # ответ OpenCode, пришедший кусками (пока агент пишет)
         self._web_images: dict[str, str] = {}   # url картинки из ответа → файл миниатюры ("" — не вышло)
         self._bridge_watch = ship_chat.Watcher(
@@ -882,6 +883,9 @@ class OrionScreen(tk.Frame):
                                                                   pady=(px(6), 0))
         HudButton(lp.body, _t("＋ ЗАСЕЛИТЬ НОВОГО"), self._new_agent, height=32,
                   font_size=10, color=GREEN).pack(side=tk.BOTTOM, fill=tk.X, pady=(px(6), 0))
+        self.auto_switch_btn = HudButton(lp.body, "—", self._toggle_auto_switch, height=28,
+                                         font_size=9, color=GREEN)
+        self.auto_switch_btn.pack(side=tk.BOTTOM, fill=tk.X, pady=(px(6), 0))
         wrap = tk.Frame(lp.body, bg=PANEL)
         wrap.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
         csb = make_vscroll(wrap)
@@ -999,14 +1003,14 @@ class OrionScreen(tk.Frame):
                                      color=GREEN)
         self.enabled_btn.pack(anchor="w", pady=(px(6), 0))
 
-        btns = tk.Frame(form, bg=PANEL)
+        from stamina.english.ui import Flow
+        btns = Flow(form, bg=PANEL)          # не ряд: в узкой карточке кнопки переносятся
         btns.pack(fill=tk.X, pady=(px(6), 0))
-        HudButton(btns, _t("СОХРАНИТЬ"), self._save_agent, height=30, font_size=10,
-                  color=GREEN).pack(side=tk.LEFT)
-        HudButton(btns, _t("СДЕЛАТЬ АКТИВНЫМ"), self._make_active, height=30, font_size=9,
-                  color=CYAN).pack(side=tk.LEFT, padx=(px(6), 0))
-        HudButton(btns, _t("УБРАТЬ С БОРТА"), self._remove_agent, height=30, font_size=9,
-                  color=RED).pack(side=tk.LEFT, padx=(px(6), 0))
+        for title, cmd, color in ((_t("СОХРАНИТЬ"), self._save_agent, GREEN),
+                                  (_t("СДЕЛАТЬ АКТИВНЫМ"), self._make_active, CYAN),
+                                  (_t("ЗАПАСНЫМ"), self._make_spare, CYAN),
+                                  (_t("УБРАТЬ С БОРТА"), self._remove_agent, RED)):
+            btns.add(HudButton(btns, title, cmd, height=30, font_size=9, color=color))
 
         # ПРИВЯЗКА К OPENCODY — соседняя колонка (не внутри карточки).
         bp = HudPanel(top, title=_t("ПРИВЯЗКА К OPENCODY"), accent=GREEN)
@@ -1053,7 +1057,6 @@ class OrionScreen(tk.Frame):
 
         # Flow, не ряд: три кнопки в строку просили 598 px и распирали панель —
         # из-за этого «две колонки» требовали больше места, чем есть на 1366×768.
-        from stamina.english.ui import Flow
         bind_row = Flow(bbody, bg=PANEL)
         bind_row.pack(fill=tk.X, pady=(px(4), 0))
         for btn in (HudButton(bind_row, _t("ПРОВЕРИТЬ СВЯЗЬ"), self._check_binding, height=28,
@@ -1876,7 +1879,7 @@ class OrionScreen(tk.Frame):
                 tag, name = "pilot", _t("ПИЛОТ")
                 prefix = "▸ "
             elif role == "orion":
-                tag, name = "orion", str(rec.get("name") or _t("ОРИОН")).upper()
+                tag, name = "orion", str(m.get("by") or rec.get("name") or _t("ОРИОН")).upper()
                 prefix = "◂ "
             else:
                 tag, name = "system", _t("КОРАБЛЬ")
@@ -2056,7 +2059,7 @@ class OrionScreen(tk.Frame):
         """Живая линия: последняя реплика пилота и последний ответ Ориона."""
         last_pilot = next((m for m in reversed(msgs) if m.get("role") == "pilot"), None)
         last_orion = next((m for m in reversed(msgs) if m.get("role") == "orion"), None)
-        name = str(rec.get("name") or _t("ОРИОН")).upper()
+        name = str((last_orion or {}).get("by") or rec.get("name") or _t("ОРИОН")).upper()
         def _clip(t: str, n: int = 280) -> str:
             t = " ".join(str(t).split())
             return t if len(t) <= n else t[:n - 1].rstrip() + "…"
@@ -2447,7 +2450,7 @@ class OrionScreen(tk.Frame):
         # Связь проверяем ДО того, как стереть поле: иначе при отсутствии OpenCode
         # набранный текст исчезал впустую (жалоба «куда делся текст из окна»)
         ok, _exe = orion.ready(rec)
-        if not ok:
+        if not ok and not orion.spares(rec):
             self._hint(_t("OpenCode не найден: установите opencode и перезапустите корабль.")
                        + " " + _t("Текст остался в поле."), RED)
             return
@@ -2556,8 +2559,9 @@ class OrionScreen(tk.Frame):
     def _executor_worker(self, rec: dict, brief: str, session: str, ctx: str,
                          task_id: str) -> None:
         try:
+            # Работу руками запасному сами не передаём: у него может не быть ни прав, ни инструментов
             res = orion.run_profile(rec, brief, profile=orion.EXECUTOR_PROFILE,
-                                    context=ctx, session=session)
+                                    context=ctx, session=session, auto=False)
         except Exception as exc:  # noqa: BLE001
             res = orion.Result(error="spawn", detail=str(exc), profile=orion.EXECUTOR_PROFILE)
         self._queue.put(("executor", res, rec, task_id))
@@ -2698,6 +2702,14 @@ class OrionScreen(tk.Frame):
                 ship_chat.add_pending(rec["id"], sent)
         except Exception as exc:  # noqa: BLE001
             sent = {"ok": False, "error": "network", "detail": str(exc)}
+        if not sent["ok"]:                      # мост не принял сообщение — спросить запасного
+            res = orion.ask_spares(
+                rec, orion.Result(error=sent.get("error") or "network"), text, profile="orion-recon",
+                context=ctx, files=files,
+                on_event=lambda kind, val: self._queue.put(("stream", kind, val)))
+            if not res.error:
+                self._queue.put(("answer", res, rec, False))
+                return
         self._queue.put(("bridge_sent", rec, sent))
 
     def _show_stop(self, on: bool) -> None:
@@ -2775,8 +2787,9 @@ class OrionScreen(tk.Frame):
         def on_event(kind: str, val: str) -> None:
             self._queue.put(("stream", kind, val))
         try:
+            # Разрешённые изменения (второй проход) делает только сам агент — без автосмены
             res = orion.run_profile(rec, text, profile=profile, context=ctx, session=session,
-                                    files=files, on_event=on_event)
+                                    files=files, on_event=on_event, auto=False if second else None)
         except Exception as exc:  # noqa: BLE001
             res = orion.Result(error="spawn", detail=str(exc), profile=profile)
         self._queue.put(("answer", res, rec, second))
@@ -2946,10 +2959,16 @@ class OrionScreen(tk.Frame):
             self._render_feed()
             self._hint(note, RED)
             return
-        if getattr(res, "fallback_from", ""):
-            orion.remember(rec["id"], "system", _t("Основной агент не ответил ({0}) — отвечает запасной")
-                           .format(res.fallback_from))
-        orion.remember(rec["id"], "orion", res.reply, session=res.session)
+        spare = getattr(res, "agent_name", "")
+        if spare and self._on_spare != res.agent_id:      # не повторяем при каждой реплике
+            orion.remember(rec["id"], "system", _t("{0} не на связи ({1}) — отвечает {2}. Вернусь к "
+                                                   "основному агенту, как только он ответит.").format(
+                rec.get("name") or "—", self._short_reason(res.fallback_from), spare))
+        elif self._on_spare and not spare:
+            orion.remember(rec["id"], "system",
+                           _t("{0} снова на связи").format(rec.get("name") or "—"))
+        self._on_spare = getattr(res, "agent_id", "") if spare else ""
+        orion.remember(rec["id"], "orion", res.reply, session=res.session, by=spare)
         self._render_feed()
         # Разбор служебных команд радио и книг
         radio_cmd = orion.parse_radio_command(res.reply)
@@ -2979,7 +2998,11 @@ class OrionScreen(tk.Frame):
                 else:
                     self._hint(_t("Книга не найдена: {0}").format(book_cmd), RED)
         # Капитан (commander) — полные права сразу, без запроса разрешения
-        if res.needs_permission and not second and rec.get("access") != "commander":
+        if spare:
+            # Запасной только отвечает: разрешение на изменения относится к основному агенту
+            self._hide_permission()
+            self._hint(_t("Ответил запасной агент: {0}").format(spare), AMBER)
+        elif res.needs_permission and not second and rec.get("access") != "commander":
             self._show_permission(res.request or _t("Нужно ваше разрешение на изменения"))
             self._hint(_t("Орион просит разрешение: нажмите «ВЫПОЛНИТЬ» — он сделает работу"),
                        AMBER)
@@ -2987,7 +3010,7 @@ class OrionScreen(tk.Frame):
             self._hide_permission()
             self._hint(_t("Ответ получен ({0})").format(_t("действия выполнены") if second
                                                         else _t("доклад")), GREEN)
-        self._speak(res)
+        self._speak(res, (orion.get(res.agent_id) if spare else None) or rec)
 
     def _on_stream(self, kind: str, val: str) -> None:
         """Поток OpenCode: строка состояния и ответ, растущий на глазах."""
@@ -2995,6 +3018,11 @@ class OrionScreen(tk.Frame):
             return
         if kind == "status":
             self._hint(_t("Орион {0}").format(val), AMBER)
+        elif kind == "switch":
+            self._stream = ""             # начатый ответ основного уже не нужен
+            self._hint(_t("{0} не отвечает — спрашиваю запасного: {1}").format(
+                self._rec().get("name") or "—", val), AMBER)
+            self._render_feed()
         elif kind == "text" and val:
             self._stream += val
             self._hint(_t("Орион пишет ответ…"), AMBER)
@@ -3056,7 +3084,22 @@ class OrionScreen(tk.Frame):
         if self.current_tab == "chat":
             self._render_feed()
 
+    def _short_reason(self, code: str) -> str:
+        """Код сбоя — двумя словами, для строки «не на связи (…)»."""
+        from stamina import orion_link
+        return orion_link.reason_text({"auth": "bad_key", "config": "no_url", "provider": "provider_error",
+                                       "http": "provider_error", "bad_reply": "provider_error",
+                                       "rate": "provider_error", "spawn": "provider_error"}
+                                      .get(code, code)) or code
+
     def _error_text(self, res) -> str:
+        """Что случилось — и что запасные тоже не помогли, если их спрашивали."""
+        text = self._own_error_text(res)
+        if getattr(res, "tried", None):
+            text += " " + _t("Запасные тоже не ответили: {0}.").format(", ".join(res.tried))
+        return text
+
+    def _own_error_text(self, res) -> str:
         detail = f": {res.detail}" if res.detail else ""
         if res.error == "no_cli":
             return _t("OpenCode не найден: установите opencode и перезапустите корабль.")
@@ -3158,6 +3201,10 @@ class OrionScreen(tk.Frame):
         self._ensure_crew_health_poll()
         reg = orion.registry()
         self._crew_order = [a["id"] for a in reg["agents"]]
+        self.auto_switch_btn.set_text(_t("АВТОСМЕНА: ВКЛ") if reg["auto_switch"]
+                                      else _t("АВТОСМЕНА: ВЫКЛ"))
+        self.auto_switch_btn.set_color(GREEN if reg["auto_switch"] else MUTED)
+        spare_id = next((a["id"] for a in orion.spares(self._rec())), "")
         for a in reg["agents"]:
             active = a["id"] == reg["active"]
             selected = a["id"] == self._draft_id
@@ -3189,8 +3236,9 @@ class OrionScreen(tk.Frame):
                               bold=True, bg=card_bg, cursor="hand2")
             name_lbl.pack(side=tk.LEFT, padx=(px(6), 0))
             name_lbl.bind("<Button-1>", lambda _e, k=a["id"]: self._edit_agent(k))
-            if active:
-                tag = _label(row, _t("в эфире"), fg=MUTED, size=7, bg=card_bg)
+            if active or a["id"] == spare_id:
+                tag = _label(row, _t("в эфире") if active else _t("запасной"), fg=MUTED, size=7,
+                             bg=card_bg)
                 tag.configure(highlightthickness=1, highlightbackground=MUTED,
                               padx=px(4), pady=px(1))
                 tag.pack(side=tk.LEFT, padx=(px(6), 0))
@@ -3449,8 +3497,9 @@ class OrionScreen(tk.Frame):
             self._hint(_t("Дайте агенту имя — иначе его не позвать"), AMBER)
             self.show_tab("agents")
             return
+        # Поверх прежней записи: адрес API, ключ-ссылка и вид подключения не теряются
         saved = orion.upsert({
-            "id": self._draft_id if orion.get(self._draft_id) else "",
+            **(orion.get(self._draft_id) or {"id": ""}),
             "name": name,
             "access": self._access,
             "voice": self._voice_mode,
@@ -3471,6 +3520,28 @@ class OrionScreen(tk.Frame):
             self.refresh()
             self._notify_link_watcher()
             self._hint(_t("На связи: {0}").format(self._rec().get("name") or ""), CYAN)
+
+    def _make_spare(self) -> None:
+        """Этот агент ответит первым, если активный не на связи. Повторно — снять."""
+        main, rec = self._rec(), orion.get(self._draft_id)
+        if rec is None or self._is_new:
+            self._hint(_t("Сначала заселите агента"), AMBER)
+            return
+        if rec["id"] == main["id"]:
+            self._hint(_t("Этот агент сейчас в эфире — запасным выберите другого"), AMBER)
+            return
+        off = main.get("fallback") == rec["id"]
+        orion.set_spare(main["id"], "" if off else rec["id"])
+        self.refresh()
+        self._hint((_t("{0} больше не запасной") if off else _t("Запасной для «{1}»: {0}"))
+                   .format(rec.get("name") or rec["id"], main.get("name") or main["id"]), CYAN)
+
+    def _toggle_auto_switch(self) -> None:
+        on = not orion.auto_switch()
+        orion.set_auto_switch(on)
+        self._refresh_crew()
+        self._hint(_t("Автосмена включена: если агент не на связи, ответит следующий на борту")
+                   if on else _t("Автосмена выключена: отвечает только выбранный агент"), CYAN)
 
     def _remove_agent(self) -> None:
         self._delete_agent(self._draft_id)

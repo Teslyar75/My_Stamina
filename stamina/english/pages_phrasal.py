@@ -17,7 +17,7 @@ from stamina.hud import HudButton, HudPanel
 from stamina.i18n import t as _t
 from stamina.theme import AMBER, BG, BG2, CYAN, GREEN, LINE, MUTED, PANEL, RED, TEXT, px
 
-from . import phrasal
+from . import glossing, phrasal
 from .check import HoldGrab, SpeechCheck
 from .speech_std import is_hint_key, is_mic_key, passed
 from .ui import L, ScrollFrame, entry
@@ -293,6 +293,9 @@ class PhrasalPage(tk.Frame):
 
     def record_rep(self, entry_id: str, score: int) -> bool:
         """Засчитать качественное повторение строго при score > 80."""
+        log = getattr(getattr(self.ctx, "progress", None), "log_spoken", None)
+        if log is not None:
+            log("phrasal", f"pv:{entry_id}", int(score), int(score) > REP_THRESHOLD)
         if int(score) <= REP_THRESHOLD:
             return False
         self._reps[entry_id] = self.rep_count(entry_id) + 1
@@ -438,11 +441,11 @@ class PhrasalPage(tk.Frame):
 
     @staticmethod
     def _meaning_text(e: dict) -> str:
-        return e.get("meaning_ru", "")
+        return glossing.tr(e.get("meaning_ru", ""))
 
     @staticmethod
     def _example_ui_text(ex: dict) -> str:
-        return ex.get("ru", "")
+        return glossing.tr(ex.get("ru", ""))
 
     @staticmethod
     def _target_text(e: dict) -> str:

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from stamina.i18n import t as _t
 
-from . import quality
+from . import glossing, quality
 
 SENT_PASS = 60   # пример в СКАНЕРЕ (история; на складе не обязателен)
 FLIP_OK = 80     # порог зачёта слова/предложения в одном прогоне
@@ -54,7 +54,7 @@ def is_ready(progress, vocab, slug: str) -> bool:
 def make_card(progress, vocab, word: dict) -> dict:
     slug = word["slug"]
     sents = card_sentences(vocab, word)
-    ru = progress.tr(slug) or word.get("ru") or word.get("definition") or ""
+    ru = progress.tr(slug) or glossing.word(word, getattr(vocab, "lang", "en")) or word.get("definition") or ""
     done = card_record(progress, slug)
     return {
         "slug": slug,

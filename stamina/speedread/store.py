@@ -5,6 +5,8 @@ import json
 import time
 from pathlib import Path
 
+from stamina import journal
+
 DEFAULT_SETTINGS = {
     "wpm_start": 300, "wpm_target": 600, "ramp": "smooth", "ramp_step": 10, "ramp_every_s": 30,
     "chunk": 1, "chunk_max_chars": 24, "font_pt": 54, "orp": True, "punct_pauses": True,
@@ -114,6 +116,7 @@ class SpeedStore:
             xp += 25
         rec = dict(rec, ts=time.time(), day=_today(), eff_wpm=eff, stars=stars, xp=xp)
         self.data["sessions"].append(rec)
+        journal.add(self.path.parent, "speedread", ref="reading", seconds=rec.get("secs"), at=rec["ts"])
         self.data["sessions"] = self.data["sessions"][-MAX_SESSIONS:]
         self._mark_day()
         self.add_xp(xp)
@@ -143,6 +146,7 @@ class SpeedStore:
         rec["stars"] = max(rec.get("stars", 0), stars)
         rec["runs"].append({"ts": time.time(), "result": result, "stars": stars, **(extra or {})})
         rec["runs"] = rec["runs"][-100:]
+        journal.add(self.path.parent, "speedread", ref=code, at=rec["runs"][-1]["ts"])
         self._mark_day()
         key = f"{_today()}:{code}"
         runs = self.data["xp"]["ex_runs"]

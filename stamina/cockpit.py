@@ -15,6 +15,8 @@ from pathlib import Path
 from stamina import (APP_NAME, __version__, avatars, comm, comm_hook, english_hook, lounge_hook,
                       missions, nav, docs_hook, orion_hook, lab_hook, terraformer_hook, pilots,
                       radio_hook, speedread_hook, theme, languages_hook)
+from stamina.achievements_page import AchievementsScreen
+from stamina.homework_page import HomeworkScreen
 from stamina.bridge import Bridge
 from stamina import safe_mode
 from stamina import ontop
@@ -178,6 +180,12 @@ class Cockpit(tk.Tk):
         self.guide = GuideController(self)
         from stamina.zen import ZenController
         self.zen = ZenController(self)   # минималистичный набор: Ctrl+M / Esc
+        from stamina.journal import Sender
+        self.journal = Sender(self)      # журнал занятий → общий сервер, когда он доступен
+        from stamina.pilot_achievements import Watcher
+        self.achievements = Watcher(self, self._new_achievements)
+        from stamina import homework
+        self.homework = homework.Watcher(self, self._new_homework)
         self.after(200, self.zen.apply)  # бортовой гид: шутки/факты и голосовая справка (офлайн)
         self.after(60, self._bootstrap)
         self.after(100, self._tick)
@@ -496,6 +504,8 @@ class Cockpit(tk.Tk):
             "bridge_settings": BridgeSettingsScreen(self.content, self),
             "help": HelpScreen(self.content, self),
             "honor": self._make_honor(),
+            "achievements": AchievementsScreen(self.content, self),
+            "homework": HomeworkScreen(self.content, self),
         }
         # Тяжёлые отсеки собираем только по требованию (show / _ensure_screen).
         # Фоновый _build_pending больше не гоняет все фабрики — иначе RSS и CPU
@@ -1172,6 +1182,26 @@ class Cockpit(tk.Tk):
     def set_status(self, text: str, color: str | None = None) -> None:
         self.status.configure(text=text, fg=color or theme.MUTED)
 
+    def _new_achievements(self, keys: list[str]) -> None:
+        from stamina.pilot_achievements import describe
+        names = "», «".join(describe(k) for k in keys[:3]) + ("…" if len(keys) > 3 else "")
+        self.set_status(tr_("★ НОВОЕ ДОСТИЖЕНИЕ: «{0}»").format(names), AMBER)
+        try:
+            self.sound.bell()
+        except Exception:  # noqa: BLE001 — без звука тоже видно
+            pass
+        if self.current == "achievements":
+            self.screens["achievements"].refresh()
+
+    def _new_homework(self, n: int) -> None:
+        self.set_status(tr_("✎ НОВОЕ ОТ УЧИТЕЛЯ. Заданий: {0}. Бортжурнал → «Задания»").format(n), AMBER)
+        try:
+            self.sound.bell()
+        except Exception:  # noqa: BLE001 — без звука тоже видно
+            pass
+        if self.current == "homework":
+            self.screens["homework"].news()
+
     def update_rank(self) -> None:
         xp = self.store.stats["xp"]
         rank, lo, hi = missions.rank_for(xp)
@@ -1222,6 +1252,8 @@ class Cockpit(tk.Tk):
             m.add_command(label=tr_("⇪  ЭКСПОРТ ПИЛОТА"), command=self.export_pilot)
             m.add_separator()
         m.add_command(label=tr_("★  ДОСКА ПОЧЁТА"), command=lambda: self.show("honor"))
+        m.add_command(label=tr_("☆  ДОСТИЖЕНИЯ"), command=lambda: self.show("achievements"))
+        m.add_command(label=tr_("✎  ЗАДАНИЯ"), command=lambda: self.show("homework"))
         c = self.rank_label
         m.tk_popup(c.winfo_rootx(), c.winfo_rooty() + c.winfo_height())
 
@@ -1293,21 +1325,27 @@ class Cockpit(tk.Tk):
         self._last_action = lambda: self.start_repair(lang)
         self.show("bridge")
 
-    def cargo_process(self):
-        """Функция подготовки своего текста по текущим опциям."""
-        opts = dict(self.store.settings.get("cargo_opts") or {})
+    def cargo_process(self, original: str = ""):
+        """Функция подготовки своего текста по текущим опциям (original — весь исходный текст)."""
+        opts = self._cargo_opts(original)
         lower, punct, spaces = (bool(opts.get(k, True)) for k in ("lower", "punct", "spaces"))
         translit, yo = bool(opts.get("translit", False)), bool(opts.get("yo", False))
         glue = bool(opts.get("glue", True))
         return lambda t: process_text(t, lower=lower, punct=punct, spaces=spaces, translit=translit,
                                       yo=yo, glue=glue)
 
+    def _cargo_opts(self, original: str) -> dict:
+        from stamina.english.typing_cards import keep_glue
+        opts = dict(self.store.settings.get("cargo_opts") or {})
+        opts["glue"] = keep_glue(original, bool(opts.get("glue", True)))
+        return opts
+
     def start_cargo(self, adapted: str, original: str, switch: bool = True) -> None:
         self.store.save_cargo(adapted, original)
         spd = self.screens.get(speedread_hook.KEY)
         if spd is not None:  # общая библиотека: текст сразу доступен и для чтения
             try:
-                spd.lib.upsert_from_cargo(adapted, original, self.store.settings.get("cargo_opts"))
+                spd.lib.upsert_from_cargo(adapted, original, self._cargo_opts(original))
             except Exception:  # noqa: BLE001
                 speedread_hook._log(__import__("traceback").format_exc())
         clear_session()
@@ -1319,7 +1357,7 @@ class Cockpit(tk.Tk):
             self.show("cargo")
             return
         adapted, original = self.store.load_cargo()
-        if not original or self.cargo_process()(original) != saved.text:
+        if not original or self.cargo_process(original)(original) != saved.text:
             original = ""
         self._start_cargo_engine(saved.text, original, saved)
 
@@ -1329,7 +1367,7 @@ class Cockpit(tk.Tk):
         case_sensitive = resume.case_sensitive if resume is not None else not lower
         self.screens["bridge"].start(
             text, mode="cargo", resume=resume, original=original,
-            case_sensitive=case_sensitive, process=self.cargo_process(),
+            case_sensitive=case_sensitive, process=self.cargo_process(original),
             title=tr_("СВОЙ ТЕКСТ · ДОСТАВКА ГРУЗА"),
             subtitle=tr_("«{0}» · прогресс сохраняется автоматически, можно закрыть программу").format(preview)
                      + (tr_(" · с заглавными буквами") if case_sensitive else ""))
@@ -1504,7 +1542,7 @@ class Cockpit(tk.Tk):
     def _original_for(self, text: str, cargo_original: str) -> str:
         """Оригинал для продолженного текста: из груза или из библиотеки (по совпадению)."""
         try:
-            if cargo_original and self.cargo_process()(cargo_original) == text:
+            if cargo_original and self.cargo_process(cargo_original)(cargo_original) == text:
                 return cargo_original
         except Exception:  # noqa: BLE001
             pass
@@ -1898,8 +1936,8 @@ class Cockpit(tk.Tk):
             self.screens[docs_hook.KEY].on_key(e)
         elif self.current == orion_hook.KEY:
             self.screens[orion_hook.KEY].on_key(e)
-        elif self.current == "honor":
-            self.screens["honor"].on_key(e)
+        elif self.current in ("honor", "achievements", "homework"):
+            self.screens[self.current].on_key(e)
 
     def _on_key_up(self, e: tk.Event) -> None:
         """Отпускание клавиши — английской зоне и сканеру языков (перевод T держится, пока нажата)."""

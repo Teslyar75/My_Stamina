@@ -202,7 +202,8 @@ def _english(g: Graph, eng: dict, lib: dict) -> None:
     # неправильные глаголы и их формы
     verbs = irregular_verbs()
     passed: dict[str, int] = {}
-    for key, score in (eng.get("verb_scores") or {}).items():
+    from stamina.mobile_module.sync import verb_scores
+    for key, score in verb_scores(eng.get("verb_scores")).items():
         slug = str(key).split(":")[0]
         if isinstance(score, (int, float)) and score >= VERB_OK:
             passed[slug] = passed.get(slug, 0) + 1

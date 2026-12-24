@@ -13,6 +13,9 @@ http://127.0.0.1:8000/mobile-module/ (MyLingoStar Mobile, который отд�
 используется встроенная копия сборки stamina/mobile_module/bundle, которую
 отдаёт лёгкий локальный http.server на свободном порту 127.0.0.1.
 Положение и размер запоминаются в настройках пилота.
+
+Связь с программой (bridge.py, service.py): модуль входит тем же пилотом, берёт
+тему и язык программы, а прогресс ходит в обе стороны через общий сервер :8000.
 """
 from __future__ import annotations
 
@@ -71,6 +74,14 @@ def _port_open(port: int) -> bool:
 
 def probe() -> tuple[str, str]:
     """('ok', url) — модуль доступен; иначе ('down' | 'missing', пояснение)."""
+    from stamina.mobile_module import service
+    server = service.SyncService.server()
+    if server != service.SERVER:                # пилот вошёл в аккаунт: модуль — с того же сервера
+        url = server + "/mobile-module/"
+        if _http_status(url, 8) == 200:
+            return "ok", url
+        # Сервер недоступен: копия из программы работает и без него, но без обмена.
+        return _bundle_fallback() or ("missing", _t("Сервер {0} не отвечает.").format(server))
     st = _http_status(MODULE_URL)
     if st is not None and 200 <= st < 400:
         return "ok", MODULE_URL
@@ -199,6 +210,8 @@ def start_backend() -> tuple[bool, str]:
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0
     env = dict(os.environ)
     env.setdefault("STAMINA_REPO_ROOT", str(Path(__file__).resolve().parents[2]))
+    from stamina import pilots
+    env.setdefault("DESKTOP_DATA_DIR", str(pilots.ROOT_DIR))   # вход без повторного PIN
     try:
         subprocess.Popen(
             [str(py), "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000"],
@@ -225,6 +238,8 @@ class MobileModulePanel(tk.Frame):
         self._probe_token = 0
         self._wait_job = None
         self._rs = None
+        from stamina.mobile_module.bridge import Bridge
+        self.bridge = Bridge(self)
 
         g = _settings(app).get(GEOM_KEY) or {}
         self.w = max(MIN_W, int(g.get("w") or px(DEFAULT_W)))
@@ -248,6 +263,9 @@ class MobileModulePanel(tk.Frame):
         self.btn_fold.pack(side=tk.RIGHT, padx=px(2), pady=px(3))
         self.btn_reload = HudButton(self.head, "⟳", self.reload, height=24, width=28, font_size=10, color=theme.CYAN)
         self.btn_reload.pack(side=tk.RIGHT, padx=px(2), pady=px(3))
+
+        self.sync_label = tk.Label(self.head, text="", bg=self.head["bg"], fg=theme.MUTED, font=theme.font(8))
+        self.sync_label.pack(side=tk.RIGHT, padx=px(4))
 
         # --- тело: браузер или запасной экран
         self.body = tk.Frame(self, bg=theme.BG)
@@ -434,6 +452,7 @@ class MobileModulePanel(tk.Frame):
 
     def close(self) -> None:
         self._save()
+        self.bridge.closed()
         if self._wait_job:
             try:
                 self.after_cancel(self._wait_job)
@@ -488,7 +507,8 @@ class MobileModulePanel(tk.Frame):
         self.fallback.place_forget()
         if self.browser is None:
             self.browser = EmbeddedBrowser(self.body, on_ready=self._on_browser_ready,
-                                           on_navigated=self._on_navigated, background=theme.BG)
+                                           on_navigated=self._on_navigated,
+                                           on_message=self.bridge.on_message, background=theme.BG)
         if self.browser.error:
             err = self.browser.error
             self.browser.close()
@@ -498,6 +518,7 @@ class MobileModulePanel(tk.Frame):
             return
         self._state = "web"
         self.current_url = url
+        self.bridge.opened(url)
         self.browser.load(url)
         self.browser.set_visible(not self.collapsed)
 

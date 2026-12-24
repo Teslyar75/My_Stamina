@@ -7,6 +7,7 @@ from stamina.i18n import t as _t
 import random
 import re
 
+from . import glossing
 from .textutil import word_forms
 from .vocab import POS_SHORT
 
@@ -129,14 +130,15 @@ class TaskFactory:
                     continue
                 xs = [y for y in (x.get("sentences") or []) if y.get("ru")]
                 if xs:
-                    others.append(rng.choice(xs)["ru"])
+                    others.append(glossing.tr(rng.choice(xs)["ru"], getattr(self.v, "lang", "en")))
                 if len(others) >= 2:
                     break
             if len(others) < 2:
                 return None
-            opts = [s["ru"]] + others
+            right = s["ru"]
+            opts = [right] + others
             rng.shuffle(opts)
-            t.update(sentence=s, options=opts, answer=opts.index(s["ru"]))
+            t.update(sentence=s, options=opts, answer=opts.index(right))
             return t
         if ttype == "Q1":
             opts = [w["word"]] + [x["word"] for x in self.distract_words(w, 3)]

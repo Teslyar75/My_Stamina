@@ -258,6 +258,9 @@ class CargoScreen(tk.Frame):
         _label(top, _t("ПОДГОТОВКА ТЕКСТА — ЗАГРУЗКА ГРУЗА"), size=16, bold=True, bg=BG).pack(side=tk.LEFT)
         HudButton(top, "?", lambda: self.app.open_help(), height=30, font_size=10,
                   width=32, color=AMBER).pack(side=tk.RIGHT)
+        # в строке заголовка: ряд инструментов ниже уже полон, лишняя кнопка вытеснила бы крайние
+        HudButton(top, _t("ИЗ КАРТОЧЕК СЛОВ"), self._open_cards, height=30, font_size=9,
+                  color=AMBER).pack(side=tk.RIGHT, padx=px(8))
         _label(self, _t("1) Откройте файл или вставьте текст  →  2) выберите обработку справа  →  3) проверьте предпросмотр  →  4) «Сохранить на борт» или «Старт». Оригинал текста сохраняется: по нему работает переводчик UPLINK."),
                fg=MUTED, size=9, bg=BG, wraplength=px(900), justify="left").pack(anchor="w", padx=px(16))
         from stamina.adapt import FlowFrame
@@ -373,10 +376,23 @@ class CargoScreen(tk.Frame):
             b.set_color(GREEN if on else MUTED)
             b.set_active(on)
 
+    def _opts_for(self, text: str) -> dict:
+        """Опции для этого текста: предложения из немецких, французских… карточек не режем
+        как склейки — и до «Применить к тексту в поле», и после него."""
+        from stamina.english.typing_cards import keep_glue
+        o = dict(self._opts())
+        if o.get("glue"):
+            o["glue"] = keep_glue(text, True)
+            src = self._original
+            if o["glue"] and src and src != text and not keep_glue(src, True):
+                plain = {k: o[k] for k in ("lower", "punct", "spaces", "translit", "yo")}
+                o["glue"] = process_text(src, **plain, glue=False) != process_text(text, **plain, glue=False)
+        return o
+
     def _process(self, text: str) -> str:
         """process_text с памятью на последний результат: на книге это ~1 с, а вызывают
         его при каждом показе экрана и на каждую проверку."""
-        o = self._opts()
+        o = self._opts_for(text)
         key = (text, tuple(sorted(o.items())))
         memo = getattr(self, "_proc_memo", None)
         if memo is not None and memo[0] == key:
@@ -389,7 +405,7 @@ class CargoScreen(tk.Frame):
     def _process_async(self, text: str, done) -> None:
         """Длинный текст обрабатываем в фоне, чтобы клик по экрану не терялся; результат
         забираем в главном потоке опросом after (Tk из чужого потока не трогаем)."""
-        o = self._opts()
+        o = self._opts_for(text)
         key = (text, tuple(sorted(o.items())))
         memo = getattr(self, "_proc_memo", None)
         if (memo is not None and memo[0] == key) or len(text) < ASYNC_MIN:
@@ -616,6 +632,21 @@ class CargoScreen(tk.Frame):
             self._original = res[0]
             self._set(res[0])
 
+    def _open_cards(self) -> None:
+        """Предложения с изучаемыми словами из отсека «Языки»."""
+        from stamina.english.typing_cards_dialog import TypingCardsDialog
+        TypingCardsDialog(self, self.app, self._cards_text)
+
+    def _cards_text(self, text: str, append: bool) -> None:
+        old = self._get().rstrip()
+        if append and old:
+            text = old + "\n" + text
+        elif old and not messagebox.askyesno(_t("Заменить текст?"), _t("Заменить текст в поле предложениями из карточек?"),
+                                             parent=self):
+            return
+        self._original = text
+        self._set(text)
+
     def _paste(self) -> None:
         try:
             content = self.clipboard_get()
@@ -688,6 +719,10 @@ class LogScreen(tk.Frame):
         HudButton(top, "?", lambda: self.app.open_help(), height=32, font_size=10,
                   width=32, color=AMBER).pack(side=tk.RIGHT)
         HudButton(top, _t("★ ДОСКА ПОЧЁТА"), lambda: app.show("honor"), color=AMBER, height=34).pack(
+            side=tk.RIGHT, padx=(0, px(8)))
+        HudButton(top, _t("☆ ДОСТИЖЕНИЯ"), lambda: app.show("achievements"), color=AMBER, height=34).pack(
+            side=tk.RIGHT, padx=(0, px(8)))
+        HudButton(top, _t("✎ ЗАДАНИЯ"), lambda: app.show("homework"), color=AMBER, height=34).pack(
             side=tk.RIGHT, padx=(0, px(8)))
         # Содержимое журнала — в прокручиваемом холсте: на ноутбуках (1366×768, 1280×720)
         # календарь активности Monkeytype уходил за нижний край. В «Пульте» (alt_ui) холст
@@ -910,7 +945,7 @@ class SettingsScreen(tk.Frame):
         _label(top, _t("НАСТРОЙКИ БОРТОВЫХ СИСТЕМ"), size=16, bold=True, bg=BG).pack(side=tk.LEFT)
         HudButton(top, "?", lambda: self.app.open_help(), height=30, font_size=10,
                   width=32, color=AMBER).pack(side=tk.RIGHT)
-        # без прокрутки, как в веб-версии: вкладки СИСТЕМЫ / ЕЩЁ / СКИНЫ / ЭКИПАЖ
+        # без прокрутки, как в веб-версии: вкладки СИСТЕМЫ / ЕЩЁ / СКИНЫ / ЭКИПАЖ / СЛАЙДЫ
         self.tabbar = tk.Frame(self, bg=BG)
         self.tabbar.pack(fill=tk.X, padx=px(14), pady=(px(4), 0))
         host = tk.Frame(self, bg=BG)
@@ -923,7 +958,7 @@ class SettingsScreen(tk.Frame):
         # строки были недоступны даже мышью. Каждая вкладка — своя прокрутка.
         self.tab_sf: dict[str, object] = {}
         for key, title in (("systems", _t("СИСТЕМЫ")), ("more", _t("ЕЩЁ")), ("skins", _t("СКИНЫ")),
-                           ("crew", _t("ЭКИПАЖ"))):
+                           ("crew", _t("ЭКИПАЖ")), ("slides", _t("СЛАЙДЫ"))):
             pnl = HudPanel(host, title)
             pnl.grid(row=0, column=0, sticky="nsew")
             sf = _SettingsScroll(pnl.body, bg=PANEL)
@@ -963,7 +998,8 @@ class SettingsScreen(tk.Frame):
                          _t("Перевод текущего предложения своего текста через интернет (Google / MyMemory). Кэш: папка cache рядом с программой."))
         up = self._row(_t("UPLINK: перевод на"), _t("Язык книги определяется сам (немецкий, английский, русский, украинский…). Перевод — на выбранный язык; АВТО — язык интерфейса. Русский или украинский текст переводится на английский. Нужен интернет (Google / MyMemory); без сети — только уже переведённые фразы из кэша."))
         self.up_btns = {}
-        for code, name in (("", _t("АВТО")), ("ru", "RU"), ("uk", "UK"), ("en", "EN"), ("de", "DE")):
+        for code, name in (("", _t("АВТО")), ("ru", "RU"), ("uk", "UK"), ("en", "EN"), ("de", "DE"),
+                           ("es", "ES"), ("fr", "FR"), ("it", "IT")):
             b = HudButton(up, name, lambda c=code: self._set_uplink(c), height=30, font_size=9,
                           width=None if code == "" else 52)
             b.pack(side=tk.LEFT, padx=px(3))
@@ -997,6 +1033,24 @@ class SettingsScreen(tk.Frame):
             b = HudButton(wsl, name, lambda v=sec: self._set_wall(v), width=72, height=30, font_size=8)
             b.pack(side=tk.LEFT, padx=px(2))
             self.wall_btns[sec] = b
+        self.body = self.tabs["slides"][1]
+        from stamina.idle import mine as _mine
+        from stamina.idle.mine_view import MineView
+        ph = self._row(_t("Какие фотографии показывать"),
+                       _t("«Скин» — космос, Лондон и другие темы скина. «Скин и мои» — ваши фотографии через одну со снимками скина. «Только мои» — в том порядке, как в списке ниже."))
+        self.photo_btns = {}
+        for k, name in (("skin", _t("СКИН")), ("mix", _t("СКИН И МОИ")), ("mine", _t("ТОЛЬКО МОИ"))):
+            b = HudButton(ph, name, lambda v=k: self._set_idle("idle_photos", v), height=30, font_size=8)
+            b.pack(side=tk.LEFT, padx=px(2))
+            self.photo_btns[k] = b
+        self._photo_mode = _mine.mode_of
+        _label(self.body, _t("Мои фотографии"), size=11, bold=True).pack(anchor="w", pady=(px(6), 0))
+        note = _label(self.body, _t("Подпись под фото можно исправить прямо в карточке, стрелки меняют порядок, «ПОКАЗ» временно скрывает фото, ✕ убирает его. Программа хранит уменьшенную копию у пилота без данных о месте съёмки; ваши файлы не меняются."),
+                      fg=MUTED, size=8, wraplength=px(640), justify="left")
+        note.pack(anchor="w")
+        self.mine_view = MineView(self.body, app)
+        self.mine_view.bind("<Configure>", lambda e: self._wrap_note(note, e.width))
+        self.mine_view.pack(fill=tk.X)
         from stamina.idle import IDLE_MINUTES
         idl = self._row(_t("Простой: слайдшоу и радио"),
                         _t("Если долго не трогать клавиатуру, включается слайдшоу в стиле скина и радио той же тематики. Первое нажатие закрывает его и не засчитывается в набор. Работает во всех скинах; картинки — Wikimedia Commons, без сети — офлайн-набор фото скина."))
@@ -1054,6 +1108,10 @@ class SettingsScreen(tk.Frame):
                   font_size=9).pack(side=tk.LEFT, padx=px(2))
         HudButton(cr, _t("✎  ЛИЧНОЕ ДЕЛО"), lambda: self.app.edit_pilot(), height=30,
                   font_size=9).pack(side=tk.LEFT, padx=px(2))
+        acc = self._row(_t("Аккаунт"), _t("Один ник и пароль для программы, сайта и телефона. Прогресс общий, а после переустановки системы возвращается сам. Можно и без аккаунта."))
+        HudButton(acc, _t("🔑  АККАУНТ И СЕРВЕР"), self._account, height=30, font_size=9).pack(side=tk.LEFT, padx=px(2))
+        dev = self._row(_t("Права разработчика"), _t("Все разделы и уровни сразу — соавторам репозитория My_Stamina. Вход через GitHub, без паролей и токенов в программе."))
+        HudButton(dev, _t("ВОЙТИ ЧЕРЕЗ GITHUB"), self._github, height=30, font_size=9).pack(side=tk.LEFT, padx=px(2))
         cr2 = self._row(_t("Экспорт и почёт"), _t("Файл пилота для переноса на другой компьютер; таблица рекордов экипажа."))
         HudButton(cr2, _t("⇪  ЭКСПОРТ ПИЛОТА"), lambda: self.app.export_pilot(), height=30,
                   font_size=9).pack(side=tk.LEFT, padx=px(2))
@@ -1127,6 +1185,14 @@ class SettingsScreen(tk.Frame):
         except tk.TclError:
             pass
 
+    def _github(self) -> None:
+        from stamina import github_dialog
+        github_dialog.open_dialog(self.app)
+
+    def _account(self) -> None:
+        from stamina.mobile_module import account_dialog
+        account_dialog.open_dialog(self.app)
+
     def _row(self, title: str, desc: str) -> tk.Frame:
         row = tk.Frame(self.body, bg=PANEL)
         row.pack(fill=tk.X, pady=px(5))
@@ -1134,11 +1200,23 @@ class SettingsScreen(tk.Frame):
         left = tk.Frame(row, bg=PANEL)
         left.grid(row=0, column=0, sticky="nsew")
         _label(left, title, size=11, bold=True).pack(anchor="w")
-        _label(left, desc, fg=MUTED, size=8, wraplength=px(640), justify="left").pack(anchor="w")
+        note = _label(left, desc, fg=MUTED, size=8, wraplength=px(640), justify="left")
+        note.pack(anchor="w")
+        # Кнопки справа широкие — описание переносится по оставшейся ширине, а не обрезается с краёв.
+        left.bind("<Configure>", lambda e: self._wrap_note(note, e.width))
         right = tk.Frame(row, bg=PANEL)
         right.grid(row=0, column=1, sticky="ne", padx=(px(10), 0))
         tk.Frame(self.body, bg=LINE, height=1).pack(fill=tk.X)
         return right
+
+    @staticmethod
+    def _wrap_note(note: tk.Label, width: int) -> None:
+        # Полоса прокрутки прячется сама и меняет ширину: на такие мелочи не отвечаем,
+        # иначе перенос меняет высоту, высота — полосу, полоса — перенос, и так без конца.
+        slack = px(32)
+        new = max(px(120), min(px(640), width - slack))
+        if abs(new - int(str(note.cget("wraplength")))) > slack:
+            note.configure(wraplength=new)
 
     def _toggle_row(self, key: str, title: str, desc: str) -> None:
         right = self._row(title, desc)
@@ -1445,6 +1523,8 @@ class SettingsScreen(tk.Frame):
         idl = settings_of(st)
         for k, b in getattr(self, "idle_btns", {}).items():
             b.set_active(k == idl["idle_minutes"])
+        for k, b in getattr(self, "photo_btns", {}).items():
+            b.set_active(k == self._photo_mode(self.app.store.settings))
         if hasattr(self, "idle_radio_btn"):
             on = bool(idl["idle_radio"])
             self.idle_radio_btn.set_text(_t("● ВКЛ") if on else _t("○ ВЫКЛ"))

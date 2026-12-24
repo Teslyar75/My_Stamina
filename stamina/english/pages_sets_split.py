@@ -14,12 +14,12 @@ from stamina.i18n import t as _t
 from stamina.theme import AMBER, BG, CYAN, GREEN, LINE, LINE_HI, MUTED, PANEL, TEXT, px
 
 from .pages_main import ScannerPage, SetsPage
+from .sort_views import SortTabs
 from .ui import DIFF_COLOR, Flow, L, ScrollFrame, entry
 from . import langpack
 from .vocab import DIFF_RU, POS_FILTER, POS_SHORT
 
-STATUS_OPTIONS = [("all", _t("ВСЕ")), ("known", _t("ЗНАЮ")), ("unknown", _t("НЕ ЗНАЮ")),
-                  ("review", _t("НА ПОВТОРЕНИИ"))]
+STATUS_OPTIONS = [("all", _t("ВСЕ")), ("review", _t("НА ПОВТОРЕНИИ"))]
 LEN_OPTIONS = [("all", _t("ВСЕ")), ("short", "1–4"), ("mid", "5–7"), ("long", "8+")]
 DIFF_OPTIONS = [("all", _t("ВСЕ")), ("easy", _t("ЛЁГК.")), ("medium", _t("СРЕД.")),
                 ("tricky", _t("ТРУД."))]
@@ -35,6 +35,8 @@ class SetsScannerSplit(SetsPage):
     def __init__(self, master, ctx) -> None:
         tk.Frame.__init__(self, master, bg=BG)
         self.ctx = ctx
+        self.view = "main"
+        self._counts = {"main": 0, "known": 0, "unknown": 0}
         self.f = {"set": ctx.progress.settings["current_set"], "q": "", "status": "all",
                   "len": "all", "pos": "all", "diff": "all", "sort": "random",
                   "seed": random.randint(1, 10 ** 6)}
@@ -79,6 +81,10 @@ class SetsScannerSplit(SetsPage):
             set_flow.add(bt)
             self.btn_set[sid] = bt
         self._set_flow = set_flow
+
+        # разделы: «Основной список / Знаю / Не знаю» со счётчиками
+        self.sort_tabs = SortTabs(left, self.set_view)
+        self.sort_tabs.pack(fill=tk.X, padx=px(6))
 
         # поиск + управление списком
         srow = tk.Frame(left, bg=BG)
@@ -166,6 +172,14 @@ class SetsScannerSplit(SetsPage):
             self.filter_box.pack_forget()
 
     # -- данные и список ------------------------------------------------------
+    def set_view(self, view: str) -> None:
+        if view != self.view:
+            self.view = view
+            self.apply()
+
+    def _paint_views(self) -> None:
+        self.sort_tabs.paint(self.view, self._counts)
+
     def _page_size(self) -> int:
         return self.CHUNK
 
@@ -178,14 +192,26 @@ class SetsScannerSplit(SetsPage):
 
     def apply(self, keep_page: bool = False) -> None:
         f = self.f
-        self.items = self.ctx.vocab.filtered(f["set"], query=f["q"], status=f["status"],
-                                             length=f["len"], pos=f["pos"], diff=f["diff"],
-                                             sort=f["sort"], seed=f["seed"], progress=self.ctx.progress)
+        p = self.ctx.progress
+        rows: dict[str, list[dict]] = {key: [] for key in self._counts}
+        for w in self.ctx.vocab.filtered(f["set"], query=f["q"], status=f["status"],
+                                         length=f["len"], pos=f["pos"], diff=f["diff"],
+                                         sort=f["sort"], seed=f["seed"], progress=p):
+            rows[p.mark(w["slug"]) or "main"].append(w)
+        rows["main"].sort(key=lambda w: p.returned_at(w["slug"]))    # возвращённые — в конец набора
+        self.items = rows[self.view]
+        self._counts = {key: len(ws) for key, ws in rows.items()}
+        self._paint_views()
         for sid, bt in self.btn_set.items():
             bt.set_active(sid == f["set"])
         for key, btns in self.groups.items():
             for val, bt in btns.items():
                 bt.set_active(f[key] == val)
+        self._paint_summary()
+        self.render()
+
+    def _paint_summary(self) -> None:
+        f = self.f
         sets = langpack.of(self.ctx).sets
         name = next((s for s in sets if s[0] == f["set"]), sets[0])
         words = self.ctx.vocab.in_set(f["set"])
@@ -193,13 +219,15 @@ class SetsScannerSplit(SetsPage):
         self.summary.configure(text=_t("СЕКТОР {0} · {1} · знаю {2}/{3}").format(
             name[4], name[2].upper(), known, len(words)))
         self.count.configure(text=_t("НАЙДЕНО: {0}").format(len(self.items)))
-        self.render()
 
     def refresh(self) -> None:
         self.apply(keep_page=True)
 
+    def _signature(self) -> tuple:
+        return (self.view, *(w["slug"] for w in self.items))
+
     def render(self) -> None:
-        sig = tuple(w["slug"] for w in self.items)
+        sig = self._signature()
         if self._rows and sig == self._sig:
             # тот же набор слов: плитки не пересобираем (самое дорогое место экрана),
             # только освежаем «знаю / в отсек» и сканер
@@ -261,7 +289,7 @@ class SetsScannerSplit(SetsPage):
 
     def _row(self, parent, w: dict) -> None:
         """Плитка списка, как .en-sm-tile в вебе: #ранг слева сверху, ⟳ справа сверху,
-        слово по центру крупно, теги (часть речи, сложность), внизу «✓ знаю» и «⊞ в отсек»."""
+        слово по центру крупно, теги (часть речи, сложность), внизу разделы и «⊞ в отсек»."""
         slug = w["slug"]
         row = tk.Frame(parent, bg=PANEL, highlightthickness=2,
                        highlightbackground=LINE_HI, cursor="hand2")
@@ -296,11 +324,20 @@ class SetsScannerSplit(SetsPage):
         tk.Frame(row, bg=LINE, height=1).pack(fill=tk.X)
         btns = tk.Frame(row, bg=PANEL)
         btns.pack(fill=tk.X)
-        kb = HudButton(btns, _t("○ НЕ ЗНАЮ"), lambda s=slug: self._toggle_known(s),
-                       height=20, font_size=7, width=124, color=MUTED)
-        kb.pack(side=tk.LEFT, padx=(px(1), 0))
+        if self.view == "main":
+            kb = HudButton(btns, _t("✓ ЗНАЮ"), lambda s=slug: self._mark(s, "known"),
+                           height=20, font_size=7, width=78, color=GREEN)
+            kb.pack(side=tk.LEFT, padx=(px(1), 0))
+            HudButton(btns, _t("✕ НЕ ЗНАЮ"), lambda s=slug: self._mark(s, "unknown"),
+                      height=20, font_size=7, width=88, color=AMBER).pack(side=tk.LEFT, padx=(px(2), 0))
+            wide = 78
+        else:
+            kb = HudButton(btns, _t("↩ В ОСНОВНОЙ"), lambda s=slug: self._mark(s, ""),
+                           height=20, font_size=7, width=124, color=CYAN)
+            kb.pack(side=tk.LEFT, padx=(px(1), 0))
+            wide = 124
         lb = HudButton(btns, _t("⊞ В ОТСЕК"), lambda s=slug, b=kb: self._open_lists(s, b),
-                       height=20, font_size=7, width=124, color=AMBER)
+                       height=20, font_size=7, width=wide, color=AMBER)
         lb.pack(side=tk.LEFT, padx=(px(2), 0))
         self._known_btns[slug] = kb
         self._list_btns[slug] = lb
@@ -311,7 +348,7 @@ class SetsScannerSplit(SetsPage):
 
     def _flip(self, slug: str, label, w: dict) -> None:
         """⟳: перевод или определение вместо слова (как в вебе)."""
-        back = w.get("ru") or w.get("definition") or "—"
+        back = self.ctx.progress.dict_tr(slug) or w.get("definition") or "—"
         flipped = getattr(self, "_flipped", set())
         self._flipped = flipped
         if slug in flipped:
@@ -323,45 +360,57 @@ class SetsScannerSplit(SetsPage):
 
     def _refresh_card(self, slug: str) -> None:
         p = self.ctx.progress
-        known = p.is_known(slug) or p.is_learned(slug)
-        kb = self._known_btns.get(slug)
-        if kb is not None:
-            kb.set_text(_t("✓ ЗНАЮ") if known else _t("○ НЕ ЗНАЮ"))
-            kb.set_active(known)
-            kb.set_color(GREEN if known else MUTED)
         lb = self._list_btns.get(slug)
         if lb is not None:
             inl = p.lists_of(slug)
             lb.set_text(_t("⊞ {0}").format(len(inl)) if inl else _t("⊞ В ОТСЕК"))
 
     def _toggle_known(self, slug: str) -> None:
-        p = self.ctx.progress
-        p.set_known(slug, not p.is_known(slug))
-        # слово сразу уходит из списка, если стало "знаю"
-        if p.is_known(slug):
-            self.items = [w for w in self.items if w["slug"] != slug]
-            self.count.configure(text=_t("НАЙДЕНО: {0}").format(len(self.items)))
-            # если текущее выбранное слово ушло — переключить сканер на следующее
-            if self._slug == slug:
-                self._slug = self.items[0]["slug"] if self.items else None
-            self.render()
-        else:
-            self._refresh_card(slug)
-            self.apply(keep_page=True)
+        self._mark(slug, "" if self.ctx.progress.is_known(slug) else "known")
+
+    def _mark(self, slug: str, mark: str) -> None:
+        """Переложить слово в другой раздел; возвращённое встаёт в конец основного списка."""
+        self.ctx.progress.set_mark(slug, mark)
+        self._moved(slug)
         self.ctx.changed()
 
     def _on_scanner_known_change(self, slug: str) -> None:
-        """Вызывается из ScannerPage когда меняется статус 'знаю'."""
-        p = self.ctx.progress
-        if p.is_known(slug):
-            self.items = [w for w in self.items if w["slug"] != slug]
-            self.count.configure(text=_t("НАЙДЕНО: {0}").format(len(self.items)))
-            if self._slug == slug:
-                self._slug = self.items[0]["slug"] if self.items else None
-            self.render()
-        else:
-            self._refresh_card(slug)
+        """Вызывается из ScannerPage когда меняется статус «знаю»."""
+        self._moved(slug)
+
+    def _moved(self, slug: str) -> None:
+        """Слово сменило раздел: убираем одну плитку, место прокрутки не меняется."""
+        place = self.ctx.progress.mark(slug) or "main"
+        if place == self.view or slug not in {w["slug"] for w in self.items}:
             self.apply(keep_page=True)
+            return
+        self._counts[self.view] -= 1
+        self._counts[place] += 1
+        self._drop(slug)
+        self._paint_views()
+        self._paint_summary()
+
+    def _drop(self, slug: str) -> None:
+        """Убрать слово из показанного списка; сканер переходит к соседнему слову."""
+        i = next((n for n, w in enumerate(self.items) if w["slug"] == slug), -1)
+        if i < 0:
+            return
+        del self.items[i]
+        row = self._rows.pop(slug, None)
+        self._known_btns.pop(slug, None)
+        self._list_btns.pop(slug, None)
+        if row is not None:
+            row.destroy()
+            self._built_n -= 1
+        self._sig = self._signature()
+        self.shown = min(len(self.items), max(self.shown, self.CHUNK))
+        self._render_chunk()
+        if self._slug == slug:
+            self._slug = self.items[min(i, len(self.items) - 1)]["slug"] if self.items else None
+            if self._slug and self.scanner is not None:
+                self.scanner.set_word(self._slug)
+                self.scanner.refresh()
+        self._paint_selection()
 
     def _open_lists(self, slug: str, widget) -> None:
         def after():
@@ -369,11 +418,8 @@ class SetsScannerSplit(SetsPage):
             inl = p.lists_of(slug)
             if inl:
                 # слово добавлено в отсек — убрать из списка
-                self.items = [w for w in self.items if w["slug"] != slug]
+                self._drop(slug)
                 self.count.configure(text=_t("НАЙДЕНО: {0}").format(len(self.items)))
-                if self._slug == slug:
-                    self._slug = self.items[0]["slug"] if self.items else None
-                self.render()
             else:
                 self._refresh_card(slug)
         self.ctx.list_menu(widget, slug, None, after)

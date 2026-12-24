@@ -13,7 +13,7 @@ from stamina.hud import HudButton, HudPanel
 from stamina.i18n import t as _t
 from stamina.theme import AMBER, BG, BG2, CYAN, GREEN, LINE, MUTED, PANEL, RED, TEXT, px
 
-from . import word_formation
+from . import glossing, word_formation
 from .check import HoldGrab, SpeechCheck
 from .speech_std import is_hint_key, is_mic_key, passed
 from .ui import L, ScrollFrame, entry
@@ -232,6 +232,9 @@ class WordFormationPage(tk.Frame):
         self._sync_all_rep_badges()
 
     def record_rep(self, entry_id: str, score: int) -> bool:
+        log = getattr(getattr(self.ctx, "progress", None), "log_spoken", None)
+        if log is not None:
+            log("formation", f"wf:{entry_id}", int(score), int(score) > REP_THRESHOLD)
         if int(score) <= REP_THRESHOLD:
             return False
         self._reps[entry_id] = self.rep_count(entry_id) + 1
@@ -426,8 +429,8 @@ class WordFormationPage(tk.Frame):
     # -- speech ----------------------------------------------------------------
     @staticmethod
     def _meaning_text(e: dict) -> str:
-        base_ru = e.get("base_ru") or ""
-        meaning = e.get("meaning_ru") or ""
+        base_ru = glossing.tr(e.get("base_ru"))
+        meaning = glossing.tr(e.get("meaning_ru"))
         if base_ru and meaning and base_ru.lower() != meaning.lower():
             return f"{base_ru} → {meaning}"
         return meaning or base_ru
@@ -647,7 +650,7 @@ class WordFormationPage(tk.Frame):
 
         # example
         ex_en = str(e.get("example_en") or "")
-        ex_ru = str(e.get("example_ru") or "")
+        ex_ru = glossing.tr(str(e.get("example_ru") or ""))
         ex_en_lbl = None
         ex_ru_lbl = None
         if ex_en or ex_ru:

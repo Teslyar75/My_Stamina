@@ -15,7 +15,7 @@ import time
 import tkinter as tk
 import tkinter.font as tkfont
 
-from stamina import theme
+from stamina import layouts, theme, zen_options
 from stamina.account_view import rrect
 from stamina.hotkeys import ALT, CTRL
 from stamina.i18n import t
@@ -72,6 +72,17 @@ def is_zen_hotkey(e) -> bool:
         or getattr(e, "keycode", 0) == 77
 
 
+def shift_side() -> str:
+    """Какой Shift сейчас нажат: L / R / пусто (не Windows — решает последнее нажатие)."""
+    try:
+        import ctypes
+        held = ctypes.windll.user32.GetKeyState
+        left, right = held(0xA0) & 0x8000, held(0xA1) & 0x8000
+    except (AttributeError, ImportError, OSError):
+        return ""
+    return "" if bool(left) == bool(right) else ("L" if left else "R")
+
+
 LANGS = {"en": "english", "ru": "russian", "uk": "ukrainian", "de": "german"}
 
 
@@ -100,8 +111,13 @@ class ZenOverlay(tk.Frame):
         self.words.tag_configure("caretblock", background=p["caret"], foreground=p["bg"])
         self.words.tag_configure("errword", underline=True)
         self.caret = tk.Frame(self, bg=p["caret"], width=3, height=30)
+        self.pace_caret = tk.Frame(self, bg=p["sub"], width=3, height=30)
+        self.pace_wpm = 0
+        self.keyboard = None           # HudKeyboard — только если включена настройкой
+        self.shift = ""                # какой Shift нажат последним
         self.result = tk.Canvas(self, bg=p["bg"], highlightthickness=0, bd=0)
         self.account = None
+        self.settings_page = None
         self.back = tk.Label(self, text=t("⟵ на борт"), bg=p["bg"], fg=p["sub"], cursor="hand2",
                              font=self.f_small, padx=6, pady=3)
         self.back.bind("<Button-1>", lambda _e: (self.app.zen.toggle(False), "break")[1])
@@ -154,14 +170,24 @@ class ZenOverlay(tk.Frame):
         except Exception:  # noqa: BLE001
             pass
 
+    def opts(self) -> dict:
+        """Настройки тренировки; каретка живёт в прежней настройке zen_caret."""
+        return zen_options.normalize({**(self.st.get("zen_opts") or {}), "caret": self.caret_style()})
+
+    def _set_opts(self, new: dict) -> None:
+        self._save(zen_opts={k: v for k, v in new.items() if k != "caret"}, zen_caret=new["caret"])
+        self.show_settings()
+
     # -- источник слов ---------------------------------------------------
     def _bridge(self):
         return getattr(self.app, "screens", {}).get("bridge")
 
+    def lang_code(self) -> str:
+        meta = getattr(self._bridge(), "meta", None) or {}
+        return meta.get("text_lang") or meta.get("lang") or "en"
+
     def lang(self) -> str:
-        br = self._bridge()
-        meta = getattr(br, "meta", None) or {}
-        return LANGS.get(meta.get("text_lang") or meta.get("lang") or "en", "english")
+        return LANGS.get(self.lang_code(), "english")
 
     def load_source(self) -> None:
         br = self._bridge()
@@ -224,8 +250,14 @@ class ZenOverlay(tk.Frame):
         else:
             n, limit = min(400, max(1, len(self.src_words) - start)), 0
         words = self._take(n)
-        self.test = PortalTest(words, mode=mode if mode in ("time", "words") else "words", limit=limit)
+        o = self.opts()
+        self.test = PortalTest(words, mode=mode if mode in ("time", "words") else "words", limit=limit, opts=o)
         self.test.ui_mode = mode
+        self.pace_wpm = 0
+        if o["pace"] != "off":
+            from stamina import portal_stats
+            self.pace_wpm = portal_stats.pace_for(o["pace"], mode, limit) or 0
+        self._apply_keymap()
         self.top_word = 0
         self.focus_mode = False
         self.tab_armed = False
@@ -264,17 +296,22 @@ class ZenOverlay(tk.Frame):
         return bool(br.advance_to(self.src_base + end, typed=ok + bad, errors=bad, elapsed=el))
 
     def finished_test(self) -> None:
-        self.carry_to_bridge()
         te = self.test
+        if te.failed:                  # прерван настройкой: ни рекордов, ни движения мостика
+            self.focus_mode = False
+            self.show_result(te.result())
+            return
+        self.carry_to_bridge()
         res = te.result()
         res["mode"] = te.ui_mode if te.ui_mode in ("time", "words") else te.ui_mode
         res["mode2"] = te.limit
         res["language"] = self.lang()
-        try:
-            from stamina import portal_stats
-            portal_stats.add_result(res)
-        except Exception:  # noqa: BLE001
-            pass
+        if te.opts.get("save", True):
+            try:
+                from stamina import portal_stats
+                portal_stats.add_result(res)
+            except Exception:  # noqa: BLE001
+                pass
         self.last_result = res
         self.app.zen.sync()
         self.focus_mode = False
@@ -292,13 +329,16 @@ class ZenOverlay(tk.Frame):
         self.f_ui.configure(size=-max(11, int(H * 0.0215)))
         self.f_small.configure(size=-max(9, int(H * 0.018)))
         lh = self.f_words.metrics("linespace")
-        self.words.configure(spacing3=int(lh * 0.25))
+        self.words.configure(spacing2=int(lh * 0.25), spacing3=int(lh * 0.25))   # 2 — между перенесёнными строками
         self.words_y = int(H * 0.435)
         self.words.place(x=self.col0, y=self.words_y, width=self.colw, height=int(lh * 1.25 * 3))
         self._draw_chrome()
         self.render()
+        self._apply_keymap()
         if self.account is not None:
             self.show_account()
+        if self.settings_page is not None:
+            self.show_settings()
 
     # -- отрисовка шапки, панели режимов и подвала ------------------------
     def _draw_chrome(self) -> None:
@@ -345,7 +385,7 @@ class ZenOverlay(tk.Frame):
                        font=(self.fam, -max(8, int(H * 0.013))), tags=tags + ("logo",), state=st)
         del logo_font
         ix = bb[2] + int(H * 0.035)
-        for i, (glyph, cmd) in enumerate((("⌨", None), ("♛", self.show_account), ("ⓘ", None), ("⚙", None))):
+        for i, (glyph, cmd) in enumerate((("⌨", None), ("♛", self.show_account), ("ⓘ", None), ("⚙", self.show_settings))):
             tag = f"nav{i}"
             text(ix, hy, glyph, font=(self.fam, -int(H * 0.026)), tag=tag)
             if cmd:
@@ -415,12 +455,17 @@ class ZenOverlay(tk.Frame):
         typing = self.test is not None and self.test.started and not self.test.finished
         if typing:
             te = self.test
-            cv.create_text(x0, ly, text=te.progress_label(), anchor="w", fill=p["main"],
+            cv.create_text(x0, ly, text=self._counter_text(), anchor="w", fill=p["main"],
                            font=(self.fam, -int(H * 0.04)), tags=tags + ("counter",))
         else:
             pace = self.app.zen.average_pace(mode, self.count())
             s = f"◍  {self.lang()}" + (f"      ◔  average pace {pace} wpm" if pace else "")
-            text(W / 2, ly, s, anchor="center", tag="lang", hover=False, state="normal")
+            prog = zen_options.program_of(self.opts())
+            if prog != "usual":
+                name = next((n for i, n, _d, _e in zen_options.PROGRAMS if i == prog), "своя")
+                s += "      ⚙  " + t(name)
+            text(W / 2, ly, s, anchor="center", tag="lang", state="normal")
+            cv.tag_bind("lang", "<Button-1>", lambda _e: (self.show_settings(), "break")[1])
         # подсказки
         hy2 = int(H * 0.877)
         self._keyline(W / 2, hy2, [("esc", True), (" - restart test", False)], st)
@@ -553,20 +598,22 @@ class ZenOverlay(tk.Frame):
         caret = 0
         end = min(len(te.words), self.top_word + 160)
         parts = []
+        blind, typed = te.opts.get("blind"), te.opts.get("typos") == "typed"
         for k in range(self.top_word, end):
             w = te.words[k]
             inp = te.inputs[k] if k < len(te.inputs) else ""
             self._wstart[k] = pos
             typed_word = k < te.wi
-            err = typed_word and inp != w
+            err = typed_word and inp != w and not blind
             for j in range(max(len(w), len(inp))):
                 if j < len(inp):
                     if j >= len(w):
-                        parts.append((inp[j], ("extra",)))
+                        parts.append((inp[j], ("correct" if blind else "extra",)))
                     elif inp[j] == w[j]:
                         parts.append((w[j], ("correct",) + (("errword",) if err else ())))
                     else:
-                        parts.append((w[j], ("incorrect",) + (("errword",) if err else ())))
+                        parts.append((inp[j] if typed and not blind else w[j],
+                                      ("correct" if blind else "incorrect",) + (("errword",) if err else ())))
                 else:
                     parts.append((w[j], ("untyped",) + (("errword",) if err else ())))
             if k == te.wi:
@@ -587,7 +634,7 @@ class ZenOverlay(tk.Frame):
             n = 0
         if n >= 2 and te.wi > self.top_word:
             # первое слово второй строки
-            line2 = tx.index("1.0+1displaylines linestart")
+            line2 = tx.index("1.0+1displaylines")   # linestart вернул бы начало всего абзаца
             off = int(tx.count("1.0", line2, "chars")[0]) if tx.count("1.0", line2, "chars") else 0
             nk = next((k for k, s in sorted(self._wstart.items()) if s >= off), None)
             if nk is not None and nk > self.top_word:
@@ -606,6 +653,7 @@ class ZenOverlay(tk.Frame):
         tx = self.words
         idx = f"1.0+{self._caret_index}c"
         try:
+            tx.see(idx)                      # слово длиннее трёх строк (ссылка, текст без пробелов)
             bb = tx.bbox(idx)
         except tk.TclError:
             bb = None
@@ -643,17 +691,70 @@ class ZenOverlay(tk.Frame):
         if abs(tx_ - cx) < 1 and abs(ty_ - cy) < 1:
             cx, cy = tx_, ty_
         self._caret_x, self._caret_y = cx, cy
-        if self._blink and not self.result.winfo_ismapped() and self.account is None:
+        if self.test is not None and self.test.finished:
+            return                      # итоги: дорисовывать движение каретки поверх них нельзя
+        if self._blink and not self.result.winfo_ismapped() and not self._page_open():
             self.caret.configure(width=w, height=h)
             self.caret.place(x=int(cx), y=int(cy))
             self.caret.lift()
         if (cx, cy) != (tx_, ty_):
             self._caret_job = self.after(12, self._caret_step)
 
+    def _place_pace(self) -> None:
+        """Каретка темпа: тонкая черта там, где вы были бы при ровной скорости."""
+        te = self.test
+        at = te.pace_at(self.pace_wpm) if te is not None and not te.finished and self.pace_wpm else None
+        bb = None
+        if at and at[0] in self._wstart:
+            try:
+                bb = self.words.bbox(f"1.0+{self._wstart[at[0]] + at[1]}c")
+            except tk.TclError:
+                bb = None
+        if not bb or self._page_open():
+            self.pace_caret.place_forget()
+            return
+        lh = self.f_words.metrics("linespace")
+        self.pace_caret.place(x=self.words.winfo_x() + bb[0] - 1, y=self.words.winfo_y() + bb[1] + int(lh * 0.05),
+                              width=max(2, int(lh * 0.06)), height=int(lh * 0.95))
+
+    # -- клавиатура под текстом --------------------------------------------
+    def _apply_keymap(self) -> None:
+        on = self.opts()["keymap"] != "off" and self._layout_wh[0] and not (self.test and self.test.finished)
+        if not on:
+            if self.keyboard is not None:
+                self.keyboard.place_forget()
+            return
+        if self.keyboard is None:
+            from stamina.hud import HudKeyboard
+            self.keyboard = HudKeyboard(self.cv)
+            self.keyboard.configure(bg=self.pal["bg"])
+            self.keyboard.bind("<Motion>", self._motion, add="+")
+        W, H = self._layout_wh
+        top = self.words_y + int(self.f_words.metrics("linespace") * 1.25 * 3) + 8
+        h = min(int(H * 0.855) - top, int(self.colw / 3))
+        self.keyboard.set_lang("uk" if self.lang_code() == "uk" else layouts.keyboard_for(self.lang_code()))
+        self.keyboard.place(x=(W - h * 3) // 2, y=top, width=h * 3, height=h)
+        self._hint_key()
+
+    def _next_char(self) -> str:
+        te = self.test
+        inp, w = te.inputs[te.wi], te.words[te.wi]
+        return " " if len(inp) >= len(w) else w[len(inp)]
+
+    def _hint_key(self) -> None:
+        if self.keyboard is None or self.test is None or self.test.finished:
+            return
+        kid = None
+        if self.opts()["keymap"] == "next":
+            kid = layouts.key_for_char(self._next_char(), self.lang_code())
+        self.keyboard.highlight(kid)
+
     # -- итоги -----------------------------------------------------------
     def show_result(self, res: dict) -> None:
         W, H = self._layout_wh
         self.caret.place_forget()
+        self.pace_caret.place_forget()
+        self._apply_keymap()
         rc, p = self.result, self.pal
         x0, cw = self.col0, self.colw
         y0 = int(H * 0.26)
@@ -711,13 +812,29 @@ class ZenOverlay(tk.Frame):
                            font=(self.fam, -int(H * (0.04 if len(vals) == 1 else 0.026))))
             if len(vals) > 1:
                 rc.create_text(x, yb + int(H * 0.072), text=vals[1], anchor="w", fill=p["main"], font=sm)
-        rc.create_text(cw / 2, hgt - int(H * 0.04), text="tab / enter - next test   ·   ↺ esc - restart",
+        te = self.test
+        yh = int(H * 0.487)
+        if te.failed:
+            rc.create_text(0, yh, anchor="w", fill=p["error"], font=sm, width=cw,
+                           text=t(zen_options.FAILS[te.failed]) + ". " + t("Результат не записан. Те же слова — ещё раз."))
+        elif te.opts.get("hard", True) and te.err_words:
+            words, line = te.wrong_words(), t("трудные слова") + ": "
+            for k, w in enumerate(words):          # одна строка: остальное — числом
+                more = f"  +{len(words) - k}"
+                if k and sm.measure(line + w + more) > cw:
+                    line += more
+                    break
+                line += w + "  "
+            rc.create_text(0, yh, anchor="w", fill=p["error"], font=sm, text=line)
+        rc.create_text(cw / 2, hgt - int(H * 0.025), text="tab / enter - next test   ·   ↺ esc - restart",
                        fill=p["sub"], font=self.f_small)
         self._draw_chrome()
 
     # -- страница прогресса ------------------------------------------------
     def show_account(self) -> None:
         from stamina import account_view
+        if self.settings_page is not None:
+            self.hide_settings()
         W, H = self._layout_wh
         if self.account is None:
             self.account = tk.Canvas(self, bg=self.pal["bg"], highlightthickness=0, bd=0)
@@ -755,6 +872,47 @@ class ZenOverlay(tk.Frame):
             self.account.destroy()
             self.account = None
             self._place_caret(animate=False)
+
+    # -- настройки тренировки ----------------------------------------------
+    def _page_open(self) -> bool:
+        return self.account is not None or self.settings_page is not None
+
+    def show_settings(self) -> None:
+        from stamina import zen_settings
+        self.hide_account()
+        W, H = self._layout_wh
+        if self.settings_page is None:
+            pg = self.settings_page = tk.Canvas(self, bg=self.pal["bg"], highlightthickness=0, bd=0)
+            pg.bind("<MouseWheel>", lambda e: pg.yview_scroll(-int(e.delta / 120), "units"))
+            pg.bind("<Button-4>", lambda _e: pg.yview_scroll(-3, "units"))
+            pg.bind("<Button-5>", lambda _e: pg.yview_scroll(3, "units"))
+            thumb = tk.Frame(pg, bg=self.pal["sub"])
+
+            def scrolled(a: str, b: str) -> None:      # тонкая полоса справа: видно, что ниже есть ещё
+                a, b = float(a), float(b)
+                if b - a >= 1:
+                    thumb.place_forget()
+                else:
+                    thumb.place(relx=1, x=-3, rely=a, relheight=b - a, width=3)
+
+            pg.configure(yscrollcommand=scrolled)
+        pg = self.settings_page
+        top = int(H * 0.145)
+        pg.place(x=self.col0, y=top, width=self.colw, height=H - top - int(H * 0.055))
+        tk.Misc.tkraise(pg)
+        self.caret.place_forget()
+        self.pace_caret.place_forget()
+        o = self.opts()
+        h = zen_settings.draw(pg, o, self.pal, self.colw - 14, ui=self.f_ui, small=self.f_small,
+                              on_change=lambda k, v: self._set_opts(zen_options.change(o, k, v)),
+                              on_program=lambda i: self._set_opts(zen_options.with_program(o, i)))
+        pg.configure(scrollregion=(0, 0, self.colw, h))
+
+    def hide_settings(self) -> None:
+        if self.settings_page is not None:
+            self.settings_page.destroy()
+            self.settings_page = None
+            self.new_test(same=not self.test.finished)     # настройки действуют с нового теста
 
     # -- мышь / цикл -------------------------------------------------------
     def _motion(self, _e=None) -> None:
@@ -806,19 +964,34 @@ class ZenOverlay(tk.Frame):
                 self.finished_test()
                 return
             self._update_counter()
+            self._place_pace()
+        if self.keyboard is not None:
+            self.keyboard.tick()
         # мигание курсора, пока не печатают
         idle = time.monotonic() - self._last_key > 1.0
         vis = (not idle) or int(time.monotonic() * 2) % 2 == 0
         if vis != self._blink:
             self._blink = vis
-            if vis and not self.result.winfo_ismapped() and self.account is None:
+            if vis and not self.result.winfo_ismapped() and not self._page_open():
                 self._place_caret(animate=False)
             elif not vis:
                 self.caret.place_forget()
 
     def _update_counter(self) -> None:
         if self.test is not None and self.cv.find_withtag("counter"):
-            self.cv.itemconfigure("counter", text=self.test.progress_label())
+            self.cv.itemconfigure("counter", text=self._counter_text())
+
+    def _counter_text(self) -> str:
+        """Счётчик и, если включено, живая скорость с точностью; короткая подсказка к ошибке."""
+        te = self.test
+        live = te.opts.get("live", "off")
+        s = te.progress_label()
+        if live in ("wpm", "both"):
+            s += f"   {te.wpm():.0f} wpm"
+        if live in ("acc", "both"):
+            s += f"   {te.acc():.0f}%"
+        note = {"shift": "⇧ другой рукой", "word": "исправьте слово"}.get(te.note)
+        return s + ("   " + t(note) if note else "")
 
     # -- клавиши ---------------------------------------------------------
     def key(self, e) -> str:
@@ -827,6 +1000,16 @@ class ZenOverlay(tk.Frame):
         state = getattr(e, "state", 0)
         ch = getattr(e, "char", "")
         ctrl = bool(state & CTRL)
+        if ks in ("Shift_L", "Shift_R"):
+            self.shift = ks[-1]
+            return "break"
+        if ctrl and (ks == "comma" or getattr(e, "keycode", 0) == 188 or ks in ("Cyrillic_be", "Cyrillic_BE")):
+            (self.hide_settings if self.settings_page is not None else self.show_settings)()
+            return "break"
+        if self.settings_page is not None:
+            if ks in ("Escape", "Tab", "Return"):
+                self.hide_settings()
+            return "break"
         if self.account is not None:
             if ks in ("Escape", "Tab", "Return"):
                 self.hide_account()
@@ -834,13 +1017,13 @@ class ZenOverlay(tk.Frame):
         te = self.test
         if ks == "Tab":
             if te is not None and te.finished:
-                self.new_test()
+                self.new_test(same=bool(te.failed))
             else:
                 self.tab_armed = True
             return "break"
         if ks in ("Return", "KP_Enter"):
             if te is not None and te.finished:
-                self.new_test()
+                self.new_test(same=bool(te.failed))
             elif self.tab_armed:
                 self.new_test(same=True)
             elif state & 0x1 and te is not None and te.started:
@@ -861,7 +1044,9 @@ class ZenOverlay(tk.Frame):
         if not ch or len(ch) != 1 or not ch.isprintable():
             return "break"
         was = te.started
-        te.type_char(ch)
+        want = self._next_char()
+        te.type_char(ch, shift_ok=self._shift_ok(ch))
+        self._feedback(te, want)
         if te.started and not was and not self._started_marked:
             self._started_marked = True
             try:
@@ -874,6 +1059,28 @@ class ZenOverlay(tk.Frame):
             self.finished_test()
         return "break"
 
+    def _shift_ok(self, ch: str) -> bool:
+        """Прописная — только с Shift под другой рукой. B, Y и 6 печатают обеими, их не проверяем."""
+        o, lang = self.test.opts, self.lang_code()
+        if not o.get("opp_shift") or not layouts.needs_shift(ch, lang):
+            return True
+        kid = layouts.key_for_char(ch, lang)
+        side = shift_side() or self.shift
+        if not side or kid is None or kid in ("b", "y", "6"):
+            return True
+        return side == ("R" if layouts.KEY_FINGER[kid] <= layouts.L_INDEX else "L")
+
+    def _feedback(self, te: PortalTest, want: str) -> None:
+        """Отклик на клавишу: звук и вспышка нужной клавиши при ошибке."""
+        sound = te.opts.get("sound", "off")
+        if sound != "off":
+            if not te.last_ok:
+                self.app.sound.error()
+            elif sound == "all":
+                self.app.sound.click()
+        if self.keyboard is not None and te.opts.get("keymap") != "off" and not te.last_ok:
+            self.keyboard.flash(layouts.key_for_char(want, self.lang_code()))
+
     def _after_input(self) -> None:
         self._last_key = time.monotonic()
         self._blink = True
@@ -885,6 +1092,7 @@ class ZenOverlay(tk.Frame):
             self._draw_chrome()
         else:
             self._update_counter()
+        self._hint_key()
 
 
 class ZenController:
@@ -1038,6 +1246,9 @@ class ZenController:
             if ov.account is not None:
                 ov.hide_account()
                 return "break"
+            if ov.settings_page is not None:
+                ov.hide_settings()
+                return "break"
             # Esc — заново; Esc Esc (≤400 мс) — назад на борт
             if self._esc_job is not None:
                 self.app.after_cancel(self._esc_job)
@@ -1052,7 +1263,7 @@ class ZenController:
         self._esc_job = None
         if self.on and self.overlay is not None:
             te = self.overlay.test
-            self.overlay.new_test(same=not (te is not None and te.finished))
+            self.overlay.new_test(same=not (te is not None and te.finished and not te.failed))
 
     def after_key(self) -> None:
         pass

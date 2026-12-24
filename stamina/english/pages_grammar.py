@@ -16,6 +16,8 @@ from stamina.grammar_ui.model import SourceTab
 from stamina.grammar_ui.spread import GrammarSpread
 from stamina.i18n import t as _t
 
+from . import glossing
+
 
 class EnglishGrammarCatalog:
     """Фасад двух каталогов: индекс целиком, уроки по одному, LRU в модулях."""
@@ -124,7 +126,7 @@ class EnglishGrammarCatalog:
             seen.add(form)
             word = vocab.get(form)
             if word:
-                translation = word.get("ru", "")
+                translation = glossing.word(word, getattr(vocab, "lang", "en"))
                 ipa = word.get("ipa", "")
                 respelling = word.get("respelling", "")
                 if translation:

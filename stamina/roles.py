@@ -6,7 +6,9 @@
 открыт, следующий — после прохождения предыдущего на unlock_pct %.
 
 Признак role в pilots.json и migrated_from сами по себе капитана не дают.
-Токен GitHub не пишется в pilots.json: сначала хранилище ОС (agent_connect),
+Обычный вход — кодом устройства (`stamina.github_login`): токен не хранится вовсе,
+соавтора проверяет открытый запрос `/assignees/{login}`.
+Токен GitHub (старый способ, `python -m stamina.roles link`) не пишется в pilots.json: сначала хранилище ОС (agent_connect),
 иначе файл github_token в папке пилота. Токен нигде не логируется.
 Проверка сети ленивая, с таймаутом, не выполняется при импорте модуля
 и не блокирует запуск Tk: is_captain читает кэш (24 ч); обновление в фоне.
@@ -20,6 +22,7 @@ import os
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -165,7 +168,7 @@ def _set_pilot_fields(pid: str, **fields) -> None:
         pass
 
 
-def write_access_cache(pid: str, *, ok: bool, login: str = "") -> None:
+def write_access_cache(pid: str, *, ok: bool, login: str = "", proved: bool = False) -> None:
     """Записать кэш проверки GitHub (результат verify или подготовка теста)."""
     if not pid:
         return
@@ -177,6 +180,8 @@ def write_access_cache(pid: str, *, ok: bool, login: str = "") -> None:
         "login": (login or "").strip().lstrip("@"),
         "repo": REPO,
     }
+    if proved:
+        data["proved"] = True       # логин подтверждён входом через GitHub, токен не нужен
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
@@ -249,6 +254,45 @@ def _is_collaborator(token: str, login: str, timeout: float) -> bool:
     return code == 204
 
 
+def _check_proved(pid: str, cache: dict, timeout: float) -> bool:
+    """Соавтор ли подтверждённый логин. GitHub отвечает без токена; нет связи — прежний ответ."""
+    login = str(cache.get("login") or "")
+    req = urllib.request.Request(f"{API_REPO}/assignees/{urllib.parse.quote(login, safe='')}",
+                                 headers={"User-Agent": "StarTyping"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            code = resp.status
+    except urllib.error.HTTPError as exc:
+        code = exc.code
+        exc.close()
+    except OSError:
+        code = 0
+    if code not in (204, 404):
+        return bool(cache.get("ok"))
+    write_access_cache(pid, ok=code == 204, login=login, proved=True)
+    return code == 204
+
+
+def prove(pid: str, login: str) -> bool:
+    """Человек вошёл через GitHub как `login`: запомнить и проверить, соавтор ли."""
+    _delete_token(pid)
+    _set_pilot_fields(pid, github_login=login)
+    write_access_cache(pid, ok=False, login=login, proved=True)
+    return _check_proved(pid, _read_cache(pid) or {}, HTTP_TIMEOUT)
+
+
+def unlink_github(pid: str) -> None:
+    _delete_token(pid)
+    _set_pilot_fields(pid, github_login="")
+    write_access_cache(pid, ok=False)
+
+
+def github_state(pid: str) -> tuple[str, bool]:
+    from stamina import pilots
+    p = pilots.get(pid)
+    return _login_of(p), is_developer(p)
+
+
 def verify_github(p=None, *, timeout: float = HTTP_TIMEOUT, force: bool = False) -> bool:
     """Синхронная проверка доступа к репозиторию. При сбое сети — кэш, иначе False."""
     p = _pilot(p)
@@ -262,6 +306,9 @@ def verify_github(p=None, *, timeout: float = HTTP_TIMEOUT, force: bool = False)
     token = _read_token(pid)
     expected = _login_of(p)
     if not token:
+        cache = _read_cache(pid) or {}
+        if cache.get("proved"):
+            return _check_proved(pid, cache, timeout)
         write_access_cache(pid, ok=False, login=expected)
         return False
     try:
@@ -325,7 +372,7 @@ def is_developer(p=None) -> bool:
     cache = _read_cache(pid)
     if _cache_fresh(cache):
         return bool(cache.get("ok"))
-    if _read_token(pid):
+    if (cache or {}).get("proved") or _read_token(pid):
         _schedule_refresh(pid)
     if cache is not None and "ok" in cache:
         return bool(cache.get("ok"))

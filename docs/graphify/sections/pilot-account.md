@@ -25,6 +25,13 @@
 
 ---
 
+## Права разработчика (GitHub)
+
+«Настройки» → «Экипаж» → «Войти через GitHub» (`stamina/github_dialog.py`, `stamina/github_login.py`):
+вход кодом устройства, токен не хранится. Соавтора My_Stamina проверяет `stamina/roles.py`
+(`prove`, `verify_github`) раз в сутки. Тест: `tests/test_github_login.py`.
+Веб: `backend/app/github_rights.py`, `frontend/src/account/GithubCard.tsx`.
+
 ## Точки входа
 
 - **Кнопка «АККАУНТ»** в главном меню (`Cockpit.menu()`) → открывает `AccountView`

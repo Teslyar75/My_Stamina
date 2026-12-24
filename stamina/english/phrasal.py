@@ -3,6 +3,8 @@ import json
 import os
 from typing import TypedDict, List, Optional, Tuple
 
+from . import glossing
+
 class Example(TypedDict):
     en: str
     ru: str
@@ -76,7 +78,7 @@ class PhrasalDB:
         self._load()
         if self._data is None:
             return []
-        return [(g['verb'], g['ru'], len(g['entries'])) for g in self._data['verbs']]
+        return [(g['verb'], glossing.tr(g['ru']), len(g['entries'])) for g in self._data['verbs']]
 
     def by_verb(self, verb: str) -> List[Entry]:
         """Записи для конкретного базового глагола."""

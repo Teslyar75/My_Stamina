@@ -9,6 +9,8 @@ import math
 import time
 from pathlib import Path
 
+from stamina import journal
+
 from . import paths, quality, sm2
 
 DEFAULT_SETTINGS = {
@@ -60,6 +62,8 @@ class Progress:
         d = {}
         try:
             d = json.loads(self.path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            d = self._migrated()
         except (OSError, ValueError):
             d = {}
         base = {"version": 2, "settings": dict(DEFAULT_SETTINGS), "words": {}, "lists": [], "cards": {},
@@ -79,6 +83,16 @@ class Progress:
         cutoff = time.time() - 90 * 86400
         d["attempts"] = [a for a in d["attempts"] if a.get("ts", 0) >= cutoff]
         return d
+
+    def _migrated(self) -> dict:
+        """Отсек «Языки» мог перенести english.json в lang_en.json — прогресс там, а не пропал."""
+        if self.path.name != "english.json":
+            return {}
+        try:
+            d = json.loads(self.path.with_name("lang_en.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+        return d if isinstance(d, dict) else {}
 
     def save(self) -> None:
         try:
@@ -108,13 +122,58 @@ class Progress:
     def is_known(self, slug: str) -> bool:
         return bool(self.data["words"].get(slug, {}).get("known"))
 
+    # Быстрая сортировка — те же три раздела, что в «Мобильном модуле» и вебе:
+    # "" — основной список, "known" — «Знаю», "unknown" — «Не знаю».
+    def mark(self, slug: str) -> str:
+        w = self.data["words"].get(slug) or {}
+        return "known" if w.get("known") else "unknown" if w.get("unsure") else ""
+
+    def returned_at(self, slug: str) -> int:
+        """Когда слово вернули в основной список (мс); 0 — не возвращали."""
+        return int((self.data["words"].get(slug) or {}).get("back") or 0)
+
+    def set_mark(self, slug: str, mark: str) -> None:
+        if mark == "known":
+            self.set_known(slug, True)
+            return
+        if self.is_known(slug):
+            self.set_known(slug, False)
+        w = self._w(slug)
+        if mark == "unknown":
+            w["unsure"] = True
+            w.pop("back", None)
+        elif w.pop("unsure", None):
+            w["back"] = int(time.time() * 1000)
+        self.save()
+
     def set_known(self, slug: str, value: bool) -> None:
         w = self._w(slug)
+        if value:
+            w.pop("unsure", None)
+            w.pop("back", None)
+        elif w.get("known"):
+            w["back"] = int(time.time() * 1000)     # вернули — слово встанет в конец набора
         w["known"] = value
         if value:
             w["known_at"] = _today()
             self.award_once(f"known:{slug}", 2)
         self.check_achievements()
+        self.save()
+
+    # Глаголы сортируются отдельно от слов: «look» как слово и как глагол — разные карточки.
+    def verb_mark(self, lemma: str) -> str:
+        return (self.data.get("verb_marks") or {}).get(lemma, "")
+
+    def verb_returned_at(self, lemma: str) -> int:
+        return int((self.data.get("verb_back") or {}).get(lemma) or 0)
+
+    def set_verb_mark(self, lemma: str, mark: str) -> None:
+        marks, back = self.data.setdefault("verb_marks", {}), self.data.setdefault("verb_back", {})
+        if mark:
+            marks[lemma] = mark
+            back.pop(lemma, None)
+        elif marks.pop(lemma, None):
+            back[lemma] = int(time.time() * 1000)      # вернули — глагол встанет в конец списка
         self.save()
 
     def my_tr(self, slug: str) -> str:
@@ -306,6 +365,9 @@ class Progress:
         u.update({"ok": int(ok), "total": int(total), "at": _today()})
         if total > 0 and ok >= max(1, (total + 1) // 2):
             u["done"] = True
+        if total > 0:
+            journal.add(self.path.parent, "grammar", lang=self.lang_code, ref=key, score=100 * ok / total,
+                        ok=ok >= max(1, (total + 1) // 2))
         self.save()
         if first and u.get("done"):
             self.award_once(f"grammar:{key}", 25)
@@ -313,11 +375,16 @@ class Progress:
         return False
 
     # -- журнал ответов ------------------------------------------------------
+    def log_spoken(self, section: str, ref: str, score: int, ok: bool) -> None:
+        """Только общий журнал занятий: повторения фразовых глаголов и словообразования."""
+        journal.add(self.path.parent, section, lang=self.lang_code, ref=ref, ok=ok, score=score)
+
     def record_attempt(self, slug: str, mode: str, task: str, correct: bool, q: int, score=None) -> None:
         a = {"ts": time.time(), "day": _today(), "slug": slug, "mode": mode, "task": task, "ok": bool(correct), "q": q}
         if score is not None:
             a["score"] = score
         self.data["attempts"].append(a)
+        journal.add(self.path.parent, mode, lang=self.lang_code, ref=slug, ok=bool(correct), score=score, at=a["ts"])
         self.check_achievements()
         self.save()
 

@@ -1,7 +1,12 @@
 """Глаголы: 12 времён по настоящим пакам (Wiktionary + Tatoeba), разблокировка, поиск."""
 from __future__ import annotations
 
+import re
+from functools import lru_cache
+
 from stamina.i18n import t
+
+from . import glossing
 
 TENSES = [
     ("present_simple", "Present Simple", t("Настоящее простое"), t("регулярное действие")),
@@ -24,33 +29,36 @@ TENSES = [
 # Вкладка «ГЛАГОЛЫ» берёт глаголы только из настоящих паков (data/verbs/*.json):
 # формы и перевод — Kaikki/Wiktionary, пример — Tatoeba. Фраза для произношения в
 # каждом времени строится правилами conjugation.py (это грамматика, а не данные).
-TAB_LIMIT = 60  # сколько частых неправильных глаголов показывать в списке вкладки
 
 
 def _first(form: str) -> str:
     return (form or "").split("/")[0].strip()
 
 
-def _entry(v: dict) -> dict:
+def _entry(v: dict, tr=glossing.tr) -> dict:
     from . import conjugation as cj
     base = v["lemma"]
     past, pp = _first(v.get("v2")) or cj.regular_past(base), _first(v.get("v3")) or cj.regular_past(base)
-    return {"slug": base, "word": base, "ru": v.get("ru") or "", "pack": v,
+    return {"slug": base, "word": base, "ru": tr(v.get("ru")), "pack": v,
             "forms": {"base": base, "past": past, "pp": pp, "ing": v.get("ing") or cj.ing_form(base)}}
 
 
+@lru_cache(maxsize=1)
 def entries() -> list[dict]:
-    """Глаголы вкладки: частые неправильные из пака, по частотности."""
-    pool = sorted(irregular(), key=lambda v: v.get("rank") or 10 ** 6)[:TAB_LIMIT]
-    return [_entry(v) for v in pool]
+    """Все глаголы паков от частых к редким. Перевод здесь исходный: на язык интерфейса — в find()."""
+    pool = sorted(all_pack_verbs(), key=lambda v: (v.get("rank") or 10 ** 9, v["lemma"]))
+    return [_entry(v, tr=lambda text: text or "") for v in pool]
 
 
 def find(slug: str) -> dict | None:
-    for v in entries():
-        if v["slug"] == slug:
-            return v
     pv = pack_verb(slug)
     return _entry(pv) if pv else None
+
+
+def best_score(scores: dict, slug: str, i: int) -> int | None:
+    """Лучшая оценка времени: вкладка пишет «go:4», «Путь» и сайт — «go:past_simple»."""
+    got = [scores[k] for k in (f"{slug}:{i}", f"{slug}:{TENSES[i][0]}") if k in scores]
+    return max(got) if got else None
 
 
 def tenses() -> list[tuple[str, str, str, str]]:
@@ -65,7 +73,7 @@ def sentences(verb: dict) -> list[dict]:
     for key, en_name, ru_name, hint in TENSES:
         en = cj.conjugate(verb["slug"], key, "I", v2=pv.get("v2"), v3=pv.get("v3"))
         ex = example_for(pv, key) if pv.get("examples") else None
-        ru = f"{ex['en']} — {ex.get('ru') or ''} (tatoeba.org #{ex['source_id']})" if ex else ""
+        ru = f"{ex['en']} — {glossing.tr(ex.get('ru'))} (tatoeba.org #{ex['source_id']})" if ex else ""
         out.append({"key": key, "tense": en_name, "tense_ru": ru_name, "hint": hint,
                     "en": en, "ru": ru, "example": ex})
     return out
@@ -112,16 +120,14 @@ def frequent() -> list[dict]:
     return load_pack("frequent_1000")["verbs"]
 
 
+@lru_cache(maxsize=1)
+def _by_lemma() -> dict[str, dict]:
+    return {v["lemma"]: v for v in all_pack_verbs()}
+
+
 def pack_verb(lemma: str) -> dict | None:
     """Запись глагола из паков (сначала неправильные)."""
-    lemma = (lemma or "").strip().lower()
-    for v in irregular():
-        if v["lemma"] == lemma:
-            return v
-    for v in frequent():
-        if v["lemma"] == lemma:
-            return v
-    return None
+    return _by_lemma().get((lemma or "").strip().lower())
 
 
 def all_pack_verbs() -> list[dict]:
@@ -214,13 +220,44 @@ TENSE_FORM = {  # какая форма глагола видна во врем�
 }
 
 
+_HAVE, _BE = r"(?:have|has|'ve|'s|haven't|hasn't)", r"(?:am|is|are|'m|'s|'re|isn't|aren't)"
+_WILL, _GAP = r"(?:will|shall|'ll|won't)", r"(?:\s+(?:not|never|always|already|just|ever|also|still|i|you|he|she|it|we|they))*\s+"
+_HAD, _WAS = r"(?:had|'d|hadn't)", r"(?:was|were|wasn't|weren't)"
+_AUX = {  # что стоит перед формой глагола; None — вспомогательного нет
+    "present_continuous": _BE, "past_continuous": _WAS, "present_perfect": _HAVE, "past_perfect": _HAD,
+    "future_simple": _WILL, "future_continuous": _WILL + _GAP + "be", "future_perfect": _WILL + _GAP + "have",
+    "present_perfect_continuous": _HAVE + _GAP + "been", "past_perfect_continuous": _HAD + _GAP + "been",
+    "future_perfect_continuous": _WILL + _GAP + "have" + _GAP + "been",
+}
+_NOT_SIMPLE = re.compile(r"(?:\b(?:to|will|shall|would|should|could|can|may|might|must|did|didn't|let|have|has|had|be|is|are|"
+                         r"was|were|been|am|won't|can't|couldn't|wouldn't|shouldn't)|'(?:ll|d|ve|s|re|m))" + _GAP + "$", re.I)
+
+
+def tense_fits(text: str, forms: set[str], tense: str) -> bool:
+    """Глагол стоит в предложении именно в этом времени (по вспомогательным словам перед ним)."""
+    text = (text or "").replace("’", "'")
+    aux = _AUX.get(tense)
+    for m in re.finditer(r"\b(?:" + "|".join(map(re.escape, sorted(forms))) + r")\b", text, re.I):
+        before = text[:m.start()]
+        if aux is None:
+            if not _NOT_SIMPLE.search(before):
+                return True
+        elif re.search(r"(?:^|\b|(?='))" + aux + _GAP + "$", before, re.I):
+            return True
+    return False
+
+
 def example_for(verb: dict, tense: str) -> dict | None:
-    """Настоящий пример (Tatoeba) с формой, которая используется в этом времени."""
+    """Настоящий пример (Tatoeba): лучше в этом же времени, иначе с той же формой глагола."""
     want = set()
     for k in TENSE_FORM.get(tense, ("v1",)):
         val = verb["lemma"] if k == "v1" else verb.get(k) or ""
         want |= {x.strip() for x in val.split("/") if x.strip()}
     exs = verb.get("examples") or []
+    if want:
+        for e in exs:
+            if tense_fits(e.get("en"), want, tense):
+                return e
     return next((e for e in exs if e.get("form") in want), exs[0] if exs else None)
 
 

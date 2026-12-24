@@ -58,10 +58,16 @@
 - `tests/test_terraformer_s3_holds.py` — отсеки, перенос
 
 ## Веб-аналог
-- `D:\tmp\stw-graphify` — существует базовая реализация (`TerraformerScreen`)
-- Что есть: core цикл, камера, изометрика, миссии
-- Что не хватает: inertia движения, painter's order, полный UI справки
-- Рендерер: Three.js вместо Tk/Pillow
+Сверено с My_Stamina 3.9.38. Веб — `frontend/src/terraformer/` репозитория Wed_Star_Typing_Version.
+
+| Десктоп | Веб | Сверка |
+|---|---|---|
+| `stamina/terraformer_strategy.py` | `strategy.ts` | совпало: уровни, задания, здания, червь, находки по сиду |
+| `stamina/terraformer_trainer.py` | `model.ts`, `pyRandom.ts` | совпало: правила и чертёж v7; отличается: блок забирает и глину с металлом, автомат не расширяет карту |
+| `stamina/lounge/iso.py` | `scene.ts` | совпало: угол, высоты, выбор клетки с рельефом |
+| `stamina/lounge/trainer.py` | `TerraformerStrategy.tsx` | совпало: клавиши, приказы, режимы, окна; отличается: действия — нижней панелью |
+| `stamina/terraformer_bay.py`, `terraformer_models.py` | `TerraformerBay.tsx`, `robots.ts` | отличается: вместо полигонов — готовые кадры рендера десктопа (`tools/export_terraformer.py`), чтобы работало на слабом компьютере |
+| `terraformer_trainer.json` | `backend/app/api_terraformer.py` | тот же формат; автоматического обмена с десктопом пока нет |
 
 ## На что обратить внимание при порте
 - Изометрическая математика сложная: `world_to_screen` с учётом высоты

@@ -203,13 +203,13 @@ class TTS:
             return False
 
     def speak(self, text: str, rate: int = 0, culture: str = "", network: bool = False,
-              lang: str = "en") -> int:
+              lang: str = "en", voice: str = "") -> int:
         """rate: −10…10 (0 — обычная, −4 — медленно). Возвращает id фразы (0 — не отправлено,
         причина в событии ('error', 0, текст)).
 
         network=True — сначала живой голос Microsoft из сети (edge-tts), а если сети
         или пакета нет, та же фраза уходит в голос Windows. lang — язык голоса (en, de, es, it, fr),
-        culture — культура голоса Windows (de-* …)."""
+        culture — культура голоса Windows (de-* …), voice — определённый диктор edge-tts."""
         if not text:
             return 0
         try:
@@ -220,7 +220,7 @@ class TTS:
         if network and tts_edge.ready() and tts_edge.voice_for(lang, culture):
             with self._lock:
                 sid = next(self._ids)
-            threading.Thread(target=self._edge_worker, args=(sid, text, int(rate), culture, lang),
+            threading.Thread(target=self._edge_worker, args=(sid, text, int(rate), culture, lang, voice),
                              daemon=True).start()
             return sid
         with self._lock:
@@ -239,10 +239,11 @@ class TTS:
                     self.events.put(("error", sid, self.why_unavailable()))
             return sid
 
-    def _edge_worker(self, sid: int, text: str, rate: int, culture: str, lang: str = "en") -> None:
+    def _edge_worker(self, sid: int, text: str, rate: int, culture: str, lang: str = "en",
+                     voice: str = "") -> None:
         """Сетевой голос; при отказе — та же фраза голосом Windows под тем же id."""
         try:
-            voice = tts_edge.voice_for(lang, culture)
+            voice = voice or tts_edge.voice_for(lang, culture)
             path = tts_edge.synth(text, voice, rate=rate)
             self.events.put(("start", sid, ""))
             proc = tts_edge.play(path)

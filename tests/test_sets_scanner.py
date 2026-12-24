@@ -115,13 +115,10 @@ def test_toggle_known_removes_from_list_and_appears_in_warehouse(tmp_path):
             # слово должно стать известным
             assert ctx.progress.is_known(first_slug)
 
-            # после refresh список должен обновиться (слово исчезнет при фильтре unknown)
-            # но в нашем случае фильтр "all" по умолчанию, поэтому слово останется но с кнопкой "✓ ЗНАЮ"
-            # проверим, что кнопка обновилась
-            kb = page._known_btns.get(first_slug)
-            assert kb is not None
-            # текст кнопки должен быть "✓ ЗНАЮ"
-            assert "ЗНАЮ" in kb._text or "знаю" in kb._text.lower()
+            # и перейти из основного списка в раздел «Знаю»
+            assert first_slug not in page._known_btns
+            page.set_view("known")
+            assert first_slug in page._known_btns
 
             # проверить, что слово появилось на складе
             # (нужно, чтобы у слова были предложения — в тестах vocab может их не иметь)
@@ -151,9 +148,8 @@ def test_scanner_toggle_known_syncs_with_left_list(tmp_path):
 
             # левый список должен обновиться: слово стало known
             assert ctx.progress.is_known(first_slug)
-            kb = page._known_btns.get(first_slug)
-            assert kb is not None
-            assert "ЗНАЮ" in kb._text or "знаю" in kb._text.lower()
+            assert first_slug not in page._known_btns
+            assert page._counts["known"] == 1
     finally:
         root.destroy()
 

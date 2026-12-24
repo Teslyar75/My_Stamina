@@ -4,12 +4,11 @@ from stamina.english import verbs
 
 
 def test_tab_verbs_come_from_real_pack():
-    pack = {v["lemma"] for v in verbs.irregular()}
+    pack = {v["lemma"] for v in verbs.irregular() + verbs.frequent()}
     ents = verbs.entries()
-    assert 10 <= len(ents) <= verbs.TAB_LIMIT
-    for verb in ents:
-        assert verb["slug"] in pack           # никаких выдуманных глаголов
-        assert verb["ru"]                     # перевод из Wiktionary
+    assert {v["slug"] for v in ents} == pack and len(ents) == len(pack)   # все глаголы, ничего выдуманного
+    ranks = [v["pack"].get("rank") or 10 ** 9 for v in ents]
+    assert ranks == sorted(ranks)             # от частых к редким
 
 
 def test_every_verb_has_twelve_unique_tenses():
@@ -139,3 +138,19 @@ def test_example_for_tense_uses_matching_form():
     go = verbs.pack_verb("go")
     assert verbs.example_for(go, "past_simple")["form"] == "went"
     assert verbs.example_for(go, "present_perfect")["form"] == "gone"
+
+
+def test_example_prefers_the_same_tense():
+    """have · Present Simple показывал «This is what I would have said»."""
+    have = verbs.pack_verb("have")
+    assert verbs.example_for(have, "present_simple")["en"] == "She has as many books as I."
+    fits = verbs.tense_fits
+    assert fits("I have never gone there.", {"gone"}, "present_perfect")
+    assert not fits("I had gone home.", {"gone"}, "present_perfect") and fits("He'd gone.", {"gone"}, "past_perfect")
+    assert fits("They'll be going soon.", {"going"}, "future_continuous")
+    assert not fits("I want to go.", {"go"}, "present_simple") and fits("We go home.", {"go"}, "present_simple")
+
+
+def test_best_score_reads_both_key_forms():
+    assert verbs.best_score({"go:4": 70, "go:past_simple": 90}, "go", 4) == 90
+    assert verbs.best_score({"go:4": 70}, "go", 4) == 70 and verbs.best_score({}, "go", 4) is None

@@ -1,0 +1,957 @@
+{
+ "about": "Пары похожих слов и пары предложений с разным смыслом для тренажёров «Звуки» и «Смысл фразы». Написано для Star Typing. Файл одинаков в My_Stamina (stamina/languages) и Star Typing Web (backend/app).",
+ "sounds": {
+  "en": [
+   {
+    "title": "[ɪ] — [iː]",
+    "pairs": [
+     ["ship", "корабль", "sheep", "овца"],
+     ["bit", "кусочек", "beat", "бить"],
+     ["sit", "сидеть", "seat", "место"],
+     ["fill", "наполнять", "feel", "чувствовать"],
+     ["chip", "щепка", "cheap", "дешёвый"],
+     ["hit", "ударять", "heat", "жара"],
+     ["slip", "поскользнуться", "sleep", "спать"]
+    ]
+   },
+   {
+    "title": "[e] — [æ]",
+    "pairs": [
+     ["bed", "кровать", "bad", "плохой"],
+     ["men", "мужчины", "man", "мужчина"],
+     ["pen", "ручка", "pan", "сковорода"],
+     ["said", "сказал", "sad", "грустный"],
+     ["head", "голова", "had", "имел"]
+    ]
+   },
+   {
+    "title": "[æ] — [ʌ]",
+    "pairs": [
+     ["cat", "кот", "cut", "резать"],
+     ["cap", "кепка", "cup", "чашка"],
+     ["hat", "шляпа", "hut", "хижина"],
+     ["bag", "сумка", "bug", "жук"],
+     ["ran", "бежал", "run", "бежать"]
+    ]
+   },
+   {
+    "title": "[ʊ] — [uː]",
+    "pairs": [
+     ["full", "полный", "fool", "дурак"],
+     ["pull", "тянуть", "pool", "бассейн"]
+    ]
+   },
+   {
+    "title": "[θ] — [s]",
+    "pairs": [
+     ["think", "думать", "sink", "раковина"],
+     ["thick", "толстый", "sick", "больной"],
+     ["mouth", "рот", "mouse", "мышь"],
+     ["path", "тропа", "pass", "проходить"]
+    ]
+   },
+   {
+    "title": "[v] — [w]",
+    "pairs": [
+     ["vest", "жилет", "west", "запад"],
+     ["vine", "лоза", "wine", "вино"],
+     ["vet", "ветеринар", "wet", "мокрый"]
+    ]
+   },
+   {
+    "title": "[-d] — [-t]",
+    "pairs": [
+     ["bad", "плохой", "bat", "летучая мышь"],
+     ["seed", "семя", "seat", "место"],
+     ["bed", "кровать", "bet", "пари"],
+     ["card", "карта", "cart", "тележка"],
+     ["ride", "ехать верхом", "write", "писать"]
+    ]
+   },
+   {
+    "title": "[ŋ] — [n]",
+    "pairs": [
+     ["thing", "вещь", "thin", "тонкий"],
+     ["sing", "петь", "sin", "грех"],
+     ["wing", "крыло", "win", "побеждать"]
+    ]
+   }
+  ],
+  "de": [
+   {
+    "title": "[ɪ] — [iː]",
+    "pairs": [
+     ["Mitte", "середина", "Miete", "аренда"],
+     ["bitten", "просить", "bieten", "предлагать"],
+     ["Schiff", "корабль", "schief", "кривой"],
+     ["Stille", "тишина", "Stiele", "черенки"]
+    ]
+   },
+   {
+    "title": "[ʏ] — [yː]",
+    "pairs": [
+     ["Hütte", "хижина", "Hüte", "шляпы"],
+     ["füllen", "наполнять", "fühlen", "чувствовать"]
+    ]
+   },
+   {
+    "title": "u — ü",
+    "pairs": [
+     ["Mutter", "мать", "Mütter", "матери"],
+     ["Bruder", "брат", "Brüder", "братья"],
+     ["fuhr", "ехал", "für", "для"],
+     ["drucken", "печатать", "drücken", "нажимать"]
+    ]
+   },
+   {
+    "title": "o — ö",
+    "pairs": [
+     ["schon", "уже", "schön", "красивый"],
+     ["konnte", "мог", "könnte", "мог бы"],
+     ["Ofen", "печь", "Öfen", "печи"],
+     ["losen", "тянуть жребий", "lösen", "решать"]
+    ]
+   },
+   {
+    "title": "[a ɔ] — [aː oː]",
+    "pairs": [
+     ["Stadt", "город", "Staat", "государство"],
+     ["Kamm", "гребень", "kam", "пришёл"],
+     ["satt", "сытый", "Saat", "посев"],
+     ["lassen", "разрешать", "lasen", "читали"],
+     ["offen", "открытый", "Ofen", "печь"]
+    ]
+   },
+   {
+    "title": "[ç] — [ʃ]",
+    "pairs": [
+     ["Kirche", "церковь", "Kirsche", "вишня"],
+     ["Fichte", "ель", "fischte", "ловил рыбу"],
+     ["Löcher", "дыры", "Löscher", "огнетушитель"]
+    ]
+   },
+   {
+    "title": "[ts] — [z]",
+    "pairs": [
+     ["Zehen", "пальцы ног", "sehen", "видеть"],
+     ["Ziege", "коза", "Siege", "победы"],
+     ["Zahl", "число", "Saal", "зал"],
+     ["Zoll", "таможня", "soll", "должен"]
+    ]
+   },
+   {
+    "title": "[h] — ∅",
+    "pairs": [
+     ["Haus", "дом", "aus", "из"],
+     ["Hund", "собака", "und", "и"],
+     ["Hecke", "изгородь", "Ecke", "угол"]
+    ]
+   },
+   {
+    "title": "ei — eu",
+    "pairs": [
+     ["Eile", "спешка", "Eule", "сова"],
+     ["leiten", "руководить", "läuten", "звонить"],
+     ["heiser", "хриплый", "Häuser", "дома"]
+    ]
+   },
+   {
+    "title": "ie — ei",
+    "pairs": [
+     ["Lied", "песня", "Leid", "горе"],
+     ["Biene", "пчела", "Beine", "ноги"],
+     ["vier", "четыре", "Feier", "праздник"]
+    ]
+   }
+  ],
+  "fr": [
+   {
+    "title": "[y] — [u]",
+    "pairs": [
+     ["tu", "ты", "tout", "всё"],
+     ["rue", "улица", "roue", "колесо"],
+     ["vu", "увиденный", "vous", "вы"],
+     ["pur", "чистый", "pour", "для"],
+     ["dessus", "сверху", "dessous", "снизу"],
+     ["bulle", "пузырь", "boule", "шар"]
+    ]
+   },
+   {
+    "title": "[ɛ̃] — [ɑ̃]",
+    "pairs": [
+     ["vin", "вино", "vent", "ветер"],
+     ["bain", "ванна", "banc", "скамья"],
+     ["lin", "лён", "lent", "медленный"]
+    ]
+   },
+   {
+    "title": "[ɑ̃] — [ɔ̃]",
+    "pairs": [
+     ["vent", "ветер", "vont", "идут"],
+     ["banc", "скамья", "bon", "хороший"],
+     ["sans", "без", "son", "звук"],
+     ["temps", "время", "ton", "твой"],
+     ["blanc", "белый", "blond", "светловолосый"]
+    ]
+   },
+   {
+    "title": "[o] — [ɔ̃]",
+    "pairs": [
+     ["beau", "красивый", "bon", "хороший"],
+     ["mot", "слово", "mon", "мой"],
+     ["pot", "горшок", "pont", "мост"]
+    ]
+   },
+   {
+    "title": "[a] — [ɑ̃]",
+    "pairs": [
+     ["chat", "кот", "champ", "поле"],
+     ["plat", "блюдо", "plan", "план"],
+     ["bas", "низкий", "banc", "скамья"]
+    ]
+   },
+   {
+    "title": "[ø] — [y]",
+    "pairs": [
+     ["feu", "огонь", "fut", "был"],
+     ["jeu", "игра", "jus", "сок"],
+     ["peu", "мало", "pu", "смог"]
+    ]
+   },
+   {
+    "title": "[s] — [z]",
+    "pairs": [
+     ["poisson", "рыба", "poison", "яд"],
+     ["dessert", "десерт", "désert", "пустыня"],
+     ["coussin", "подушка", "cousin", "двоюродный брат"]
+    ]
+   },
+   {
+    "title": "-∅ — [-t] [-d]",
+    "pairs": [
+     ["vert", "зелёный", "verte", "зелёная"],
+     ["petit", "маленький", "petite", "маленькая"],
+     ["grand", "большой", "grande", "большая"]
+    ]
+   }
+  ],
+  "es": [
+   {
+    "title": "r — rr",
+    "pairs": [
+     ["pero", "но", "perro", "собака"],
+     ["caro", "дорогой", "carro", "повозка"],
+     ["cero", "ноль", "cerro", "холм"],
+     ["coro", "хор", "corro", "бегу"],
+     ["para", "для", "parra", "виноградная лоза"],
+     ["ahora", "сейчас", "ahorra", "экономит"]
+    ]
+   },
+   {
+    "title": "r — l",
+    "pairs": [
+     ["pera", "груша", "pela", "чистит кожуру"],
+     ["hora", "час", "ola", "волна"],
+     ["arma", "оружие", "alma", "душа"]
+    ]
+   },
+   {
+    "title": "r — d",
+    "pairs": [
+     ["cara", "лицо", "cada", "каждый"],
+     ["toro", "бык", "todo", "всё"],
+     ["moro", "мавр", "modo", "способ"],
+     ["duro", "твёрдый", "dudo", "сомневаюсь"]
+    ]
+   },
+   {
+    "title": "n — ñ",
+    "pairs": [
+     ["cana", "седой волос", "caña", "тростник"],
+     ["una", "одна", "uña", "ноготь"],
+     ["sonar", "звучать", "soñar", "видеть сны"],
+     ["mono", "обезьяна", "moño", "пучок волос"],
+     ["pena", "жалость", "peña", "скала"]
+    ]
+   },
+   {
+    "title": "[k] — [g]",
+    "pairs": [
+     ["casa", "дом", "gasa", "марля"],
+     ["callo", "мозоль", "gallo", "петух"],
+     ["coma", "запятая", "goma", "резинка"]
+    ]
+   },
+   {
+    "title": "[x] — [g]",
+    "pairs": [
+     ["paja", "солома", "paga", "плата"],
+     ["hijo", "сын", "higo", "инжир"],
+     ["majo", "славный", "mago", "маг"]
+    ]
+   },
+   {
+    "title": "hablo — habló",
+    "pairs": [
+     ["hablo", "я говорю", "habló", "он говорил"],
+     ["canto", "я пою", "cantó", "он спел"],
+     ["esta", "эта", "está", "находится"],
+     ["termino", "я заканчиваю", "terminó", "он закончил"],
+     ["papa", "картофель", "papá", "папа"]
+    ]
+   }
+  ],
+  "it": [
+   {
+    "title": "n — nn",
+    "pairs": [
+     ["nono", "девятый", "nonno", "дедушка"],
+     ["sono", "я есть", "sonno", "сон"],
+     ["pena", "страдание", "penna", "ручка"],
+     ["cane", "собака", "canne", "трости"]
+    ]
+   },
+   {
+    "title": "t — tt",
+    "pairs": [
+     ["sete", "жажда", "sette", "семь"],
+     ["note", "записи", "notte", "ночь"],
+     ["fato", "судьба", "fatto", "факт"],
+     ["tuta", "спортивный костюм", "tutta", "вся"]
+    ]
+   },
+   {
+    "title": "l r — ll rr",
+    "pairs": [
+     ["pala", "лопата", "palla", "мяч"],
+     ["caro", "дорогой", "carro", "повозка"],
+     ["tori", "быки", "torri", "башни"]
+    ]
+   },
+   {
+    "title": "p s — pp ss",
+    "pairs": [
+     ["capello", "волос", "cappello", "шляпа"],
+     ["copia", "копия", "coppia", "пара"],
+     ["casa", "дом", "cassa", "касса"],
+     ["rosa", "роза", "rossa", "красная"]
+    ]
+   },
+   {
+    "title": "[tʃ] — [k]",
+    "pairs": [
+     ["ci", "нас", "chi", "кто"],
+     ["baci", "поцелуи", "bachi", "гусеницы"],
+     ["Cina", "Китай", "china", "тушь"]
+    ]
+   },
+   {
+    "title": "gl — l",
+    "pairs": [
+     ["figlia", "дочь", "fila", "ряд"],
+     ["voglio", "хочу", "volo", "полёт"],
+     ["foglia", "лист", "folla", "толпа"],
+     ["paglia", "солома", "pala", "лопата"]
+    ]
+   },
+   {
+    "title": "gn — n",
+    "pairs": [
+     ["sogno", "сновидение", "sono", "я есть"],
+     ["campagna", "сельская местность", "campana", "колокол"],
+     ["legna", "дрова", "lena", "усердие"]
+    ]
+   },
+   {
+    "title": "parlo — parlò",
+    "pairs": [
+     ["parlo", "я говорю", "parlò", "он говорил"],
+     ["canto", "я пою", "cantò", "он спел"],
+     ["papa", "папа римский", "papà", "папа"],
+     ["meta", "цель", "metà", "половина"],
+     ["pero", "груша, дерево", "però", "однако"],
+     ["casino", "беспорядок", "casinò", "казино"]
+    ]
+   }
+  ]
+ },
+ "meaning": {
+  "en": {
+   "A1": [
+    {
+     "why": "Кто стоит перед глаголом, тот и делает.",
+     "pairs": [
+      ["The dog sees the man.", "Собака видит мужчину", "The man sees the dog.", "Мужчина видит собаку"],
+      ["The teacher asks the student.", "Учитель спрашивает ученика", "The student asks the teacher.", "Ученик спрашивает учителя"]
+     ]
+    },
+    {
+     "why": "He, his, him — о мужчине; she, her — о женщине.",
+     "pairs": [
+      ["He loves her.", "Он любит её", "She loves him.", "Она любит его"],
+      ["This is his car.", "Это машина мужчины", "This is her car.", "Это машина женщины"]
+     ]
+    },
+    {
+     "why": "Форма слова одна, число показывает глагол: is — один, are — несколько.",
+     "pairs": [
+      ["The sheep is white.", "Одна овца белая", "The sheep are white.", "Несколько овец белые"],
+      ["The fish is big.", "Одна рыба большая", "The fish are big.", "Несколько рыб большие"]
+     ]
+    },
+    {
+     "why": "Простая форма — обычно, am/is/are + -ing — прямо сейчас.",
+     "pairs": [
+      ["She plays tennis.", "Она вообще играет в теннис", "She is playing tennis.", "Она играет в теннис прямо сейчас"],
+      ["What do you do?", "Кем вы работаете?", "What are you doing?", "Чем вы сейчас заняты?"]
+     ]
+    }
+   ],
+   "A2": [
+    {
+     "why": "-ed — что человек чувствует, -ing — какой он или что вызывает чувство.",
+     "pairs": [
+      ["He is bored.", "Ему скучно", "He is boring.", "С ним скучно"],
+      ["She is interested.", "Ей интересно", "She is interesting.", "Она интересный человек"]
+     ]
+    },
+    {
+     "why": "Mustn't — нельзя, don't have to — не обязательно.",
+     "pairs": [
+      ["You mustn't come.", "Вам нельзя приходить", "You don't have to come.", "Вы можете не приходить"],
+      ["We mustn't wait.", "Нам нельзя ждать", "We don't have to wait.", "Мы можем не ждать"]
+     ]
+    },
+    {
+     "why": "Few и little — почти нет, a few и a little — немного есть.",
+     "pairs": [
+      ["I have few friends.", "У меня почти нет друзей", "I have a few friends.", "У меня есть несколько друзей"],
+      ["We have little time.", "У нас почти нет времени", "We have a little time.", "У нас есть немного времени"]
+     ]
+    },
+    {
+     "why": "Смысл глагола меняет маленькое слово после него.",
+     "pairs": [
+      ["He turned on the light.", "Он включил свет", "He turned off the light.", "Он выключил свет"],
+      ["She got on the bus.", "Она села в автобус", "She got off the bus.", "Она вышла из автобуса"]
+     ]
+    }
+   ],
+   "B1": [
+    {
+     "why": "Has gone — уехал и ещё там, has been — был и вернулся.",
+     "pairs": [
+      ["She has gone to Paris.", "Она уехала в Париж и сейчас там", "She has been to Paris.", "Она бывала в Париже"],
+      ["He has gone to the shop.", "Он ушёл в магазин и ещё не вернулся", "He has been to the shop.", "Он сходил в магазин и вернулся"]
+     ]
+    },
+    {
+     "why": "Прошедшее простое — всё закончилось, have + третья форма — длится до сих пор.",
+     "pairs": [
+      ["I lived here for ten years.", "Я прожил здесь десять лет и уехал", "I have lived here for ten years.", "Я живу здесь уже десять лет"],
+      ["She worked here for a year.", "Она проработала здесь год и ушла", "She has worked here for a year.", "Она работает здесь уже год"]
+     ]
+    },
+    {
+     "why": "To + глагол — ради чего, -ing — само действие.",
+     "pairs": [
+      ["He stopped to smoke.", "Он остановился, чтобы покурить", "He stopped smoking.", "Он бросил курить"],
+      ["I remembered to call.", "Я не забыл позвонить", "I remember calling.", "Я помню, что звонил"]
+     ]
+    },
+    {
+     "why": "Used to — раньше было, be used to + -ing — привык.",
+     "pairs": [
+      ["I used to get up early.", "Раньше я вставал рано, теперь нет", "I am used to getting up early.", "Я привык вставать рано"]
+     ]
+    },
+    {
+     "why": "Be + третья форма: действие направлено на того, о ком говорим.",
+     "pairs": [
+      ["He was asking.", "Он задавал вопросы", "He was asked.", "Вопросы задавали ему"]
+     ]
+    }
+   ],
+   "B2": [
+    {
+     "why": "Have + предмет + третья форма: дело сделал кто-то другой.",
+     "pairs": [
+      ["I painted the house.", "Я сам покрасил дом", "I had the house painted.", "Дом мне покрасили другие"],
+      ["She cut her hair.", "Она подстриглась сама", "She had her hair cut.", "Её подстригли"]
+     ]
+    },
+    {
+     "why": "Must have — уверенная догадка, should have — следовало, но не случилось.",
+     "pairs": [
+      ["He must have left.", "Он наверняка ушёл", "He should have left.", "Ему следовало уйти, но он остался"],
+      ["She can't have seen it.", "Она точно этого не видела", "She shouldn't have seen it.", "Она это видела, а зря"]
+     ]
+    },
+    {
+     "why": "If + had + третья форма говорит о том, чего не было.",
+     "pairs": [
+      ["If he comes, we will start.", "Он ещё может прийти, и тогда мы начнём", "If he had come, we would have started.", "Он не пришёл, и мы не начали"]
+     ]
+    },
+    {
+     "why": "Смысл глагола меняет маленькое слово после него.",
+     "pairs": [
+      ["They put off the meeting.", "Они перенесли встречу на потом", "They called off the meeting.", "Они совсем отменили встречу"],
+      ["She looked after him.", "Она о нём заботилась", "She looked for him.", "Она его искала"]
+     ]
+    }
+   ]
+  },
+  "de": {
+   "A1": [
+    {
+     "why": "Der — кто делает, den — на кого направлено. Место в предложении этого не меняет.",
+     "pairs": [
+      ["Der Mann sieht den Hund.", "Мужчина видит собаку", "Den Mann sieht der Hund.", "Собака видит мужчину"],
+      ["Der Lehrer fragt den Schüler.", "Учитель спрашивает ученика", "Den Lehrer fragt der Schüler.", "Ученик спрашивает учителя"],
+      ["Der Vater sucht den Sohn.", "Отец ищет сына", "Den Vater sucht der Sohn.", "Сын ищет отца"]
+     ]
+    },
+    {
+     "why": "Sie с глаголом на -t — она, с глаголом на -en — они или вежливое «Вы».",
+     "pairs": [
+      ["Sie kommt aus Berlin.", "Одна женщина приехала из Берлина", "Sie kommen aus Berlin.", "Несколько человек приехали из Берлина"],
+      ["Sie spielt Tennis.", "В теннис играет одна женщина", "Sie spielen Tennis.", "В теннис играют несколько человек"],
+      ["Sie arbeitet heute.", "Сегодня работает одна женщина", "Sie arbeiten heute.", "Сегодня работают несколько человек"]
+     ]
+    }
+   ],
+   "A2": [
+    {
+     "why": "После in и auf: den, die, das — куда; dem, der — где.",
+     "pairs": [
+      ["Sie läuft in den Wald.", "Она бежит с улицы в лес", "Sie läuft im Wald.", "Она уже в лесу и бегает там"],
+      ["Er fährt in die Stadt.", "Он едет в город", "Er fährt in der Stadt.", "Он ездит внутри города"],
+      ["Das Kind springt auf das Bett.", "Ребёнок запрыгивает на кровать", "Das Kind springt auf dem Bett.", "Ребёнок стоит на кровати и прыгает"]
+     ]
+    },
+    {
+     "why": "Helfen и danken: dem и der показывают, кому помогают или кого благодарят.",
+     "pairs": [
+      ["Dem Kind hilft die Frau.", "Женщина помогает ребёнку", "Das Kind hilft der Frau.", "Ребёнок помогает женщине"],
+      ["Der Mutter dankt die Tochter.", "Дочь благодарит мать", "Die Mutter dankt der Tochter.", "Мать благодарит дочь"]
+     ]
+    },
+    {
+     "why": "Смысл глагола меняет приставка в конце предложения.",
+     "pairs": [
+      ["Er macht das Fenster auf.", "Он открывает окно", "Er macht das Fenster zu.", "Он закрывает окно"],
+      ["Sie steigt hier ein.", "Она здесь садится в поезд", "Sie steigt hier aus.", "Она здесь выходит из поезда"]
+     ]
+    }
+   ],
+   "B1": [
+    {
+     "why": "Werden с начальной формой — будущее, werden с причастием — действие направлено на него.",
+     "pairs": [
+      ["Er wird fragen.", "Он задаст вопрос", "Er wird gefragt.", "Вопрос задают ему"],
+      ["Sie wird einladen.", "Она пригласит гостей", "Sie wird eingeladen.", "Приглашают её"]
+     ]
+    },
+    {
+     "why": "Hatte и konnte — было на самом деле, hätte и könnte — было бы.",
+     "pairs": [
+      ["Ich hatte Zeit.", "У меня было время", "Ich hätte Zeit.", "У меня было бы время"],
+      ["Wir konnten helfen.", "Мы смогли помочь", "Wir könnten helfen.", "Мы могли бы помочь"]
+     ]
+    },
+    {
+     "why": "Als — один раз в прошлом, wenn — каждый раз.",
+     "pairs": [
+      ["Als ich krank war, kam sie.", "Однажды я болел, и она пришла", "Wenn ich krank war, kam sie.", "Она приходила каждый раз, когда я болел"]
+     ]
+    },
+    {
+     "why": "Der, die — который делает; den, der — которого или которой.",
+     "pairs": [
+      ["Der Mann, der mich kennt, ist hier.", "Здесь мужчина, который знает меня", "Der Mann, den ich kenne, ist hier.", "Здесь мужчина, которого знаю я"],
+      ["Das ist die Frau, die mir hilft.", "Эта женщина помогает мне", "Das ist die Frau, der ich helfe.", "Я помогаю этой женщине"]
+     ]
+    }
+   ],
+   "B2": [
+    {
+     "why": "Weil — причина, obwohl — вопреки.",
+     "pairs": [
+      ["Er kam, weil er krank war.", "Он пришёл, потому что был болен", "Er kam, obwohl er krank war.", "Он пришёл, хотя был болен"]
+     ]
+    },
+    {
+     "why": "Soll — так говорят другие, will — так утверждает он сам.",
+     "pairs": [
+      ["Sie soll in Paris gewohnt haben.", "Другие говорят, что она жила в Париже", "Sie will in Paris gewohnt haben.", "Она сама утверждает, что жила в Париже"],
+      ["Er soll alles gesehen haben.", "Другие говорят, что он всё видел", "Er will alles gesehen haben.", "Он сам утверждает, что всё видел"]
+     ]
+    },
+    {
+     "why": "Ist с причастием — уже готово, wird с причастием — делают сейчас.",
+     "pairs": [
+      ["Die Tür ist geschlossen.", "Дверь уже закрыта", "Die Tür wird geschlossen.", "Дверь сейчас закрывают"],
+      ["Das Haus ist verkauft.", "Дом уже продан", "Das Haus wird verkauft.", "Дом сейчас продают"]
+     ]
+    },
+    {
+     "why": "Lassen с глаголом: дело делает кто-то другой.",
+     "pairs": [
+      ["Sie repariert das Auto.", "Она чинит машину своими руками", "Sie lässt das Auto reparieren.", "Машину для неё чинит мастер"],
+      ["Er schneidet sich die Haare.", "Он стрижёт себя сам", "Er lässt sich die Haare schneiden.", "Его стрижёт парикмахер"]
+     ]
+    }
+   ]
+  },
+  "fr": {
+   "A1": [
+    {
+     "why": "Кто стоит перед глаголом, тот и делает.",
+     "pairs": [
+      ["Paul aime Marie.", "Поль любит Мари", "Marie aime Paul.", "Мари любит Поля"],
+      ["Le chien voit l'homme.", "Собака видит мужчину", "L'homme voit le chien.", "Мужчина видит собаку"]
+     ]
+    },
+    {
+     "why": "Le и la перед глаголом: его и её.",
+     "pairs": [
+      ["Je le vois.", "Я вижу мужчину", "Je la vois.", "Я вижу женщину"],
+      ["Elle le connaît.", "Она знает его", "Il la connaît.", "Он знает её"],
+      ["Il nous écoute.", "Он слушает нас", "Nous l'écoutons.", "Мы слушаем его"]
+     ]
+    },
+    {
+     "why": "Avoir froid и avoir chaud — о человеке, faire froid и faire chaud — о погоде.",
+     "pairs": [
+      ["Il fait froid.", "На улице холодно", "Il a froid.", "Мужчина замёрз"],
+      ["Il fait chaud.", "На улице жарко", "Il a chaud.", "Мужчине жарко"]
+     ]
+    },
+    {
+     "why": "Ils ont [z] — у них есть, ils sont [s] — они являются.",
+     "pairs": [
+      ["Ils ont des amis.", "У них есть друзья", "Ils sont amis.", "Они дружат между собой"]
+     ]
+    }
+   ],
+   "A2": [
+    {
+     "why": "Venir de — только что, aller — скоро.",
+     "pairs": [
+      ["Il vient de manger.", "Он только что поел", "Il va manger.", "Он скоро будет есть"],
+      ["Nous venons de partir.", "Мы только что уехали", "Nous allons partir.", "Мы скоро уедем"]
+     ]
+    },
+    {
+     "why": "Me и te перед глаголом — мне и тебе.",
+     "pairs": [
+      ["Tu me donnes le livre.", "Книгу получаю я", "Je te donne le livre.", "Книгу получаешь ты"],
+      ["Je lui parle.", "Говорю я, а он слушает", "Il me parle.", "Говорит он, а я слушаю"]
+     ]
+    },
+    {
+     "why": "Ne … plus — больше не, ne … pas encore — ещё не, ne … jamais — никогда, ne … que — только.",
+     "pairs": [
+      ["Il ne fume plus.", "Раньше он курил, теперь бросил", "Il ne fume pas encore.", "Он ещё не начал курить"],
+      ["Je ne bois que de l'eau.", "Я пью только воду", "Je ne bois pas d'eau.", "Воду я не пью"],
+      ["Elle ne vient jamais.", "Она никогда не приходит", "Elle ne vient plus.", "Раньше она приходила, теперь перестала"]
+     ]
+    }
+   ],
+   "B1": [
+    {
+     "why": "Passé composé — событие, imparfait — то, что уже шло в этот момент.",
+     "pairs": [
+      ["Quand il est arrivé, elle est partie.", "Он пришёл, и после этого она ушла", "Quand il est arrivé, elle partait.", "Он пришёл, когда она как раз уходила"],
+      ["Quand je suis entré, ils ont ri.", "Я вошёл, и они засмеялись", "Quand je suis entré, ils riaient.", "Они смеялись ещё до того, как я вошёл"]
+     ]
+    },
+    {
+     "why": "Qui — который делает, que — которого.",
+     "pairs": [
+      ["C'est l'homme qui me connaît.", "Этот мужчина знает меня", "C'est l'homme que je connais.", "Я знаю этого мужчину"],
+      ["La femme qui regarde Paul est ici.", "Женщина смотрит на Поля", "La femme que Paul regarde est ici.", "Поль смотрит на женщину"]
+     ]
+    },
+    {
+     "why": "Être с причастием и par: действие направлено на того, о ком говорим.",
+     "pairs": [
+      ["Il a invité Marie.", "Он пригласил Мари", "Il a été invité par Marie.", "Мари пригласила его"],
+      ["Le chien suit l'enfant.", "Собака идёт за ребёнком", "Le chien est suivi par l'enfant.", "Ребёнок идёт за собакой"]
+     ]
+    },
+    {
+     "why": "Настоящее с depuis — длится до сих пор, passé composé с pendant — закончилось.",
+     "pairs": [
+      ["Il habite ici depuis deux ans.", "Он живёт здесь уже два года", "Il a habité ici pendant deux ans.", "Он прожил здесь два года и уехал"]
+     ]
+    }
+   ],
+   "B2": [
+    {
+     "why": "Faire с глаголом: дело делает кто-то другой.",
+     "pairs": [
+      ["Elle répare la voiture.", "Она чинит машину своими руками", "Elle fait réparer la voiture.", "Машину для неё чинит мастер"],
+      ["Il a construit sa maison.", "Он построил дом своими руками", "Il a fait construire sa maison.", "Дом для него построили другие"]
+     ]
+    },
+    {
+     "why": "Conditionnel в новостях — сведения не подтверждены.",
+     "pairs": [
+      ["Le ministre a démissionné.", "Точно известно: министр ушёл в отставку", "Le ministre aurait démissionné.", "По слухам, министр ушёл в отставку"],
+      ["Il y a trois blessés.", "Точно известно: ранены трое", "Il y aurait trois blessés.", "По слухам, ранены трое"]
+     ]
+    },
+    {
+     "why": "Parce que — причина, bien que — вопреки.",
+     "pairs": [
+      ["Il sort parce qu'il pleut.", "Он выходит, потому что идёт дождь", "Il sort bien qu'il pleuve.", "Он выходит, хотя идёт дождь"]
+     ]
+    },
+    {
+     "why": "Avant de — раньше чего, après — после чего.",
+     "pairs": [
+      ["Elle a mangé avant de sortir.", "Сначала она поела, потом вышла", "Elle a mangé après être sortie.", "Сначала она вышла, потом поела"]
+     ]
+    }
+   ]
+  },
+  "es": {
+   "A1": [
+    {
+     "why": "Ser — какой по природе, estar — в каком состоянии сейчас.",
+     "pairs": [
+      ["Es aburrido.", "Он скучный человек", "Está aburrido.", "Ему сейчас скучно"],
+      ["Es listo.", "Он умный", "Está listo.", "Он готов"],
+      ["La manzana es verde.", "Яблоко зелёного цвета", "La manzana está verde.", "Яблоко ещё не созрело"]
+     ]
+    },
+    {
+     "why": "Кто делает, видно по окончанию глагола.",
+     "pairs": [
+      ["Hablo español.", "По-испански говорю я", "Habla español.", "По-испански говорит он"],
+      ["Comemos aquí.", "Здесь едим мы", "Comen aquí.", "Здесь едят они"]
+     ]
+    },
+    {
+     "why": "Предлог a стоит перед тем, на кого направлено действие, даже в начале предложения.",
+     "pairs": [
+      ["Ana mira a Luis.", "Ана смотрит на Луиса", "A Ana la mira Luis.", "Луис смотрит на Ану"],
+      ["Pedro llama a María.", "Педро зовёт Марию", "A Pedro lo llama María.", "Мария зовёт Педро"]
+     ]
+    }
+   ],
+   "A2": [
+    {
+     "why": "Ударение меняет время и лицо: hablo — я сейчас, habló — он тогда.",
+     "pairs": [
+      ["Hablo con Ana.", "Я сейчас говорю с Аной", "Habló con Ana.", "Он поговорил с Аной"],
+      ["Trabajo mucho.", "Я много работаю", "Trabajó mucho.", "Он много поработал"]
+     ]
+    },
+    {
+     "why": "Lo и la перед глаголом — его и её, me — меня или мне.",
+     "pairs": [
+      ["Lo veo.", "Я вижу мужчину", "La veo.", "Я вижу женщину"],
+      ["Me llama.", "Он звонит мне", "Lo llamo.", "Я звоню ему"]
+     ]
+    },
+    {
+     "why": "Ir a — скоро, acabar de — только что.",
+     "pairs": [
+      ["Voy a comer.", "Я скоро буду есть", "Acabo de comer.", "Я только что поел"],
+      ["Va a salir el tren.", "Поезд скоро отправится", "Acaba de salir el tren.", "Поезд только что ушёл"]
+     ]
+    },
+    {
+     "why": "Se — действие на себя.",
+     "pairs": [
+      ["Ana lava al niño.", "Ана моет ребёнка", "Ana se lava.", "Ана моется сама"]
+     ]
+    },
+    {
+     "why": "Ya no — больше не, todavía — всё ещё.",
+     "pairs": [
+      ["Ya no vive aquí.", "Раньше он здесь жил, теперь нет", "Todavía vive aquí.", "Он всё ещё живёт здесь"]
+     ]
+    }
+   ],
+   "B1": [
+    {
+     "why": "Indefinido — событие, imperfecto — то, что уже было или шло.",
+     "pairs": [
+      ["Cuando llegué, se fue.", "Я пришёл, и после этого он ушёл", "Cuando llegué, se iba.", "Я пришёл, когда он как раз уходил"],
+      ["Supe la verdad.", "В тот момент я узнал правду", "Sabía la verdad.", "Правда мне уже была известна"],
+      ["Conocí a Eva en Madrid.", "Мы с Эвой впервые встретились в Мадриде", "Ya conocía a Eva cuando llegué a Madrid.", "К приезду в Мадрид я уже был знаком с Эвой"]
+     ]
+    },
+    {
+     "why": "Por — через что, para — в сторону чего.",
+     "pairs": [
+      ["Va por el parque.", "Он идёт через парк", "Va para el parque.", "Он направляется к парку"]
+     ]
+    },
+    {
+     "why": "Llevar со сроком — длится до сих пор.",
+     "pairs": [
+      ["Vivió aquí dos años.", "Он прожил здесь два года и уехал", "Lleva dos años aquí.", "Он здесь уже два года"]
+     ]
+    },
+    {
+     "why": "Decir que с обычной формой — сообщает, с subjuntivo — просит.",
+     "pairs": [
+      ["Dice que vienes.", "Он сообщает, что ты придёшь", "Dice que vengas.", "Он просит, чтобы ты пришёл"]
+     ]
+    }
+   ],
+   "B2": [
+    {
+     "why": "Aunque с обычной формой — так и есть, с subjuntivo — даже если.",
+     "pairs": [
+      ["Aunque llueve, saldré.", "Дождь идёт, но я всё равно выйду", "Aunque llueva, saldré.", "Даже если пойдёт дождь, я выйду"]
+     ]
+    },
+    {
+     "why": "Cuando с обычной формой — каждый раз, с subjuntivo — ещё впереди.",
+     "pairs": [
+      ["Cuando viene, comemos.", "Мы едим каждый раз, когда он приходит", "Cuando venga, comeremos.", "Мы поедим, когда он наконец придёт"]
+     ]
+    },
+    {
+     "why": "Estar с причастием — уже готово, ser с причастием — само действие.",
+     "pairs": [
+      ["La puerta está cerrada.", "Дверь сейчас закрыта", "La puerta fue cerrada.", "Кто-то закрыл дверь"]
+     ]
+    },
+    {
+     "why": "Si с hubiera говорит о том, чего не было.",
+     "pairs": [
+      ["Si viene, empezamos.", "Он ещё может прийти, и тогда мы начнём", "Si hubiera venido, habríamos empezado.", "Он не пришёл, и мы не начали"]
+     ]
+    },
+    {
+     "why": "Subjuntivo после que: такого человека ещё ищут.",
+     "pairs": [
+      ["Busco a la secretaria que habla inglés.", "Я ищу знакомую мне секретаршу, она говорит по-английски", "Busco una secretaria que hable inglés.", "Мне нужна любая секретарша, которая говорит по-английски"]
+     ]
+    }
+   ]
+  },
+  "it": {
+   "A1": [
+    {
+     "why": "Кто делает, видно по окончанию глагола.",
+     "pairs": [
+      ["Parlo italiano.", "По-итальянски говорю я", "Parla italiano.", "По-итальянски говорит он"],
+      ["Mangiamo qui.", "Здесь едим мы", "Mangiano qui.", "Здесь едят они"]
+     ]
+    },
+    {
+     "why": "Avere freddo и avere caldo — о человеке, fare freddo и fare caldo — о погоде.",
+     "pairs": [
+      ["Fa freddo.", "На улице холодно", "Ha freddo.", "Человек замёрз"],
+      ["Fa caldo.", "На улице жарко", "Ha caldo.", "Человеку жарко"]
+     ]
+    },
+    {
+     "why": "Lo и la перед глаголом: его и её.",
+     "pairs": [
+      ["Lo vedo.", "Я вижу мужчину", "La vedo.", "Я вижу женщину"],
+      ["Mi ascolta.", "Он слушает меня", "Lo ascolto.", "Я слушаю его"]
+     ]
+    },
+    {
+     "why": "Piacere: предлог a стоит перед тем, кому нравится.",
+     "pairs": [
+      ["Ad Anna piace Carlo.", "Анна неравнодушна к Карло", "A Carlo piace Anna.", "Карло неравнодушен к Анне"]
+     ]
+    }
+   ],
+   "A2": [
+    {
+     "why": "Stare per — вот-вот, appena — только что.",
+     "pairs": [
+      ["Sta per partire.", "Он вот-вот уедет", "È appena partito.", "Он только что уехал"],
+      ["Il treno sta per arrivare.", "Поезд скоро прибудет", "Il treno è appena arrivato.", "Поезд только что прибыл"]
+     ]
+    },
+    {
+     "why": "Non … più — больше не, ancora — всё ещё.",
+     "pairs": [
+      ["Non fuma più.", "Раньше он курил, теперь бросил", "Fuma ancora.", "Он всё ещё курит"]
+     ]
+    },
+    {
+     "why": "Gli — ему, le — ей, mi — мне.",
+     "pairs": [
+      ["Gli scrivo.", "Я пишу мужчине", "Le scrivo.", "Я пишу женщине"],
+      ["Mi scrive.", "Он пишет мне", "Gli scrivo spesso.", "Я часто пишу ему"]
+     ]
+    },
+    {
+     "why": "Si — действие на себя.",
+     "pairs": [
+      ["Anna lava il bambino.", "Анна моет ребёнка", "Anna si lava.", "Анна моется сама"]
+     ]
+    }
+   ],
+   "B1": [
+    {
+     "why": "Passato prossimo — событие, imperfetto — то, что уже было или шло.",
+     "pairs": [
+      ["Quando sono arrivato, è uscita.", "Я пришёл, и после этого она ушла", "Quando sono arrivato, usciva.", "Я пришёл, когда она как раз уходила"],
+      ["Ho saputo la verità.", "В тот момент я узнал правду", "Sapevo la verità.", "Правда мне уже была известна"],
+      ["Ho conosciuto Luca a Roma.", "Мы с Лукой впервые встретились в Риме", "Conoscevo già Luca quando sono arrivato a Roma.", "К приезду в Рим я уже был знаком с Лукой"]
+     ]
+    },
+    {
+     "why": "Essere с причастием и da: действие направлено на того, о ком говорим.",
+     "pairs": [
+      ["Ha invitato Maria.", "Он пригласил Марию", "È stato invitato da Maria.", "Мария пригласила его"],
+      ["Il cane segue il bambino.", "Собака идёт за ребёнком", "Il cane è seguito dal bambino.", "Ребёнок идёт за собакой"]
+     ]
+    },
+    {
+     "why": "Настоящее с da — длится до сих пор, прошедшее с per — закончилось.",
+     "pairs": [
+      ["Vivo qui da due anni.", "Я живу здесь уже два года", "Ho vissuto qui per due anni.", "Я прожил здесь два года и уехал"]
+     ]
+    }
+   ],
+   "B2": [
+    {
+     "why": "Fare с глаголом: дело делает кто-то другой.",
+     "pairs": [
+      ["Ripara la macchina.", "Он чинит машину своими руками", "Fa riparare la macchina.", "Машину для него чинит мастер"]
+     ]
+    },
+    {
+     "why": "Condizionale в новостях — сведения не подтверждены.",
+     "pairs": [
+      ["Il ministro ha lasciato l'incarico.", "Точно известно: министр ушёл с поста", "Il ministro avrebbe lasciato l'incarico.", "По слухам, министр ушёл с поста"],
+      ["Ci sono tre feriti.", "Точно известно: ранены трое", "Ci sarebbero tre feriti.", "По слухам, ранены трое"]
+     ]
+    },
+    {
+     "why": "Perché — причина, anche se — вопреки.",
+     "pairs": [
+      ["Esce perché piove.", "Он выходит, потому что идёт дождь", "Esce anche se piove.", "Он выходит, хотя идёт дождь"]
+     ]
+    },
+    {
+     "why": "Prima di — раньше чего, dopo — после чего.",
+     "pairs": [
+      ["Ha mangiato prima di uscire.", "Сначала он поел, потом вышел", "Ha mangiato dopo essere uscito.", "Сначала он вышел, потом поел"]
+     ]
+    },
+    {
+     "why": "Se с fosse и avremmo говорит о том, чего не было.",
+     "pairs": [
+      ["Se viene, cominciamo.", "Он ещё может прийти, и тогда мы начнём", "Se fosse venuto, avremmo cominciato.", "Он не пришёл, и мы не начали"]
+     ]
+    }
+   ]
+  }
+ }
+}

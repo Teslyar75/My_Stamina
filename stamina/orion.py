@@ -230,7 +230,8 @@ def registry() -> dict:
     """Реестр пассажиров: версия, список агентов и активный. Орион есть всегда."""
     data = _read_json(agents_path(), {})
     agents = [a for a in (data.get("agents") or []) if isinstance(a, dict) and a.get("id")]
-    data = {"version": 1, "agents": agents, "active": str(data.get("active") or "")}
+    data = {"version": 1, "agents": agents, "active": str(data.get("active") or ""),
+            "auto_switch": bool(data.get("auto_switch", True))}
     if not any(a["id"] == DEFAULT_AGENT["id"] for a in agents):
         data["agents"].insert(0, dict(DEFAULT_AGENT))
     for a in data["agents"]:
@@ -253,7 +254,8 @@ def registry() -> dict:
 
 def save_registry(data: dict) -> None:
     _write_json(agents_path(), {"version": 1, "agents": data.get("agents", []),
-                                "active": data.get("active", "")})
+                                "active": data.get("active", ""),
+                                "auto_switch": bool(data.get("auto_switch", True))})
 
 
 def agents() -> list[dict]:
@@ -281,6 +283,68 @@ def set_active(agent_id: str) -> bool:
     if not any(a["id"] == agent_id for a in data["agents"]):
         return False
     data["active"] = agent_id
+    save_registry(data)
+    return True
+
+
+# -- автосмена: основной не на связи — отвечает запасной --------------------------
+def auto_switch() -> bool:
+    """Включена ли автосмена агента (по умолчанию — да)."""
+    return bool(registry()["auto_switch"])
+
+
+def set_auto_switch(on: bool) -> None:
+    data = registry()
+    data["auto_switch"] = bool(on)
+    save_registry(data)
+
+
+def can_answer(record: dict) -> bool:
+    """Подключён ли агент так, чтобы ответить прямо сейчас (без обращения к сети)."""
+    if not record.get("enabled", True):
+        return False
+    kind = str(record.get("kind") or "opencode")
+    if kind == "opencode":
+        return available()[0]
+    if kind == "openai_compat":
+        from stamina import agent_connect as ac
+        url = str(record.get("base_url") or "")
+        return bool(url and record.get("model")
+                    and (ac._is_local(url) or ac.read_key(str(record.get("cred_ref") or ""))))  # noqa: SLF001
+    return False        # мост GitHub отвечает до 30 минут — сам в запасные не годится
+
+
+def spares(record: dict, *, auto: bool | None = None) -> list[dict]:
+    """Кто ответит вместо record: сначала назначенный запасной, затем остальные на борту.
+
+    Назначенный пилотом (поле ``fallback``, по цепочке) идёт всегда; остальные — только
+    при включённой автосмене и если они готовы отвечать.
+    """
+    reg = registry()
+    if auto is None:
+        auto = reg["auto_switch"]
+    by_id = {a["id"]: a for a in reg["agents"]}
+    seen = {str(record.get("id") or "")}
+    out: list[dict] = []
+    nxt = str(record.get("fallback") or "")
+    while nxt and nxt not in seen and nxt in by_id:
+        seen.add(nxt)
+        if by_id[nxt].get("enabled", True):
+            out.append(by_id[nxt])
+        nxt = str(by_id[nxt].get("fallback") or "")
+    if auto:
+        out += [a for a in reg["agents"] if a["id"] not in seen and can_answer(a)]
+    return out
+
+
+def set_spare(agent_id: str, spare_id: str) -> bool:
+    """Назначить агенту первого запасного (пустая строка — снять назначение)."""
+    data = registry()
+    rec = next((a for a in data["agents"] if a["id"] == agent_id), None)
+    if rec is None or spare_id == agent_id or (
+            spare_id and not any(a["id"] == spare_id for a in data["agents"])):
+        return False
+    rec["fallback"] = spare_id
     save_registry(data)
     return True
 
@@ -418,12 +482,13 @@ def _next_seq(rows: list[dict]) -> int:
 
 
 def remember(agent_id: str, role: str, text: str, *, session: str | None = None,
-             kind: str = "", shot: str = "", clip_id: str = "") -> dict:
+             kind: str = "", shot: str = "", clip_id: str = "", by: str = "") -> dict:
     """Дописать реплику: role — pilot | orion | system.
 
     `shot` — путь к снимку экрана, если пилот приложил картинку к сообщению.
     `kind` — метка реплики (``joke`` / ``fact`` / ``task`` / ``quote`` / …);
     ambient-шутки гида пишутся с ``kind=joke|fact`` (как web POST /api/orion/remember).
+    `by` — имя запасного агента, если ответил он, а не хозяин этой переписки.
     `clip_id` — id фразы из guide_content (необязательно; для паритета с web).
     """
     data = _read_json(history_path(agent_id), {"version": 1, "session": "", "messages": []})
@@ -439,6 +504,8 @@ def remember(agent_id: str, role: str, text: str, *, session: str | None = None,
            "kind": kind}
     if shot:
         msg["shot"] = str(shot)
+    if by:
+        msg["by"] = str(by)[:40]
     if clip_id:
         msg["clip_id"] = str(clip_id)[:40]
     data["messages"].append(msg)
@@ -1173,6 +1240,9 @@ class Result:
     seconds: float = 0.0
     profile: str = ""
     fallback_from: str = ""   # ответил запасной агент вместо сбойного (код сбоя)
+    agent_id: str = ""        # какой запасной ответил
+    agent_name: str = ""
+    tried: list[str] = field(default_factory=list)   # запасные, которые тоже не ответили
 
 
 # -- живой агент: его можно остановить квадратиком «стоп» ----------------------
@@ -1268,46 +1338,106 @@ def ask(record: dict, text: str, *, context: str = "", profile: str = "",
 
 def run_profile(record: dict, text: str, *, profile: str, context: str = "",
                 session: str = "", timeout: float | None = None,
-                character: str | None = None, _seen: tuple = (), files=(),
-                on_event=None) -> Result:
-    """Спросить агента через его провайдера (record["kind"]); при сбое — запасной профиль.
+                character: str | None = None, files=(), on_event=None,
+                auto: bool | None = None, talk: bool = True) -> Result:
+    """Спросить агента через его провайдера (record["kind"]); при сбое — запасного.
 
     files — снимки пилота (OpenCode получает их флагом -f); on_event(kind, text) —
-    поток для экрана: ("status", «использует инструмент X») или ("text", кусок ответа).
+    поток для экрана: ("status", «использует инструмент X»), ("text", кусок ответа)
+    или ("switch", имя запасного). auto — автосмена: None — как настроено на борту.
+    talk — передать запасному последние реплики (не нужно служебным запросам).
     """
+    if not (text or "").strip():
+        return Result(error="empty", profile=profile)
+    res = (_known_down(record, auto=auto, profile=profile)
+           or _run_once(record, text, profile=profile, context=context, session=session,
+                        timeout=timeout, character=character, files=files, on_event=on_event))
+    return ask_spares(record, res, text, profile=profile, context=context, files=files,
+                      on_event=on_event, auto=auto, talk=talk)
+
+
+def _run_once(record: dict, text: str, *, profile: str, context: str = "", session: str = "",
+              timeout: float | None = None, character: str | None = None, files=(),
+              on_event=None) -> Result:
+    """Один запрос одному агенту, без запасных."""
     kind = str(record.get("kind") or "opencode")
     if timeout is None:
         timeout = agent_timeout(record)
-    if not (text or "").strip():
-        return Result(error="empty", profile=profile)
     if kind == "opencode":
-        res = _run_opencode(record, text, profile=profile, context=context, session=session,
-                            timeout=timeout, character=character, files=files, on_event=on_event)
+        return _run_opencode(record, text, profile=profile, context=context, session=session,
+                             timeout=timeout, character=character, files=files, on_event=on_event)
+    from stamina import agent_connect as ac
+    if character is None:
+        character = character_block(str(record.get("id") or DEFAULT_AGENT["id"]))
+    prompt = "\n\n".join(part for part in (character, context, text.strip()) if part)
+    if kind == "openai_compat":
+        res = ac.run_openai_compat(record, prompt, timeout=timeout)
+    elif kind == "github_bridge":
+        res = ac.run_github_bridge(record, prompt, timeout=max(timeout, 60.0))
     else:
-        from stamina import agent_connect as ac
-        if character is None:
-            character = character_block(str(record.get("id") or DEFAULT_AGENT["id"]))
-        prompt = "\n\n".join(part for part in (character, context, text.strip()) if part)
-        if kind == "openai_compat":
-            res = ac.run_openai_compat(record, prompt, timeout=timeout)
-        elif kind == "github_bridge":
-            res = ac.run_github_bridge(record, prompt, timeout=max(timeout, 60.0))
-        else:
-            res = Result(error="kind", detail=kind)
-        res.profile = profile
-    fb = str(record.get("fallback") or "")
-    if res.error and res.error not in ("stopped", "empty") and fb and fb not in _seen \
-            and fb != record.get("id"):
-        other = get(fb)
-        if other is not None:
-            alt = run_profile(other, text, profile=profile_for(other, profile), context=context,
-                              _seen=_seen + (str(record.get("id")),), files=files,
-                              on_event=on_event)
-            if not alt.error:
-                alt.detail = f"fallback:{fb}:{res.error}"
-                alt.fallback_from = res.error
-            return alt if not alt.error else res
+        res = Result(error="kind", detail=kind)
+    res.profile = profile
     return res
+
+
+def _known_down(record: dict, *, auto: bool | None, profile: str) -> Result | None:
+    """Индикатор связи уже показал обрыв — не ждём основного минутами, если есть запасной.
+
+    Обрыв перепроверяется коротким запросом: устаревший «красный» основного не отменяет.
+    """
+    if str(record.get("kind") or "") != "openai_compat":
+        return None
+    from stamina import orion_link
+    down = ("timeout", "network")
+    last = orion_link.last_health(record)
+    if last is None or last.reason not in down or not spares(record, auto=auto):
+        return None
+    now = orion_link.probe(record, refresh=True)
+    return Result(error=now.reason, profile=profile) if now.reason in down else None
+
+
+def ask_spares(record: dict, res: Result, text: str, *, profile: str, context: str = "",
+               files=(), on_event=None, auto: bool | None = None, talk: bool = True) -> Result:
+    """Основной вернул сбой res — спросить запасных по очереди.
+
+    Права не повышаются: запасной идёт своим первым проходом. Никто не ответил —
+    возвращается сбой основного со списком тех, кого спросили (tried).
+    """
+    if not res.error or res.error in ("stopped", "empty"):
+        return res
+    past = recent_talk(str(record.get("id") or "")) if talk else ""
+    for other in spares(record, auto=auto):
+        name = str(other.get("name") or other["id"])
+        if on_event:
+            on_event("switch", name)
+        # _owner: «■ СТОП» гасит и запасного — пилот останавливает разговор, а не агента
+        alt = _run_once(dict(other, _owner=str(record.get("id") or "")), text,
+                        profile=profile_for(other, profile),
+                        context="\n\n".join(p for p in (context, past) if p),
+                        files=files, on_event=on_event)
+        if alt.error == "stopped":
+            return alt
+        if not alt.error:
+            alt.detail = f"fallback:{other['id']}:{res.error}"
+            alt.fallback_from = res.error
+            alt.agent_id, alt.agent_name = str(other["id"]), name
+            alt.session = ""          # чужая сессия не должна подменить сессию основного
+            return alt
+        res.tried.append(name)
+    return res
+
+
+def recent_talk(agent_id: str, *, limit: int = 8) -> str:
+    """Последние реплики разговора — чтобы запасной понимал, о чём шла речь."""
+    if not agent_id:
+        return ""
+    msgs = [m for m in history(agent_id)["messages"]
+            if m.get("role") in ("pilot", "orion") and m.get("kind") not in ("joke", "fact")]
+    if msgs and msgs[-1].get("role") == "pilot":
+        msgs = msgs[:-1]              # это и есть нынешний вопрос
+    lines = [("ПИЛОТ: " if m["role"] == "pilot" else "АГЕНТ: ")
+             + " ".join(str(m.get("text") or "").split())[:400] for m in msgs[-limit:]]
+    return "[ПОСЛЕДНИЕ РЕПЛИКИ РАЗГОВОРА]\n" + "\n".join(lines) if lines else ""
 
 
 def profile_for(record: dict, profile: str) -> str:
@@ -1345,7 +1475,7 @@ def _run_opencode(record: dict, text: str, *, profile: str, context: str = "",
         return Result(error="spawn", detail=str(exc), profile=profile,
                       seconds=time.time() - started)
     # Берём процесс на учёт: без этого кнопка «стоп» его не найдёт и не погасит
-    _remember_run(str(record.get("id") or DEFAULT_AGENT["id"]), proc)
+    _remember_run(str(record.get("_owner") or record.get("id") or DEFAULT_AGENT["id"]), proc)
     out_lines: list[str] = []
     err_chunks: list[bytes] = []
 

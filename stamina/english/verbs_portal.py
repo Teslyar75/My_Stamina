@@ -25,7 +25,7 @@ from stamina.i18n import t as _t
 from stamina.theme import AMBER, BG, CYAN, GREEN, LINE, MUTED, PANEL, PANEL_HI, RED, TEXT, px
 
 from . import conjugation as cj
-from . import quality, verbs
+from . import glossing, quality, verbs
 from .check import SpeechCheck
 from .speech_std import is_hint_key, is_mic_key, passed
 from .ui import L, ScrollFrame
@@ -351,7 +351,7 @@ class VerbsPortal(tk.Frame):
                                           f"{item['cells'][mode][person]}"))
         ex = item["example"]
         self.example_lbl.configure(
-            text=_t("Пример: {0}").format(f"{ex['en']} — {ex.get('ru') or ''}") if ex
+            text=_t("Пример: {0}").format(f"{ex['en']} — {glossing.tr(ex.get('ru'))}") if ex
             else _t("Нет настоящего примера в Tatoeba."))
 
     def _render_counts(self) -> None:
@@ -454,7 +454,7 @@ class VerbsPortal(tk.Frame):
         item = self._data[i] if self._data else portal_cells(self._verb())[i]
         person, mode = self.pick[i]
         ex = item["example"]
-        example = f"{ex['en']} — {ex.get('ru') or ''}" if ex else ""
+        example = f"{ex['en']} — {glossing.tr(ex.get('ru'))}" if ex else ""
         return f"{item['ru']} · {item['hint']} · {person}/{_t(MODE_LABEL[mode])}  ·  {example}".strip()
 
     def next_item(self) -> None:

@@ -112,6 +112,7 @@ class Bridge(tk.Frame):
         self._seg_i: int | None = None
         self._seg_key: str | None = None
         self._tr_dir = ("en", "ru")
+        self._card_tr: dict[str, str] = {}
         self._last_retry = 0.0
         self._last_stats = 0.0
         self._segments = None
@@ -304,7 +305,10 @@ class Bridge(tk.Frame):
         self.keyboard.set_heat(None)
         self.btn_heat.set_active(False)
         from stamina import langdetect, translator
-        text_lang = langdetect.detect(original or text)
+        from stamina.english import typing_cards
+        # предложения из карточек слов: язык и перевод известны заранее
+        card_lang, self._card_tr = typing_cards.lookup(original) if mode == "cargo" else ("", {})
+        text_lang = card_lang or langdetect.detect(original or text)
         if text_lang == "de" and lang != "ru" and any(ch in text.lower() for ch in "äöüß"):
             lang = "de"                                  # подсказка по раскладке QWERTZ
             self.meta["lang"] = "de"
@@ -743,8 +747,11 @@ class Bridge(tk.Frame):
             return
         from stamina.translator import Segments
         self._segments = Segments(self.engine.text, self.meta.get("original") or None,
-                                  self.meta.get("process"))
+                                  self.meta.get("process"), known=self._card_tr)
         sl, tl = self._tr_dir
+        if self._card_tr:                    # в карточках перевод русский, на другие языки — из кэша карточек
+            from stamina.english import glossing
+            self.app.get_translator().put_many({s: glossing.cached(r, tl) for s, r in self._card_tr.items()}, sl, tl)
         self.uplink.set(direction=f"{sl.upper()} → {tl.upper()}", source="", translation="",
                         word="", word_tr="", status="")
         self.uplink.grid()

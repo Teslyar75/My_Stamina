@@ -13,7 +13,7 @@ from tkinter import font as tkfont
 
 from stamina.theme import AMBER, BG, BG2, CYAN, LINE_HI, MUTED, PANEL, RED, TEXT, px
 
-from . import langpack, paths
+from . import glossing, langpack, paths
 from .tts import TTS
 from .ui import L, entry
 
@@ -22,7 +22,7 @@ def subpages_for(lang_code: str) -> list[tuple[str, str]]:
 
     Для неанглийских языков вкладка 'phrasal' исключается.
     """
-    base = [("overview", t("ОБЗОР")), ("sets", t("НАБОРЫ")),
+    base = [("overview", t("ОБЗОР")), ("path", t("ПУТЬ")), ("drills", t("ТРЕНАЖЁРЫ")), ("sets", t("НАБОРЫ")),
             ("practice", t("МИССИИ")), ("review", t("ПРОВЕРКА СИСТЕМ")), ("warehouse", t("СКЛАД КАРТОЧЕК")),
             ("book", t("ИЗ КНИГИ")),
             ("grammar", t("ГРАММАТИКА")),
@@ -39,6 +39,20 @@ def subpages_for(lang_code: str) -> list[tuple[str, str]]:
 
 SUBPAGES = subpages_for("en")
 
+#: Строка вкладок: шесть групп, рядом — страницы открытой группы. «НАСТРОЙКИ» — значок ⚙ справа.
+GROUPS = [
+    ("today", t("СЕГОДНЯ"), ("overview", "practice", "review")),
+    ("path", t("ПУТЬ"), ("path",)),
+    ("drills", t("ТРЕНАЖЁРЫ"), ("drills",)),
+    ("words", t("СЛОВА"), ("sets", "warehouse", "lists", "book")),
+    ("grammar", t("ГРАММАТИКА"), ("grammar", "phrasal", "word_formation")),
+    ("log", t("ЖУРНАЛ"), ("log",)),
+]
+
+
+def group_of(page: str) -> str:
+    return next((g for g, _title, pages in GROUPS if page in pages), "")
+
 
 class EnglishScreen(tk.Frame):
     """Отсек языка. Образец — английский; немецкий, испанский, итальянский и французский
@@ -54,7 +68,9 @@ class EnglishScreen(tk.Frame):
         self.TITLE = self.lang.title
         self.vocab = self.lang.make_vocab()
         self.progress = self.lang.make_progress(app)
-        self.progress.dict_tr = lambda slug: (self.vocab.get(slug) or {}).get("ru") or ""
+        self.vocab.lang = self.lang.code
+        self.progress.dict_tr = lambda slug: glossing.word(self.vocab.get(slug), self.lang.code)
+        glossing.attach(self.winfo_toplevel())
         self.progress.on_change.append(self._on_progress_event)
         self.tts = TTS()
         self.asr = self.lang.make_asr()
@@ -91,6 +107,10 @@ class EnglishScreen(tk.Frame):
                 return "english.verbs"
         return f"english.{sub}"
 
+    def _open_mobile(self) -> None:
+        from stamina.languages.screen import open_mobile_module
+        open_mobile_module(self.app)
+
     def _build(self) -> None:
         from .pages_book import BookCardsPage
         from .pages_learn import PracticePage, ReviewPage
@@ -103,6 +123,9 @@ class EnglishScreen(tk.Frame):
         top.pack(fill=tk.X, padx=px(12) if alt else px(8), pady=(px(8), px(2)) if alt else (px(4), px(2)))
         self.top = top
         self.nav: dict[str, HudButton] = {}
+        self.groups: dict[str, HudButton] = {}
+        self._group = ""
+        self._last = {g: pages[0] for g, _title, pages in GROUPS}   # группа открывает свою последнюю страницу
         if alt:
             tabs = top
         else:
@@ -110,27 +133,39 @@ class EnglishScreen(tk.Frame):
             top.grid_columnconfigure(0, weight=1, minsize=0)
             tabs = tk.Frame(top, bg=BG)
             tabs.grid(row=0, column=0, sticky="nsew")
-        for name, title in SUBPAGES:
-            b = HudButton(tabs, title, lambda n=name: self.show(n), height=30 if alt else 20, font_size=8)
+        sbox = tk.Frame(top, bg=BG)
+        for gid, title, _pages in GROUPS:
+            b = HudButton(tabs, title, lambda g=gid: self.show_group(g), height=30 if alt else 24, font_size=9)
             if alt:
                 b.pack(side=tk.LEFT, padx=px(2))
-            self.nav[name] = b
+            self.groups[gid] = b
+        for name, title in SUBPAGES:
+            if name == "settings":
+                self.nav[name] = HudButton(sbox, "⚙", lambda: self.show("settings"), height=28, font_size=11, width=32)
+                continue
+            if name == "grammar":       # внутри группы «ГРАММАТИКА»
+                title = t("ПРАВИЛА")
+            self.nav[name] = HudButton(tabs, title, lambda n=name: self.show(n), height=30 if alt else 24,
+                                       font_size=8, color=MUTED)
+        self._tabs = None if alt else tabs
         if not alt:
-            self._tabs = tabs
             self._tabs_w = 0
             tabs.bind("<Configure>", lambda e: self._flow_tabs(e.width), add="+")
             self._flow_tabs(0)
-        sbox = tk.Frame(top, bg=BG)
         if alt:
             sbox.pack(side=tk.RIGHT)
         else:
             sbox.grid(row=0, column=1, sticky="ne", padx=(px(6), 0))
+        # модуль открывается из любого языка, а не только с экрана выбора
+        self.mobile_btn = HudButton(sbox, t("📱 МОБИЛЬНЫЙ МОДУЛЬ"), self._open_mobile, height=28, font_size=8, color=AMBER)
+        self.mobile_btn.pack(side=tk.LEFT, padx=(0, px(8)))
         L(sbox, "⌕", fg=CYAN, size=13, bold=True, bg=BG).pack(side=tk.LEFT, padx=(0, px(4)))
         # alt: поле шире, чтобы подсказка <СКАНИРОВАТЬ СЛОВО:> не обрезалась; классика - как была
         self.search = entry(sbox, width=24 if alt else 16, size=10)
         self.search.pack(side=tk.LEFT, ipady=px(4))
         HudButton(sbox, "?", lambda: self.app.open_help(), height=28, font_size=10,
                   width=32, color=AMBER).pack(side=tk.LEFT, padx=(px(6), 0))
+        self.nav["settings"].pack(side=tk.LEFT, padx=(px(4), 0))
         self._ph = t("СКАНИРОВАТЬ СЛОВО…")
         self._placeholder(True)
         self.search.bind("<FocusIn>", lambda _e: self._placeholder(False))
@@ -161,19 +196,43 @@ class EnglishScreen(tk.Frame):
 
     def _flow_tabs(self, width: int) -> None:
         """Классика: разложить кнопки вкладок по рядам под текущую ширину (перенос, а не обрезка)."""
-        if width == self._tabs_w and width:
-            return
         self._tabs_w = width
         gap = px(2)
         x = y = rowh = 0
-        for b in self.nav.values():
+        subs = self._subs()
+        for b in (*self.groups.values(), *subs):
             bw, bh = b.winfo_reqwidth(), b.winfo_reqheight()
+            if subs and b is subs[0]:   # страницы группы — рядом с группами или все вместе строкой ниже
+                x += px(14)
+                if width > 1 and x + sum(s.winfo_reqwidth() + gap for s in subs) - gap > width:
+                    x, y, rowh = 0, y + rowh + gap, 0
             if width > 1 and x and x + bw > width:
                 x, y, rowh = 0, y + rowh + gap, 0
             b.place(x=x, y=y)
             x += bw + gap
             rowh = max(rowh, bh)
         self._tabs.configure(height=y + rowh, width=1)
+
+    def _subs(self) -> list[HudButton]:
+        """Кнопки страниц открытой группы; единственную страницу открывает сама группа."""
+        pages = next((ps for g, _title, ps in GROUPS if g == self._group), ())
+        return [self.nav[n] for n in pages] if len(pages) > 1 else []
+
+    def _show_subs(self, group: str) -> None:
+        if group == self._group:
+            return
+        for b in self._subs():
+            b.pack_forget() if self._tabs is None else b.place_forget()
+        self._group = group
+        if self._tabs is None:          # альт-вид: одна строка
+            for i, b in enumerate(self._subs()):
+                b.pack(side=tk.LEFT, padx=(px(14) if not i else px(2), px(2)))
+        else:
+            self._flow_tabs(self._tabs_w)
+
+    def show_group(self, group: str) -> None:
+        """Группа открывает страницу, на которой её оставили."""
+        self.show(self._last[group])
 
     def _ensure_phrasal(self) -> None:
         """Страница фразовых глаголов собирается лениво."""
@@ -185,6 +244,31 @@ class EnglishScreen(tk.Frame):
         page.grid_remove()
         self.pages["phrasal"] = page
 
+
+    def _ensure_path(self) -> None:
+        """«Путь» A1–C2: уроки собираются при первом входе."""
+        if "path" in self.pages:
+            return
+        from stamina.languages.path_page import PathPage
+        page = PathPage(self.body, self)
+        page.grid(row=0, column=0, sticky="nsew")
+        page.grid_remove()
+        self.pages["path"] = page
+
+    def _ensure_drills(self) -> None:
+        """«Тренажёры»: диктант, род и артикль."""
+        if "drills" in self.pages:
+            return
+        from stamina.languages.drills_page import DrillsPage
+        page = DrillsPage(self.body, self)
+        page.grid(row=0, column=0, sticky="nsew")
+        page.grid_remove()
+        self.pages["drills"] = page
+
+    def open_drill(self, name: str, level: str, lesson: int) -> None:
+        """Тренажёр со словами урока «Пути»."""
+        self.show("drills")
+        self.pages["drills"].open_lesson(name, level, lesson)
 
     def _ensure_word_formation(self) -> None:
         """Ленивая догрузка вкладки «Словообразование»."""
@@ -219,6 +303,10 @@ class EnglishScreen(tk.Frame):
         if name == "scanner":           # отдельной вкладки больше нет: сканер живёт внутри «Наборов»
             self.open_scanner()
             return
+        if name == "path":
+            self._ensure_path()
+        if name == "drills":
+            self._ensure_drills()
         if name == "phrasal":
             self._ensure_phrasal()
         if name == "word_formation":
@@ -249,8 +337,16 @@ class EnglishScreen(tk.Frame):
                 page.after_idle(page.apply_session_focus)
             except tk.TclError:
                 page.apply_session_focus()
+        group = group_of(name)
+        if group:
+            self._last[group] = name
+        self._show_subs(group)
         for n, b in self.nav.items():
             b.set_active(n == name)
+            if n != "settings":
+                b.set_color(AMBER if n == name else MUTED)
+        for g, b in self.groups.items():
+            b.set_active(g == group)
         self._update_nav()
         hook = getattr(self.app, "_alt_page_hook", None)   # есть только в alt-оболочке
         if hook is not None:
@@ -288,7 +384,7 @@ class EnglishScreen(tk.Frame):
                     return True
             except tk.TclError:
                 pass
-        if self.current == "grammar":
+        if self.current in ("grammar", "path", "drills"):
             hb = getattr(page, "handle_back", None)
             if callable(hb) and hb():
                 return True
@@ -310,6 +406,8 @@ class EnglishScreen(tk.Frame):
     def _update_nav(self) -> None:
         due = len(self.progress.due_cards())
         self.nav["review"].set_text(t("ПРОВЕРКА СИСТЕМ ({0})").format(due) if due else t("ПРОВЕРКА СИСТЕМ"))
+        today = t("СЕГОДНЯ")
+        self.groups["today"].set_text(f"{today} ({due})" if due else today)
         try:
             from . import warehouse as wh
             n = wh.count_cards(self.progress, self.vocab)
@@ -328,6 +426,8 @@ class EnglishScreen(tk.Frame):
                 self.nav["book"].set_text(t("ИЗ КНИГИ"))
         except Exception:
             pass
+        if self._tabs is not None:
+            self._flow_tabs(self._tabs_w)   # счётчики меняют ширину кнопок
 
     def changed(self) -> None:
         self._update_nav()
@@ -380,7 +480,7 @@ class EnglishScreen(tk.Frame):
         b.command = lambda: self.say(text_fn(), slow=slow, btn=b)
         return b
 
-    def say(self, text: str, slow: bool = False, btn: HudButton | None = None) -> None:
+    def say(self, text: str, slow: bool = False, btn: HudButton | None = None, voice: str = "") -> None:
         if not text:
             return
         rate = int(self.progress.settings.get("rate", 0))
@@ -388,7 +488,7 @@ class EnglishScreen(tk.Frame):
             self._tts_btns: dict[int, tuple] = {}
             self._tts_polling = False
         sid = self.tts.speak(text, rate - 4 if slow else rate, culture=self.lang.culture, network=True,
-                             lang=self.lang.code)
+                             lang=self.lang.code, voice=voice)
         self._tts_until = time.time() + 12  # ловим ошибки и без кнопки (озвучка с клавиатуры)
         if btn is not None and sid:
             for k, (b, *_r) in list(self._tts_btns.items()):

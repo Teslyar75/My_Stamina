@@ -16,19 +16,16 @@
 ## Общая рамка экрана «АНГЛИЙСКИЙ»
 
 - **Файл / класс / сборка:** `stamina/english/screen.py`, `EnglishScreen._build`, заголовок класса `TITLE = t("АНГЛИЙСКИЙ")`.
-- **Вкладки** (`SUBPAGES`, слева направо; в классике ряды переносятся в `_flow_tabs`, в альт-виде — в один ряд):
+- **Вкладки — 4 группы** (`GROUPS`, `show_group`; активная подвкладка янтарная). Веб: `frontend/src/languages/PageGroups.tsx`.
 
-  1. `overview` — **ОБЗОР** → `OverviewPage`
-  2. `sets` — **НАБОРЫ** → `SetsHubPage`
-  3. `scanner` — **СКАНЕР** → `ScannerPage`
-  4. `practice` — **МИССИИ** → `PracticePage`
-  5. `review` — **ПРОВЕРКА СИСТЕМ** → `ReviewPage`
-  6. `warehouse` — **СКЛАД КАРТОЧЕК** → `WarehousePage`
-  7. `book` — **ИЗ КНИГИ** → `BookCardsPage`
-  8. `lists` — **ОТСЕКИ** → `ListsPage`
-  9. `log` — **ЖУРНАЛ** → `LogPage`
-  10. `settings` — **НАСТРОЙКИ** → `SettingsPage`
-  11. `grammar` — **ГРАММАТИКА** → `GrammarPage` (создаётся лениво в `_ensure_grammar`)
+  | Группа | Окна (ключ → подпись → класс) |
+  |---|---|
+  | **СЕГОДНЯ** (n — сколько пора повторить) | `overview` **ОБЗОР** `OverviewPage` · `practice` **МИССИИ** `PracticePage` · `review` **ПРОВЕРКА СИСТЕМ** `ReviewPage` |
+  | **СЛОВА** | `sets` **НАБОРЫ** `SetsHubPage` · `warehouse` **СКЛАД КАРТОЧЕК** `WarehousePage` · `lists` **ОТСЕКИ** `ListsPage` · `book` **ИЗ КНИГИ** `BookCardsPage` |
+  | **ГРАММАТИКА** | `grammar` **ПРАВИЛА** `GrammarPage` · `phrasal` фразовые глаголы · `word_formation` словообразование |
+  | **ЖУРНАЛ** | `log` `LogPage` |
+
+  **НАСТРОЙКИ** (`settings`) — кнопка ⚙ справа, у поиска. Отдельной вкладки «СКАНЕР» нет: сканер открывается внутри НАБОРОВ.
 
 - **Справа от вкладок:** значок `⌕`, поле поиска с подсказкой **СКАНИРОВАТЬ СЛОВО…**, кнопка **?**.
 - **Старт:** после загрузки словаря `show("overview")`. Пока словарь грузится — **ЗАГРУЗКА СЛОВАРЯ…**.
@@ -77,7 +74,7 @@
   |---|---|---|---|
   | `std` | **СТАНДАРТ** | `SetsPage` в `pages_main.py` | частотные наборы: 1000 · 3000 · 10 000 · 20 000 |
   | `cefr` | `CEFR` | `CefrPage` в `pages_setshub.py` | уровни A1–C2 · у каждого слова пять примеров |
-  | `verbs` | **ГЛАГОЛЫ** | `VerbsTab` в `pages_verbs.py` | 12 времён · примеры с переводом и проверкой речи |
+  | `verbs` | **ГЛАГОЛЫ** | `VerbsTab` в `pages_verbs.py`; список ☰ — `VerbList` в `verbs_list.py`; порядок и статусы — `VerbDeck` в `languages/path_data.py` → `lesson_path.verb_deck` | 12 времён · примеры с переводом и проверкой речи; все глаголы карточками с разделами «Знаю / Не знаю», возврат в конец списка, фильтры, «ФОКУС» |
   | `book` | **ИЗ КНИГИ** | `BookTab` в `pages_setshub.py` | предложения из читаемой книги · RU → EN |
 
 - По умолчанию открывается **СТАНДАРТ**.
@@ -94,7 +91,7 @@
 3. Сетка плиток слов (в классике листание блоками по 24).
 4. Нижняя строка: **◀ 24**, номер страницы, **24 ▶**, **МИССИЯ ПО НАБОРУ**, **УЧИТЬ КАРТОЧКАМИ**. В альт-виде дополнительно **ЕЩЁ 24**, **ВСЕ**, **⤨ СЛУЧАЙНЫЕ 24**, **ФИЛЬТРЫ ▾** (ряды 2–3 сворачиваются).
 
-**Тесты:** `tests/test_english_hub_ui.py`, `tests/test_english_cefr.py`, `tests/test_english_verbs.py`, `tests/test_english_verbs_portal.py`.
+**Тесты:** `tests/test_english_hub_ui.py`, `tests/test_english_cefr.py`, `tests/test_english_verbs.py`, `tests/test_english_verbs_portal.py`, `tests/test_verb_deck.py`.
 
 ---
 

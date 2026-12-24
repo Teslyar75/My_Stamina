@@ -94,6 +94,19 @@ class SpeechCheck(tk.Frame):
             L(self, _t("Микрофон доступен в приложении"), fg=MUTED, size=8,
               bg=bg).grid(row=0, column=1, sticky="n", padx=px(10))
 
+    def as_column(self, box: tk.Frame, width: int) -> None:
+        """Низкую полосу — столбиком в рамке box справа от карточки: по высоте окна место дороже всего."""
+        box.configure(width=px(width))
+        box.pack_propagate(False)
+        self.match.pack_configure(side=tk.TOP, fill=tk.X)     # итог, заметка и кнопка — столбиком
+        if self.mic is not None:
+            self.mic.grid_configure(row=0, column=0, padx=0, pady=px(4))
+            self.match.master.grid_configure(row=1, column=0)
+        self.keys.pack_forget()                               # «M» написано на самой кнопке
+        for w in self.text.winfo_children():
+            if isinstance(w, tk.Label):
+                w.configure(wraplength=px(width - 24), justify="left")
+
     # -- микрофон -------------------------------------------------------------
     def toggle(self) -> None:
         if self.mic is not None:
@@ -114,7 +127,7 @@ class SpeechCheck(tk.Frame):
     def hint_down(self, text: str) -> None:
         self.hint.configure(text=text or _t("подсказки нет"))
         if self.compact and not self.hint.winfo_manager():
-            self.hint.pack(after=self.keys, anchor="w")   # низкая полоса растёт только на время подсказки
+            self.hint.pack(before=self.note, anchor="w")  # низкая полоса растёт только на время подсказки
 
     def hint_up(self) -> None:
         self.hint.configure(text="")
