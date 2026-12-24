@@ -58,7 +58,7 @@
 | [lang-hub-main](sections/lang-hub-main.md) | Главный экран языков | stamina/languages/screen.py | frontend/, backend/ (сетка языков, карточки) | tests/test_languages_screen.py |
 | [lang-mobile-module](sections/lang-mobile-module.md) | Мобильный модуль и обмен прогрессом | stamina/mobile_module/panel.py<br>stamina/mobile_module/webview_host.py<br>stamina/mobile_module/bridge.py<br>stamina/mobile_module/service.py<br>stamina/mobile_module/sync.py | frontend/src/mobileModule/<br>backend/app/api_integration.py<br>backend/app/desktop_sync.py | tests/test_module_sync.py<br>tests/test_module_bridge.py<br>tests/test_mobile_module_bundle.py |
 | [lang-path](sections/lang-path.md) | «Путь»: уроки A1–C2 | stamina/languages/lesson_path.py<br>stamina/languages/path_data.py<br>stamina/languages/path_page.py | backend/app/lesson_path.py<br>backend/app/api_path.py<br>frontend/src/languages/PathPage.tsx | tests/test_path_course.py |
-| [lang-drills](sections/lang-drills.md) | «Тренажёры»: диктант, род и артикль | stamina/languages/drills.py<br>stamina/languages/drills_data.py<br>stamina/languages/drills_page.py<br>stamina/languages/genders.json | backend/app/drills.py<br>backend/app/api_drills.py<br>frontend/src/languages/DrillsPage.tsx | tests/test_drills.py |
+| [lang-drills](sections/lang-drills.md) | «Тренажёры»: диктант, повтор за диктором, род, звуки, смысл фразы | stamina/languages/drills.py<br>stamina/languages/drills_data.py<br>stamina/languages/drills_page.py<br>stamina/languages/genders.json<br>stamina/languages/contrasts.json | backend/app/drills.py<br>backend/app/api_drills.py<br>frontend/src/languages/DrillsPage.tsx | tests/test_drills.py |
 | [achievements](sections/achievements.md) | Достижения | stamina/achievements.py<br>stamina/pilot_achievements.py<br>stamina/achievements_page.py | backend/app/achievements.py<br>backend/app/api_achievements.py<br>frontend/src/achievements/ | tests/test_achievements.py<br>tests/test_achievements_ui.py |
 | [homework](sections/homework.md) | Задания и кабинет учителя | stamina/homework.py<br>stamina/homework_page.py<br>stamina/teacher_page.py | backend/app/teacher_cabinet.py<br>backend/app/practice_check.py<br>frontend/src/teacher/ | tests/test_homework.py<br>tests/test_homework_ui.py |
 | [lang-hub-overview](sections/lang-hub-overview.md) | Обзор прогресса | stamina/languages/core/progress.py | frontend/, backend/ (LanguageProgress, XP) | tests/test_languages_progress.py |
@@ -185,7 +185,7 @@
 - **мостик** → `ship-bridge`
 - **мобильный модуль**, **обмен прогрессом** → `lang-mobile-module`
 - **путь**, **уроки A1–C2** → `lang-path`
-- **тренажёры**, **диктант**, **род и артикль** → `lang-drills`
+- **тренажёры**, **диктант**, **род и артикль**, **звуки**, **смысл фразы**, **повтор за диктором** → `lang-drills`
 - **достижения** → `achievements`
 - **задания**, **учитель**, **группа** → `homework`
 - **чат** → `ship-ship-chat`

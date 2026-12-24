@@ -4656,7 +4656,6 @@
   "ср. р.": "n.",
   "Тренажёры урока:": "Lesson trainers:",
   "ЯЗЫКИ · ТРЕНАЖЁРЫ": "LANGUAGES · TRAINERS",
-  "Короткие упражнения со словами выбранного уровня. Из урока «Пути» тренажёр открывается сразу со словами этого урока.\n\n• Диктант: послушайте предложение и напишите его целиком или только пропущенные слова. Большие буквы и знаки препинания не считаются, а é, ü, ß — считаются: они есть кнопками под строкой.\n• Зачёт — от 80% верных букв. Слова с ошибками попадают в «Проверку систем».\n• Род и артикль: выберите артикль мышью или цифрой. Подсказка напоминает правило по окончанию.\n• Слово с ошибкой возвращается в конец списка; два верных ответа — и оно усвоено.\n• Род показываем только у слов, где совпали независимые словари; спорных слов здесь нет.": "Short exercises with words of the chosen level. From a lesson of the Path a trainer opens with the words of that lesson.\n\n• Dictation: listen to a sentence and type all of it or only the missing words. Capital letters and punctuation do not count, but é, ü, ß do: they are buttons under the line.\n• The pass mark is 80% of letters right. Misspelled words go to “Systems check”.\n• Gender and article: choose the article with the mouse or a digit key. The hint recalls the rule for the ending.\n• A missed word returns to the end of the list; two right answers and it is learned.\n• We show gender only for words where independent dictionaries agree; there are no disputed words here.",
   "пройдена первая миссия печати": "first typing mission completed",
   "Миссии на ★★★": "★★★ missions",
   "пять миссий печати на три звезды": "five typing missions with three stars",
@@ -4892,5 +4891,15 @@
   "Получено {0}": "Received {0}",
   "Нет в словаре: {0}": "Not in the dictionary: {0}",
   "Задание выдано. Учеников: {0}.": "Task given. Students: {0}.",
-  "Неделя с {0}": "Week of {0}"
+  "Неделя с {0}": "Week of {0}",
+  "Короткие упражнения со словами выбранного уровня. Из урока «Пути» тренажёр открывается сразу со словами этого урока.\n\n• Диктант: послушайте предложение и напишите его целиком или только пропущенные слова. Большие буквы и знаки препинания не считаются, а é, ü, ß — считаются: они есть кнопками под строкой.\n• Зачёт — от 80% верных букв. Слова с ошибками попадают в «Проверку систем».\n• Род и артикль: выберите артикль мышью или цифрой. Подсказка напоминает правило по окончанию.\n• Слово с ошибкой возвращается в конец списка; два верных ответа — и оно усвоено.\n• Род показываем только у слов, где совпали независимые словари; спорных слов здесь нет.\n• Звуки: послушайте слово и выберите из двух похожих, 1 или 2. Пробел повторит слово. Дикторы меняются.\n• Смысл фразы: выберите, что значит предложение. Ответ подсказывает форма слова, а не порядок слов.\n• Повтор за диктором: послушайте и повторите вслух, M включает микрофон. Речь оценивает этот компьютер; если распознавания нет, оцените себя сами.": "Short exercises with words of the chosen level. From a lesson of the Path a trainer opens with the words of that lesson.\n\n• Dictation: listen to a sentence and type all of it or only the missing words. Capital letters and punctuation do not count, but é, ü, ß do: they are buttons under the line.\n• The pass mark is 80% of letters right. Misspelled words go to “Systems check”.\n• Gender and article: choose the article with the mouse or a digit key. The hint recalls the rule for the ending.\n• A missed word returns to the end of the list; two right answers and it is learned.\n• We show gender only for words where independent dictionaries agree; there are no disputed words here.\n• Sounds: listen to a word and choose one of two similar ones, 1 or 2. Space repeats the word. The voices change.\n• Meaning: choose what the sentence means. The form of the word gives the answer, not the word order.\n• Shadowing: listen and repeat aloud, M turns on the microphone. This computer scores the speech; if recognition is unavailable, rate yourself.",
+  "Звуки": "Sounds",
+  "Смысл фразы": "Meaning",
+  "Повтор за диктором": "Shadowing",
+  "Послушайте слово и выберите, какое из двух похожих прозвучало. Дикторы меняются. Набор один для всех уровней.": "Listen to a word and choose which of the two similar ones you heard. The voices change. The set is the same for all levels.",
+  "Два предложения отличаются одной мелочью, а значат разное. Выберите верный смысл, опираясь на форму.": "Two sentences differ in one small detail but mean different things. Use the form to choose the right meaning.",
+  "Послушайте предложение и сразу повторите вслух. Речь оценивает ваше устройство, зачёт — от 80%.": "Listen to a sentence and repeat it aloud right away. Your device scores the speech; 80% is a pass.",
+  "Что это значит?": "What does it mean?",
+  "Сравните: {0}": "Compare: {0}",
+  "Прозвучало иначе: {0}": "Sounded different: {0}"
 }

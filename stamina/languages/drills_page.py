@@ -1,13 +1,15 @@
-"""Вкладка «ТРЕНАЖЁРЫ» отсека языка: «Диктант» и «Род и артикль». Веб — frontend/src/languages/DrillsPage.tsx.
+"""Вкладка «ТРЕНАЖЁРЫ» отсека языка: диктант, повтор за диктором, род, звуки, смысл фразы. Веб — frontend/src/languages/DrillsPage.tsx.
 
 Задания и проверка — drills.py (общий с вебом), слова и прогресс — drills_data.py.
 """
 from __future__ import annotations
 
+import random
 import tkinter as tk
 
-from stamina import theme, zen_mode
+from stamina import theme, tts_edge, zen_mode
 from stamina.english import glossing
+from stamina.english.mic import MicPanel
 from stamina.english.ui import Flow, L, ScrollFrame, entry
 from stamina.hud import HudButton
 from stamina.i18n import t as _t
@@ -18,11 +20,18 @@ from .drills_data import DrillCourse
 from .path_data import course
 from .path_page import wrap
 
-TITLE = {drills.DICTATION: _t("Диктант"), drills.GENDER: _t("Род и артикль")}
+TITLE = {drills.DICTATION: _t("Диктант"), drills.GENDER: _t("Род и артикль"), drills.SOUNDS: _t("Звуки"),
+         drills.MEANING: _t("Смысл фразы"), drills.SHADOW: _t("Повтор за диктором")}
 ABOUT = {drills.DICTATION: _t("Слушайте предложение и пишите его целиком или только пропущенные слова. Ошибки видны "
                               "по буквам, слова с ошибками попадут в «Проверку систем»."),
          drills.GENDER: _t("Выберите артикль к слову. Есть подсказка по окончанию. Слово с ошибкой вернётся в конец "
-                           "списка; два верных ответа — и оно усвоено.")}
+                           "списка; два верных ответа — и оно усвоено."),
+         drills.SOUNDS: _t("Послушайте слово и выберите, какое из двух похожих прозвучало. Дикторы меняются. "
+                           "Набор один для всех уровней."),
+         drills.MEANING: _t("Два предложения отличаются одной мелочью, а значат разное. Выберите верный смысл, "
+                            "опираясь на форму."),
+         drills.SHADOW: _t("Послушайте предложение и сразу повторите вслух. Речь оценивает ваше устройство, "
+                           "зачёт — от 80%.")}
 GENDER_NAME = {"m": _t("мужской род"), "f": _t("женский род"), "n": _t("средний род")}
 SHORT = {"m": _t("м. р."), "f": _t("ж. р."), "n": _t("ср. р.")}
 
@@ -94,6 +103,9 @@ class DrillsPage(tk.Frame):
         self.start(name)
 
     def _clear(self) -> tk.Frame:
+        if getattr(self, "mic", None) is not None:       # ушли с задания — микрофон не слушает
+            self.ctx.asr.stop()
+            self.mic = None
         for w in self.scroll.inner.winfo_children():
             w.destroy()
         self.scroll.canvas.yview_moveto(0)
@@ -119,10 +131,11 @@ class DrillsPage(tk.Frame):
                    fg=AMBER, size=11)).pack(fill=tk.X, pady=px(20))
             return
         wide = self.winfo_width() > px(760)
-        for i, name in enumerate(self.data.names):
-            self._trainer(box, name).grid(row=0 if wide else i, column=i if wide else 0, sticky="nsew",
-                                          padx=(px(8) if wide and i else 0, 0), pady=(0, px(8)))
-            box.grid_columnconfigure(i if wide else 0, weight=1, uniform="drill")
+        for i, name in enumerate(drills.names(self.lang, self.lesson)):
+            row, col = divmod(i, 2) if wide else (i, 0)
+            self._trainer(box, name).grid(row=row, column=col, sticky="nsew", padx=(px(8) if col else 0, 0),
+                                          pady=(0, px(8)))
+            box.grid_columnconfigure(col, weight=1, uniform="drill")
 
     def _trainer(self, box: tk.Frame, name: str) -> tk.Frame:
         s = self.data.stats(self.level, name, self.lesson)
@@ -167,7 +180,8 @@ class DrillsPage(tk.Frame):
         self.count_lbl.configure(text=f"{where} · {self.at + 1} / {len(self.queue)}")
         self.panel = tk.Frame(box, bg=PANEL, highlightthickness=1, highlightbackground=LINE)
         self.panel.pack(fill=tk.X)
-        self._dictation() if self.name == drills.DICTATION else self._gender()
+        {drills.DICTATION: self._dictation, drills.GENDER: self._gender, drills.SHADOW: self._shadow}.get(
+            self.name, self._choice)()
 
     def next(self) -> None:
         if not self.answered:
@@ -367,6 +381,105 @@ class DrillsPage(tk.Frame):
         self._pad()
         self.ctx.say(got["full"])
 
+    # -- звуки и смысл фразы ---------------------------------------------------------
+    def _choice(self) -> None:
+        card, by_ear = self.card, self.name == drills.SOUNDS
+        head = Flow(self.panel, gap=8)
+        head.pack(fill=tk.X, padx=px(12), pady=(px(10), 0))
+        self.voice = random.choice(tts_edge.CAST.get(self.lang, ("",))) if by_ear else ""
+        self.btn_say = HudButton(head, _t("🔊 ПРОСЛУШАТЬ") + ("   ␣" if by_ear else ""), self.replay, height=32,
+                                 font_size=10, color=AMBER)
+        if by_ear:
+            head.add(self.btn_say)
+            head.add(L(head, card["title"], fg=MUTED, size=12))
+        else:
+            wrap(L(self.panel, card["text"], fg=CYAN, size=20, bold=True)).pack(
+                fill=tk.X, padx=px(12), pady=(px(10), 0), before=head)
+            head.add(self.btn_say)
+            wrap(L(self.panel, _t("Что это значит?"), fg=MUTED, size=10)).pack(fill=tk.X, padx=px(12), pady=(px(6), 0))
+        self.options = {}
+        row = Flow(self.panel, gap=6) if by_ear else tk.Frame(self.panel, bg=PANEL)
+        row.pack(fill=tk.X, padx=px(12), pady=px(10))
+        for i, text in enumerate(card["options"]):
+            if by_ear:
+                b = HudButton(row, f"{text}   {i + 1}", lambda n=i: self.pick(n), height=48, font_size=16, width=190)
+                row.add(b)
+            else:                            # толкование длинное: кнопка с номером, рядом переносимый текст
+                line = tk.Frame(row, bg=PANEL)
+                line.pack(fill=tk.X, pady=px(3))
+                b = HudButton(line, str(i + 1), lambda n=i: self.pick(n), height=36, font_size=13, width=48)
+                b.pack(side=tk.LEFT)
+                lbl = wrap(L(line, glossing.tr(text, self.lang), size=13, cursor="hand2"))
+                lbl.bind("<Button-1>", lambda _e, n=i: self.pick(n))
+                lbl.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=px(8))
+            self.options[str(i)] = b
+        self.focus_set()
+        if by_ear:
+            self.replay()
+
+    def replay(self) -> None:
+        self.ctx.say(self.card["text"], btn=self.btn_say, voice=self.voice)
+
+    def pick(self, n: int) -> None:
+        if self.answered:
+            return
+        card = self.card
+        got = self.data.choose(self.name, card, n)
+        for o, b in self.options.items():
+            mine = o in (str(n), str(got["right"]))
+            b.set_color((GREEN if o == str(got["right"]) else RED) if mine else MUTED)
+            b.set_active(mine)
+        if self.name == drills.SOUNDS:
+            right = card["options"][got["right"]]
+            self._verdict(got["ok"], f"{right} — {glossing.tr(card['means'][got['right']], self.lang)}")
+            row = Flow(self.panel, gap=6)            # сравнить оба слова одним голосом
+            row.pack(fill=tk.X, padx=px(12))
+            for word, ru in zip(card["options"], card["means"]):
+                row.add(HudButton(row, f"🔊 {word}", lambda w=word: self.ctx.say(w, voice=self.voice), height=30,
+                                  font_size=10))
+                row.add(L(row, glossing.tr(ru, self.lang), fg=MUTED, size=10))
+        else:
+            self._verdict(got["ok"], glossing.tr(got["why"], self.lang))   # верный вариант уже зелёный — тут правило
+            mate = f"{got['mate']['text']} — {glossing.tr(got['mate']['ru'], self.lang)}"
+            wrap(L(self.panel, _t("Сравните: {0}").format(mate), fg=MUTED, size=11)).pack(
+                fill=tk.X, padx=px(12), pady=px(2))
+            self.ctx.say(card["text"])
+        if not got["ok"]:
+            self.queue.append(card)
+        self._pad()
+
+    # -- повтор за диктором ----------------------------------------------------------
+    def _shadow(self) -> None:
+        text = self.card["text"]
+        wrap(L(self.panel, text, fg=CYAN, size=18, bold=True)).pack(fill=tk.X, padx=px(12), pady=(px(10), 0))
+        ru = glossing.tr(self.card["ru"], self.lang)
+        if ru:
+            wrap(L(self.panel, ru, fg=MUTED, size=11)).pack(fill=tk.X, padx=px(12))
+        row = Flow(self.panel, gap=6)
+        row.pack(fill=tk.X, padx=px(12), pady=px(6))
+        self.voice = ""
+        self.btn_say = HudButton(row, _t("🔊 ПРОСЛУШАТЬ") + "   ␣", self.replay, height=32, font_size=10, color=AMBER)
+        row.add(self.btn_say)
+        row.add(self.ctx.audio_button(row, _t("🐢 МЕДЛЕННО"), lambda: text, slow=True, height=32, font_size=9))
+        self.mic = MicPanel(self.panel, self.ctx, self.spoken, bg=PANEL)
+        self.mic.pack(padx=px(12), pady=(0, px(10)))
+        self.focus_set()
+        self.replay()
+
+    def spoken(self, variants, own: int | None) -> None:
+        """Ничего не услышали — попытка не считается, можно сказать ещё раз."""
+        if self.answered or self.name != drills.SHADOW or not (variants or own is not None):
+            return
+        got = self.data.spoken(self.card, list(variants or []), own)
+        self.mic.pack_forget()
+        self._verdict(got["ok"], _t("Точность {0}%").format(got["score"]))
+        if got["heard"]:
+            wrap(L(self.panel, _t("Распознано: «{0}»").format(got["heard"]), size=11)).pack(fill=tk.X, padx=px(12))
+        if got["words"]:
+            wrap(L(self.panel, _t("Прозвучало иначе: {0}").format(", ".join(got["words"])), fg=AMBER, size=10)).pack(
+                fill=tk.X, padx=px(12))
+        self._pad()
+
     # -- клавиши и фокус -------------------------------------------------------------
     def handle_back(self) -> bool:
         if not self.name:
@@ -385,6 +498,15 @@ class DrillsPage(tk.Frame):
             if 1 <= int(event.char) <= len(options):
                 self.choose(options[int(event.char) - 1][0])
                 return "break"
+        if self.name in (drills.SOUNDS, drills.MEANING) and not self.answered and event.char in ("1", "2"):
+            self.pick(int(event.char) - 1)
+            return "break"
+        if self.name in (drills.SOUNDS, drills.SHADOW) and not self.answered and event.keysym == "space":
+            self.replay()
+            return "break"
+        if self.name == drills.SHADOW and not self.answered and event.keysym.lower() in ("m", "cyrillic_softsign"):
+            self.mic.toggle()
+            return "break"
         return None
 
     def in_focus(self) -> bool:

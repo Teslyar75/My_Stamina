@@ -1,10 +1,11 @@
-"""Тренажёры языков: «Диктант» и «Род и артикль». Подбор заданий, проверка ответа, запись прогресса.
+"""Тренажёры языков: «Диктант», «Род и артикль», «Звуки», «Смысл фразы», «Повтор за диктором». Подбор заданий, проверка ответа, запись прогресса.
 
 Файл общий: My_Stamina `stamina/languages/drills.py` и Star Typing Web `backend/app/drills.py`
-совпадают байт в байт (как lesson_path.py), рядом с каждым лежит одинаковый genders.json.
+совпадают байт в байт (как lesson_path.py), рядом с каждым лежат одинаковые
+genders.json и contrasts.json.
 Только чистые функции: слова уровня подаёт «Путь» (lesson_path), прогресс хранит вызывающая сторона.
 
-Ключи прогресса: d:<номер предложения>, a:<слово>; у других языков впереди код языка («de:a:film-noun»).
+Ключи прогресса: d:<номер предложения>, a:<слово>, s:<пара звуков>, m:<номер фразы>, v:<номер предложения>; у других языков впереди код языка («de:a:film-noun»).
 Запись — та же, что у карточек «Пути»: known — усвоено, sortUnknown — вернуть на повтор, wordBest, at.
 """
 from __future__ import annotations
@@ -23,14 +24,18 @@ except ImportError:                      # веб запускают и как �
     from app import lesson_path as lp
 
 DICTATION, GENDER = "dictation", "gender"
-SIZE = {DICTATION: 10, GENDER: 20}
+SOUNDS, MEANING, SHADOW = "sounds", "meaning", "shadow"
+SIZE = {DICTATION: 10, GENDER: 20, SOUNDS: 20, MEANING: 10, SHADOW: 8}
+#: в этих ответ выбирают; ошибка возвращает задание в конец захода, усвоено — со второго верного подряд
+CHOICE = (GENDER, SOUNDS, MEANING)
 MODES = ("full", "gaps")
 PASS = 80
 
 
-def names(lang: str) -> tuple[str, ...]:
-    """Тренажёры языка: у английского рода нет."""
-    return (DICTATION,) if lang == "en" else (DICTATION, GENDER)
+def names(lang: str, lesson: int = 0) -> tuple[str, ...]:
+    """Тренажёры языка: у английского рода нет. «Звуки» и «Смысл» от слов урока не зависят — в уроке их нет."""
+    out = (DICTATION, SHADOW) if lang == "en" else (DICTATION, SHADOW, GENDER)
+    return out if lesson else (*out, SOUNDS, MEANING)
 
 
 def words_of(lessons: Iterable[dict], n: int = 0) -> list[dict]:
@@ -75,9 +80,9 @@ def stats(cards: list[dict], recs: dict[str, dict]) -> dict:
 
 
 def record(rec: dict | None, name: str, score: float, at: int | None = None) -> dict:
-    """Ошибка возвращает задание на повтор. Диктант зачтён с 80%, род — со второго верного ответа подряд."""
+    """Ошибка возвращает задание на повтор. Диктант и повтор зачтены с 80%, выбор ответа — со второго раза подряд."""
     old, good = rec or {}, score >= PASS
-    sure = name == DICTATION or (lp.num(old.get("wordBest")) >= PASS and not old.get("sortUnknown"))
+    sure = name not in CHOICE or (lp.num(old.get("wordBest")) >= PASS and not old.get("sortUnknown"))
     return {**old, "examples": old.get("examples") or {}, "wordBest": max(lp.num(old.get("wordBest")), score),
             "known": good and (sure or bool(old.get("known"))), "sortUnknown": not good, "at": at or lp.now_ms()}
 
@@ -94,7 +99,7 @@ def _dictation_id(text: str) -> str:
     return hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]
 
 
-def sentences(lang: str, level: str, words: list[dict]) -> list[dict]:
+def sentences(lang: str, level: str, words: list[dict], kind: str = "d") -> list[dict]:
     """Предложения из примеров: сначала по одному на слово, потом остальные. Слишком короткие, длинные и с цифрами не берём."""
     least, most = _LIMIT.get(lp.base_level(level), (22, 120))
     out: dict[str, dict] = {}
@@ -107,7 +112,7 @@ def sentences(lang: str, level: str, words: list[dict]) -> list[dict]:
                 continue
             if text.lower() not in out:
                 sid = _dictation_id(text)
-                out[text.lower()] = {"id": sid, "key": f"{lp.prefix(lang)}d:{sid}", "text": text,
+                out[text.lower()] = {"id": sid, "key": f"{lp.prefix(lang)}{kind}:{sid}", "text": text,
                                      "ru": w["examples"][i]["ru"], "slug": w["slug"], "word": w["label"]}
     return list(out.values())
 
@@ -359,14 +364,82 @@ def answer(lang: str, card: dict, option: str) -> dict:
             "el": lang == "es" and card["gender"] == "f" and full.startswith("el ")}
 
 
+# ------------------------------------------------------- звуки и смысл фразы
+@lru_cache(maxsize=1)
+def _contrasts() -> dict[str, Any]:
+    return json.loads(Path(__file__).with_name("contrasts.json").read_text(encoding="utf-8"))
+
+
+def _coin(text: str) -> int:
+    """0 или 1, всегда одинаково для одного текста: порядок ответов нельзя предсказать, но он не скачет."""
+    return hashlib.sha1(text.encode("utf-8")).digest()[0] & 1
+
+
+def _two_rounds(pairs: list[tuple[dict, dict]]) -> list[dict]:
+    """Из каждой пары — два задания. Сначала по одному от каждой, потом второе: сосед не подсказывает ответ."""
+    first = [p[_coin(p[0]["id"])] for p in pairs]
+    return first + [p[1 - _coin(p[0]["id"])] for p in pairs]
+
+
+def sounds(lang: str) -> list[dict]:
+    """Слово на слух и два похожих варианта; контрасты идут вперемешку. От уровня не зависят."""
+    groups = _contrasts()["sounds"].get(lang, [])
+    pairs = []
+    for i in range(max((len(g["pairs"]) for g in groups), default=0)):
+        for g in groups:
+            if i < len(g["pairs"]):
+                a, ru_a, b, ru_b = g["pairs"][i]
+                pairs.append(tuple({"id": f"{a}|{b}|{n}", "key": f"{lp.prefix(lang)}s:{a}|{b}|{n}", "text": (a, b)[n],
+                                    "options": [a, b], "means": [ru_a, ru_b], "right": n, "title": g["title"]}
+                                   for n in (0, 1)))
+    return _two_rounds(pairs)
+
+
+def meanings(lang: str, level: str) -> list[dict]:
+    """Фраза и два толкования: выбрать верное можно, только заметив форму. mate — фраза-двойник для сравнения."""
+    levels = _contrasts()["meaning"].get(lang, {})
+    pairs = []
+    for rule in levels.get(lp.base_level(level)) or levels.get("B2", []):
+        for a, ru_a, b, ru_b in rule["pairs"]:
+            swap = _coin(a + b)
+            both = ((a, ru_a), (b, ru_b))
+            options = [both[swap][1], both[1 - swap][1]]
+            pairs.append(tuple({"id": _dictation_id(both[n][0]), "key": f"{lp.prefix(lang)}m:{_dictation_id(both[n][0])}",
+                                "text": both[n][0], "options": options, "right": n ^ swap, "why": rule["why"],
+                                "mate": {"text": both[1 - n][0], "ru": both[1 - n][1]}} for n in (0, 1)))
+    return _two_rounds(pairs)
+
+
+def choose(card: dict, option: str) -> dict:
+    """Ответ «Звуков» и «Смысла»: option — номер варианта «0» или «1»."""
+    return {"ok": option == str(card["right"]), "right": card["right"]} | {k: card[k] for k in ("why", "mate") if k in card}
+
+
+# -------------------------------------------------------- повтор за диктором
+def heard(text: str, variants: list[str]) -> dict:
+    """Лучший из вариантов распознавания: {score, ok, heard, words}. words — что прозвучало иначе."""
+    best = {"score": 0, "ok": False, "heard": "", "words": []}
+    for v in variants:
+        got = check(text, v)
+        if v.strip() and (got["score"] > best["score"] or not best["heard"]):
+            best = {"score": got["score"], "ok": got["ok"], "heard": v.strip(), "words": got["words"]}
+    return best
+
+
 def pick(lang: str, level: str, name: str, words: list[dict]) -> list[dict]:
     """Все задания тренажёра для слов уровня или урока."""
-    return sentences(lang, level, words) if name == DICTATION else nouns(lang, words)
+    if name == SOUNDS:
+        return sounds(lang)
+    if name == MEANING:
+        return meanings(lang, level)
+    return nouns(lang, words) if name == GENDER else sentences(lang, level, words, "d" if name == DICTATION else "v")
 
 
 def public(lang: str, name: str, card: dict, rec: dict[str, Any] | None = None) -> dict:
-    """Карточка для экрана: у рода — без ответа."""
+    """Карточка для экрана: где ответ выбирают — без ответа. В «Звуках» text нужен голосу, на экране его нет."""
     seen = {"again": bool((rec or {}).get("sortUnknown")), "known": bool((rec or {}).get("known"))}
     if name == GENDER:
         return {k: card[k] for k in ("id", "word", "ru", "example")} | seen | {"hint": hint(lang, card["word"])}
-    return {k: card[k] for k in ("id", "text", "ru")} | seen | {"gaps": gaps(card)}
+    if name in CHOICE:
+        return {k: card[k] for k in ("id", "text", "options", "means", "title") if k in card} | seen
+    return {k: card[k] for k in ("id", "text", "ru")} | seen | ({"gaps": gaps(card)} if name == DICTATION else {})

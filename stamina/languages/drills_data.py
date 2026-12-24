@@ -26,7 +26,8 @@ class DrillCourse:
         if key not in self._cards:
             if len(self._cards) > 8:
                 self._cards.clear()
-            self._cards[key] = drills.pick(self.lang, level, name, self.words(level, lesson))
+            words = [] if name in (drills.SOUNDS, drills.MEANING) else self.words(level, lesson)
+            self._cards[key] = drills.pick(self.lang, level, name, words)
         return self._cards[key]
 
     def _recs(self) -> dict[str, dict]:
@@ -56,4 +57,16 @@ class DrillCourse:
     def answer(self, card: dict, option: str) -> dict:
         got = drills.answer(self.lang, card, option)
         self._save(drills.GENDER, card, 100 if got["ok"] else 0)
+        return got
+
+    def choose(self, name: str, card: dict, option: int) -> dict:
+        got = drills.choose(card, str(option))
+        self._save(name, card, 100 if got["ok"] else 0)
+        return got
+
+    def spoken(self, card: dict, variants: list[str], own: int | None = None) -> dict:
+        """Повтор вслух: варианты распознавания, а без него — собственная оценка ученика."""
+        got = drills.heard(card["text"], variants) if own is None else \
+            {"score": own, "ok": own >= drills.PASS, "heard": "", "words": []}
+        self._save(drills.SHADOW, card, got["score"])
         return got

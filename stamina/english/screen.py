@@ -480,7 +480,7 @@ class EnglishScreen(tk.Frame):
         b.command = lambda: self.say(text_fn(), slow=slow, btn=b)
         return b
 
-    def say(self, text: str, slow: bool = False, btn: HudButton | None = None) -> None:
+    def say(self, text: str, slow: bool = False, btn: HudButton | None = None, voice: str = "") -> None:
         if not text:
             return
         rate = int(self.progress.settings.get("rate", 0))
@@ -488,7 +488,7 @@ class EnglishScreen(tk.Frame):
             self._tts_btns: dict[int, tuple] = {}
             self._tts_polling = False
         sid = self.tts.speak(text, rate - 4 if slow else rate, culture=self.lang.culture, network=True,
-                             lang=self.lang.code)
+                             lang=self.lang.code, voice=voice)
         self._tts_until = time.time() + 12  # ловим ошибки и без кнопки (озвучка с клавиатуры)
         if btn is not None and sid:
             for k, (b, *_r) in list(self._tts_btns.items()):

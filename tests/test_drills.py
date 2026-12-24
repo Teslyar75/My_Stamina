@@ -147,4 +147,43 @@ def test_gender_answer_and_lesson_words(tmp_path):
     assert c.stats("A2", drills.GENDER)["started"] == 1
     part = c.cards("A2", drills.GENDER, 1)
     assert part and len(part) < len(c.cards("A2", drills.GENDER))
-    assert _course(tmp_path, "en").names == ("dictation",)
+    assert drills.GENDER not in _course(tmp_path, "en").names
+
+
+# ------------------------------------------------------- звуки, смысл фразы, повтор
+@pytest.mark.parametrize("lang", ["en", "de", "fr", "es", "it"])
+def test_sounds_and_meanings_are_clean(lang):
+    cards = drills.sounds(lang)
+    assert len(cards) >= 50 and len({c["key"] for c in cards}) == len(cards)
+    for c in cards:
+        a, b = c["options"]
+        assert a != b and all(c["means"]) and c["text"] == c["options"][c["right"]]
+    half = len(cards) // 2
+    assert len({tuple(c["options"]) for c in cards[:half]}) == half, "в первом круге пара встречается один раз"
+    keys: set[str] = set()
+    for level in ("A1", "A2", "B1", "B2"):
+        rows = drills.meanings(lang, level)
+        assert len(rows) >= 10 and not keys & {c["key"] for c in rows}
+        keys |= {c["key"] for c in rows}
+        for c in rows:
+            assert c["options"][0] != c["options"][1] and c["options"][1 - c["right"]] == c["mate"]["ru"]
+            assert c["text"] != c["mate"]["text"] and c["text"][-1] in ".?" and c["why"].endswith(".")
+        assert {c["right"] for c in rows} == {0, 1}, "верный ответ не всегда на одном месте"
+    assert drills.meanings(lang, "C1") == drills.meanings(lang, "B2")
+
+
+def test_card_does_not_give_the_answer_away():
+    for name, cards in ((drills.SOUNDS, drills.sounds("de")), (drills.MEANING, drills.meanings("de", "A1"))):
+        assert not {"right", "why", "mate"} & set(drills.public("de", name, cards[0], None))
+
+
+def test_the_best_variant_of_speech_counts():
+    got = drills.heard("Der Hund schläft hier.", ["der und", "der hund schläft hier", ""])
+    assert got["ok"] and got["score"] == 100 and got["heard"] == "der hund schläft hier"
+    assert drills.heard("Der Hund schläft hier.", []) == {"score": 0, "ok": False, "heard": "", "words": []}
+    assert not drills.heard("Der Hund schläft hier.", ["zzz"])["ok"]
+
+
+def test_lesson_has_no_sounds():
+    assert drills.names("en", 1) == (drills.DICTATION, drills.SHADOW)
+    assert drills.SOUNDS in drills.names("en")

@@ -25,7 +25,8 @@ SECTIONS = {"typing": _t("Набор текста"), "speaking": _t("Произ�
 SECTION_OF = {"typing": "typing", "speaking": "speaking", "speech": "speaking", "review": "words", "warehouse": "words",
               "practice": "words", "phrasal": "words", "formation": "words", "verbs": "words", "word": "words",
               "grammar": "grammar", "speedread": "reading", "reading": "reading", "book": "reading", "drills": "drills",
-              "path": "drills"}
+              "path": "drills", "dictation": "drills", "gender": "drills", "sounds": "drills", "meaning": "drills",
+              "shadow": "speaking"}
 LEVELS = ("", "A1", "A2", "B1", "B2", "C1", "C2")
 COLUMNS = 5                          # столько заданий видно в таблице сразу
 

@@ -320,7 +320,7 @@ class PathPage(tk.Frame):
         from .drills_page import TITLE
         self.blocks.add(L(self.blocks, _t("Тренажёры урока:"), fg=MUTED, size=9))
         words = drills.words_of([lesson])
-        for name in drills.names(self.lang):
+        for name in drills.names(self.lang, self.lesson_no):
             b = HudButton(self.blocks, TITLE[name], lambda n=name: self.ctx.open_drill(n, self.level, self.lesson_no),
                           height=26, font_size=8, color=AMBER)
             b.set_enabled(bool(drills.pick(self.lang, self.level, name, words)))
