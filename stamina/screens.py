@@ -941,7 +941,7 @@ class SettingsScreen(tk.Frame):
         _label(top, _t("НАСТРОЙКИ БОРТОВЫХ СИСТЕМ"), size=16, bold=True, bg=BG).pack(side=tk.LEFT)
         HudButton(top, "?", lambda: self.app.open_help(), height=30, font_size=10,
                   width=32, color=AMBER).pack(side=tk.RIGHT)
-        # без прокрутки, как в веб-версии: вкладки СИСТЕМЫ / ЕЩЁ / СКИНЫ / ЭКИПАЖ
+        # без прокрутки, как в веб-версии: вкладки СИСТЕМЫ / ЕЩЁ / СКИНЫ / ЭКИПАЖ / СЛАЙДЫ
         self.tabbar = tk.Frame(self, bg=BG)
         self.tabbar.pack(fill=tk.X, padx=px(14), pady=(px(4), 0))
         host = tk.Frame(self, bg=BG)
@@ -954,7 +954,7 @@ class SettingsScreen(tk.Frame):
         # строки были недоступны даже мышью. Каждая вкладка — своя прокрутка.
         self.tab_sf: dict[str, object] = {}
         for key, title in (("systems", _t("СИСТЕМЫ")), ("more", _t("ЕЩЁ")), ("skins", _t("СКИНЫ")),
-                           ("crew", _t("ЭКИПАЖ"))):
+                           ("crew", _t("ЭКИПАЖ")), ("slides", _t("СЛАЙДЫ"))):
             pnl = HudPanel(host, title)
             pnl.grid(row=0, column=0, sticky="nsew")
             sf = _SettingsScroll(pnl.body, bg=PANEL)
@@ -1029,6 +1029,24 @@ class SettingsScreen(tk.Frame):
             b = HudButton(wsl, name, lambda v=sec: self._set_wall(v), width=72, height=30, font_size=8)
             b.pack(side=tk.LEFT, padx=px(2))
             self.wall_btns[sec] = b
+        self.body = self.tabs["slides"][1]
+        from stamina.idle import mine as _mine
+        from stamina.idle.mine_view import MineView
+        ph = self._row(_t("Какие фотографии показывать"),
+                       _t("«Скин» — космос, Лондон и другие темы скина. «Скин и мои» — ваши фотографии через одну со снимками скина. «Только мои» — в том порядке, как в списке ниже."))
+        self.photo_btns = {}
+        for k, name in (("skin", _t("СКИН")), ("mix", _t("СКИН И МОИ")), ("mine", _t("ТОЛЬКО МОИ"))):
+            b = HudButton(ph, name, lambda v=k: self._set_idle("idle_photos", v), height=30, font_size=8)
+            b.pack(side=tk.LEFT, padx=px(2))
+            self.photo_btns[k] = b
+        self._photo_mode = _mine.mode_of
+        _label(self.body, _t("Мои фотографии"), size=11, bold=True).pack(anchor="w", pady=(px(6), 0))
+        note = _label(self.body, _t("Подпись под фото можно исправить прямо в карточке, стрелки меняют порядок, «ПОКАЗ» временно скрывает фото, ✕ убирает его. Программа хранит уменьшенную копию у пилота без данных о месте съёмки; ваши файлы не меняются."),
+                      fg=MUTED, size=8, wraplength=px(640), justify="left")
+        note.pack(anchor="w")
+        self.mine_view = MineView(self.body, app)
+        self.mine_view.bind("<Configure>", lambda e: self._wrap_note(note, e.width))
+        self.mine_view.pack(fill=tk.X)
         from stamina.idle import IDLE_MINUTES
         idl = self._row(_t("Простой: слайдшоу и радио"),
                         _t("Если долго не трогать клавиатуру, включается слайдшоу в стиле скина и радио той же тематики. Первое нажатие закрывает его и не засчитывается в набор. Работает во всех скинах; картинки — Wikimedia Commons, без сети — офлайн-набор фото скина."))
@@ -1166,11 +1184,23 @@ class SettingsScreen(tk.Frame):
         left = tk.Frame(row, bg=PANEL)
         left.grid(row=0, column=0, sticky="nsew")
         _label(left, title, size=11, bold=True).pack(anchor="w")
-        _label(left, desc, fg=MUTED, size=8, wraplength=px(640), justify="left").pack(anchor="w")
+        note = _label(left, desc, fg=MUTED, size=8, wraplength=px(640), justify="left")
+        note.pack(anchor="w")
+        # Кнопки справа широкие — описание переносится по оставшейся ширине, а не обрезается с краёв.
+        left.bind("<Configure>", lambda e: self._wrap_note(note, e.width))
         right = tk.Frame(row, bg=PANEL)
         right.grid(row=0, column=1, sticky="ne", padx=(px(10), 0))
         tk.Frame(self.body, bg=LINE, height=1).pack(fill=tk.X)
         return right
+
+    @staticmethod
+    def _wrap_note(note: tk.Label, width: int) -> None:
+        # Полоса прокрутки прячется сама и меняет ширину: на такие мелочи не отвечаем,
+        # иначе перенос меняет высоту, высота — полосу, полоса — перенос, и так без конца.
+        slack = px(32)
+        new = max(px(120), min(px(640), width - slack))
+        if abs(new - int(str(note.cget("wraplength")))) > slack:
+            note.configure(wraplength=new)
 
     def _toggle_row(self, key: str, title: str, desc: str) -> None:
         right = self._row(title, desc)
@@ -1477,6 +1507,8 @@ class SettingsScreen(tk.Frame):
         idl = settings_of(st)
         for k, b in getattr(self, "idle_btns", {}).items():
             b.set_active(k == idl["idle_minutes"])
+        for k, b in getattr(self, "photo_btns", {}).items():
+            b.set_active(k == self._photo_mode(self.app.store.settings))
         if hasattr(self, "idle_radio_btn"):
             on = bool(idl["idle_radio"])
             self.idle_radio_btn.set_text(_t("● ВКЛ") if on else _t("○ ВЫКЛ"))

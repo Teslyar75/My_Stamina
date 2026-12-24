@@ -12,7 +12,7 @@
 | Узел | Python-импорт | Базовый класс / Экран | Прогресс-ключ | Назначение |
 |------|---------------|----------------------|--------------|------------|
 | `media-radio` | `stamina/radio/screen.py` / `stamina/radio/engine.py` | `RadioScreen`, `RadioEngine` | `store:radio` | Радио: каналы, плейлист, громкость, микрофон |
-| `media-idle` | `stamina/idle/overlay.py` / `stamina/guide_idle.py` | `IdleOverlay`, `GuideIdle` | `store:idle` | Режим ожидания: подсказки, таймер, быстрые действия |
+| `media-idle` | `stamina/idle/overlay.py` / `stamina/idle/mine.py` / `stamina/guide_idle.py` | `IdleController`, `Slideshow`, `MineView`, `GuideController` | `settings:idle_*`, `slides/slides.json` | Простой: слайдшоу и радио под скин, свои фотографии; бортовой гид |
 | `media-backgrounds` | `stamina/backgrounds/scenes.py` / `stamina/backgrounds/image_backdrop.py` | `SceneManager`, `BackgroundRenderer` | `store:backgrounds` | Фоновые сцены: день/ночь, погода, переходы |
 | `media-reading` | `stamina/library.py` / `stamina/book_shelf.py` / `stamina/book_catalog.py` / `stamina/pdf_import.py` / `stamina/living_space.py` | `Library`, `BookShelf`, `BookCatalog`, `PDFAccessor`, `LivingSpaceView` | `store:library` | Библиотека: тексты, каталог, PDF-импорт, чтение |
 | `media-speedread` | `stamina/speedread/screen.py` / `stamina/speedread/rsvp.py` / `stamina/speedread/paper_tex.py` / `stamina/speedread/quiz.py` / `stamina/speedread/book_reader.py` / `stamina/speedread/text_norm.py` / `stamina/speedread/exercises.py` / `stamina/speedread/store.py` | `SpeedReadScreen`, `RSVPReader`, `PaperExporter`, `QuizEngine`, `BookReader`, `TextNorm`, `ExerciseSet` | `store:speedread` | Скорочтение: RSVP, WPM, экспорт, квиз, упражнения |
@@ -32,10 +32,11 @@
 | `drag.py` | media-radio | Drag & drop каналл в плейлист | `DragHandler`, `on_drop()`, `on_drag()` |
 | `minibark.py` | media-radio | Мини-панель радио | `MiniRadioBar`, `toggle()`, `status()` |
 | `altpanel.py` | media-radio | Аль панель радио | `AltRadioPanel`, `mode_a()`, `mode_b()` |
-| `overlay.py` | media-idle | Серый полупрозрачный экран | `IdleOverlay`, `draw()`, `handle_key()`, `fade_in()`, `fade_out()` |
-| `__init__.py` | media-idle | Экспорт классов idle | `IdleOverlay`, `GuideIdle`, `IdleManager` |
-| `images.py` | media-idle | Изображения и иконки | `idle_icon`, `tip_icon`, `load_images()` |
-| `guide_idle.py` | media-idle | Контекстная подсказка | `GuideIdle`, `show_tip()`, `update_tip()`, `get_next_action()` |
+| `overlay.py` | media-idle | Таймер простоя и показ слайдов | `IdleController`, `Slideshow` |
+| `__init__.py` | media-idle | Константы и чистая логика | `is_idle`, `settings_of`, `order_stations` |
+| `images.py` | media-idle | Фото скина, кэш | `load_images()`, `skin_fallback()`, `ShuffleBag` |
+| `mine.py`, `mine_view.py` | media-idle | Свои фотографии и их список | `prepare()`, `Deck`, `MineView` |
+| `guide_idle.py` | media-idle | Бортовой гид: шутки, факты, озвученная справка | `GuideController`, `ClipPlayer` |
 | `__init__.py` | media-backgrounds | Экспорт классов backgrounds | `SceneManager`, `BackgroundRenderer`, `Sky`, `Sun`, `Weather`, `TransitionEffect` |
 | `scenes.py` | media-backgrounds | Менеджер сцен | `SceneManager`, `load_scene()`, `set_scene()`, `save_state()`, `get_current()` |
 | `image_backdrop.py` | media-backgrounds | Фоновое изображение | `BackdropImage`, `set_image()`, `apply_filter()`, `fit_to_canvas()` |
