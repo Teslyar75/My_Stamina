@@ -79,7 +79,9 @@ def _append(folder: Path, row: dict) -> None:
             if size > MAX_BYTES:
                 _cut(folder, size // 2)
     except OSError:
-        pass
+        return
+    from stamina import pilot_achievements
+    pilot_achievements.feed(folder, row)
 
 
 def _cut(folder: Path, upto: int) -> None:
@@ -175,6 +177,7 @@ class Sender:
         self.app, self.net = app, service.SyncService(app)
         self._thread: threading.Thread | None = None
         self._old_server = False
+        self._met = ""                       # с каким пилотом достижения уже сверяли после запуска
         app.after(FIRST_MS, self._tick)
 
     def _tick(self) -> None:
@@ -186,15 +189,21 @@ class Sender:
         if cur is None or self._old_server or (self._thread is not None and self._thread.is_alive()):
             return
         folder = cur[1]
-        if not waiting(folder, 1)[1] and (storage._read_json(folder / STATE) or {}).get("history"):
+        from stamina import pilot_achievements
+        if (self._met == str(folder) and not waiting(folder, 1)[1] and not pilot_achievements.waiting(folder)
+                and (storage._read_json(folder / STATE) or {}).get("history")):
             return                               # нового нет — сервер не беспокоим
         self._thread = threading.Thread(target=self._run, args=cur, name="journal", daemon=True)
         self._thread.start()
 
     def _run(self, pilot: dict, folder: Path) -> None:
+        from stamina import pilot_achievements
         from stamina.mobile_module.service import SyncError
         try:
             flush(folder, lambda rows: self.net.call(pilot, folder, "POST", {"events": rows}, "/api/journal"))
+            pilot_achievements.exchange(
+                folder, lambda body: self.net.call(pilot, folder, "POST", body, "/api/achievements"))
+            self._met = str(folder)
         except SyncError as exc:
             if exc.status in (404, 405):
                 self._old_server = True          # сервер без журнала: спросим после перезапуска

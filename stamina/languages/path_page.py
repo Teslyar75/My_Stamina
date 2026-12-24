@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import tkinter as tk
 
-from stamina import zen_mode
+from stamina import pilot_achievements, zen_mode
 from stamina.english import glossing
 from stamina.english.check import SpeechCheck
 from stamina.english.speech_std import is_mic_key, passed
@@ -143,6 +143,8 @@ class PathPage(tk.Frame):
         self._view = self.course.view(self.level)
         self._level_data = self._view.level()
         info = self._level_data["info"]
+        if info["total"] and info["done"] == info["total"]:
+            pilot_achievements.grant(self.course.store.path.parent, f"{self.course.pack.code}:level_{self.level.lower()}")
         self.level_lbl.configure(text=_t("Прогресс уровня: {0}% · уроков изучено {1}/{2}").format(
             int(info["pct"]), info["done"], info["total"]))
 

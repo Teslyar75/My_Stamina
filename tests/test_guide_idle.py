@@ -36,8 +36,8 @@ def test_manifest_matches_content():
     for key in page_help.PAGES:
         looked = g.help_lookup(key, m)  # точный клип или фолбэк на раздел
         if looked is None:
-            # свежий раздел без пересборки guide_voice — пока только Лаборатория
-            assert key.split(".", 1)[0] == "lab", key
+            # свежие разделы без пересборки guide_voice: гид читает справку живым голосом
+            assert key.split(".", 1)[0] in ("lab", "achievements"), key
         else:
             assert looked in clips, key
     assert set(m["voices"]) == set(g.VOICES)

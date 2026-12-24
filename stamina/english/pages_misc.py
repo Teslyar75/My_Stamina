@@ -11,13 +11,12 @@ import sys
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog
 
-from stamina import theme
+from stamina import achievements, achievements_page, pilot_achievements, theme
 from stamina.hud import HudButton, HudPanel, Readouts, RingGauge, SegmentBar
 from stamina.theme import (AMBER, BG, CYAN, GREEN, LINE, MUTED, PANEL, PANEL_HI, PURPLE, RED, TEXT,
                            blend, heat_color, px)
 
 from . import langpack, paths
-from .progress import ACHIEVEMENTS
 from .ui import L, ScrollFrame, hline
 
 try:
@@ -294,19 +293,9 @@ class LogPage(tk.Frame):
         # -- достижения
         ach = HudPanel(root, _t("ЗНАКИ ОТЛИЧИЯ"))
         ach.pack(fill=tk.X)
-        g = tk.Frame(ach.body, bg=PANEL)
-        g.pack(fill=tk.X)
-        got = p.data["achievements"]
-        for i, (aid, name, desc, bonus) in enumerate(ACHIEVEMENTS):
-            on = aid in got
-            f = tk.Frame(g, bg=PANEL_HI if on else PANEL, highlightthickness=1,
-                         highlightbackground=AMBER if on else LINE)
-            f.grid(row=i // 4, column=i % 4, sticky="nsew", padx=px(3), pady=px(3))
-            g.grid_columnconfigure(i % 4, weight=1, uniform="a")
-            L(f, ("★ " if on else "☆ ") + name, fg=AMBER if on else MUTED, size=10, bold=True,
-              bg=f.cget("bg")).pack(anchor="w", padx=px(8), pady=(px(4), 0))
-            L(f, f"{desc} · +{bonus} XP" + (f" · {got[aid]}" if on else ""), fg=MUTED, size=8,
-              bg=f.cget("bg"), wraplength=px(260), justify="left").pack(anchor="w", padx=px(8), pady=(0, px(4)))
+        items = [x for x in pilot_achievements.view(p.path.parent) if x["lang"] == lang.code]
+        achievements_page.grid(ach.body, items or achievements.view({}, {}, (lang.code,))[len(achievements.GENERAL):],
+                               max(px(500), self.winfo_width() - px(60)))
         # -- ошибки
         mis = p.mistakes(7)
         mp = HudPanel(root, _t("ОШИБКИ ЗА 7 ДНЕЙ · {0}").format(len(mis)), accent=RED)

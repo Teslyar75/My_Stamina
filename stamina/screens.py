@@ -720,6 +720,8 @@ class LogScreen(tk.Frame):
                   width=32, color=AMBER).pack(side=tk.RIGHT)
         HudButton(top, _t("★ ДОСКА ПОЧЁТА"), lambda: app.show("honor"), color=AMBER, height=34).pack(
             side=tk.RIGHT, padx=(0, px(8)))
+        HudButton(top, _t("☆ ДОСТИЖЕНИЯ"), lambda: app.show("achievements"), color=AMBER, height=34).pack(
+            side=tk.RIGHT, padx=(0, px(8)))
         # Содержимое журнала — в прокручиваемом холсте: на ноутбуках (1366×768, 1280×720)
         # календарь активности Monkeytype уходил за нижний край. В «Пульте» (alt_ui) холст
         # просит полную высоту, и прокручивает внешний ScrollViewport — без двойной прокрутки.

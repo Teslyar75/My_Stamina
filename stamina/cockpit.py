@@ -15,6 +15,7 @@ from pathlib import Path
 from stamina import (APP_NAME, __version__, avatars, comm, comm_hook, english_hook, lounge_hook,
                       missions, nav, docs_hook, orion_hook, lab_hook, terraformer_hook, pilots,
                       radio_hook, speedread_hook, theme, languages_hook)
+from stamina.achievements_page import AchievementsScreen
 from stamina.bridge import Bridge
 from stamina import safe_mode
 from stamina import ontop
@@ -180,6 +181,8 @@ class Cockpit(tk.Tk):
         self.zen = ZenController(self)   # минималистичный набор: Ctrl+M / Esc
         from stamina.journal import Sender
         self.journal = Sender(self)      # журнал занятий → общий сервер, когда он доступен
+        from stamina.pilot_achievements import Watcher
+        self.achievements = Watcher(self, self._new_achievements)
         self.after(200, self.zen.apply)  # бортовой гид: шутки/факты и голосовая справка (офлайн)
         self.after(60, self._bootstrap)
         self.after(100, self._tick)
@@ -498,6 +501,7 @@ class Cockpit(tk.Tk):
             "bridge_settings": BridgeSettingsScreen(self.content, self),
             "help": HelpScreen(self.content, self),
             "honor": self._make_honor(),
+            "achievements": AchievementsScreen(self.content, self),
         }
         # Тяжёлые отсеки собираем только по требованию (show / _ensure_screen).
         # Фоновый _build_pending больше не гоняет все фабрики — иначе RSS и CPU
@@ -1174,6 +1178,17 @@ class Cockpit(tk.Tk):
     def set_status(self, text: str, color: str | None = None) -> None:
         self.status.configure(text=text, fg=color or theme.MUTED)
 
+    def _new_achievements(self, keys: list[str]) -> None:
+        from stamina.pilot_achievements import describe
+        names = "», «".join(describe(k) for k in keys[:3]) + ("…" if len(keys) > 3 else "")
+        self.set_status(tr_("★ НОВОЕ ДОСТИЖЕНИЕ: «{0}»").format(names), AMBER)
+        try:
+            self.sound.bell()
+        except Exception:  # noqa: BLE001 — без звука тоже видно
+            pass
+        if self.current == "achievements":
+            self.screens["achievements"].refresh()
+
     def update_rank(self) -> None:
         xp = self.store.stats["xp"]
         rank, lo, hi = missions.rank_for(xp)
@@ -1224,6 +1239,7 @@ class Cockpit(tk.Tk):
             m.add_command(label=tr_("⇪  ЭКСПОРТ ПИЛОТА"), command=self.export_pilot)
             m.add_separator()
         m.add_command(label=tr_("★  ДОСКА ПОЧЁТА"), command=lambda: self.show("honor"))
+        m.add_command(label=tr_("☆  ДОСТИЖЕНИЯ"), command=lambda: self.show("achievements"))
         c = self.rank_label
         m.tk_popup(c.winfo_rootx(), c.winfo_rooty() + c.winfo_height())
 
@@ -1906,8 +1922,8 @@ class Cockpit(tk.Tk):
             self.screens[docs_hook.KEY].on_key(e)
         elif self.current == orion_hook.KEY:
             self.screens[orion_hook.KEY].on_key(e)
-        elif self.current == "honor":
-            self.screens["honor"].on_key(e)
+        elif self.current in ("honor", "achievements"):
+            self.screens[self.current].on_key(e)
 
     def _on_key_up(self, e: tk.Event) -> None:
         """Отпускание клавиши — английской зоне и сканеру языков (перевод T держится, пока нажата)."""
