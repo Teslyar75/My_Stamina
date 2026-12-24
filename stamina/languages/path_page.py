@@ -28,7 +28,7 @@ COLS = lp.MINI_BLOCK
 MIC_W = 215                                 # микрофон — колонкой справа: по высоте место дороже
 
 
-def _wrap(label: tk.Label) -> tk.Label:
+def wrap(label: tk.Label) -> tk.Label:
     """Длинный текст переносится по своей ширине, а не уходит за край (класть с fill=X)."""
     label.configure(justify="left", anchor="w", wraplength=px(150))
     was = [0]
@@ -98,7 +98,7 @@ class PathPage(tk.Frame):
             b.grid(row=i // 4, column=i % 4, padx=px(1), pady=px(1), sticky="ew")
             lv.grid_columnconfigure(i % 4, weight=1)
             self.level_buttons[code] = b
-        self.level_lbl = _wrap(L(self.left, "", fg=MUTED, size=8, bg=PANEL))
+        self.level_lbl = wrap(L(self.left, "", fg=MUTED, size=8, bg=PANEL))
         self.level_lbl.pack(fill=tk.X, padx=px(8))
         self.list = ScrollFrame(self.left, bg=PANEL)
         self.list.pack(fill=tk.BOTH, expand=True)
@@ -117,20 +117,11 @@ class PathPage(tk.Frame):
         self.tools = Flow(self.right)
         self.tools.pack(fill=tk.X, pady=(0, px(4)))
         self.mic_box = tk.Frame(self.right, bg=PANEL, highlightthickness=1, highlightbackground=LINE)
-        self.say_lbl = _wrap(L(self.mic_box, "", fg=TEXT, size=10, bg=PANEL))
+        self.say_lbl = wrap(L(self.mic_box, "", fg=TEXT, size=10, bg=PANEL))
         self.say_lbl.pack(fill=tk.X, padx=px(8), pady=(px(4), 0))
         self.check = SpeechCheck(self.mic_box, self.ctx, self.on_speech, bg=PANEL, compact=True)
         self.check.pack(fill=tk.X, padx=px(6), pady=(0, px(4)))
-        self.mic_box.configure(width=px(MIC_W))
-        self.mic_box.pack_propagate(False)
-        self.check.match.pack_configure(side=tk.TOP, fill=tk.X)     # итог, заметка и кнопка — столбиком
-        if self.check.mic is not None:
-            self.check.mic.grid_configure(row=0, column=0, padx=0, pady=px(4))
-            self.check.match.master.grid_configure(row=1, column=0)
-        self.check.keys.pack_forget()                               # «M» написано на самой кнопке
-        for w in self.check.text.winfo_children():
-            if isinstance(w, tk.Label):
-                w.configure(wraplength=px(MIC_W - 24), justify="left")
+        self.check.as_column(self.mic_box, MIC_W)
         self.scroll = ScrollFrame(self.right, bg=BG)
         self.scroll.autohide = self.list.autohide = True
         self.scroll.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
@@ -266,7 +257,7 @@ class PathPage(tk.Frame):
         row.dot.pack(side=tk.LEFT, padx=px(3))
         row.pct = L(row, "", fg=MUTED, size=8, bg=PANEL)
         row.pct.pack(side=tk.RIGHT, padx=px(3))
-        row.name = _wrap(L(row, "", size=9, bg=PANEL))
+        row.name = wrap(L(row, "", size=9, bg=PANEL))
         row.name.pack(side=tk.LEFT, fill=tk.X, expand=True, pady=px(3))
         for w in (row, row.dot, row.pct, row.name):
             w.bind("<Button-1>", lambda _e: self.open_lesson(n))
@@ -300,7 +291,7 @@ class PathPage(tk.Frame):
         if lesson is None:
             self.title_lbl.configure(text="")
             self.lesson_lbl.configure(text="")
-            _wrap(L(self.scroll.inner, note, fg=AMBER, size=11)).pack(fill=tk.X, pady=px(20))
+            wrap(L(self.scroll.inner, note, fg=AMBER, size=11)).pack(fill=tk.X, pady=px(20))
             return
         info = self._view.lesson(lesson)
         self.title_lbl.configure(text=_t("Урок {0}").format(lesson["index"]) + " · " + self.title_of(lesson))
@@ -359,8 +350,8 @@ class PathPage(tk.Frame):
         name = glossing.tr(x["label"], self.lang) if x["kind"] == "grammar" else x["label"]
         if x.get("num"):
             name = f"{x['num']} · {name}"
-        parts = [_wrap(L(box, name, fg=CYAN, size=11, bold=True, bg=PANEL)),
-                 _wrap(L(box, glossing.tr(x.get("ru") or x.get("detail"), self.lang), fg=MUTED, size=9, bg=PANEL)),
+        parts = [wrap(L(box, name, fg=CYAN, size=11, bold=True, bg=PANEL)),
+                 wrap(L(box, glossing.tr(x.get("ru") or x.get("detail"), self.lang), fg=MUTED, size=9, bg=PANEL)),
                  L(box, f"{int(info['pct'])}%", fg=color, size=8, bg=PANEL, anchor="w")]
         for w in parts:
             w.pack(fill=tk.X, anchor="w")
@@ -385,7 +376,7 @@ class PathPage(tk.Frame):
         box = tk.Frame(self.scroll.inner, bg=PANEL, highlightthickness=1, highlightbackground=LINE)
         box.pack(fill=tk.X)
         grammar = it["kind"] == "grammar"
-        _wrap(L(box, glossing.tr(it["label"], self.lang) if grammar else it["label"], fg=CYAN,
+        wrap(L(box, glossing.tr(it["label"], self.lang) if grammar else it["label"], fg=CYAN,
                 size=13 if grammar else 18, bold=True, bg=PANEL)).pack(fill=tk.X, padx=px(10), pady=(px(4), 0))
         head = Flow(box, gap=6)
         head.pack(fill=tk.X, padx=px(10), pady=px(2))
@@ -403,7 +394,7 @@ class PathPage(tk.Frame):
 
         def line(text: str, fg=TEXT, size=10, **kw) -> None:
             if text:
-                _wrap(L(box, text, fg=fg, size=size, bg=PANEL, **kw)).pack(fill=tk.X, padx=px(10), pady=px(1))
+                wrap(L(box, text, fg=fg, size=size, bg=PANEL, **kw)).pack(fill=tk.X, padx=px(10), pady=px(1))
         line(glossing.tr(it.get("ru"), self.lang), size=11)
         if card["forms"]:
             line(" · ".join(card["forms"]) + (f"   ({_t('неправильный')})" if it.get("irregular") else ""), fg=AMBER)
@@ -448,7 +439,7 @@ class PathPage(tk.Frame):
         if s.get("tense"):
             texts.insert(0, (f"{s['tense']} — {s['tense_ru']}", CYAN, 9))
             texts += [(f"{MODE[m]}: {text}", TEXT, 9) for m, text in s["forms"]]
-        labels = [_wrap(L(box, text, fg=fg, size=size, bg=PANEL)) for text, fg, size in texts if text]
+        labels = [wrap(L(box, text, fg=fg, size=size, bg=PANEL)) for text, fg, size in texts if text]
         row.extra = labels[-3:] if s.get("tense") else []   # формы видны только у выбранного времени
         for w in labels:
             w.pack(fill=tk.X)

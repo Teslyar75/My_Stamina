@@ -2677,7 +2677,7 @@
   "ФАЙЛЫ": "DATEIEN",
   "ФАКТ": "FAKT",
   "ФИЛЬТРЫ ВОЛН": "WELLENFILTER",
-  "ФИЛЬТРЫ ▾": "ФИЛЬТРЫ ▾",
+  "ФИЛЬТРЫ ▾": "FILTER ▾",
   "ФИНИШ": "ZIEL",
   "ФРАЗА {0:02d} / {1:02d}": "ФРАЗА {0:02d} / {1:02d}",
   "ФРАЗА ▶": "ФРАЗА ▶",
@@ -4522,5 +4522,15 @@
   "{0} больше не запасной": "{0} ist nicht mehr der Ersatz",
   "Запасной для «{1}»: {0}": "Ersatz für „{1}“: {0}",
   "Автосмена включена: если агент не на связи, ответит следующий на борту": "Autowechsel ist an: Ist der Agent nicht erreichbar, antwortet der nächste an Bord",
-  "Автосмена выключена: отвечает только выбранный агент": "Autowechsel ist aus: Nur der gewählte Agent antwortet"
+  "Автосмена выключена: отвечает только выбранный агент": "Autowechsel ist aus: Nur der gewählte Agent antwortet",
+  "Все глаголы": "Alle Verben",
+  "Неправильные": "Unregelmäßige",
+  "Правильные": "Regelmäßige",
+  "правильный": "regelmäßig",
+  "⤓ В КОНЕЦ": "⤓ ANS ENDE",
+  "▲ ПОКАЗАТЬ ВЫШЕ": "▲ DAVOR ZEIGEN",
+  "Всего {0} · показано {1} · изучено {2} · {3}%": "Gesamt {0} · angezeigt {1} · gelernt {2} · {3}%",
+  "⛶ ФОКУС": "⛶ FOKUS",
+  "🎤 САМ ГЛАГОЛ": "🎤 DAS VERB",
+  "Изучено времён: {0}/12": "Zeitformen gelernt: {0}/12"
 }

@@ -158,7 +158,7 @@ def verb_item(v: dict) -> dict:
     v2, v3 = str(v.get("v2") or ""), str(v.get("v3") or "")
     return {"key": f"v:{lemma}", "kind": "verb", "source_id": lemma, "label": lemma, "ipa": v.get("ipa") or "",
             "ru": v.get("ru") or "", "level": v.get("cefr") or "", "v2": v2, "v3": v3,
-            "irregular": is_irregular(lemma, v2, v3), "examples": [], "n": 0}
+            "irregular": is_irregular(lemma, v2, v3), "rank": int(v.get("rank") or 0), "examples": [], "n": 0}
 
 
 _CEFR = {"A1": 0, "A2": 1, "B1": 2, "B2": 3, "C1": 4, "C2": 5}
@@ -399,6 +399,16 @@ def set_manual(rec: dict | None, index: int, mark: str, now: int | None = None) 
     return {**rec, "examples": ex, "at": now}
 
 
+def sort_verb(rec: dict | None, mark: str, now: int | None = None) -> dict:
+    """Глагол переложили в «Знаю» / «Не знаю» / основной список: «Не знаю» ставит на повтор все времена."""
+    now = now or now_ms()
+    out = {**set_known(rec, mark == "known", now), "sortUnknown": mark == "unknown"}
+    for i in range(TENSES if mark != "known" else 0):
+        if mark or "manual" in ((out["examples"] or {}).get(str(i)) or {}):
+            out = set_manual(out, i, "review" if mark else "", now)
+    return out
+
+
 def _merge_example(a: dict | None, b: dict) -> dict:
     a = a if isinstance(a, dict) else {}
     out = dict(b if not a or num(b.get("at")) > num(a.get("at")) else a)
@@ -464,3 +474,45 @@ class View:
 
     def find(self, lesson_id: str) -> dict | None:
         return next((x for x in self.lessons if x["id"] == lesson_id), None)
+
+
+# --------------------------------------------------------- вкладка «Глаголы»
+VERB_VIEWS = ("main", "known", "unknown")
+
+
+def verb_rows(verbs: Iterable[dict]) -> list[dict]:
+    """Все глаголы паков карточками, от частых к редким."""
+    return sorted(map(verb_item, verbs), key=lambda it: (it["rank"] or 10 ** 9, it["label"]))
+
+
+def _verb_match(it: dict, q: str) -> int:
+    """0 — глагол или его форма начинается с запроса, 1 — запрос внутри или в переводе, 2 — не подходит."""
+    forms = [x.strip().lower() for v in (it["label"], it["v2"], it["v3"]) for x in v.split("/")]
+    if any(f.startswith(q) for f in forms):
+        return 0
+    return 1 if q in it["ru"].lower() or any(q in f for f in forms) else 2
+
+
+def verb_deck(rows: list[dict], info, mark, back, view: str = "main", kind: str = "", status: str = "",
+              level: str = "", q: str = "") -> dict:
+    """Раздел вкладки «Глаголы» в порядке показа, счётчики разделов и общий итог.
+
+    info(item) → статус, mark(item) → "" | known | unknown, back(item) → когда вернули в основной список.
+    Возвращённые глаголы стоят в конце основного списка, в порядке возврата.
+    """
+    q = q.strip().lower()
+    counts, kinds = dict.fromkeys(VERB_VIEWS, 0), {"irregular": 0, "regular": 0}
+    infos, picked = [], []
+    for it in rows:
+        st, place, form = info(it), mark(it) or "main", "irregular" if it["irregular"] else "regular"
+        infos.append(st)
+        counts[place] += 1
+        kinds[form] += 1
+        if (place != view or (kind and kind != form) or (status and status != st["status"])
+                or not it["level"].upper().startswith(level)):
+            continue
+        hit = _verb_match(it, q) if q else 0
+        if hit < 2:
+            picked.append((hit, back(it) if view == "main" else 0, len(picked), it))
+    return {"items": [x[3] for x in sorted(picked, key=lambda x: x[:3])], "counts": counts, "kinds": kinds,
+            "info": aggregate(infos)}

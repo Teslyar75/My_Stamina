@@ -172,6 +172,18 @@ def _merge_lists(base: dict, data: dict, server: list) -> tuple[bool, list, dict
     return changed, push, snap
 
 
+def verb_scores(raw) -> dict:
+    """Оценки глаголов под одним ключом: «go:4» старых версий и «go:past_simple» — это одно время."""
+    from stamina.english.conjugation import TENSE_KEYS
+    out: dict = {}
+    for key, v in _dict(raw).items():
+        lemma, _, t = str(key).rpartition(":")
+        if t.isdigit() and int(t) < len(TENSE_KEYS):
+            key = f"{lemma}:{TENSE_KEYS[int(t)]}"
+        out[key] = max(_int(out.get(key)), _int(v))
+    return out
+
+
 def merge_marks(base: dict, local: dict, server: dict) -> dict:
     """Отметки глаголов «знаю / не знаю»: берётся сторона, которая изменилась; обе — десктоп."""
     out = {}
@@ -307,9 +319,11 @@ def merge_lang(lang: str, data: dict, server: dict, base: dict) -> tuple[bool, d
     if lang == "en":
         for field, src in (("scores", "verb_scores"), ("phrasal_reps", "phrasal_reps"), ("wf_reps", "wf_reps")):
             mine, theirs = _dict(data.get(src)), _dict(server.get(field))
+            if field == "scores":
+                mine, theirs = verb_scores(mine), verb_scores(theirs)
             up = {k: _int(v) for k, v in theirs.items() if _int(v) > _int(mine.get(k))}
             if up:
-                data[src] = {**mine, **up}
+                data[src] = {**_dict(data.get(src)), **up}
                 changed = True
             push[field] = {k: _int(v) for k, v in mine.items() if _int(v) > _int(theirs.get(k))}
         mine = {str(k): v for k, v in _dict(data.get("verb_marks")).items() if v in MARKS}
@@ -320,6 +334,13 @@ def merge_lang(lang: str, data: dict, server: dict, base: dict) -> tuple[bool, d
             changed = True
         push["marks"] = {k: both.get(k, "") for k in set(both) | set(theirs) if both.get(k) != theirs.get(k)}
         snap["marks"] = both
+        mine = {str(k): _int(v) for k, v in _dict(data.get("verb_back")).items()}
+        theirs = {str(k): _int(v) for k, v in _dict(server.get("marks_back")).items()}
+        back = {k: max(mine.get(k, 0), theirs.get(k, 0)) for k in set(mine) | set(theirs) if k not in both}
+        if back != mine:
+            data["verb_back"] = back
+            changed = True
+        push["marks_back"] = {k: v for k, v in back.items() if v > theirs.get(k, 0)}
         for field, src in (("phrasal", "phrasal_known"), ("wf", "wf_known")):
             mine = {str(x) for x in _list(data.get(src))}
             theirs = {str(x) for x in _list(server.get(field))}

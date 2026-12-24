@@ -1,16 +1,22 @@
-"""Вкладка ГЛАГОЛЫ: один глагол и 12 времён с переводом и проверкой речи."""
+"""Вкладка ГЛАГОЛЫ: слева ☰ все глаголы карточками, справа один глагол и 12 времён с проверкой речи."""
 from __future__ import annotations
 
 import tkinter as tk
 
-from stamina.hud import HudButton, HudPanel
+from stamina import zen_mode
+from stamina.hud import HudButton
 from stamina.i18n import t as _t
 from stamina.theme import AMBER, BG, BG2, CYAN, GREEN, LINE, MUTED, PANEL, RED, TEXT, px
 
-from . import quality, verbs
+from stamina.languages import lesson_path as lp
+from stamina.languages.path_data import VerbDeck
+from stamina.languages.path_page import MIC_W, MODE, STATUS, wrap
+
+from . import conjugation, quality, verbs
 from .check import SpeechCheck
 from .speech_std import is_hint_key, is_mic_key, passed
-from .ui import L, ScrollFrame, Strip
+from .ui import Flow, L, ScrollFrame, Strip
+from .verbs_list import VerbList
 from .verbs_portal import VerbsPortal, is_portal_key
 
 VCOL = {"green": GREEN, "amber": AMBER, "red": RED}
@@ -18,7 +24,7 @@ VERB_SWIPE_THRESHOLD = 72
 
 
 class VerbsTab(tk.Frame):
-    """Слева — глаголы, справа — 12 времён и микрофон для активного примера."""
+    """active_si — что проверяет микрофон: номер времени или −1, сам глагол."""
 
     def __init__(self, master, ctx) -> None:
         super().__init__(master, bg=BG)
@@ -28,15 +34,14 @@ class VerbsTab(tk.Frame):
         # как в сканере: исходно по настройке «Сразу показывать перевод», кнопка ПЕРЕВОД — показать/скрыть
         self.show_ru = bool(ctx.progress.settings.get("show_tr"))
         self._scores: dict[str, int] = {}
-        self._marks: dict[str, str] = {}
+        self.deck = VerbDeck(ctx.progress)
         self._swipe_origin: tuple[int, int] | None = None
         self._build()
         self.refresh()
 
     # -- сборка ---------------------------------------------------------------
     def _build(self) -> None:
-        self.strip = Strip(self)
-        self.strip.pack(fill=tk.X, padx=px(12), pady=(px(6), 0))
+        self.strip = Strip(self)       # заголовок виден только в справочнике: времена важнее
         body = tk.Frame(self, bg=BG)
         body.pack(fill=tk.BOTH, expand=True)
         self.body = body
@@ -44,70 +49,70 @@ class VerbsTab(tk.Frame):
         self.portal = None     # Портал спряжения (verbs_portal) — тоже по первому открытию
         self.after_idle(self._bind_reference_key)
 
-        left = tk.Frame(body, bg=BG, width=px(270))
-        left.pack(side=tk.LEFT, fill=tk.Y, padx=(px(12), px(6)), pady=px(6))
-        left.pack_propagate(False)
-        lp = HudPanel(left, _t("ГЛАГОЛЫ"))
-        lp.pack(fill=tk.BOTH, expand=True)
-        self.verb_sf = ScrollFrame(lp.body, bg=PANEL)
-        self.verb_sf.pack(fill=tk.BOTH, expand=True)
-
+        self.list = VerbList(body, self.ctx, self.deck, self.select_verb, self.sort_verb)
+        self.list.pack(side=tk.LEFT, fill=tk.Y, padx=(px(12), px(6)), pady=px(6))
         right = tk.Frame(body, bg=BG)
         right.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(px(6), px(12)), pady=px(6))
+        self.right = right
 
         head = tk.Frame(right, bg=PANEL, highlightthickness=1, highlightbackground=LINE)
         head.pack(fill=tk.X)
         self.head = head
         head_top = tk.Frame(head, bg=PANEL)
-        head_top.pack(fill=tk.X, padx=px(12), pady=(px(8), 0))
-        self.word_lbl = L(head_top, "", fg=CYAN, size=22, bold=True, mono=True, bg=PANEL)
+        head_top.pack(fill=tk.X, padx=px(12), pady=(px(5), 0))
+        self.word_lbl = L(head_top, "", fg=CYAN, size=20, bold=True, mono=True, bg=PANEL)
         self.word_lbl.pack(side=tk.LEFT, anchor="w")
+        self.btn_menu = HudButton(head_top, "☰", self.toggle_menu, height=24, font_size=11, width=32, active=True)
+        self.btn_menu.pack(side=tk.RIGHT)
+        self.btn_focus = HudButton(head_top, _t("⛶ ФОКУС"), self.toggle_focus, height=24, font_size=8, color=AMBER)
+        self.btn_focus.pack(side=tk.RIGHT, padx=px(4))
         self.swipe_badge = L(head_top, "", fg=MUTED, size=9, bold=True, mono=True, bg=PANEL)
-        self.swipe_badge.pack(side=tk.RIGHT, anchor="e")
-        self.ru_lbl = L(head, "", fg=TEXT, size=12, bg=PANEL)
-        self.ru_lbl.pack(anchor="w", padx=px(12))
-        self.forms_lbl = L(head, "", fg=MUTED, size=9, mono=True, bg=PANEL)
-        self.forms_lbl.pack(anchor="w", padx=px(12), pady=(px(2), px(6)))
+        self.swipe_badge.pack(side=tk.RIGHT, anchor="e", padx=px(4))
+        self.ru_lbl = wrap(L(head_top, "", fg=TEXT, size=11, bg=PANEL))
+        self.ru_lbl.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(px(12), 0))
+        self.forms_row = Flow(head, gap=4)          # формы: нажал — прозвучала
+        self.forms_row.pack(fill=tk.X, padx=px(12), pady=px(3))
 
-        tools = tk.Frame(head, bg=PANEL)
-        tools.pack(fill=tk.X, padx=px(10), pady=(0, px(8)))
-        self.known_btn = HudButton(
-            tools, _t("ЗНАЮ"), lambda: self.toggle_mark("known"),
-            height=28, font_size=8, color=GREEN,
-        )
-        self.known_btn.pack(side=tk.LEFT, padx=px(2))
-        self.unknown_btn = HudButton(
-            tools, _t("НЕ ЗНАЮ"), lambda: self.toggle_mark("unknown"),
-            height=28, font_size=8, color=AMBER,
-        )
-        self.unknown_btn.pack(side=tk.LEFT, padx=px(2))
-        self.ctx.audio_button(tools, _t("🔊 СЛОВО"), lambda: self._verb()["word"],
-                              height=28, font_size=8).pack(side=tk.LEFT, padx=px(2))
-        self.ctx.audio_button(tools, _t("🔊 ПРИМЕР"), lambda: self._active_sent()["en"],
-                              height=28, font_size=8).pack(side=tk.LEFT, padx=px(2))
-        HudButton(tools, _t("ПЕРЕВОД"), self.toggle_ru, active=self.show_ru,
-                  height=28, font_size=8).pack(side=tk.LEFT, padx=px(2))
-        HudButton(tools, _t("СЛУЧАЙНЫЙ"), self.random_verb, height=28, font_size=8,
-                  color=AMBER).pack(side=tk.LEFT, padx=px(2))
-        HudButton(tools, _t("СПРАВОЧНИК"), self.open_reference, height=28, font_size=8,
-                  color=GREEN).pack(side=tk.LEFT, padx=px(2))
-        self.count_lbl = L(head, "", fg=MUTED, size=8, bg=PANEL)
-        self.count_lbl.pack(anchor="w", padx=px(12), pady=(0, px(8)))
+        tools = Flow(head, gap=4)
+        tools.pack(fill=tk.X, padx=px(12), pady=(0, px(3)))
+        self.tools = tools
+
+        def tool(text, cmd, **kw) -> HudButton:
+            return tools.add(HudButton(tools, text, cmd, height=24, font_size=8, **kw))
+        self.known_btn = tool(_t("✓ ЗНАЮ"), lambda: self.toggle_mark("known"), color=GREEN)
+        self.unknown_btn = tool(_t("✕ НЕ ЗНАЮ"), lambda: self.toggle_mark("unknown"), color=AMBER)
+        self.back_btn = tool(_t("↩ В ОСНОВНОЙ"), lambda: self.mark_verb(""))
+        tools.add(self.ctx.audio_button(tools, _t("🔊 СЛОВО"), lambda: self._verb()["word"],
+                                        height=24, font_size=8))
+        tools.add(self.ctx.audio_button(tools, _t("🔊 ПРИМЕР"), lambda: self._active_sent()["en"],
+                                        height=24, font_size=8))
+        self.word_btn = tool(_t("🎤 САМ ГЛАГОЛ"), lambda: self.select_row(-1))
+        tool(_t("ПЕРЕВОД"), self.toggle_ru, active=self.show_ru)
+        tool(_t("СЛУЧАЙНЫЙ"), self.random_verb, color=AMBER)
+        tool(_t("СПРАВОЧНИК"), self.open_reference, color=GREEN)
+        self.back_btn._flow_shown = False
+        self.count_lbl = wrap(L(head, "", fg=MUTED, size=8, bg=PANEL))
+        self.count_lbl.pack(fill=tk.X, padx=px(12), pady=(0, px(4)))
 
         for wdg in (head, head_top, self.word_lbl, self.swipe_badge, self.ru_lbl,
-                    self.forms_lbl, self.count_lbl):
+                    self.forms_row, self.count_lbl):
             wdg.bind("<ButtonPress-1>", self._on_swipe_start, add="+")
             wdg.bind("<B1-Motion>", self._on_swipe_move, add="+")
             wdg.bind("<ButtonRelease-1>", self._on_swipe_end, add="+")
 
-        self.rows_sf = ScrollFrame(right, bg=PANEL)
-        self.rows_sf.pack(fill=tk.BOTH, expand=True, pady=(px(4), 0))
-
-        bottom = tk.Frame(right, bg=PANEL, highlightthickness=1, highlightbackground=LINE)
-        bottom.pack(fill=tk.X, pady=(px(4), 0))
+        work = tk.Frame(right, bg=BG)
+        work.pack(fill=tk.BOTH, expand=True, pady=(px(4), 0))
+        box = tk.Frame(work, bg=PANEL, highlightthickness=1, highlightbackground=LINE)
+        box.pack(side=tk.RIGHT, fill=tk.Y, padx=(px(4), 0))
+        self.say_lbl = wrap(L(box, "", fg=TEXT, size=10, bg=PANEL))
+        self.say_lbl.pack(fill=tk.X, padx=px(8), pady=(px(4), 0))
         # единый блок проверки — как в сканере (check.SpeechCheck)
-        self.check = SpeechCheck(bottom, self.ctx, self.on_speech, bg=PANEL)
-        self.check.pack(fill=tk.X, padx=px(10), pady=px(6))
+        self.check = SpeechCheck(box, self.ctx, self.on_speech, bg=PANEL, compact=True)
+        self.check.pack(fill=tk.X, padx=px(6), pady=(0, px(4)))
+        self.check.as_column(box, MIC_W)
+        self.rows_sf = ScrollFrame(work, bg=PANEL)
+        self.rows_sf.autohide = True
+        self.rows_sf.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         self.mic = self.check.mic
         self.status = self.check.note
         self.status.configure(text=_t("Выберите пример и проверьте произношение."))
@@ -120,78 +125,56 @@ class VerbsTab(tk.Frame):
         return verbs.sentences(self._verb())
 
     def _active_sent(self) -> dict:
-        sents = self._sents()
-        return sents[min(self.active_si, len(sents) - 1)]
+        if self.active_si < 0:
+            verb = self._verb()
+            return {"en": verb["word"], "ru": verb["ru"]}
+        return self._sents()[self.active_si]
 
     def _score_key(self, i: int) -> str:
         return f"{self.slug}:{i}"
 
     def _best(self, i: int) -> int | None:
-        return self._scores.get(self._score_key(i))
+        return verbs.best_score(self._scores, self.slug, i)
 
     # -- отрисовка ------------------------------------------------------------
     def refresh(self) -> None:
+        self.list.apply(keep=True)
+        self._show_verb()
+
+    def _show_verb(self) -> None:
+        """Правая часть: выбранный глагол целиком."""
         if verbs.find(self.slug) is None:
             self.slug = verbs.entries()[0]["slug"]
         self._scores = dict(self.ctx.progress.data.get("verb_scores") or {})
-        self._marks = dict(self.ctx.progress.data.get("verb_marks") or {})
         verb = self._verb()
-        sents = self._sents()
-        self.active_si = max(0, min(self.active_si, len(sents) - 1))
-        self.strip.set(
-            _t("ГЛАГОЛЫ · 12 ВРЕМЁН"),
-            _t("Выберите глагол слева, прочитайте пример и проверьте произношение микрофоном. "
-               "Перевод можно скрыть кнопкой ПЕРЕВОД."),
-        )
+        self.card = self.deck.item(self.slug)
+        self.list.select(self.slug)
         self.word_lbl.configure(text=verb["word"])
         self.ru_lbl.configure(text=verb["ru"])
-        f = verb["forms"]
-        self.forms_lbl.configure(text=f"{f['base']}  ·  {f['past']}  ·  {f['pp']}  ·  {f['ing']}")
-        self._render_verbs()
+        self._render_forms(verb)
         self._render_rows()
         self._render_counts()
         self._sync_mark_ui()
         if not self.status.cget("text"):
             self.status.configure(text=_t("Выберите пример и проверьте произношение."), fg=MUTED)
 
-    VERB_CHUNK = 16
-
-    def _render_verbs(self) -> None:
-        # The list is the same on every refresh: rebuilding ~100 canvas buttons on
-        # each verb click / at startup cost ~0.9 s on the UI thread. Build once, in
-        # after()-chunks, then only move the "active" mark.
-        slugs = [v["slug"] for v in verbs.entries()]
-        btns = getattr(self, "_verb_btns", None)
-        if btns and getattr(self, "_verb_slugs", None) == slugs and all(
-                b.winfo_exists() for b in btns.values()):
-            for slug, b in btns.items():
-                b.set_active(slug == self.slug)
-            return
-        self._verb_btns = {}
-        self._verb_slugs = slugs
-        self._verb_gen = getattr(self, "_verb_gen", 0) + 1
-        for c in self.verb_sf.inner.winfo_children():
-            c.destroy()
-        self._build_verb_chunk(list(verbs.entries()), self._verb_gen)
-
-    def _build_verb_chunk(self, todo: list, gen: int) -> None:
-        if gen != self._verb_gen:
-            return                      # a newer rebuild started
-        try:
-            if not self.verb_sf.inner.winfo_exists():
-                return
-        except tk.TclError:
-            return
-        for v in todo[:self.VERB_CHUNK]:
-            on = v["slug"] == self.slug
-            b = HudButton(self.verb_sf.inner, self._verb_btn_label(v),
-                          lambda s=v["slug"]: self.select_verb(s), height=32, font_size=9,
-                          width=228, active=on, color=CYAN if on else None)
-            b.pack(fill=tk.X, padx=px(4), pady=px(3))
-            self._verb_btns[v["slug"]] = b
-        rest = todo[self.VERB_CHUNK:]
-        if rest:
-            self.after(1, lambda: self._build_verb_chunk(rest, gen))
+    def _render_forms(self, verb: dict) -> None:
+        for w in self.forms_row.items:
+            w.destroy()
+        self.forms_row.items.clear()
+        f, pack = verb["forms"], verb["pack"]
+        irregular = self.card["irregular"]
+        for name, form in (("V1", f["base"]), ("V2", pack.get("v2") or f["past"]), ("V3", pack.get("v3") or f["pp"]),
+                           ("HE / SHE", pack.get("s") or conjugation.third_person(f["base"])), ("-ING", f["ing"])):
+            say = form.replace("/", ", ")
+            self.forms_row.add(self.ctx.audio_button(self.forms_row, f"{name}  {form}", lambda t=say: t,
+                                                     height=24, font_size=8))
+        rank = self.card["rank"]
+        self.info_lbl = self.forms_row.add(L(self.forms_row, "", size=9, bg=PANEL))
+        for text, color in ((_t("неправильный") if irregular else _t("правильный"), AMBER if irregular else GREEN),
+                            (self.card["level"], CYAN), (f"#{rank}" if rank else "", MUTED)):
+            if text:
+                self.forms_row.add(L(self.forms_row, text.upper(), fg=color, size=8, bold=True, bg=PANEL))
 
     def _render_rows(self) -> None:
         top = self.rows_sf.canvas.yview()[0]
@@ -200,29 +183,12 @@ class VerbsTab(tk.Frame):
         sents = self._sents()
         for i, sent in enumerate(sents):
             active = i == self.active_si
+            step = self.card["steps"][i]
             bg = BG2 if active else PANEL
             row = tk.Frame(self.rows_sf.inner, bg=bg, highlightthickness=1,
                            highlightbackground=CYAN if active else LINE, cursor="hand2")
             row.pack(fill=tk.X, pady=px(3), padx=px(2))
-
-            left = tk.Frame(row, bg=bg, width=px(176))
-            left.pack(side=tk.LEFT, fill=tk.Y, padx=(px(8), px(4)), pady=px(5))
-            left.pack_propagate(False)
-            L(left, f"{i + 1:02d} · {sent['tense']}", fg=CYAN if active else TEXT, size=9, bold=True,
-              bg=bg, wraplength=px(170), justify="left").pack(anchor="w")
-            L(left, sent["tense_ru"], fg=MUTED, size=8, bg=bg, wraplength=px(170),
-              justify="left").pack(anchor="w")
-            L(left, sent["hint"], fg=MUTED, size=7, bg=bg, wraplength=px(170),
-              justify="left").pack(anchor="w")
-
-            mid = tk.Frame(row, bg=bg)
-            mid.pack(side=tk.LEFT, fill=tk.X, expand=True, pady=px(5))
-            en = L(mid, sent["en"], fg=TEXT if active else TEXT, size=11, bold=active, bg=bg,
-                   wraplength=px(560), justify="left")
-            en.pack(anchor="w")
-            if self.show_ru:
-                L(mid, sent["ru"], fg=MUTED, size=9, bg=bg, wraplength=px(560),
-                  justify="left").pack(anchor="w", pady=(px(1), 0))
+            tk.Frame(row, bg=STATUS[step["status"]][0], width=px(4)).pack(side=tk.LEFT, fill=tk.Y)
 
             right = tk.Frame(row, bg=bg)
             right.pack(side=tk.RIGHT, padx=px(6), pady=px(4))
@@ -234,12 +200,46 @@ class VerbsTab(tk.Frame):
                 L(right, "—", fg=MUTED, size=9, bg=bg).pack()
             self.ctx.audio_button(right, _t("🔊"), lambda t=sent["en"]: t, height=24,
                                   font_size=8, width=34).pack(pady=(px(2), 0))
+            marks = tk.Frame(right, bg=bg)
+            marks.pack(pady=(px(3), 0))
+            for text, mark, status, color in (("✓", "known", lp.MASTERED, GREEN), ("↻", "review", lp.NEEDS_REVIEW, AMBER)):
+                on = step["status"] == status
+                b = L(marks, text, fg=BG if on else color, size=10, bold=True, bg=color if on else bg, cursor="hand2")
+                b.pack(side=tk.LEFT, padx=px(2), ipadx=px(4))
+                b.bind("<Button-1>", lambda _e, n=i, m=mark: self.mark_tense(n, m))
 
-            for wdg in (row, left, mid, en):
+            mid = tk.Frame(row, bg=bg)
+            mid.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(px(8), px(4)), pady=px(5))
+            tense = wrap(L(mid, f"{i + 1:02d} · {sent['tense']}", fg=CYAN if active else TEXT, size=9, bold=True, bg=bg))
+            tense.pack(fill=tk.X)
+            hint = wrap(L(mid, f"{sent['tense_ru']} · {sent['hint']}", fg=MUTED, size=8, bg=bg))
+            hint.pack(fill=tk.X)
+            en = L(mid, sent["en"], fg=TEXT if active else TEXT, size=11, bold=active, bg=bg)
+            wrap(en).pack(fill=tk.X)
+            if self.show_ru:
+                wrap(L(mid, sent["ru"], fg=MUTED, size=9, bg=bg)).pack(fill=tk.X, pady=(px(1), 0))
+            if active:
+                self._render_forms_table(mid, sent["key"], bg)
+
+            for wdg in (row, mid, tense, hint, en):
                 wdg.bind("<Button-1>", lambda _e, n=i: self.select_row(n))
             row.bind("<Enter>", lambda _e, w=row, b=bg: self._hover(w, True, b))
             row.bind("<Leave>", lambda _e, w=row, b=bg: self._hover(w, False, b))
         self.rows_sf.canvas.yview_moveto(top)
+
+    def _render_forms_table(self, parent, tense: str, bg: str) -> None:
+        """Утверждение, отрицание и вопрос по лицам; нажал на форму — она прозвучала."""
+        pack = self._verb()["pack"]
+        speak = getattr(self.ctx, "say", None)
+        for mode in ("affirmative", "negative", "question"):
+            cells = conjugation.table(self.slug, mode=mode, v2=pack.get("v2"), v3=pack.get("v3"))[tense]
+            line = Flow(parent, gap=1, bg=bg)
+            line.pack(fill=tk.X, pady=(px(2), 0))
+            line.add(L(line, MODE[mode] + ":", fg=MUTED, size=8, bg=bg))
+            for text in dict.fromkeys(cells.values()):
+                cell = line.add(L(line, text, fg=CYAN, size=9, bg=bg, cursor="hand2", padx=px(4)))
+                if speak is not None:
+                    cell.bind("<Button-1>", lambda _e, t=text: speak(t))
 
     @staticmethod
     def _hover(row, on: bool, bg: str) -> None:
@@ -251,9 +251,15 @@ class VerbsTab(tk.Frame):
     def _render_counts(self) -> None:
         c = quality.counts(self.ctx.progress, "verb:" + self.slug, "verb", 12)
         done = sum(1 for i in range(12) if (self._best(i) or 0) >= 80)
-        self.count_lbl.configure(
-            text=_t("Проверено примеров: {0}/12 · качество: {1}/{2}").format(done, c["filled"], c["goal"])
-        )
+        steps = self.card["steps"]
+        self.count_lbl.configure(text=_t("Проверено примеров: {0}/12 · качество: {1}/{2}").format(
+            done, c["filled"], c["goal"]) + "  ·  " + _t("Изучено времён: {0}/12").format(
+            sum(x["status"] == lp.MASTERED for x in steps)))
+        info = self.card["info"]
+        color, name = STATUS[info["status"]]
+        self.info_lbl.configure(text=f"{self.card['ipa']}  {name} · {int(info['pct'])}%".strip(), fg=color)
+        self.word_btn.set_active(self.active_si < 0)
+        self.say_lbl.configure(text=_t("Произнесите: {0}").format(self._active_sent()["en"]))
 
     # -- справочник -----------------------------------------------------------
     def open_reference(self) -> None:
@@ -262,6 +268,7 @@ class VerbsTab(tk.Frame):
         if self.reference is None:
             self.reference = ReferencePanel(self, self.ctx, on_back=self.close_reference)
         self.body.pack_forget()
+        self.strip.pack(fill=tk.X, padx=px(12), pady=(px(6), 0))
         self.reference.pack(fill=tk.BOTH, expand=True)
         self.strip.set(_t("ГЛАГОЛЫ · СПРАВОЧНИК"),
                        _t("Начните вводить глагол — список фильтруется сразу. Enter открывает, ←/→ — время, ↑/↓ — лицо, Ctrl+Enter — «→ в карточку», F2 — назад."))
@@ -290,8 +297,40 @@ class VerbsTab(tk.Frame):
     def close_reference(self) -> None:
         if self.reference is not None:
             self.reference.pack_forget()
+            self.strip.pack_forget()
         self.body.pack(fill=tk.BOTH, expand=True)
         self.refresh()
+
+    # -- меню ☰ и «Фокус» ⛶ -----------------------------------------------------
+    def toggle_menu(self) -> None:
+        """Список глаголов: показать или убрать, чтобы времена заняли всю ширину."""
+        if self.list.winfo_manager():
+            self.list.pack_forget()
+        else:
+            self.list.pack(side=tk.LEFT, fill=tk.Y, padx=(px(12), px(6)), pady=px(6), before=self.right)
+        self.btn_menu.set_active(bool(self.list.winfo_manager()))
+
+    def _zen(self):
+        """Фокус держит весь хаб «Наборы»: прячутся его вкладки и всё, что выше."""
+        node = self.master
+        while node is not None and not getattr(node, "zen_hub", False):
+            node = getattr(node, "master", None)
+        return node or self
+
+    def in_focus(self) -> bool:
+        return zen_mode.is_active(self._zen())
+
+    def toggle_focus(self, on: bool | None = None, **_kw) -> None:
+        host = self._zen()
+        active = zen_mode.is_active(host)
+        on = (not active) if on is None else on
+        if on and not active:
+            zen_mode.enter(host)
+        elif not on and active:
+            zen_mode.exit_zen(host)
+
+    def after_zen_toggle(self, on: bool) -> None:
+        self.btn_focus.set_active(on)
 
     # -- портал спряжения -----------------------------------------------------
     def portal_open(self) -> bool:
@@ -344,11 +383,13 @@ class VerbsTab(tk.Frame):
                 pass
         self.slug = slug
         self.active_si = 0
+        self.check.clear()
         self.status.configure(text=_t("Выберите пример и проверьте произношение."), fg=MUTED)
         self.rows_sf.canvas.yview_moveto(0)
-        self.refresh()
+        self._show_verb()
 
     def select_row(self, i: int) -> None:
+        """Время, которое проверяет микрофон; −1 — сам глагол."""
         if i != self.active_si:
             self.check.clear()
         self.active_si = i
@@ -356,17 +397,15 @@ class VerbsTab(tk.Frame):
         self._render_rows()
         self._render_counts()
 
-    def _verb_btn_label(self, v: dict) -> str:
-        mark = self._marks.get(v["slug"], "")
-        prefix = "✓ " if mark == "known" else ("× " if mark == "unknown" else "")
-        return f"{prefix}{v['word']}  \u00b7  {v['ru']}"
-
     def verb_mark(self, slug: str | None = None) -> str:
-        return self._marks.get(slug or self.slug, "")
+        return self.ctx.progress.verb_mark(slug or self.slug)
 
     def _sync_mark_ui(self, drag_dx: int = 0) -> None:
         mark = self.verb_mark()
-        if drag_dx > 20:
+        if abs(drag_dx) > 20 and self.list.f["view"] != "main":
+            self.head.configure(highlightbackground=CYAN)
+            self.swipe_badge.configure(text=_t("↩ В ОСНОВНОЙ"), fg=CYAN)
+        elif drag_dx > 20:
             self.head.configure(highlightbackground=GREEN)
             self.swipe_badge.configure(text=f"→ {_t('ЗНАЮ')}", fg=GREEN)
         elif drag_dx < -20:
@@ -383,30 +422,46 @@ class VerbsTab(tk.Frame):
             self.swipe_badge.configure(text="", fg=MUTED)
         self.known_btn.set_active(mark == "known")
         self.unknown_btn.set_active(mark == "unknown")
+        if self.back_btn._flow_shown != bool(mark):
+            self.back_btn._flow_shown = bool(mark)
+            self.tools.relayout(self.tools.winfo_width(), force=True)
+
+    def sort_verb(self, slug: str, mark: str) -> None:
+        """Переложить глагол в раздел; возвращённый встаёт в конец основного списка."""
+        near = self.list.neighbour(slug)
+        self.deck.sort(slug, mark)
+        self.list.moved(slug, mark)
+        if slug == self.slug:
+            self.select_verb(near)
 
     def mark_verb(self, mark: str, *, advance: bool = False) -> None:
-        """Пометить текущий глагол как 'known', 'unknown' или '' и сохранить в progress."""
-        store = self.ctx.progress.data.setdefault("verb_marks", {})
-        if mark in ("known", "unknown"):
-            store[self.slug] = mark
-            self._marks[self.slug] = mark
-        else:
-            store.pop(self.slug, None)
-            self._marks.pop(self.slug, None)
-        self.ctx.progress.save()
-        btn = getattr(self, "_verb_btns", {}).get(self.slug)
-        if btn is not None:
-            try:
-                if btn.winfo_exists():
-                    btn.set_text(self._verb_btn_label(self._verb()))
-            except tk.TclError:
-                pass
-        self._sync_mark_ui()
+        """Отметить открытый глагол; advance — сразу показать следующий."""
         if advance:
-            slugs = [v["slug"] for v in verbs.entries()]
-            if len(slugs) > 1:
-                i = slugs.index(self.slug) if self.slug in slugs else -1
-                self.select_verb(slugs[(i + 1) % len(slugs)])
+            self.sort_verb(self.slug, mark)
+            return
+        self.deck.sort(self.slug, mark)
+        self.list.moved(self.slug, mark)
+        self._show_verb()
+
+    def mark_tense(self, i: int, mark: str) -> None:
+        """«Знаю» / «Повторить» у одного времени; повторное нажатие снимает отметку."""
+        want = {"known": lp.MASTERED, "review": lp.NEEDS_REVIEW}[mark]
+        self.deck.record(self.slug, i, mark="" if self.card["steps"][i]["status"] == want else mark)
+        self._after_tense()
+        if mark == "known" and i == self.active_si:
+            self.select_row(self._next_tense(i))
+
+    def _after_tense(self) -> None:
+        self.card = self.deck.item(self.slug)
+        self.list.apply(keep=True)
+        self._render_rows()
+        self._render_counts()
+
+    def _next_tense(self, i: int) -> int:
+        """Следующее неизученное время после i; все следующие изучены — просто следующее."""
+        steps = self.card["steps"]
+        return next((n for n in range(i + 1, len(steps)) if steps[n]["status"] != lp.MASTERED),
+                    min(i + 1, len(steps) - 1))
 
     def toggle_mark(self, mark: str) -> None:
         self.mark_verb("" if self.verb_mark() == mark else mark, advance=False)
@@ -430,11 +485,9 @@ class VerbsTab(tk.Frame):
         dx = int(getattr(e, "x_root", 0)) - origin[0]
         dy = int(getattr(e, "y_root", 0)) - origin[1]
         if abs(dx) > abs(dy):
-            if dx > VERB_SWIPE_THRESHOLD:
-                self.mark_verb("known", advance=True)
-                return
-            if dx < -VERB_SWIPE_THRESHOLD:
-                self.mark_verb("unknown", advance=True)
+            if abs(dx) > VERB_SWIPE_THRESHOLD:
+                side = self.list.f["view"] != "main"        # из «Знаю» и «Не знаю» — обратно в основной
+                self.mark_verb("" if side else "known" if dx > 0 else "unknown", advance=True)
                 return
         self._sync_mark_ui()
 
@@ -444,7 +497,7 @@ class VerbsTab(tk.Frame):
 
     def random_verb(self) -> None:
         import random
-        choices = [v["slug"] for v in verbs.entries() if v["slug"] != self.slug]
+        choices = [x["source_id"] for x in self.list.items if x["source_id"] != self.slug]
         if choices:
             self.select_verb(random.choice(choices))
 
@@ -455,6 +508,12 @@ class VerbsTab(tk.Frame):
         if res is None:
             return
         score = res[0]
+        self.deck.record(self.slug, self.active_si, score=score)
+        if self.active_si < 0:
+            self.status.configure(text=f"{self.slug}: {score}%", fg=GREEN if passed(score) else MUTED)
+            self._after_tense()
+            self.check.judge(score, lambda: self.select_row(0), lambda s=self.slug: (self.slug, self.active_si) == (s, -1))
+            return
         key = self._score_key(self.active_si)
         self._scores[key] = max(self._scores.get(key, 0), score)
         self.ctx.progress.data.setdefault("verb_scores", {})[key] = self._scores[key]
@@ -464,8 +523,7 @@ class VerbsTab(tk.Frame):
                          si=self.active_si, kind="verb", n_sents=12)
         self.status.configure(text=_t("Пример {0}: {1}%").format(self.active_si + 1, score),
                               fg=GREEN if passed(score) else MUTED)
-        self._render_rows()
-        self._render_counts()
+        self._after_tense()
         here = (self.slug, self.active_si)
         self.check.judge(score, self.next_item, lambda: (self.slug, self.active_si) == here)
         self._scroll_to_active()
@@ -476,11 +534,9 @@ class VerbsTab(tk.Frame):
 
     def next_item(self) -> None:
         if self.active_si < len(self._sents()) - 1:
-            self.select_row(self.active_si + 1)
+            self.select_row(self._next_tense(self.active_si))
         else:
-            slugs = [v["slug"] for v in verbs.entries()]
-            i = slugs.index(self.slug) if self.slug in slugs else -1
-            self.select_verb(slugs[(i + 1) % len(slugs)])
+            self.select_verb(self.list.neighbour(self.slug))
         self._scroll_to_active()
 
     def on_key(self, e) -> None:
@@ -502,6 +558,10 @@ class VerbsTab(tk.Frame):
         elif k == "up":
             self.select_row(max(self.active_si - 1, 0))
             self._scroll_to_active()
+        elif k == "end":
+            self.list.to_end()
+        elif k == "home":
+            self.list.to_start()
         elif is_portal_key(e):
             self.open_portal()
 

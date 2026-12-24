@@ -462,9 +462,11 @@ class MatchReadout(tk.Canvas):
         label = tr_("САМООЦЕНКА") if selfr else tr_("СОВПАДЕНИЕ")
         if self.compact:
             # низкая полоса: всё в две строки, без заметки — высоту задаёт вызывающий экран
-            self.create_text(px(14), px(15), text=f"{label}:", anchor="w", fill=MUTED,
-                             font=theme.font(8, True))
-            self.create_text(px(14) + px(96), px(15), text=f"{score}%", anchor="w", fill=col,
+            narrow = w < px(270)        # в узкой колонке подпись наехала бы на процент и вердикт
+            if not narrow:
+                self.create_text(px(14), px(15), text=f"{label}:", anchor="w", fill=MUTED,
+                                 font=theme.font(8, True))
+            self.create_text(px(14) + (0 if narrow else px(96)), px(15), text=f"{score}%", anchor="w", fill=col,
                              font=theme.font(15, True, mono=True))
             self.create_text(w - px(10), px(15), text=verdict, anchor="e", fill=col,
                              font=theme.font(10, True))

@@ -14,12 +14,11 @@ from stamina.i18n import t as _t
 from stamina.theme import AMBER, BG, CYAN, GREEN, LINE, LINE_HI, MUTED, PANEL, TEXT, px
 
 from .pages_main import ScannerPage, SetsPage
+from .sort_views import SortTabs
 from .ui import DIFF_COLOR, Flow, L, ScrollFrame, entry
 from . import langpack
 from .vocab import DIFF_RU, POS_FILTER, POS_SHORT
 
-#: Разделы быстрой сортировки — те же, что в «Мобильном модуле».
-VIEWS = [("main", _t("Основной список"), CYAN), ("known", _t("Знаю"), GREEN), ("unknown", _t("Не знаю"), AMBER)]
 STATUS_OPTIONS = [("all", _t("ВСЕ")), ("review", _t("НА ПОВТОРЕНИИ"))]
 LEN_OPTIONS = [("all", _t("ВСЕ")), ("short", "1–4"), ("mid", "5–7"), ("long", "8+")]
 DIFF_OPTIONS = [("all", _t("ВСЕ")), ("easy", _t("ЛЁГК.")), ("medium", _t("СРЕД.")),
@@ -84,22 +83,8 @@ class SetsScannerSplit(SetsPage):
         self._set_flow = set_flow
 
         # разделы: «Основной список / Знаю / Не знаю» со счётчиками
-        vrow = tk.Frame(left, bg=BG)
-        vrow.pack(fill=tk.X, padx=px(6), pady=(0, px(2)))
-        self._views: dict[str, tuple] = {}
-        for i, (key, title, color) in enumerate(VIEWS):
-            vrow.grid_columnconfigure(i, weight=1)      # ширина по подписи: «Основной список» длиннее
-            box = tk.Frame(vrow, bg=PANEL, highlightthickness=1, highlightbackground=LINE, cursor="hand2")
-            box.grid(row=0, column=i, sticky="nsew", padx=px(1))
-            name = L(box, title, fg=MUTED, size=7, bold=True, bg=PANEL)
-            name.pack(pady=(px(3), 0))
-            num = L(box, "0", fg=TEXT, size=12, bold=True, mono=True, bg=PANEL)
-            num.pack(pady=(0, px(2)))
-            for wdg in (box, name, num):
-                wdg.bind("<Button-1>", lambda _e, k=key: self.set_view(k))
-            self._views[key] = (box, name, num, color)
-        self.view_hint = L(left, "", fg=MUTED, size=7, bg=BG, wraplength=px(262), justify="left")
-        self.view_hint.pack(fill=tk.X, padx=px(6))
+        self.sort_tabs = SortTabs(left, self.set_view)
+        self.sort_tabs.pack(fill=tk.X, padx=px(6))
 
         # поиск + управление списком
         srow = tk.Frame(left, bg=BG)
@@ -193,14 +178,7 @@ class SetsScannerSplit(SetsPage):
             self.apply()
 
     def _paint_views(self) -> None:
-        for key, (box, name, num, color) in self._views.items():
-            on = key == self.view
-            box.configure(highlightbackground=color if on else LINE)
-            name.configure(fg=color if on else MUTED)
-            num.configure(text=str(self._counts[key]), fg=color if on else TEXT)
-        self.view_hint.configure(
-            text=_t("«✓» — в «Знаю», «✕» — в «Не знаю»") if self.view == "main"
-            else _t("«↩ В ОСНОВНОЙ» вернёт слово в конец основного списка"))
+        self.sort_tabs.paint(self.view, self._counts)
 
     def _page_size(self) -> int:
         return self.CHUNK
@@ -215,7 +193,7 @@ class SetsScannerSplit(SetsPage):
     def apply(self, keep_page: bool = False) -> None:
         f = self.f
         p = self.ctx.progress
-        rows: dict[str, list[dict]] = {key: [] for key in self._views}
+        rows: dict[str, list[dict]] = {key: [] for key in self._counts}
         for w in self.ctx.vocab.filtered(f["set"], query=f["q"], status=f["status"],
                                          length=f["len"], pos=f["pos"], diff=f["diff"],
                                          sort=f["sort"], seed=f["seed"], progress=p):

@@ -4522,5 +4522,15 @@
   "{0} больше не запасной": "{0} n'est plus l'agent de secours",
   "Запасной для «{1}»: {0}": "Secours de « {1} » : {0}",
   "Автосмена включена: если агент не на связи, ответит следующий на борту": "Relais automatique activé : si l'agent est hors ligne, le suivant à bord répondra",
-  "Автосмена выключена: отвечает только выбранный агент": "Relais automatique désactivé : seul l'agent choisi répond"
+  "Автосмена выключена: отвечает только выбранный агент": "Relais automatique désactivé : seul l'agent choisi répond",
+  "Все глаголы": "Tous les verbes",
+  "Неправильные": "Irréguliers",
+  "Правильные": "Réguliers",
+  "правильный": "régulier",
+  "⤓ В КОНЕЦ": "⤓ À LA FIN",
+  "▲ ПОКАЗАТЬ ВЫШЕ": "▲ AFFICHER AU-DESSUS",
+  "Всего {0} · показано {1} · изучено {2} · {3}%": "Total {0} · affichés {1} · appris {2} · {3}%",
+  "⛶ ФОКУС": "⛶ FOCUS",
+  "🎤 САМ ГЛАГОЛ": "🎤 LE VERBE",
+  "Изучено времён: {0}/12": "Temps appris : {0}/12"
 }

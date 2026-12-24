@@ -130,6 +130,62 @@ def lessons_of(pack, level: str) -> list[dict]:
     return out
 
 
+def _spoken_verbs(data: dict) -> set[str]:
+    return {k.split(":", 1)[0] for k, v in (data.get("verb_scores") or {}).items() if lp.num(v) >= lp.PASS_SCORE}
+
+
+# ------------------------------------------------------------ вкладка «Глаголы»
+@lru_cache(maxsize=1)
+def _verb_rows() -> list[dict]:
+    return lp.verb_rows(verbs.all_pack_verbs())
+
+
+class VerbDeck:
+    """Все глаголы паков с разделами «Знаю» / «Не знаю». Прогресс времён — тот же, что в «Пути»."""
+
+    def __init__(self, progress) -> None:
+        self.progress = progress
+        self.store = Store.of(Path(progress.path).parent)
+
+    def rec(self, lemma: str) -> dict | None:
+        return self.store.progress.get(f"v:{lemma}")
+
+    def view(self, **filters) -> dict:
+        """filters: view, kind, status, level, q — см. lesson_path.verb_deck."""
+        self.store.reload()
+        spoken = _spoken_verbs(self.progress.data)
+        now = lp.now_ms()
+
+        def info(it: dict) -> dict:
+            lemma = it["source_id"]
+            return lp.item_status(it, self.rec(lemma), lemma in spoken, self.progress.verb_mark(lemma), now)
+
+        return lp.verb_deck(_verb_rows(), info, lambda it: self.progress.verb_mark(it["source_id"]),
+                            lambda it: self.progress.verb_returned_at(it["source_id"]), **filters)
+
+    def item(self, lemma: str) -> dict:
+        """Карточка глагола со статусом (info) и статусами 12 времён (steps)."""
+        it, rec = lp.verb_item(verbs.pack_verb(lemma) or {"lemma": lemma}), self.rec(lemma)
+        it["info"] = lp.item_status(it, rec, lemma in _spoken_verbs(self.progress.data), self.progress.verb_mark(lemma))
+        it["steps"] = [lp.example_status(rec, i) for i in range(lp.TENSES)]
+        return it
+
+    def sort(self, lemma: str, mark: str) -> None:
+        self.store.put(f"v:{lemma}", lp.sort_verb(self.rec(lemma), mark))
+        self.progress.set_verb_mark(lemma, mark)
+
+    def record(self, lemma: str, step: int, *, score: int | None = None, mark: str = "") -> None:
+        """Время глагола (−1 — сам глагол): оценка речи или отметка known / review."""
+        rec = self.rec(lemma)
+        if score is None:
+            rec = lp.set_manual(rec, step, mark)
+        elif step < 0:
+            rec = lp.record_word(rec, score)
+        else:
+            rec = lp.set_manual(lp.record_example(rec, step, score), step, "")   # свежая оценка важнее отметки
+        self.store.put(f"v:{lemma}", rec)
+
+
 # ---------------------------------------------------------------------- «Путь»
 class PathCourse:
     """Уроки одного языка вместе с прогрессом пилота."""
@@ -153,7 +209,7 @@ class PathCourse:
         self.store.reload()
         data = self.progress.data
         known = {"phrasal": set(data.get("phrasal_known") or ()), "formation": set(data.get("wf_known") or ()),
-                 "verb": {k.split(":", 1)[0] for k, v in (data.get("verb_scores") or {}).items() if lp.num(v) >= 80}}
+                 "verb": _spoken_verbs(data)}
         marks = data.get("verb_marks") or {}
 
         def is_known(it: dict) -> bool:
@@ -190,7 +246,8 @@ class PathCourse:
             key = f"{lemma}:{conjugation.TENSE_KEYS[step]}"
             best[key] = max(int(best.get(key) or 0), int(score))
         elif mark and step is None:
-            data.setdefault("verb_marks", {})[lemma] = "known" if mark == "known" else "unknown"
+            self.progress.set_verb_mark(lemma, "known" if mark == "known" else "unknown")
+            return
         else:
             return
         self.progress.save()

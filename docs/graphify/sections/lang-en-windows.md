@@ -74,7 +74,7 @@
   |---|---|---|---|
   | `std` | **СТАНДАРТ** | `SetsPage` в `pages_main.py` | частотные наборы: 1000 · 3000 · 10 000 · 20 000 |
   | `cefr` | `CEFR` | `CefrPage` в `pages_setshub.py` | уровни A1–C2 · у каждого слова пять примеров |
-  | `verbs` | **ГЛАГОЛЫ** | `VerbsTab` в `pages_verbs.py` | 12 времён · примеры с переводом и проверкой речи |
+  | `verbs` | **ГЛАГОЛЫ** | `VerbsTab` в `pages_verbs.py`; список ☰ — `VerbList` в `verbs_list.py`; порядок и статусы — `VerbDeck` в `languages/path_data.py` → `lesson_path.verb_deck` | 12 времён · примеры с переводом и проверкой речи; все глаголы карточками с разделами «Знаю / Не знаю», возврат в конец списка, фильтры, «ФОКУС» |
   | `book` | **ИЗ КНИГИ** | `BookTab` в `pages_setshub.py` | предложения из читаемой книги · RU → EN |
 
 - По умолчанию открывается **СТАНДАРТ**.
@@ -91,7 +91,7 @@
 3. Сетка плиток слов (в классике листание блоками по 24).
 4. Нижняя строка: **◀ 24**, номер страницы, **24 ▶**, **МИССИЯ ПО НАБОРУ**, **УЧИТЬ КАРТОЧКАМИ**. В альт-виде дополнительно **ЕЩЁ 24**, **ВСЕ**, **⤨ СЛУЧАЙНЫЕ 24**, **ФИЛЬТРЫ ▾** (ряды 2–3 сворачиваются).
 
-**Тесты:** `tests/test_english_hub_ui.py`, `tests/test_english_cefr.py`, `tests/test_english_verbs.py`, `tests/test_english_verbs_portal.py`.
+**Тесты:** `tests/test_english_hub_ui.py`, `tests/test_english_cefr.py`, `tests/test_english_verbs.py`, `tests/test_english_verbs_portal.py`, `tests/test_verb_deck.py`.
 
 ---
 

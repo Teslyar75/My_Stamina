@@ -158,6 +158,22 @@ class Progress:
         self.check_achievements()
         self.save()
 
+    # Глаголы сортируются отдельно от слов: «look» как слово и как глагол — разные карточки.
+    def verb_mark(self, lemma: str) -> str:
+        return (self.data.get("verb_marks") or {}).get(lemma, "")
+
+    def verb_returned_at(self, lemma: str) -> int:
+        return int((self.data.get("verb_back") or {}).get(lemma) or 0)
+
+    def set_verb_mark(self, lemma: str, mark: str) -> None:
+        marks, back = self.data.setdefault("verb_marks", {}), self.data.setdefault("verb_back", {})
+        if mark:
+            marks[lemma] = mark
+            back.pop(lemma, None)
+        elif marks.pop(lemma, None):
+            back[lemma] = int(time.time() * 1000)      # вернули — глагол встанет в конец списка
+        self.save()
+
     def my_tr(self, slug: str) -> str:
         """Только собственный перевод пользователя (как сохранён)."""
         return self.data["words"].get(slug, {}).get("tr", "")

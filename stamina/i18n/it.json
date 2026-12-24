@@ -4522,5 +4522,15 @@
   "{0} больше не запасной": "{0} non è più la riserva",
   "Запасной для «{1}»: {0}": "Riserva di «{1}»: {0}",
   "Автосмена включена: если агент не на связи, ответит следующий на борту": "Cambio automatico attivo: se l'agente non è raggiungibile, risponderà il prossimo a bordo",
-  "Автосмена выключена: отвечает только выбранный агент": "Cambio automatico disattivato: risponde solo l'agente scelto"
+  "Автосмена выключена: отвечает только выбранный агент": "Cambio automatico disattivato: risponde solo l'agente scelto",
+  "Все глаголы": "Tutti i verbi",
+  "Неправильные": "Irregolari",
+  "Правильные": "Regolari",
+  "правильный": "regolare",
+  "⤓ В КОНЕЦ": "⤓ ALLA FINE",
+  "▲ ПОКАЗАТЬ ВЫШЕ": "▲ MOSTRA SOPRA",
+  "Всего {0} · показано {1} · изучено {2} · {3}%": "Totale {0} · mostrati {1} · imparati {2} · {3}%",
+  "⛶ ФОКУС": "⛶ FOCUS",
+  "🎤 САМ ГЛАГОЛ": "🎤 IL VERBO",
+  "Изучено времён: {0}/12": "Tempi imparati: {0}/12"
 }

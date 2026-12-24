@@ -2677,7 +2677,7 @@
   "ФАЙЛЫ": "FILES",
   "ФАКТ": "FACT",
   "ФИЛЬТРЫ ВОЛН": "WAVE FILTERS",
-  "ФИЛЬТРЫ ▾": "ФИЛЬТРЫ ▾",
+  "ФИЛЬТРЫ ▾": "FILTERS ▾",
   "ФИНИШ": "FINISH",
   "ФРАЗА {0:02d} / {1:02d}": "ФРАЗА {0:02d} / {1:02d}",
   "ФРАЗА ▶": "ФРАЗА ▶",
@@ -4522,5 +4522,15 @@
   "{0} больше не запасной": "{0} is no longer the backup",
   "Запасной для «{1}»: {0}": "Backup for “{1}”: {0}",
   "Автосмена включена: если агент не на связи, ответит следующий на борту": "Auto-switch is on: if the agent is offline, the next one on board will answer",
-  "Автосмена выключена: отвечает только выбранный агент": "Auto-switch is off: only the selected agent answers"
+  "Автосмена выключена: отвечает только выбранный агент": "Auto-switch is off: only the selected agent answers",
+  "Все глаголы": "All verbs",
+  "Неправильные": "Irregular",
+  "Правильные": "Regular",
+  "правильный": "regular",
+  "⤓ В КОНЕЦ": "⤓ TO THE END",
+  "▲ ПОКАЗАТЬ ВЫШЕ": "▲ SHOW ABOVE",
+  "Всего {0} · показано {1} · изучено {2} · {3}%": "Total {0} · shown {1} · learned {2} · {3}%",
+  "⛶ ФОКУС": "⛶ FOCUS",
+  "🎤 САМ ГЛАГОЛ": "🎤 THE VERB",
+  "Изучено времён: {0}/12": "Tenses learned: {0}/12"
 }
