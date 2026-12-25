@@ -19,8 +19,8 @@ class _Event:
 
 
 class VimCourseStructureTests(unittest.TestCase):
-    def test_ten_contiguous_modules(self):
-        self.assertEqual(len(COURSE_MODULES), 10)
+    def test_contiguous_modules(self):
+        self.assertEqual(len(COURSE_MODULES), 11)
         expected_first = 1
         for number, module in enumerate(COURSE_MODULES, start=1):
             self.assertEqual(module["first"], expected_first)
@@ -28,7 +28,7 @@ class VimCourseStructureTests(unittest.TestCase):
             self.assertTrue(module["title"].startswith("Модуль {0}: ".format(number)),
                             module["title"])
             expected_first = module["last"] + 1
-        self.assertEqual(COURSE_MODULES[-1]["last"], 55)
+        self.assertEqual(COURSE_MODULES[-1]["last"], 60)
 
     def test_module_of_boundaries(self):
         self.assertIsNone(module_of(0))
@@ -36,8 +36,9 @@ class VimCourseStructureTests(unittest.TestCase):
         self.assertEqual(module_of(6), COURSE_MODULES[0])
         self.assertEqual(module_of(7), COURSE_MODULES[1])
         self.assertEqual(module_of(25), COURSE_MODULES[4])
-        self.assertEqual(module_of(55), COURSE_MODULES[-1])
-        self.assertIsNone(module_of(56))
+        self.assertEqual(module_of(55), COURSE_MODULES[-2])
+        self.assertEqual(module_of(60), COURSE_MODULES[-1])
+        self.assertIsNone(module_of(61))
 
     def test_lessons_are_base_plus_course(self):
         self.assertEqual(LESSONS[:24][0]["id"], "motion_basic")

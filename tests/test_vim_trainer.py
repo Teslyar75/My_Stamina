@@ -188,13 +188,32 @@ class VimEngineTests(unittest.TestCase):
         self.assertEqual(state.registers["a"], ["yank this line"])
         self.assertEqual(state.registers['"'], ["yank this line"])
 
-    def test_put_p_on_empty_line(self):
-        state = init_from_grid(["copy me", ""])
-        process_key(state, "y")
-        process_key(state, "y")
-        process_key(state, "j")
-        process_key(state, "p")
-        self.assertEqual(get_grid_text(state)[:2], ["copy me", "copy me"])
+    def _keys(self, rows, *keys):
+        state = init_from_grid(rows)
+        for key in keys:
+            process_key(state, key)
+        return get_grid_text(state)
+
+    def test_put_whole_line_goes_below_or_above(self):
+        self.assertEqual(self._keys(["one", "two"], *"yyp"), ["one", "one", "two"])
+        self.assertEqual(self._keys(["one", "two"], *"ddp"), ["two", "one"])
+        self.assertEqual(self._keys(["one", "two"], *"jyyP"), ["one", "two", "two"])
+        self.assertEqual(self._keys(["ab"], *"dlp"), ["ba"])
+
+    def test_digits_are_text_in_insert_and_after_r(self):
+        self.assertEqual(self._keys(["port 80"], *"wciw9090", "escape"), ["port 9090"])
+        self.assertEqual(self._keys(["v1"], *"$r2"), ["v2"])
+        self.assertEqual(self._keys([str(i) for i in range(12)], *"10ggx")[9], "")
+
+    def test_dot_repeats_change_with_typed_text(self):
+        self.assertEqual(self._keys(["a b", "a b"], *"cwnew", "escape", *"j0."), ["new b", "new b"])
+        self.assertEqual(self._keys(["f(a, b)", "f(c)"], *"f(ci(x", "escape", *"j."), ["f(x)", "f(x)"])
+
+    def test_space_is_typed_in_insert(self):
+        state = init_from_grid(["ab"])
+        process_key(state, "a")
+        process_special_key(state, "space")
+        self.assertEqual(get_grid_text(state), ["a b"])
 
     def test_undo_redo(self):
         grid = ["hello world"]
@@ -938,7 +957,7 @@ class VimTrainerAdvancedLessonTests(unittest.TestCase):
         16: ["d", "i", "w", "w", "d", "a", "w"],
         17: [">", ">", "j", "<", "<"],
         18: ["m", "a", "j", "'", "a"],
-        19: ["y", "y", "j", "p"],
+        19: ["y", "y", "p"],
         20: ["x", ".", ".", "."],
         21: ["/", "v", "i", "m", "Return", "n", "n", ":", "s", "/", "v", "i", "m",
              "/", "V", "I", "M", "/", "g", "Return", "k", ":", "s", "/", "v", "i",

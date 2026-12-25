@@ -19,6 +19,10 @@ from .vim_trainer import LESSONS as VIM_LESSONS, VimTrainerGame
 from .docker_trainer import DockerTrainerGame
 from .linux_trainer import LinuxTrainerGame
 from .powershell_trainer import PowerShellTrainerGame
+from .course_game import (
+    DataScienceCourse, GolangCourse, MlCourse, MongoCourse, NeuralCourse, PythonCourse, PytorchCourse, SqlCourse,
+)
+from .courses import loader as course_loader
 
 
 def _draw_terminal_preview(
@@ -186,6 +190,57 @@ GAMES = [
 ]
 
 
+def _course_card(cls, title: str, topic: str, blurb: str, color: str, preview: list[tuple[str, str]]) -> dict:
+    """Карточка курса: число уроков берётся из самого курса."""
+    return {
+        "id": cls.game_id,
+        "title": title,
+        "subtitle": _t("{0} · уроков: {1}").format(topic, len(course_loader.lessons(cls.course))),
+        "blurb": blurb,
+        "color": color,
+        "cls": cls,
+        "preview": preview,
+    }
+
+
+GAMES += [
+    _course_card(SqlCourse, _t("SQL"), _t("РЕЛЯЦИОННЫЕ БАЗЫ"),
+                 _t("SELECT, JOIN, группировка, транзакции, индексы, окна. Запросы идут в настоящую базу SQLite."),
+                 CYAN, [("SELECT s.name, COUNT(c.id) AS people", AMBER), ("FROM ships s", AMBER),
+                        ("LEFT JOIN crew c ON c.ship_id = s.id", AMBER), ("GROUP BY s.id;", AMBER),
+                        ("Orion │ 4", TEXT), ("Vega  │ 2", TEXT)]),
+    _course_card(MongoCourse, _t("MONGODB"), _t("NOSQL · ДОКУМЕНТЫ"),
+                 _t("Документы, фильтры, массивы, агрегации, индексы и проектирование. Команды mongosh."),
+                 GREEN, [("db.crew.aggregate([", AMBER), ("  { $match: { active: true } },", AMBER),
+                         ("  { $group: { _id: \"$ship\" } }", AMBER), ("])", AMBER),
+                         ("{ _id: \"Orion\", n: 3 }", CYAN)]),
+    _course_card(PythonCourse, _t("PYTHON"), _t("ЯЗЫК ПРОГРАММИРОВАНИЯ"),
+                 _t("От переменных до классов, генераторов и декораторов. Код выполняется по-настоящему."),
+                 AMBER, [("def fib():", AMBER), ("    a, b = 0, 1", TEXT), ("    while True:", TEXT),
+                         ("        yield a", TEXT), ("        a, b = b, a + b", TEXT), ("0 1 1 2 3 5 8", CYAN)]),
+    _course_card(GolangCourse, _t("GOLANG"), _t("ЯЗЫК ПРОГРАММИРОВАНИЯ"),
+                 _t("Типы, срезы, интерфейсы, ошибки, горутины и каналы. Компилятор ставить не нужно."),
+                 CYAN, [("func main() {", AMBER), ("\tch := make(chan int)", TEXT), ("\tgo send(ch)", TEXT),
+                        ("\tfmt.Println(<-ch)", TEXT), ("}", AMBER), ("42", CYAN)]),
+    _course_card(DataScienceCourse, _t("DATA SCIENCE"), _t("NUMPY · PANDAS · MATPLOTLIB"),
+                 _t("Массивы, таблицы, очистка данных, графики и статистика."),
+                 GREEN, [("df.groupby(\"ship\").agg(", AMBER), ("    n=(\"ms\", \"size\"))", AMBER),
+                         ("ship    n", TEXT), ("Orion   3", TEXT), ("Vega    2", TEXT)]),
+    _course_card(MlCourse, _t("MACHINE LEARNING"), _t("ТЕОРИЯ И ПРАКТИКА"),
+                 _t("Регрессия, классификация, метрики, деревья, кластеры. Алгоритмы пишешь сам на NumPy."),
+                 PURPLE, [("err = X @ w + b - y", AMBER), ("w -= lr * X.T @ err / n", AMBER),
+                          ("loss 4.81", TEXT), ("loss 0.37", TEXT), ("loss 0.01", CYAN)]),
+    _course_card(NeuralCourse, _t("НЕЙРОННЫЕ СЕТИ"), _t("С НУЛЯ ДО ТРАНСФОРМЕРА"),
+                 _t("Нейрон, backprop, оптимизаторы, свёртки, внимание и свой autograd."),
+                 PURPLE, [("h = relu(X @ W1 + b1)", AMBER), ("p = softmax(h @ W2 + b2)", AMBER),
+                          ("dz2 = (p - Y) / n", TEXT), ("dW2 = h.T @ dz2", TEXT), ("XOR: 0.01 0.99 0.99 0.01", CYAN)]),
+    _course_card(PytorchCourse, _t("PYTORCH"), _t("ГЛУБОКОЕ ОБУЧЕНИЕ"),
+                 _t("Тензоры, autograd, nn.Module, цикл обучения, данные и отладка."),
+                 AMBER, [("opt.zero_grad()", AMBER), ("loss = loss_fn(model(xb), yb)", AMBER),
+                         ("loss.backward()", AMBER), ("opt.step()", AMBER), ("acc 0.981", CYAN)]),
+]
+
+
 class LoungeScreen(tk.Frame):
     def page_help_key(self) -> str:
         return "lounge"
@@ -293,6 +348,7 @@ class LoungeScreen(tk.Frame):
         c.delete("all")
         w, h = px(240), px(90)
         c.configure(width=w)
+        preview = next((g.get("preview") for g in GAMES if g["id"] == gid), None)
 
         def draw(_e=None):
             c.delete("all")
@@ -670,6 +726,10 @@ class LoungeScreen(tk.Frame):
                     lx = ox + box_w - 18 - i * 14
                     ly = oy + 8
                     c.create_oval(lx - 3, ly - 3, lx + 3, ly + 3, fill=RED, outline="")
+            elif preview:
+                box_w, box_h = int(ww * 0.85), int(hh * 0.7)
+                _draw_terminal_preview(c, ww, hh, (ww - box_w) // 2, (hh - box_h) // 2, box_w, box_h,
+                                       "#0D1117", color, preview, theme.font(7, mono=True))
             else:
                 for r in range(3):
                     for col in range(8):

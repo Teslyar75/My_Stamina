@@ -35,9 +35,13 @@ class VimState:
     seq_count: int = 0
     marks: dict[str, tuple[int, int]] = field(default_factory=dict)
     registers: dict[str, list[str]] = field(default_factory=dict)
+    # Регистры, куда строка попала целиком (yy, dd, V): p кладёт их отдельной строкой
+    linewise: set[str] = field(default_factory=set)
     pending_register: str = ""
     last_find: tuple[str, str] | None = None
     last_change: list[str] = field(default_factory=list)
+    recording: list[str] = field(default_factory=list)      # клавиши текущей команды
+    record_base: list[list[str]] = field(default_factory=list)
     search_pattern: str = ""
     search_forward: bool = True
     saved: bool = False
@@ -404,9 +408,13 @@ def word_under_cursor(state: VimState) -> str:
     return "".join(row[left:right])
 
 
-def _store_register(state: VimState, lines: list[str]) -> None:
+def _store_register(state: VimState, lines: list[str], linewise: bool = False) -> None:
     """Удаление и копирование пишут в регистр; явный регистр имеет приоритет."""
     name = state.pending_register or '"'
+    if linewise:
+        state.linewise |= {name, '"'}
+    else:
+        state.linewise -= {name, '"'}
     state.registers[name] = lines[:]
     state.registers['"'] = lines[:]
     state.pending_register = ""
@@ -473,7 +481,7 @@ def _apply_linewise_operator(state: VimState, op: str, y1: int, y2: int) -> None
     _save_state(state)
     lines = ["".join(state.grid[y]) for y in range(y1, y2)]
     if op in ("d", "c"):
-        _store_register(state, lines)
+        _store_register(state, lines, linewise=True)
         del state.grid[y1:y2]
         if not state.grid:
             state.grid.append([])
@@ -484,7 +492,7 @@ def _apply_linewise_operator(state: VimState, op: str, y1: int, y2: int) -> None
         if op == "c":
             state.mode = "INSERT"
     elif op == "y":
-        _store_register(state, lines)
+        _store_register(state, lines, linewise=True)
         state.cursor_y, state.cursor_x = y1, 0
     _clamp_cursor(state)
 
@@ -793,7 +801,7 @@ def _delete_line(state: VimState, count: int = 1) -> None:
     _save_state(state)
     removed = ["".join(state.grid[state.cursor_y + i])
                for i in range(count) if state.cursor_y + i < len(state.grid)]
-    _store_register(state, removed)
+    _store_register(state, removed, linewise=True)
     for _ in range(count):
         if len(state.grid) > 1 and state.cursor_y < len(state.grid):
             del state.grid[state.cursor_y]
@@ -801,6 +809,26 @@ def _delete_line(state: VimState, count: int = 1) -> None:
                 state.cursor_y = len(state.grid) - 1
             state.cursor_x = 0
     _clamp_cursor(state)
+
+
+def _change_word(state: VimState, kind: str, count: int = 1) -> None:
+    """cw / cW: от курсора до конца слова, пробел остаётся."""
+    _save_state(state)
+    row = state.grid[state.cursor_y]
+    end = state.cursor_x
+
+    def group(ch: str) -> int:
+        return 0 if ch == " " else 1 if kind == "W" or ch.isalnum() or ch == "_" else 2
+    for n in range(count):
+        while n and end < len(row) and row[end] == " ":
+            end += 1
+        if end < len(row):
+            g = group(row[end])
+            while end < len(row) and group(row[end]) == g:
+                end += 1
+    _store_register(state, ["".join(row[state.cursor_x:end])])
+    del row[state.cursor_x:end]
+    state.mode = "INSERT"
 
 
 def _change_line(state: VimState, count: int = 1) -> None:
@@ -822,13 +850,21 @@ def _yank_line(state: VimState, count: int = 1) -> list[str]:
 
 
 def _put(state: VimState, after: bool = True) -> None:
-    """Вставить регистр: после курсора (p) или перед ним (P)."""
+    """Вставить регистр: после курсора (p) или перед ним (P); целые строки — ниже или выше."""
     name = state.pending_register or '"'
-    lines = state.registers.get(name) or state.registers.get('"') or []
+    if not state.registers.get(name):
+        name = '"'
+    lines = state.registers.get(name) or []
     state.pending_register = ""
     if not lines:
         return
     _save_state(state)
+    if name in state.linewise:
+        at = state.cursor_y + (1 if after else 0)
+        state.grid[at:at] = [list(line) for line in lines]
+        state.cursor_y, state.cursor_x = at, 0
+        _clamp_cursor(state)
+        return
     text = "".join(lines)
     y = state.cursor_y
     row = state.grid[y]
@@ -1026,8 +1062,9 @@ def _redo(state: VimState) -> None:
 
 def _process_key_impl(state: VimState, key: str, ctrl: bool = False, shift: bool = False) -> None:
     """Process a single key press in NORMAL mode."""
-    # Handle count prefix
-    if key.isdigit() and key != "0":
+    # Счётчик — только там, где цифра не текст: во вставке и после r/f/t это символ
+    if key.isdigit() and (key != "0" or state.pending_count) and state.mode != "INSERT" \
+            and state.seq[-1:] not in tuple("rfFtT"):
         state.pending_count += key
         return
 
@@ -1069,6 +1106,7 @@ def _process_key_impl(state: VimState, key: str, ctrl: bool = False, shift: bool
             _save_state(state)
             y1 = min(state.visual_start[0], state.cursor_y)
             y2 = max(state.visual_start[0], state.cursor_y)
+            _store_register(state, ["".join(row) for row in state.grid[y1:y2 + 1]], linewise=True)
             # Delete lines y1 through y2 inclusive
             for _ in range(y2 - y1 + 1):
                 if y1 < len(state.grid):
@@ -1081,7 +1119,9 @@ def _process_key_impl(state: VimState, key: str, ctrl: bool = False, shift: bool
             state.visual_start = None
             _clamp_cursor(state)
         elif key == "y":
-            _yank_visual_selection(state)
+            y1, y2 = sorted((state.visual_start[0], state.cursor_y))
+            _store_register(state, ["".join(row) for row in state.grid[y1:y2 + 1]], linewise=True)
+            state.cursor_y, state.cursor_x = y1, 0
             _handle_escape(state)
         return
 
@@ -1095,7 +1135,7 @@ def _process_key_impl(state: VimState, key: str, ctrl: bool = False, shift: bool
             _handle_enter(state)
         elif key == "space":
             _handle_insert_char(state, " ")
-        elif len(key) == 1 and key.isprintable():
+        elif len(key) == 1 and (key.isprintable() or key == "\t"):
             _handle_insert_char(state, key)
         return
 
@@ -1112,7 +1152,9 @@ def _process_key_impl(state: VimState, key: str, ctrl: bool = False, shift: bool
             if seq_count:
                 count = seq_count
             if key == "g":
-                state.cursor_x, state.cursor_y = 0, 0
+                # 10gg — на десятую строку; без числа — в начало файла
+                state.cursor_x = 0
+                state.cursor_y = min(max(1, count), len(state.grid)) - 1
             elif key == "j":
                 _move_down(state, count)
             elif key == "k":
@@ -1247,7 +1289,7 @@ def _process_key_impl(state: VimState, key: str, ctrl: bool = False, shift: bool
         state.last_count = 0
         return
     if key == "y" and state.last_op == "y":
-        _store_register(state, _yank_line(state, max(count, state.last_count or 0)))
+        _store_register(state, _yank_line(state, max(count, state.last_count or 0)), linewise=True)
         state.last_op = ""
         state.last_count = 0
         return
@@ -1262,6 +1304,14 @@ def _process_key_impl(state: VimState, key: str, ctrl: bool = False, shift: bool
             return
 
     # Motion after operator
+    if state.last_op == "c" and key in ("w", "W"):
+        # Как в VIM: cw меняет слово, не трогая пробел за ним (в отличие от dw)
+        row = state.grid[state.cursor_y]
+        if state.cursor_x < len(row) and row[state.cursor_x] != " ":
+            _change_word(state, key, max(count, state.last_count or 0))
+            state.last_op, state.last_count = "", 0
+            return
+
     if state.last_op and key in MOTION_FUNCS:
         op_count = max(count, state.last_count or 0)
         _apply_operator(state, state.last_op, key, op_count)
@@ -1329,7 +1379,7 @@ def _process_key_impl(state: VimState, key: str, ctrl: bool = False, shift: bool
 
     # Y (yank to end of line)
     if key == "Y" or (shift and key == "y"):
-        _store_register(state, _yank_line(state, 1))
+        _store_register(state, _yank_line(state, 1), linewise=True)
         return
 
     # X (delete before cursor)
@@ -1352,26 +1402,30 @@ def _process_key_impl(state: VimState, key: str, ctrl: bool = False, shift: bool
         return
 
 
+def _idle(state: VimState) -> bool:
+    """Команда завершена: NORMAL и ничего не ждём."""
+    return state.mode == "NORMAL" and not (state.seq or state.last_op or state.pending_register)
+
+
 def process_key(state: VimState, key: str, ctrl: bool = False, shift: bool = False) -> None:
-    """Клавиша NORMAL; запоминает последнее изменение для оператора ``.``."""
-    before_grid = _deep_copy_grid(state.grid)
-    before_op, before_seq = state.last_op, state.seq
+    """Клавиша редактора. Законченное изменение запоминается целиком для ``.``.
+
+    Запись идёт от первой клавиши команды до возврата в NORMAL, поэтому точка
+    повторяет и ``cwновое<Esc>``, и ``ci(…``, и ``3dd`` — как в настоящем VIM.
+    """
+    if _idle(state) and not (key.isdigit() and (key != "0" or state.pending_count)):
+        state.recording = [*state.pending_count, key]
+        state.record_base = _deep_copy_grid(state.grid)
+    elif state.recording:
+        state.recording.append(key)
+    skip = ctrl or key == "." and state.mode == "NORMAL" and not state.seq or key in ("u", "U") and _idle(state)
+    if skip:
+        state.recording = []
     _process_key_impl(state, key, ctrl=ctrl, shift=shift)
-    if state.grid == before_grid or ctrl or key == "." or key in ("u", "U"):
-        return
-    if before_seq == "r":
-        tokens = ["r", key]
-    elif before_seq in (">", "<"):
-        tokens = [before_seq, before_seq]
-    elif before_op:
-        tokens = [before_op, key]
-    elif key in ("x", "X", "D", "C", "~", "p", "P"):
-        tokens = [key]
-    else:
-        return
-    state.last_change = tokens
-    if len(state.last_change) > 64:
-        state.last_change.pop(0)
+    if state.recording and _idle(state):
+        if state.grid != state.record_base and len(state.recording) <= 300:
+            state.last_change = state.recording
+        state.recording = []
 
 
 def process_insert_char(state: VimState, ch: str) -> None:
@@ -1389,12 +1443,14 @@ def process_special_key(state: VimState, key: str, ctrl: bool = False, shift: bo
     """
     k = key.lower()
     if state.mode == "INSERT":
+        if k in ("backspace", "return", "enter", "escape", "space"):
+            process_key(state, k)
+        elif k == "tab":
+            process_key(state, "\t")
+        elif state.recording and k in ("left", "right", "up", "down"):
+            state.recording = []             # сдвиг курсора прерывает запись, как в VIM
         if k == "backspace":
-            _handle_backspace(state)
-        elif k in ("return", "enter"):
-            _handle_enter(state)
-        elif k == "escape":
-            _handle_escape(state)
+            pass
         elif k == "left":
             _move_left(state)
         elif k == "right":

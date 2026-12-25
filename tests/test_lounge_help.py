@@ -15,23 +15,9 @@ from stamina.lounge.help_overlay import format_help_block, format_help_body
 
 
 REQUIRED_LEVELS = {
-    "docker_trainer": [
-        "mission_1", "mission_2", "mission_3", "mission_4",
-        "mission_5", "mission_6", "mission_7", "mission_8",
-        "mission_9", "mission_10", "mission_11", "mission_12",
-        "mission_13", "sandbox",
-    ],
-    "linux_trainer": [
-        "mission_1", "mission_2", "mission_3", "mission_4",
-        "mission_5", "mission_6", "mission_7", "mission_8",
-        "mission_9", "mission_10", "mission_11", "mission_12", "sandbox",
-    ],
-    "powershell_trainer": [
-        "mission_1", "mission_2", "mission_3", "mission_4",
-        "mission_5", "mission_6", "mission_7", "mission_8",
-        "mission_9", "mission_10", "mission_11", "mission_12",
-        "mission_13", "sandbox",
-    ],
+    "docker_trainer": [f"mission_{i}" for i in range(1, 19)] + ["sandbox"],
+    "linux_trainer": [f"mission_{i}" for i in range(1, 19)] + ["sandbox"],
+    "powershell_trainer": [f"mission_{i}" for i in range(1, 17)] + ["sandbox"],
     "vim_trainer": [
         "motion_basic", "motion_word", "motion_line",
         "delete_char", "delete_word", "delete_line",
@@ -160,7 +146,7 @@ def test_game_classes_expose_on_help_and_level_ids():
         assert issubclass(cls, GameShell)
         assert callable(getattr(cls, "on_help"))
 
-    assert "help_level_id" in DockerTrainerGame.__dict__
+    assert DockerTrainerGame.help_level_id is not GameShell.help_level_id
     assert "help_level_id" in VimTrainerGame.__dict__
     assert "help_level_id" in TrainerGame.__dict__
     assert "help_game_id" in TrainerGame.__dict__
