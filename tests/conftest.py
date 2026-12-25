@@ -108,6 +108,34 @@ def _isolate_agent_store(monkeypatch, tmp_path_factory):
     monkeypatch.setattr(agent_connect, "_backend", lambda: ("keyring", store))
 
 
+#: Tk не дочитал собственные файлы: на Windows в GitHub Actions это бывает при четырёх
+#: параллельных процессах. К отсутствию дисплея и к коду программы отношения не имеет.
+_TCL_FILES = ("tcl_findLibrary", "usable tk.tcl", "usable init.tcl")
+
+
+def _retry_tk_start() -> None:
+    """Повторить запуск Tk после такого сбоя. Любая другая ошибка проходит сразу и без изменений."""
+    import time
+    try:
+        import tkinter as tk
+    except ImportError:
+        return
+    start = tk.Tk.__init__
+
+    def init(self, *args, **kw):
+        for pause in (0.3, 1.0, None):
+            try:
+                return start(self, *args, **kw)
+            except tk.TclError as exc:
+                if pause is None or not any(x in str(exc) for x in _TCL_FILES):
+                    raise
+                time.sleep(pause)
+    tk.Tk.__init__ = init
+
+
+_retry_tk_start()
+
+
 @pytest.fixture(autouse=True)
 def _gc_on_main_thread():
     """Мусор прошлых окон Tk собираем здесь, в главном потоке, — иначе его подберёт
