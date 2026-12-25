@@ -2627,6 +2627,9 @@ def build_chrome(app) -> tk.Frame:
     app.btn_slides.pack(side=tk.RIGHT, padx=px(4))
     app.btn_help = HB(right, "? F1", app.open_help, height=36, font_size=9, width=60, color=theme.AMBER)
     app.btn_help.pack(side=tk.RIGHT, padx=px(4))
+    if getattr(app, "pilot", None) is not None:
+        from stamina import comm_mini
+        comm_mini.add_button(app, right, make=HB)
     app.btn_orion = HB(right, tr_("ОРИОН"), app._call_orion, height=36, font_size=9, width=90,
                        color=theme.GREEN)
     app.btn_orion._alt_nocompact = True

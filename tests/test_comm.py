@@ -144,8 +144,8 @@ class CommScreenTest(unittest.TestCase):
         theme.init(self.root)
         self.app = self._App()
         self.app.pilot = pilots.create("Комета", accent="amber")
-        from stamina.comm_screen import CommScreen
-        self.scr = CommScreen(self.root, self.app)
+        from stamina.comm_local import LocalFeed
+        self.scr = LocalFeed(self.root, self.app)
         self.scr.pack()
 
     def tearDown(self):
@@ -226,7 +226,7 @@ class CommScreenTest(unittest.TestCase):
     def test_translate_toggle_and_cache(self):
         """Нажали — перевод, нажали снова — оригинал; повторный перевод из кэша."""
         import time
-        import stamina.comm_screen as cs
+        import stamina.comm_local as cs
         calls = []
 
         def fake(text, sl, tl):
@@ -289,8 +289,8 @@ class CommLayoutTest(unittest.TestCase):
         theme.init(self.root)
         app = CommScreenTest._App()
         app.pilot = pilots.create("Комета")
-        from stamina.comm_screen import CommScreen
-        self.scr = CommScreen(self.root, app)
+        from stamina.comm_local import LocalFeed
+        self.scr = LocalFeed(self.root, app)
         self.scr.pack(fill="both", expand=True)
         self.root.update()
 

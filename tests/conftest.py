@@ -20,6 +20,8 @@ os.environ.setdefault("STAR_TYPING_NO_LINUX_TTS", "1")
 os.environ.setdefault("STAR_TYPING_SILENT", "1")
 # Перевод карточек на язык интерфейса в тестах не ходит в сеть.
 os.environ.setdefault("STAR_TYPING_NO_GLOSS_NET", "1")
+# «Эфир» в тестах не ходит на сервер, который может работать на этом компьютере.
+os.environ.setdefault("STAR_TYPING_NO_COMM_NET", "1")
 
 # DPI awareness must be set before the first Tk window of the process, exactly like
 # stamina/app.py does. Set later (inside one test) Windows ignores it once another

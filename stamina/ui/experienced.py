@@ -281,6 +281,9 @@ def build_chrome(app) -> tk.Frame:
     app.btn_screen = HB(app._mini_row, tr_("⛶ ЭКРАН"), app.toggle_fullscreen, height=32,
                         font_size=9, width=104, color=theme.CYAN)
     app.btn_screen.pack(side=tk.LEFT, padx=px(3))
+    if getattr(app, "pilot", None) is not None:
+        from stamina import comm_mini
+        comm_mini.add_button(app, app._mini_row, make=HB, height=32, side=tk.LEFT)
     HB(app._mini_row, tr_("★ ПИЛОТ"), lambda: app.pilot_menu(), height=32, font_size=9,
        width=104, color=theme.AMBER).pack(side=tk.LEFT, padx=px(3))
     app._radio_mini = None  # в опытном виде — плавающая AltRadioPanel, не плашка F8

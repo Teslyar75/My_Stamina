@@ -31,9 +31,10 @@ _ticket_lock = threading.Lock()        # билет просят и поток �
 
 
 class SyncError(Exception):
-    def __init__(self, status: int, text: str = "", code: str = "") -> None:
+    def __init__(self, status: int, text: str = "", code: str = "", info: dict | None = None) -> None:
         super().__init__(f"HTTP {status} {code} {text}".strip())
         self.status, self.code = status, code       # code — причина словами сервера: bad_credentials, bad_code…
+        self.info = info or {}                      # подробности: предел, срок
 
 
 # ----------------------------------------------------------------------- билет
@@ -58,11 +59,15 @@ class _SameHost(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def _request(method: str, path: str, body: dict | None = None, token: str | None = None,
-             timeout: float = 60, base: str = "") -> dict:
+def _request(method: str, path: str, body: dict | bytes | None = None, token: str | None = None,
+             timeout: float = 60, base: str = "", raw: bool = False) -> dict | bytes:
+    """`body` из байтов уходит как файл; `raw` — вернуть тело ответа как есть."""
     headers = {"User-Agent": "StarTyping-MobileModule", "X-UI-Lang": i18n.language()}
     data = None
-    if body is not None:
+    if isinstance(body, bytes):
+        headers["Content-Type"] = "application/octet-stream"
+        data = body
+    elif body is not None:
         headers["Content-Type"] = "application/json"
         data = json.dumps(body, ensure_ascii=False).encode()
     if token:
@@ -74,13 +79,15 @@ def _request(method: str, path: str, body: dict | None = None, token: str | None
                                                       if base.startswith("http://") else []))
     try:
         with opener.open(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8"))
+            got = resp.read()
+            return got if raw else json.loads(got.decode("utf-8"))
     except urllib.error.HTTPError as exc:
         try:
             detail = json.loads(exc.read(4000).decode("utf-8")).get("detail")
         except (ValueError, OSError, AttributeError):
             detail = None
-        raise SyncError(exc.code, code=str(detail.get("code") or "") if isinstance(detail, dict) else "") from exc
+        info = detail if isinstance(detail, dict) else {}
+        raise SyncError(exc.code, code=str(info.get("code") or ""), info=info) from exc
     except (OSError, ValueError) as exc:
         raise SyncError(0, str(exc)) from exc
 
@@ -291,19 +298,19 @@ class SyncService:
         self._token, self._token_for = res["token"], key
         return self._token
 
-    def call(self, pilot: dict, folder: Path, method: str, body: dict | None = None,
-             path: str = "/api/integration/sync") -> dict:
+    def call(self, pilot: dict, folder: Path, method: str, body: dict | bytes | None = None,
+             path: str = "/api/integration/sync", **more) -> dict:
         from stamina.mobile_module import account
         acc = account.load(folder)
         if acc is not None:
-            return _request(method, path, body, self._login(pilot, folder), base=acc["url"])
+            return _request(method, path, body, self._login(pilot, folder), base=acc["url"], **more)
         try:
-            return _request(method, path, body, self._login(pilot, folder))
+            return _request(method, path, body, self._login(pilot, folder), **more)
         except SyncError as exc:
             if exc.status != 401 or not self._token:
                 raise
             self._token = None               # билет сервера истёк (72 часа) — входим заново
-            return _request(method, path, body, self._login(pilot, folder))
+            return _request(method, path, body, self._login(pilot, folder), **more)
 
     def _pull(self, pilot: dict, folder: Path) -> dict:
         from stamina.mobile_module import account

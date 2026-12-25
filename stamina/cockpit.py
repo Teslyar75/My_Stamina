@@ -31,6 +31,11 @@ from stamina.theme import AMBER, BG, CYAN, CYAN_DIM, GREEN, LINE, MUTED, PANEL, 
 
 
 class Cockpit(tk.Tk):
+
+    comm_dm_unread = 0            # из него личного: горит кнопка «✉»
+    mini_chat = None              # окно личной переписки поверх отсеков
+    btn_chat = None
+    comm_online_unread = 0        # непрочитанное общего чата на сервере: ведут экран «ЭФИР» и _ask_comm
     SCREENS = [("bridge", tr_("МОСТИК")), ("missions", tr_("МИССИИ")), ("cargo", tr_("СВОЙ ТЕКСТ")),
                ("log", tr_("БОРТЖУРНАЛ")), ("settings", tr_("НАСТРОЙКИ"))]
 
@@ -401,6 +406,9 @@ class Cockpit(tk.Tk):
         self.btn_help = HudButton(right, "?" if self._compact else "? F1", self.open_help, height=36,
                                   font_size=9, width=36 if self._compact else 60, color=AMBER)
         self.btn_help.pack(side=tk.RIGHT, padx=px(4))
+        if self.pilot is not None:
+            from stamina import comm_mini
+            comm_mini.add_button(self, right)
         self.rank_label = tk.Canvas(right, bg=BG, highlightthickness=0, height=px(44),
                                     width=px(180 if self._compact else 220), cursor="hand2")
         self.rank_label.pack(side=tk.RIGHT, padx=px(6))
@@ -529,6 +537,8 @@ class Cockpit(tk.Tk):
         self.update_rank()
         self._update_sound_button()
         self.update_comm_badge()
+        self.after(20_000, self._ask_comm)
+        self.after(2500, self._restore_mini_chat)
 
     def _set_icon(self) -> None:
         """Иконка окна и панели задач: звезда в шестиграннике (stamina/assets)."""
@@ -949,10 +959,57 @@ class Cockpit(tk.Tk):
         if b is None:
             return
         try:
-            n = 0 if self.current == comm_hook.KEY else comm.unread((self.pilot or {}).get("id", ""))
+            n = 0 if self.current == comm_hook.KEY else (
+                comm.unread((self.pilot or {}).get("id", "")) + self.comm_online_unread)
         except Exception:  # noqa: BLE001
             n = 0
         b.set_color(AMBER if n else CYAN)
+
+    def comm_counts(self, unread: int, dm: int) -> None:
+        """Счётчики сервера: кнопка «ЭФИР» и кнопка окна личной переписки."""
+        self.comm_online_unread, self.comm_dm_unread = unread, dm
+        self.update_comm_badge()
+        if self.btn_chat is not None and self.btn_chat.winfo_exists():
+            self.btn_chat.set_color(AMBER if dm else CYAN)
+
+    def open_mini_chat(self, room: int = 0) -> None:
+        """Личная переписка в окне: не закрывается при переходе между отсеками."""
+        from stamina import comm_mini
+        if self.mini_chat is None or not self.mini_chat.winfo_exists():
+            self.mini_chat = comm_mini.MiniChat(self, room)
+        else:
+            if room:
+                self.mini_chat.chat.open_room(room)
+            self.mini_chat.lift()
+
+    def toggle_mini_chat(self) -> None:
+        if self.mini_chat is not None and self.mini_chat.winfo_exists():
+            self.mini_chat.close()
+        else:
+            self.open_mini_chat()
+            self.mini_chat.chat.focus_input()
+
+    def _restore_mini_chat(self) -> None:
+        saved = self.store.settings.get("comm_mini")
+        if self.pilot is not None and self.mini_chat is None and isinstance(saved, dict) and saved.get("open"):
+            self.open_mini_chat()
+
+    def _ask_comm(self) -> None:
+        """Раз в минуту: есть ли новое в общем чате. Кто его не открывал, в сеть не ходит."""
+        self.after(60_000, self._ask_comm)
+        from stamina import comm_net
+        from stamina.mobile_module import service
+        cur = service.SyncService.pilot()
+        if cur is None or self.current == comm_hook.KEY or not comm_net.used_before(cur[1]):
+            return
+        if getattr(self, "_comm_client", None) is None:
+            self._comm_client = comm_net.Client(self)
+
+        def done(got, exc) -> None:
+            if exc is None and self.current != comm_hook.KEY:
+                self.comm_counts(*got)
+
+        service.run(self, lambda: comm_net.unread_online(self._comm_client), done)
 
     def show_zone(self, zone: str) -> None:
         """Кнопка зоны в шапке / Ctrl+1…9. Мостик из другой зоны — туда, где были в нём последний раз."""
@@ -2023,6 +2080,8 @@ class Cockpit(tk.Tk):
             pass
 
     def _save_all(self) -> None:
+        if self.mini_chat is not None and self.mini_chat.winfo_exists():
+            self.mini_chat.remember()
         try:
             self.screens["bridge"].leave_current()
         except Exception:

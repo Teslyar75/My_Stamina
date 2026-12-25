@@ -122,7 +122,7 @@
 | [ship-agent-connect](sections/ship-agent-connect.md) | Подключение агента | stamina/agent_connect.py | нет (приём/отправка приглашений) | tests/test_agent_connect.py |
 | [bridge-own-text](sections/bridge-own-text.md) | Свой текст, предложения из карточек, перевод на язык интерфейса | stamina/screens.py<br>stamina/english/typing_cards.py<br>stamina/english/typing_cards_dialog.py<br>stamina/english/glossing.py | frontend/src/cargo, backend/app/api_typing_cards.py, backend/app/localize.py | tests/test_typing_cards.py<br>tests/test_glossing.py |
 | [ship-bridge](sections/ship-bridge.md) | Мостик | stamina/bridge.py<br>stamina/bridge_settings.py | нет (контекст и запросы к агентам) | tests/test_bridge.py<br>tests/test_bridge_settings.py |
-| [ship-comm-screen](sections/ship-comm-screen.md) | Экран связи | stamina/comm_screen.py | нет (каналы сообщений) | tests/test_comm_screen.py |
+| [ship-comm-screen](sections/ship-comm-screen.md) | «Эфир»: общий чат, комнаты, личные, окно переписки «✉» | stamina/comm_screen.py, comm_online.py, comm_mini.py, comm_net.py, comm_local.py | backend/app/api_comm.py, frontend/src/comm/ | tests/test_comm_net.py, tests/test_comm.py |
 | [ship-voice](sections/ship-voice.md) | Голос | stamina/voice/ | нет (STT/TTS, микрофон) | tests/test_voice_engine.py<br>tests/test_stt.py<br>tests/test_tts.py<br>tests/test_mic.py |
 | [ship-task-progress](sections/ship-task-progress.md) | Отслеживание задач | stamina/task_progress.py | нет (долгие операции с прогрессом) | tests/test_task_progress.py |
 | [ship-roles](sections/ship-roles.md) | Роли пилота | stamina/roles.py | нет (RBAC, COMMANDER/OBSERVER/GUEST) | tests/test_roles.py |

@@ -19,7 +19,6 @@ _open: "ImageViewer | None" = None
 
 def show(master, path) -> "ImageViewer | None":
     """Открыть (или переоткрыть) просмотрщик для файла path. None — не открылся."""
-    global _open
     path = Path(path)
     if not path.is_file():
         return None
@@ -29,9 +28,15 @@ def show(master, path) -> "ImageViewer | None":
         img.load()
     except Exception:  # noqa: BLE001
         return None
+    return show_image(master, path, img)
+
+
+def show_image(master, path: Path, img) -> "ImageViewer":
+    """Показать готовую картинку. Файла может и не быть: снимок из переписки на диск не пишем."""
+    global _open
     if _open is not None:
         _open.close()
-    _open = ImageViewer(master, path, img)
+    _open = ImageViewer(master, Path(path), img)
     return _open
 
 
@@ -54,6 +59,8 @@ class ImageViewer(tk.Toplevel):
         self.caption.pack(side=tk.LEFT, fill=tk.X, expand=True)
         for label, cmd in ((_t("Вписать"), self.fit), ("1:1", lambda: self.zoom_to(1.0)),
                            (_t("Открыть в системе"), self._external), ("✕", self.close)):
+            if cmd == self._external and not path.is_file():
+                continue
             b = tk.Label(bar, text=label, bg=PANEL, fg=CYAN, font=theme.font(10, True),
                          padx=px(8), cursor="hand2")
             b.pack(side=tk.LEFT)

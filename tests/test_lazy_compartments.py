@@ -24,6 +24,7 @@ LAZY_MODULES = (
     "stamina.lounge.screen",
     "stamina.radio.screen",
     "stamina.comm_screen",
+    "stamina.comm_online",
     "stamina.docs_screen",
     "stamina.orion_screen",
     "stamina.terraformer_bay",

@@ -18,8 +18,8 @@
 | `stamina/chat_md.py` | Markdown-чат | `ChatMarkdown`, `parse_chat` | ~100 |
 | `stamina/clip_html.py` | HTML-класс для буфера | `ClipHtml` | ~50 |
 | `stamina/clipboard.py` | Работа с буфером обмена | `clipboard_get`, `clipboard_set` | ~80 |
-| `stamina/comm.py` | Коммуникация с внешними сервисами | `send_request`, `handle_response` | ~150 |
-| `stamina/comm_hook.py` | Хук для коммуникаций | `install_comm_hook` | ~50 |
+| `stamina/comm.py` | Местная лента «Эфира» (`comm.json`), узел `ship-comm-screen` | `messages`, `send`, `unread`, `mark_read` | ~155 |
+| `stamina/comm_hook.py` | Врезка отсека «Эфир» | `load_class`, `create` | ~50 |
 | `stamina/compose.py` | Составление сообщений/commands | `compose_message`, `compose_command` | ~100 |
 | `stamina/deps.py` | Проверка зависимостей | `check_deps`, `ensure_deps` | ~80 |
 | `stamina/doc_translate.py` | Перевод документов | `translate_doc`, `detect_language` | ~120 |
