@@ -30,6 +30,7 @@ from .vim_engine import (
 from .vim_excmd import run_ex
 from .vim_course import COURSE_MODULES, COURSE_LESSONS, module_of
 from .vim_course_base import BASE_LESSONS
+from .courses import progress as review
 
 # F3 переключает «изоляцию Esc». Пока изоляция включена, Esc принадлежит VIM
 # (переключает режимы) и не может вывести из урока. Когда выключена — два Esc
@@ -145,7 +146,7 @@ class VimTrainerGame(GameShell):
         self._idle_keys = 0
         self._progress_sig: tuple | None = None
         self.load_progress()
-        self._load_lesson(0)
+        self._load_lesson(self._resume_lesson())
         self.set_hint(lesson_key())
         self._bind_hud_focus()
 
@@ -153,8 +154,13 @@ class VimTrainerGame(GameShell):
         """Вторая строка панели: учебник, навигация и песочница."""
         HudButton(self.tools, _t("УЧЕБНИК  F2"), self.toggle_reference, height=30,
                   font_size=9, width=140, color=AMBER).pack(side=tk.LEFT, padx=(0, px(8)))
+        HudButton(self.tools, "◀", self._prev_lesson, height=30,
+                  font_size=9, width=40, color=CYAN).pack(side=tk.LEFT, padx=(0, px(4)))
         HudButton(self.tools, _t("СЛЕДУЮЩИЙ УРОК ▶"), self._next_lesson, height=30,
-                  font_size=9, width=160, color=CYAN).pack(side=tk.LEFT, padx=(0, px(8)))
+                  font_size=9, width=200, color=CYAN).pack(side=tk.LEFT, padx=(0, px(8)))
+        self.btn_review = HudButton(self.tools, _t("ПОВТОРЕНИЕ"), self.start_review, height=30,
+                                    font_size=9, width=150, color=PURPLE)
+        self.btn_review.pack(side=tk.LEFT, padx=(0, px(8)))
         HudButton(self.tools, _t("ПЕСОЧНИЦА"), self.toggle_practice, height=30,
                   font_size=9, width=110, color=GREEN).pack(side=tk.LEFT, padx=(0, px(8)))
         self.btn_iso = HudButton(self.tools, ISO_ON, self.toggle_esc_isolation, height=30,
@@ -380,11 +386,47 @@ class VimTrainerGame(GameShell):
         data = store.load()
         vim_data = data.get("vim_trainer", {})
         self.completed_lessons = set(vim_data.get("completed", []))
+        self.best_keys = dict(vim_data.get("keys") or {})
+        self.review_state = vim_data.get("review") or review.empty()
+        self._last_lesson = vim_data.get("lesson", "")
+        self.set_score(100 * len(self.completed_lessons))
+        self._label_review()
 
     def save_progress(self) -> None:
         data = store.load()
-        data["vim_trainer"] = {"completed": list(self.completed_lessons)}
+        data["vim_trainer"] = {
+            "completed": sorted(self.completed_lessons),
+            "keys": self.best_keys,
+            "review": self.review_state,
+            "lesson": LESSONS[self.lesson_idx]["id"],
+        }
         store.save(data)
+
+    def _resume_lesson(self) -> int:
+        """Продолжить с последнего урока; если он пройден — с первого непройденного."""
+        last = next((i for i, l in enumerate(LESSONS) if l["id"] == self._last_lesson), None)
+        if last is not None and last not in self.completed_lessons:
+            return last
+        return next((i for i in range(len(LESSONS)) if i not in self.completed_lessons), 0)
+
+    # -- интервальное повторение ----------------------------------------------
+    def _label_review(self) -> None:
+        btn = getattr(self, "btn_review", None)
+        if btn is not None:
+            due = len(review.due(self.review_state))
+            btn.set_text(_t("ПОВТОРЕНИЕ · {0}").format(due) if due else _t("ПОВТОРЕНИЕ"))
+
+    def start_review(self) -> None:
+        """Вернуть урок, который пора повторить: пальцы забывают быстрее головы."""
+        due = review.due(self.review_state)
+        idx = next((i for lid in due for i, l in enumerate(LESSONS) if l["id"] == lid), None)
+        if idx is None:
+            self.message = _t("Повторять пока нечего: пройденные уроки вернутся через 1, 3, 7, 21 и 60 дней.")
+            self.message_color = MUTED
+        else:
+            self._load_lesson(idx)
+        self._restore_focus()
+        self.redraw()
 
     def _ensure_tracking(self) -> None:
         """Тесты и старые вызовы создают игру через __new__ — поля могут отсутствовать."""
@@ -395,6 +437,8 @@ class VimTrainerGame(GameShell):
             "_hint_index": lambda: 0, "_idle_keys": lambda: 0,
             "_esc_exit_at": lambda: 0.0, "esc_isolated": lambda: True,
             "practice": lambda: False,
+            "_strokes": lambda: 0, "_round_done": lambda: False,
+            "best_keys": dict, "review_state": review.empty,
         }
         for name, factory in defaults.items():
             if not hasattr(self, name):
@@ -415,6 +459,8 @@ class VimTrainerGame(GameShell):
         self._macro_replayed = False
         self._hint_index = 0
         self._idle_keys = 0
+        self._strokes = 0
+        self._round_done = False
         self._progress_sig = self._progress_signature()
 
     def _load_lesson(self, idx: int) -> None:
@@ -464,11 +510,9 @@ class VimTrainerGame(GameShell):
         pass
 
     def reset(self) -> None:
-        self.lesson_idx = 0
-        self.completed_lessons.clear()
-        self.save_progress()
-        self._load_lesson(0)
-        self.set_score(0)
+        """«ЗАНОВО»: тот же урок с начала. Пройденные уроки остаются пройденными."""
+        self._load_lesson(self.lesson_idx)
+        self.set_score(100 * len(self.completed_lessons))
 
     def help_level_id(self) -> str | None:
         if self.practice:
@@ -482,6 +526,8 @@ class VimTrainerGame(GameShell):
         """Обёртка: замечает заминку и показывает подсказку, если нет progress."""
         self._ensure_tracking()
         before = self._progress_signature()
+        if not (getattr(e, "keysym", "") or "").startswith(("Shift", "Control", "Alt", "Caps", "Num", "F")):
+            self._strokes += 1
         self._on_key_impl(e)
         self._after_key(before)
 
@@ -564,6 +610,7 @@ class VimTrainerGame(GameShell):
             process_key(self.state, "escape")
             self.message = _t("Режим: {0}").format(get_mode(self.state))
             self.message_color = AMBER
+            self._check_lesson_complete()    # правка нередко заканчивается именно на Esc
             self.redraw()
             return
         if k == "return":
@@ -599,10 +646,16 @@ class VimTrainerGame(GameShell):
             self.redraw()
             return
         self._used_keys.add(ch)
+        # Во вставке и после r/f/F/t/T символ — это текст: не счётчик, не поиск и не подсказка
+        if get_mode(self.state) == "INSERT" or self.state.seq[-1:] in tuple("rfFtT"):
+            if self._macro_recording:
+                self._macro_keys.append(ch)
+            self._apply_char(ch, shift=shift)
+            return
         if ch == "?":
             self._show_next_hint()
             return
-        if ch.isdigit():
+        if ch.isdigit() and (ch != "0" or self._pending_count):     # одиночный 0 — начало строки
             self._pending_count += ch
             self.message = _t("Счетчик {0}... нажми команду (j/k/l/h/dw/dd)").format(self._pending_count)
             self.message_color = AMBER
@@ -986,12 +1039,28 @@ class VimTrainerGame(GameShell):
                 self._complete_lesson()
 
     def _complete_lesson(self) -> None:
-        if self.lesson_idx not in self.completed_lessons:
+        self._ensure_tracking()
+        if self._round_done:                 # урок уже засчитан в этом проходе
+            return
+        self._round_done = True
+        lesson = LESSONS[self.lesson_idx]
+        if self._hint_index:
+            review.note_hint(self.review_state, lesson["id"], self._hint_index)
+        review.record(self.review_state, lesson["id"], True, 100)
+        first = self.lesson_idx not in self.completed_lessons
+        if first:
             self.completed_lessons.add(self.lesson_idx)
-            self.save_progress()
+        best = min(self._strokes, self.best_keys.get(lesson["id"], self._strokes))
+        self.best_keys[lesson["id"]] = best
+        self.save_progress()
+        if first:
             self.add_score(100)
-            self.message = _t("Урок пройден! Кнопка «Следующий урок ▶» или Ctrl+N / Ctrl+Т")
-            self.message_color = GREEN
+        self.message = _t("Урок пройден! Кнопка «Следующий урок ▶» или Ctrl+N / Ctrl+Т")
+        self.message += " · " + _t("Нажатий: {0}, лучший результат: {1}").format(self._strokes, best)
+        if lesson.get("par"):
+            self.message += " · " + _t("мастер уложится в {0}").format(lesson["par"])
+        self.message_color = GREEN
+        self._label_review()
 
     def _next_lesson(self) -> None:
         if self.lesson_idx + 1 < len(LESSONS):

@@ -48,8 +48,8 @@ SEQUENCES = {
     "course_paragraph_delete": ["d", "i", "p", "j", "d", "a", "p"],
     "course_put_swap": [
         "d", "l", "p",
-        "j", "j", "d", "d", "j", "p",
-        "j", "y", "y", "j", "P",
+        "j", "j", "d", "d", "p",
+        "j", "y", "y", "p",
     ],
 }
 

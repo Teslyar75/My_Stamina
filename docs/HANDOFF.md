@@ -1,5 +1,19 @@
 # Handoff
 
+## Курсы и тренажёры «Отдыха» (25.12.2026, ветка `agent/claude/lounge-courses`)
+
+Goal: тренажёры VIM, Docker, Linux, PowerShell действительно учат; новые курсы SQL, MongoDB, Python, Go, Data Science, ML, нейросети, PyTorch.
+
+Done: узел карты `ship-lounge-courses`; курсы — `stamina/lounge/courses/`, экран — `course_game.py`; общий класс терминалов — `terminal_game.py`, миссии — `terminal_missions.py`; стенды `linux_sim.py`, `ps_sim.py`; исправлены движок VIM и потеря прогресса.
+
+Decisions: ответ в условии миссии не пишем; Python ученика — отдельный процесс, библиотеки — только по кнопке в `course_libs`; Go — свой интерпретатор без дженериков.
+
+Problems: семь заданий курса PyTorch не прогонялись — на машине нет `torch`. Тексты курсов только на русском, интерфейс — на семи языках.
+
+Next: слить ветку; прогнать PyTorch после установки `torch`; пересеять контент веба.
+
+---
+
 ## Связь с «Мобильным модулем» (23.12.2026, ветка `agent/claude/module-integration`)
 
 Goal: My_Stamina, веб и New_MyLingoStar работают одним пилотом с общим прогрессом.

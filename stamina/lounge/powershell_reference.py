@@ -356,6 +356,89 @@ TOPICS = [
             "Get-Date возвращает объект DateTime, а не строку: с ним работают как с датой.",
         ],
     },
+    {
+        "id": "discover",
+        "title": "Как найти команду",
+        "blurb": "PowerShell объясняет сам себя: команды, справка, свойства объектов.",
+        "commands": [
+            {
+                "cmd": "Get-Command *-Service",
+                "desc": "Какие команды работают со службами.",
+                "example": "Get-Command *-Service",
+                "sim": True,
+            },
+            {
+                "cmd": "Get-Service | Get-Member",
+                "desc": "Какие свойства есть у объекта — по ним можно фильтровать.",
+                "example": "Get-Service | Get-Member",
+                "sim": True,
+            },
+            {
+                "cmd": "Get-Alias ls",
+                "desc": "Какая команда скрывается за псевдонимом.",
+                "example": "Get-Alias ls",
+                "sim": True,
+            },
+        ],
+        "theory": [
+            "Имя команды — глагол и существительное: зная глаголы Get, Set, New, Remove, Start, Stop, остальное можно угадать.",
+            "Не знаешь свойство для фильтра — сначала Get-Member.",
+        ],
+    },
+    {
+        "id": "scripting",
+        "title": "Переменные, циклы, условия",
+        "blurb": "Из команд складываются скрипты .ps1.",
+        "commands": [
+            {
+                "cmd": "$n = (Get-Process).Count; \"Процессов: $n\"",
+                "desc": "Сохранить результат и подставить в строку.",
+                "example": "$n = (Get-Process).Count; \"Процессов: $n\"",
+                "sim": True,
+            },
+            {
+                "cmd": "1..3 | ForEach-Object { $_ * 2 }",
+                "desc": "Действие для каждого элемента; $_ — текущий.",
+                "example": "1..3 | ForEach-Object { $_ * 2 }",
+                "sim": True,
+            },
+            {
+                "cmd": "foreach ($s in Get-Service) { \"$($s.Name): $($s.Status)\" }",
+                "desc": "Цикл по объектам; свойство внутри строки — в $( ).",
+                "example": "foreach ($s in Get-Service) { \"$($s.Name): $($s.Status)\" }",
+                "sim": True,
+            },
+            {
+                "cmd": "if (Test-Path C:\\ship\\app.log) { \"есть\" } else { \"нет\" }",
+                "desc": "Условие по результату команды.",
+                "example": "if (Test-Path C:\\ship\\app.log) { \"есть\" } else { \"нет\" }",
+                "sim": True,
+            },
+            {
+                "cmd": "Get-Process | Select-Object Name, @{Name='MB'; Expression={ $_.WS / 1MB }}",
+                "desc": "Вычисляемый столбец.",
+                "example": "Get-Process | Select-Object Name, @{Name='MB'; Expression={ $_.WS / 1MB }}",
+                "sim": True,
+            },
+            {
+                "cmd": "Get-Service | Group-Object Status",
+                "desc": "Сколько объектов с каждым значением.",
+                "example": "Get-Service | Group-Object Status",
+                "sim": True,
+            },
+            {
+                "cmd": "Remove-Item C:\\ship\\tmp -Recurse -WhatIf",
+                "desc": "Показать, что будет удалено, ничего не удаляя.",
+                "example": "Remove-Item C:\\ship\\tmp -Recurse -WhatIf",
+                "sim": True,
+            },
+        ],
+        "theory": [
+            "В двойных кавычках переменные подставляются, в одинарных — нет.",
+            "Больше — это -gt: знак > записывает вывод в файл.",
+            "Import-Csv возвращает строки: для сравнения чисел пиши [int]$_.Поле.",
+        ],
+    },
 ]
 
 

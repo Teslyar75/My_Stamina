@@ -12,6 +12,7 @@ from stamina.lounge.vim_engine import (
     init_from_grid,
 )
 from stamina.lounge.vim_course_b import LESSONS_B
+from stamina.lounge.vim_course_c import LESSONS_C
 from stamina.lounge.vim_trainer import LESSONS, VimTrainerGame
 
 
@@ -42,8 +43,8 @@ SEQUENCES = {
                       ":", "t", ".", "Return"],  # урок 47
     "course_dot_repeat": ["x", "j", ".", "j", "."],  # урок 48
     "course_macro": ["q", "x", "q", "j", "@", "j", "@"],  # урок 49
-    "course_registers": ['"', "a", "y", "y", "j", '"', "a", "p", "j", '"', "b",
-                         "y", "y", "j", '"', "b", "p"],  # урок 50
+    "course_registers": ['"', "a", "y", "y", '"', "a", "p", "j", '"', "b",
+                         "y", "y", '"', "b", "p"],  # урок 50
     "course_normal": [":", "%", "n", "o", "r", "m", "a", "l", " ", "A", ";",
                       "Return"],  # урок 51
     "course_log_typos": ["j", ":", "s", "/", "e", "n", "g", "i", "n", "s", "/",
@@ -61,6 +62,11 @@ SEQUENCES = {
                     "j", ":", "s", "/", "8", "0", "8", "0", "/", "8", "0",
                     "8", "1", "/", "g", "Return", ":", "5", "d", "Return",
                     "g", "u", "u"],  # урок 55 (экзамен)
+    "daily_config": ["j", "w", *"ciw9090", "Escape", "j", *"ciwprod", "Escape", "j", *"ciwoff", "Escape"],
+    "daily_args": [*"f(ci(crew", "Escape", *"j0f(."],
+    "daily_comment": [*":2,4s/^/# /", "Return"],
+    "daily_csv": [*":g/^$/d", "Return", *":%s/;/,/g", "Return"],
+    "daily_lines": [*"ddpGyyp$r4"],
 }
 
 
@@ -123,11 +129,14 @@ class VimCourseBLessonTests(unittest.TestCase):
                     VimTrainerGame.on_key(g, event)
                 self.assertIn(idx, g.completed_lessons, lesson_id)
                 self.assertIn("Урок пройден", g.message, lesson_id)
+                par = LESSONS[idx].get("par")
+                if par:
+                    self.assertEqual(g._strokes, par, lesson_id)
 
     def test_lesson_fields_and_grid_limits(self):
         required = ("id", "title", "keys", "desc", "grid", "cursor", "hint",
                     "hints", "tasks", "focus", "expect")
-        for lesson in LESSONS_B:
+        for lesson in LESSONS_B + LESSONS_C:
             for field in required:
                 self.assertIn(field, lesson, lesson["id"])
             self.assertTrue(len(lesson["grid"]) <= 8, lesson["id"])

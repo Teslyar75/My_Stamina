@@ -14,7 +14,10 @@ from stamina.lounge import docker_reference, linux_reference, powershell_referen
 from stamina.lounge.docker_trainer import MISSIONS as DOCKER_MISSIONS
 from stamina.lounge.linux_trainer import LINUX_MISSIONS
 from stamina.lounge.powershell_trainer import POWERSHELL_MISSIONS
-from stamina.lounge.terminal_sim import FakeTerminalSimulator
+from stamina.lounge import terminal_missions as tm
+from stamina.lounge.docker_sim import DockerSimulator
+from stamina.lounge.linux_sim import LinuxSimulator
+from stamina.lounge.ps_sim import PowerShellSimulator
 
 #: (название, миссии, учебник) — одна таблица на оба терминальных тренажёра.
 TRAINERS = (
@@ -23,10 +26,27 @@ TRAINERS = (
 )
 
 
-def _fallback(sim: FakeTerminalSimulator, cmd: str) -> bool:
-    """Симулятор отвечает заглушкой «Запрос принят» — значит команду он не знает."""
-    out, _code = sim.execute(cmd)
-    return out.startswith("Запрос принят")
+SIMS = {"linux": LinuxSimulator, "powershell": PowerShellSimulator, "docker": DockerSimulator}
+
+
+def _fallback(sim, cmd: str) -> bool:
+    """Симулятор не знает команду (127) или отвечает прежней заглушкой."""
+    out, code = sim.execute(cmd)
+    return code == 127 or out.startswith("Запрос принят") or "is not recognized" in out
+
+
+def _play(mission: dict, sim) -> tuple[bool, list[str]]:
+    """Пройти миссию эталонным решением. Возвращает (решена, успешные команды)."""
+    tm.prepare(mission, sim)
+    log: list[str] = []
+    assert not tm.solved(mission, sim, "", log), f"{mission['id']} засчитывается без единой команды"
+    ok = False
+    for cmd in mission["expected"]:
+        out, code = sim.execute(cmd)
+        if code == 0:
+            log.append(cmd)
+        ok = tm.solved(mission, sim, out, log)
+    return ok, log
 
 
 @pytest.mark.parametrize("name,missions,reference", TRAINERS)
@@ -42,29 +62,28 @@ class TestMissions:
             assert isinstance(mission["expected"], list)
             assert callable(mission["check"])
 
-    def test_every_mission_is_completable(self, name, missions, reference):
-        sim = FakeTerminalSimulator()
-        for idx, mission in enumerate(missions, 1):
-            out = ""
-            for cmd in mission["expected"]:
-                out, code = sim.execute(cmd)
-                assert code == 0, (name, idx, cmd, out)
-            assert mission["check"](sim, out), \
-                f"{name}: миссия {idx} не засчитывается: {mission['title']}"
+    def test_missions_in_a_row(self, name, missions, reference):
+        sim = SIMS[name]()
+        for mission in missions[:-1]:
+            assert _play(mission, sim)[0], f"{name}.{mission['id']}: не засчитывается подряд"
 
-    def test_mission_commands_are_understood(self, name, missions, reference):
-        """Подсказка миссии должна работать на учебном стенде, а не «в реальном». """
-        sim = FakeTerminalSimulator()
-        for mission in missions:
+    def test_each_mission_starts_from_clean_stand(self, name, missions, reference):
+        """К любой миссии можно перейти сразу: нужное состояние создаёт setup."""
+        for mission in missions[:-1]:
+            assert _play(mission, SIMS[name]())[0], f"{name}.{mission['id']}: не решается с чистого стенда"
+
+    def test_task_does_not_give_the_answer_away(self, name, missions, reference):
+        for mission in missions[:-1]:
+            assert mission["tips"] and mission["after"], mission["id"]
             for cmd in mission["expected"]:
-                assert not _fallback(sim, cmd), \
-                    f"{name}.{mission['id']}: симулятор не знает «{cmd}»"
+                if len(cmd) > 8 and not cmd.startswith("/"):
+                    assert cmd not in mission["hint"], f"{name}.{mission['id']}: ответ прямо в условии"
 
     def test_sandbox_is_last_and_free(self, name, missions, reference):
         last = missions[-1]
         assert last["id"] == "sandbox"
         assert last["expected"] == []
-        assert last["check"](FakeTerminalSimulator(), "")
+        assert last["check"](SIMS[name](), "")
 
     def test_missions_are_numbered_in_order(self, name, missions, reference):
         numbered = [m for m in missions if m["id"] != "sandbox"]
@@ -95,9 +114,8 @@ class TestReference:
             seen.add(item["cmd"])
 
     def test_sim_commands_are_understood(self, name, missions, reference):
-        sim = FakeTerminalSimulator()
         for item in reference.supported():
-            assert not _fallback(sim, item["cmd"]), \
+            assert not _fallback(SIMS[name](), item["cmd"]), \
                 f"{name}: отмечена исполняемой, но не работает: {item['cmd']}"
 
     def test_completions_are_unique_and_nonempty(self, name, missions, reference):
@@ -117,28 +135,83 @@ class TestReference:
 
 
 class TestDockerMissions:
-    """Docker уже покрыт своим тестом — здесь только связь миссий и учебника."""
-
     def test_missions_are_numbered_and_end_with_sandbox(self):
         ids = [m["id"] for m in DOCKER_MISSIONS]
-        assert ids == [f"mission_{i}" for i in range(1, 14)] + ["sandbox"]
+        assert ids == [f"mission_{i}" for i in range(1, len(ids))] + ["sandbox"]
 
-    def test_every_mission_is_completable(self):
-        from stamina.lounge.docker_sim import DockerSimulator
-
-        sim = DockerSimulator()
-        for idx, mission in enumerate(DOCKER_MISSIONS, 1):
-            out = ""
-            for cmd in mission["expected"]:
-                out, code = sim.execute(cmd)
-                assert code == 0, (idx, cmd, out)
-            assert mission["check"](sim, out), f"миссия {idx}: {mission['title']}"
+    def test_missions_in_a_row_and_alone(self):
+        row = DockerSimulator()
+        for mission in DOCKER_MISSIONS[:-1]:
+            assert _play(mission, row)[0], f"{mission['id']} подряд"
+            assert _play(mission, DockerSimulator())[0], f"{mission['id']} с чистого стенда"
 
     def test_every_topic_has_theory(self):
         for topic in docker_reference.topics():
             theory = topic.get("theory") or []
             assert len(theory) >= 2, f"тема {topic['id']} без теории"
             assert topic.get("blurb"), topic["id"]
+
+
+class TestSimulators:
+    """Стенды меняют состояние по-настоящему и не делят его между пользователями."""
+
+    @pytest.mark.parametrize("cmd,want", [
+        ("cd ship && cut -d' ' -f1 access.log | sort | uniq -c | sort -rn | head -n 1", "4 10.0.0.9"),
+        ("awk -F, 'NR > 1 { s += $3 } END { print s }' ~/ship/crew.csv", "31400"),
+        ("echo a > f; echo b >> f; wc -l < f", "2"),
+        ("ls nope 2>/dev/null || echo no", "no"),
+        ("X=5; echo \"$X\" '$X'", "5 $X"),
+        ("for f in ~/ship/logs/*.log; do grep -c ERROR $f; done | sort -n | tail -n 1", "2"),
+        ("if [ -d /tmp ]; then echo yes; else echo no; fi", "yes"),
+        ("echo $(whoami)@$(hostname)", "orion@ship"),
+        ("sudo cat /etc/shadow | wc -l", "2"),
+    ])
+    def test_bash(self, cmd, want):
+        out, code = LinuxSimulator().execute(cmd)
+        assert (out.strip(), code) == (want, 0)
+
+    def test_bash_permissions(self):
+        sim = LinuxSimulator()
+        assert sim.execute("cat /etc/shadow")[1] != 0
+        assert "Permission denied" in sim.execute("echo x > /etc/hosts")[0]
+        assert sim.execute("~/ship/deploy.sh")[1] == 126
+        assert sim.execute("chmod +x ~/ship/deploy.sh && ~/ship/deploy.sh")[1] == 0
+
+    @pytest.mark.parametrize("cmd,want", [
+        ("(Get-Process | Sort-Object CPU -Descending | Select-Object -First 1).Name", "runaway"),
+        ("(Get-Service | Where-Object { $_.Status -eq 'Stopped' }).Count", "2"),
+        ("$c = Get-Content config.json -Raw | ConvertFrom-Json; \"$($c.name):$($c.port)\"", "Orion:8080"),
+        ("(1..4 | ForEach-Object { $_ * $_ }) -join '-'", "1-4-9-16"),
+        ("(Import-Csv crew.csv | Measure-Object Salary -Sum).Sum", "31400"),
+        ("if (Test-Path C:\\nope) { 'a' } else { 'b' }", "b"),
+    ])
+    def test_powershell(self, cmd, want):
+        out, code = PowerShellSimulator().execute(cmd)
+        assert (out.strip(), code) == (want, 0)
+
+    def test_state_is_not_shared_between_users(self):
+        for sim, drop, look in (
+            (LinuxSimulator, "sudo rm /var/log/syslog", "cat /var/log/syslog"),
+            (PowerShellSimulator, "Remove-Item C:\\ship\\app.log", "Get-Content C:\\ship\\app.log"),
+        ):
+            assert sim().execute(drop)[1] == 0
+            assert sim().execute(look)[1] == 0, "удаление одного пользователя видно другому"
+
+    @pytest.mark.parametrize("kind,change,look", [
+        ("linux", "echo hi > ~/a.txt; sudo systemctl start radio", "cat ~/a.txt; systemctl is-active radio"),
+        ("powershell", "Set-Content a.txt hi; $x = 5; Stop-Process -Name chrome", "Get-Content a.txt; $x; (Get-Process).Count"),
+        ("docker", "docker run -d --name z --restart always ship/lab", "docker inspect -f '{{.HostConfig.RestartPolicy.Name}}' z"),
+    ])
+    def test_state_survives_json(self, kind, change, look):
+        import json
+        sim = SIMS[kind]()
+        sim.execute(change)
+        again = SIMS[kind].from_dict(json.loads(json.dumps(sim.to_dict())))
+        assert again.execute(look) == sim.execute(look)
+
+    def test_hints_cost_xp(self):
+        m = LINUX_MISSIONS[0]
+        assert tm.reward(m, 0) == m["xp"] > tm.reward(m, 1) > tm.reward(m, tm.SOLUTION) > 0
 
 
 @pytest.fixture
