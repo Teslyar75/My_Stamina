@@ -166,7 +166,7 @@ class TrainerMapUiTest(unittest.TestCase):
     def setUp(self) -> None:
         if getattr(self, "root", None) is None:
             self.skipTest("нет дисплея")
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)     # Windows: файл ещё держит фоновая запись
         self.data = Path(self.tmp.name) / "Stamina"
         self.data.mkdir()
         pilots.reset_root(self.data)
