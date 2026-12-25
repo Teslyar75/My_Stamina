@@ -107,8 +107,9 @@ class _Editor(tk.Frame):
 
     HINT = ""
 
-    def __init__(self, master, model, *, on_change, on_close=None, on_export=None, on_save=None) -> None:
+    def __init__(self, master, model, *, on_change, on_close=None, on_export=None, on_save=None, compact=False) -> None:
         super().__init__(master, bg=theme.PANEL)
+        self.compact = compact                  # низкое окно: кнопки мельче, строки подсказки нет
         self.model = model
         self.on_change, self.on_close, self.on_export, self.on_save = on_change, on_close, on_export, on_save
         self.colors = skin_colors(model.data)
@@ -116,12 +117,15 @@ class _Editor(tk.Frame):
         self.bar.pack(fill=tk.X, pady=(0, px(4)))
         self.hint = tk.Label(self, text=self.HINT, bg=theme.PANEL, fg=theme.MUTED, font=theme.font(8), anchor="w",
                              justify="left")
-        self.hint.pack(side=tk.BOTTOM, fill=tk.X)
+        if not compact:
+            self.hint.pack(side=tk.BOTTOM, fill=tk.X)
         self.hint.bind("<Configure>", lambda e: self.hint.configure(wraplength=max(200, e.width)))
         self.buttons: dict[str, HudButton] = {}
 
     def button(self, key, label, command, color=None, gap=4, width=None) -> HudButton:
         b = HudButton(self.bar, label, command, height=28, font_size=9, width=width, color=color or theme.CYAN)
+        if self.compact:
+            b.rescale(0.8)
         self.bar.add(b, gap_before=gap if self.buttons else 0)
         self.buttons[key] = b
         return b
@@ -150,6 +154,11 @@ class _Editor(tk.Frame):
         self.popup(m, "export")
 
     def say(self, text: str = "") -> None:
+        if self.compact:                        # без подсказки, но сообщение показать нужно
+            if text:
+                self.hint.pack(side=tk.BOTTOM, fill=tk.X)
+            else:
+                self.hint.pack_forget()
         self.hint.configure(text=text or self.HINT, fg=theme.AMBER if text else theme.MUTED)
 
     def changed(self) -> None:
@@ -734,11 +743,12 @@ class SiteEditor(_Editor):
         self._common_buttons()
         body = tk.Frame(self, bg=theme.PANEL)
         body.pack(fill=tk.BOTH, expand=True)
-        self.side = tk.Frame(body, bg=theme.PANEL, width=px(270))
-        self.side.pack(side=tk.RIGHT, fill=tk.Y, padx=(px(6), 0))
+        self.side = tk.Frame(body, bg=theme.PANEL, width=px(270), height=px(170))
         self.side.pack_propagate(False)
         sb = make_vscroll(body)
         sb.pack(side=tk.RIGHT, fill=tk.Y)
+        self._narrow = None
+        body.bind("<Configure>", lambda e: self._place_side(e.width < px(600)))
         c = self.canvas = tk.Canvas(body, bg=theme.BG2, highlightthickness=1, highlightbackground=theme.LINE,
                                     highlightcolor=theme.CYAN, takefocus=1, yscrollcommand=sb.set)
         c.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
@@ -752,7 +762,19 @@ class SiteEditor(_Editor):
                         ("<Double-Button-1>", lambda _e: self.focus_fields()), ("<Key>", self._key),
                         ("<Configure>", self._on_size), ("<Motion>", self._hover)):
             c.bind(seq, fn)
+        self._place_side(False)
         self.inspect()
+
+    def _place_side(self, narrow: bool) -> None:
+        """Поля блока — справа, а на узком окне под страницей: иначе она сжимается до марки."""
+        if narrow == self._narrow:
+            return
+        self._narrow = narrow
+        first = self.side.master.winfo_children()[1]          # полоса прокрутки: поля встают раньше неё
+        if narrow:
+            self.side.pack(side=tk.BOTTOM, fill=tk.X, padx=0, pady=(px(4), 0), before=first)
+        else:
+            self.side.pack(side=tk.RIGHT, fill=tk.Y, padx=(px(6), 0), pady=0, before=first)
 
     # -- рисование ------------------------------------------------------------------------
     def _on_size(self, _e) -> None:

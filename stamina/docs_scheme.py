@@ -91,7 +91,7 @@ class SchemeMixin:
         view = open_editor(self.right_panel.body, self.doc.schemes[name],
                            on_change=lambda data, n=name: self._scheme_changed(n, data),
                            on_close=None if alone else self.close_scheme,
-                           on_export=self.export_scheme, on_save=self.save_manual)
+                           on_export=self.export_scheme, on_save=self.save_manual, compact=bool(self._compact))
         self._scheme = {"name": name, "view": view, "alone": alone}
         self._place_scheme()
         view.canvas.focus_set()

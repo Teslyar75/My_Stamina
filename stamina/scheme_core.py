@@ -420,12 +420,12 @@ def edge_scene(e: dict, by_id: dict, others=()) -> list[dict]:
     return out
 
 
-#: Дальше стрелки перестают обходить посторонние фигуры: иначе большая схема тормозит.
-AVOID_LIMIT = 300
+#: Фигуры × стрелки. Дальше стрелки перестают обходить посторонние фигуры: иначе большая схема тормозит.
+AVOID_LIMIT = 200_000
 
 
 def obstacles(data: dict, e: dict) -> list[dict]:
-    if len(data["nodes"]) > AVOID_LIMIT:
+    if len(data["nodes"]) * len(data["edges"]) > AVOID_LIMIT:
         return []
     return [n for n in data["nodes"] if n["shape"] != "frame" and n["id"] not in (e["from"], e["to"])]
 
