@@ -82,7 +82,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "sie-formal",
@@ -173,7 +174,8 @@
       "merged_slugs": [
         "sie-formal",
         "sie-pron"
-      ]
+      ],
+      "topic_id": "o_sebe"
     },
     {
       "slug": "das-det",
@@ -250,7 +252,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "du-pron",
@@ -327,7 +330,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "nicht-adv",
@@ -404,7 +408,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "die-det",
@@ -481,7 +486,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "es-pron",
@@ -558,7 +564,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "und-conj",
@@ -635,7 +642,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "der-det",
@@ -712,7 +720,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "wir-pron",
@@ -789,7 +798,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "was-pron",
@@ -866,7 +876,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "zu-prep",
@@ -943,7 +954,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "er-pron",
@@ -1020,7 +1032,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "ein-det",
@@ -1097,7 +1110,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "in-prep",
@@ -1174,7 +1188,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "ja-interj",
@@ -1251,7 +1266,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "mit-prep",
@@ -1328,7 +1344,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "wie-adv",
@@ -1405,7 +1422,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "auf-prep",
@@ -1482,7 +1500,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "dass-conj",
@@ -1559,7 +1578,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "aber-conj",
@@ -1636,7 +1656,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "eine-det",
@@ -1713,7 +1734,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "hier-adv",
@@ -1790,7 +1812,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "haben-verb",
@@ -1867,7 +1890,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "für-prep",
@@ -1944,7 +1968,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "von-prep",
@@ -2022,7 +2047,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "wenn-conj",
@@ -2100,7 +2126,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "ihr-pron",
@@ -2193,7 +2220,8 @@
       "merged_slugs": [
         "ihr-formal",
         "ihr-pron"
-      ]
+      ],
+      "topic_id": "o_sebe"
     },
     {
       "slug": "nein-interj",
@@ -2270,7 +2298,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "an-prep",
@@ -2348,7 +2377,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "noch-adv",
@@ -2425,7 +2455,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "nur-adv",
@@ -2502,7 +2533,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "gut-adj",
@@ -2579,7 +2611,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "auch-adv",
@@ -2657,7 +2690,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "schon-adv",
@@ -2734,7 +2768,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "sein-verb",
@@ -2880,7 +2915,8 @@
       "merged_slugs": [
         "sein-det",
         "sein-verb"
-      ]
+      ],
+      "topic_id": "o_sebe"
     },
     {
       "slug": "jetzt-adv",
@@ -2957,7 +2993,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "dann-adv",
@@ -3034,7 +3071,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "aus-prep",
@@ -3111,7 +3149,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "mein-det",
@@ -3188,7 +3227,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "alles-pron",
@@ -3265,7 +3305,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "oder-conj",
@@ -3342,7 +3383,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "nach-prep",
@@ -3420,7 +3462,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "nichts-pron",
@@ -3497,7 +3540,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "man-pron",
@@ -3574,7 +3618,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "werden-verb",
@@ -3652,7 +3697,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "wo-adv",
@@ -3729,7 +3775,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "etwas-pron",
@@ -3806,7 +3853,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "mehr-adv",
@@ -3883,7 +3931,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "bei-prep",
@@ -3961,7 +4010,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "bitte-interj",
@@ -4038,7 +4088,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "immer-adv",
@@ -4115,7 +4166,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "warum-adv",
@@ -4192,7 +4244,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "vor-prep",
@@ -4269,7 +4322,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "können-verb",
@@ -4346,7 +4400,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "sagen-verb",
@@ -4423,7 +4478,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "machen-verb",
@@ -4490,7 +4546,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "danke-interj",
@@ -4567,7 +4624,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "sehr-adv",
@@ -4644,7 +4702,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "denn-conj",
@@ -4722,7 +4781,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "mann-noun",
@@ -4799,7 +4859,8 @@
         "article": "der",
         "nominative_sg": "der Mann",
         "nominative_pl": "die Männer"
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "gehen-verb",
@@ -4876,7 +4937,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "sehen-verb",
@@ -4953,7 +5015,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "vielleicht-adv",
@@ -5030,7 +5093,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "wer-pron",
@@ -5107,7 +5171,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "über-prep",
@@ -5185,7 +5250,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "wissen-verb",
@@ -5262,7 +5328,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "müssen-verb",
@@ -5339,7 +5406,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "nie-adv",
@@ -5416,7 +5484,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "kein-det",
@@ -5493,7 +5562,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "viel-adv",
@@ -5570,7 +5640,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "leben-verb",
@@ -5647,7 +5718,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "zeit-noun",
@@ -5724,7 +5796,8 @@
         "article": "die",
         "nominative_sg": "die Zeit",
         "nominative_pl": "die Zeiten"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "weil-conj",
@@ -5801,7 +5874,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "kommen-verb",
@@ -5878,7 +5952,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "dein-det",
@@ -5955,7 +6030,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "heute-adv",
@@ -6032,7 +6108,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "wollen-verb",
@@ -6109,7 +6186,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "frau-noun",
@@ -6186,7 +6264,8 @@
         "article": "die",
         "nominative_sg": "die Frau",
         "nominative_pl": "die Frauen"
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "dieser-det",
@@ -6263,7 +6342,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "hallo-interj",
@@ -6340,7 +6420,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "zwei-num",
@@ -6417,7 +6498,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "genau-adv",
@@ -6494,7 +6576,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "morgen-noun",
@@ -6640,7 +6723,8 @@
       "merged_slugs": [
         "morgen-adv",
         "morgen-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "vater-noun",
@@ -6717,7 +6801,8 @@
         "article": "der",
         "nominative_sg": "der Vater",
         "nominative_pl": "die Väter"
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "schön-adj",
@@ -6794,7 +6879,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "tag-noun",
@@ -6871,7 +6957,8 @@
         "article": "der",
         "nominative_sg": "der Tag",
         "nominative_pl": "die Tage"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "liebe-noun",
@@ -6938,7 +7025,8 @@
         "article": "die",
         "nominative_sg": "die Liebe",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "jemand-pron",
@@ -7015,7 +7103,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "geld-noun",
@@ -7092,7 +7181,8 @@
         "article": "das",
         "nominative_sg": "das Geld",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "mutter-noun",
@@ -7169,7 +7259,8 @@
         "article": "die",
         "nominative_sg": "die Mutter",
         "nominative_pl": "die Mütter"
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "ohne-prep",
@@ -7246,7 +7337,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "helfen-verb",
@@ -7323,7 +7415,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "nacht-noun",
@@ -7400,7 +7493,8 @@
         "article": "die",
         "nominative_sg": "die Nacht",
         "nominative_pl": "die Nächte"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "finden-verb",
@@ -7477,7 +7571,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "puteshestviya"
     },
     {
       "slug": "natürlich-adv",
@@ -7554,7 +7649,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "dort-adv",
@@ -7631,7 +7727,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "geben-verb",
@@ -7708,7 +7805,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "richtig-adj",
@@ -7785,7 +7883,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "hören-verb",
@@ -7862,7 +7961,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "hobby_i_dosug"
     },
     {
       "slug": "mädchen-noun",
@@ -7939,7 +8039,8 @@
         "article": "das",
         "nominative_sg": "das Mädchen",
         "nominative_pl": "die Mädchen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "sollen-verb",
@@ -8016,7 +8117,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "abend-noun",
@@ -8093,7 +8195,8 @@
         "article": "der",
         "nominative_sg": "der Abend",
         "nominative_pl": "die Abende"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "haus-noun",
@@ -8170,7 +8273,8 @@
         "article": "das",
         "nominative_sg": "das Haus",
         "nominative_pl": "die Häuser"
-      }
+      },
+      "topic_id": "dom_i_vesci"
     },
     {
       "slug": "drei-num",
@@ -8247,7 +8351,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "freund-noun",
@@ -8324,7 +8429,8 @@
         "article": "der",
         "nominative_sg": "der Freund",
         "nominative_pl": "die Freunde"
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "unser-det",
@@ -8401,7 +8507,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "essen-noun",
@@ -8547,7 +8654,8 @@
       "merged_slugs": [
         "essen-noun",
         "essen-verb"
-      ]
+      ],
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "angst-noun",
@@ -8624,7 +8732,8 @@
         "article": "die",
         "nominative_sg": "die Angst",
         "nominative_pl": "die Ängste"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "bleiben-verb",
@@ -8701,7 +8810,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "zusammen-adv",
@@ -8778,7 +8888,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "unter-prep",
@@ -8855,7 +8966,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "schnell-adj",
@@ -8932,7 +9044,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "nehmen-verb",
@@ -9009,7 +9122,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "glauben-verb",
@@ -9087,7 +9201,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "bringen-verb",
@@ -9164,7 +9279,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "brauchen-verb",
@@ -9241,7 +9357,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "gegen-prep",
@@ -9318,7 +9435,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "junge-noun",
@@ -9395,7 +9513,8 @@
         "article": "der",
         "nominative_sg": "der Junge",
         "nominative_pl": "die Jungen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "musik-noun",
@@ -9472,7 +9591,8 @@
         "article": "die",
         "nominative_sg": "die Musik",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "hobby_i_dosug"
     },
     {
       "slug": "arbeit-noun",
@@ -9549,7 +9669,8 @@
         "article": "die",
         "nominative_sg": "die Arbeit",
         "nominative_pl": "die Arbeiten"
-      }
+      },
+      "topic_id": "rabota"
     },
     {
       "slug": "fragen-verb",
@@ -9626,7 +9747,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "herr-noun",
@@ -9703,7 +9825,8 @@
         "article": "der",
         "nominative_sg": "der Herr",
         "nominative_pl": "die Herren"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "familie-noun",
@@ -9780,7 +9903,8 @@
         "article": "die",
         "nominative_sg": "die Familie",
         "nominative_pl": "die Familien"
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "warten-verb",
@@ -9857,7 +9981,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "niemand-pron",
@@ -9934,7 +10059,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "problem-noun",
@@ -10011,7 +10137,8 @@
         "article": "das",
         "nominative_sg": "das Problem",
         "nominative_pl": "die Probleme"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "sohn-noun",
@@ -10078,7 +10205,8 @@
         "article": "der",
         "nominative_sg": "der Sohn",
         "nominative_pl": "die Söhne"
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "wann-adv",
@@ -10155,7 +10283,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "allein-adv",
@@ -10233,7 +10362,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "sprechen-verb",
@@ -10310,7 +10440,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "hilfe-noun",
@@ -10387,7 +10518,8 @@
         "article": "die",
         "nominative_sg": "die Hilfe",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "jeder-det",
@@ -10464,7 +10596,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "gern-adv",
@@ -10541,7 +10674,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "kind-noun",
@@ -10618,7 +10752,8 @@
         "article": "das",
         "nominative_sg": "das Kind",
         "nominative_pl": "die Kinder"
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "bruder-noun",
@@ -10695,7 +10830,8 @@
         "article": "der",
         "nominative_sg": "der Bruder",
         "nominative_pl": "die Brüder"
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "denken-verb",
@@ -10772,7 +10908,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "kennen-verb",
@@ -10850,7 +10987,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "vergessen-verb",
@@ -10927,7 +11065,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "frage-noun",
@@ -11004,7 +11143,8 @@
         "article": "die",
         "nominative_sg": "die Frage",
         "nominative_pl": "die Fragen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "uhr-noun",
@@ -11081,7 +11221,8 @@
         "article": "die",
         "nominative_sg": "die Uhr",
         "nominative_pl": "die Uhren"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "stadt-noun",
@@ -11158,7 +11299,8 @@
         "article": "die",
         "nominative_sg": "die Stadt",
         "nominative_pl": "die Städte"
-      }
+      },
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "fahren-verb",
@@ -11235,7 +11377,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "bekommen-verb",
@@ -11312,7 +11455,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "kopf-noun",
@@ -11389,7 +11533,8 @@
         "article": "der",
         "nominative_sg": "der Kopf",
         "nominative_pl": "die Köpfe"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "glück-noun",
@@ -11466,7 +11611,8 @@
         "article": "das",
         "nominative_sg": "das Glück",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "letzte-adj",
@@ -11543,7 +11689,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "bald-adv",
@@ -11620,7 +11767,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "eins-num",
@@ -11697,7 +11845,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "weit-adj",
@@ -11774,7 +11923,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "tür-noun",
@@ -11851,7 +12001,8 @@
         "article": "die",
         "nominative_sg": "die Tür",
         "nominative_pl": "die Türen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "auto-noun",
@@ -11928,7 +12079,8 @@
         "article": "das",
         "nominative_sg": "das Auto",
         "nominative_pl": "die Autos"
-      }
+      },
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "polizei-noun",
@@ -12005,7 +12157,8 @@
         "article": "die",
         "nominative_sg": "die Polizei",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "stehen-verb",
@@ -12082,7 +12235,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "treffen-verb",
@@ -12159,7 +12313,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "arbeiten-verb",
@@ -12236,7 +12391,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "hinter-prep",
@@ -12313,7 +12469,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "tochter-noun",
@@ -12390,7 +12547,8 @@
         "article": "die",
         "nominative_sg": "die Tochter",
         "nominative_pl": "die Töchter"
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "idee-noun",
@@ -12467,7 +12625,8 @@
         "article": "die",
         "nominative_sg": "die Idee",
         "nominative_pl": "die Ideen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "schwester-noun",
@@ -12544,7 +12703,8 @@
         "article": "die",
         "nominative_sg": "die Schwester",
         "nominative_pl": "die Schwestern"
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "spät-adj",
@@ -12621,7 +12781,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "name-noun",
@@ -12698,7 +12859,8 @@
         "article": "der",
         "nominative_sg": "der Name",
         "nominative_pl": "die Namen"
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "kurz-adj",
@@ -12775,7 +12937,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "suchen-verb",
@@ -12842,7 +13005,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "woher-adv",
@@ -12919,7 +13083,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "lang-adj",
@@ -12996,7 +13161,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "verstehen-verb",
@@ -13073,7 +13239,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "spielen-verb",
@@ -13150,7 +13317,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "hobby_i_dosug"
     },
     {
       "slug": "hand-noun",
@@ -13227,7 +13395,8 @@
         "article": "die",
         "nominative_sg": "die Hand",
         "nominative_pl": "die Hände"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "jahr-noun",
@@ -13304,7 +13473,8 @@
         "article": "das",
         "nominative_sg": "das Jahr",
         "nominative_pl": "die Jahre"
-      }
+      },
+      "topic_id": "ucheba"
     },
     {
       "slug": "gestern-adv",
@@ -13381,7 +13551,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "schwer-adj",
@@ -13459,7 +13630,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "fünf-num",
@@ -13536,7 +13708,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "wasser-noun",
@@ -13613,7 +13786,8 @@
         "article": "das",
         "nominative_sg": "das Wasser",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "wenig-adv",
@@ -13690,7 +13864,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "holen-verb",
@@ -13768,7 +13943,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "nett-adj",
@@ -13846,7 +14022,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "woche-noun",
@@ -13923,7 +14100,8 @@
         "article": "die",
         "nominative_sg": "die Woche",
         "nominative_pl": "die Wochen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "hoch-adj",
@@ -14000,7 +14178,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "land-noun",
@@ -14077,7 +14256,8 @@
         "article": "das",
         "nominative_sg": "das Land",
         "nominative_pl": "die Länder"
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "zimmer-noun",
@@ -14154,7 +14334,8 @@
         "article": "das",
         "nominative_sg": "das Zimmer",
         "nominative_pl": "die Zimmer"
-      }
+      },
+      "topic_id": "dom_i_vesci"
     },
     {
       "slug": "vier-num",
@@ -14231,7 +14412,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "gefallen-verb",
@@ -14308,7 +14490,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "zeigen-verb",
@@ -14385,7 +14568,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "ort-noun",
@@ -14462,7 +14646,8 @@
         "article": "das",
         "nominative_sg": "das Ort",
         "nominative_pl": "die Orte"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "manchmal-adv",
@@ -14539,7 +14724,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "seite-noun",
@@ -14616,7 +14802,8 @@
         "article": "die",
         "nominative_sg": "die Seite",
         "nominative_pl": "die Seiten"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "spiel-noun",
@@ -14693,7 +14880,8 @@
         "article": "das",
         "nominative_sg": "das Spiel",
         "nominative_pl": "die Spiele"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "freundin-noun",
@@ -14770,7 +14958,8 @@
         "article": "die",
         "nominative_sg": "die Freundin",
         "nominative_pl": "die Freundinnen"
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "entschuldigen-verb",
@@ -14847,7 +15036,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "wichtig-adj",
@@ -14924,7 +15114,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "bett-noun",
@@ -15001,7 +15192,8 @@
         "article": "das",
         "nominative_sg": "das Bett",
         "nominative_pl": "die Betten"
-      }
+      },
+      "topic_id": "dom_i_vesci"
     },
     {
       "slug": "schlecht-adj",
@@ -15078,7 +15270,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "schule-noun",
@@ -15155,7 +15348,8 @@
         "article": "die",
         "nominative_sg": "die Schule",
         "nominative_pl": "die Schulen"
-      }
+      },
+      "topic_id": "rabota"
     },
     {
       "slug": "entschuldigung-interj",
@@ -15232,7 +15426,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "wort-noun",
@@ -15309,7 +15504,8 @@
         "article": "das",
         "nominative_sg": "das Wort",
         "nominative_pl": "die Wörter"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "schlafen-verb",
@@ -15386,7 +15582,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "euer-det",
@@ -15463,7 +15660,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "mensch-noun",
@@ -15540,7 +15738,8 @@
         "article": "der",
         "nominative_sg": "der Mensch",
         "nominative_pl": "die Menschen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "oft-adv",
@@ -15617,7 +15816,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "trinken-verb",
@@ -15684,7 +15884,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "eltern-noun",
@@ -15761,7 +15962,8 @@
         "article": "die",
         "nominative_sg": "",
         "nominative_pl": "die Eltern"
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "herz-noun",
@@ -15838,7 +16040,8 @@
         "article": "das",
         "nominative_sg": "das Herz",
         "nominative_pl": "die Herzen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "glücklich-adj",
@@ -15915,7 +16118,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "alt-adj",
@@ -15992,7 +16196,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "odezhda"
     },
     {
       "slug": "frei-adj",
@@ -16069,7 +16274,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "möglich-adj",
@@ -16146,7 +16352,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "fest-noun",
@@ -16223,7 +16430,8 @@
         "article": "das",
         "nominative_sg": "das Fest",
         "nominative_pl": "die Feste"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "platz-noun",
@@ -16300,7 +16508,8 @@
         "article": "der",
         "nominative_sg": "der Platz",
         "nominative_pl": "die Plätze"
-      }
+      },
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "falsch-adj",
@@ -16377,7 +16586,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "nummer-noun",
@@ -16454,7 +16664,8 @@
         "article": "die",
         "nominative_sg": "die Nummer",
         "nominative_pl": "die Nummern"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "wohin-adv",
@@ -16531,7 +16742,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "früh-adj",
@@ -16608,7 +16820,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "zuerst-adv",
@@ -16685,7 +16898,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "dürfen-verb",
@@ -16762,7 +16976,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "telefon-noun",
@@ -16839,7 +17054,8 @@
         "article": "das",
         "nominative_sg": "das Telefon",
         "nominative_pl": "die Telefone"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "fehler-noun",
@@ -16916,7 +17132,8 @@
         "article": "der",
         "nominative_sg": "der Fehler",
         "nominative_pl": "die Fehler"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "zehn-num",
@@ -16993,7 +17210,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "pass-noun",
@@ -17070,7 +17288,8 @@
         "article": "der",
         "nominative_sg": "der Pass",
         "nominative_pl": "die Pässe"
-      }
+      },
+      "topic_id": "puteshestviya"
     },
     {
       "slug": "nächste-adj",
@@ -17147,7 +17366,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "stunde-noun",
@@ -17224,7 +17444,8 @@
         "article": "die",
         "nominative_sg": "die Stunde",
         "nominative_pl": "die Stunden"
-      }
+      },
+      "topic_id": "ucheba"
     },
     {
       "slug": "langsam-adj",
@@ -17301,7 +17522,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "sechs-num",
@@ -17378,7 +17600,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "lieben-verb",
@@ -17455,7 +17678,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "büro-noun",
@@ -17532,7 +17756,8 @@
         "article": "das",
         "nominative_sg": "das Büro",
         "nominative_pl": "die Büros"
-      }
+      },
+      "topic_id": "rabota"
     },
     {
       "slug": "leider-adv",
@@ -17609,7 +17834,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "voll-adj",
@@ -17686,7 +17912,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "film-noun",
@@ -17763,7 +17990,8 @@
         "article": "der",
         "nominative_sg": "der Film",
         "nominative_pl": "die Filme"
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "hund-noun",
@@ -17840,7 +18068,8 @@
         "article": "der",
         "nominative_sg": "der Hund",
         "nominative_pl": "die Hunde"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "danach-adv",
@@ -17917,7 +18146,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "lernen-verb",
@@ -17995,7 +18225,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "laufen-verb",
@@ -18073,7 +18304,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "erinnern-verb",
@@ -18151,7 +18383,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "verlieren-verb",
@@ -18228,7 +18461,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "hobby_i_dosug"
     },
     {
       "slug": "kaffee-noun",
@@ -18305,7 +18539,8 @@
         "article": "der",
         "nominative_sg": "der Kaffee",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "buch-noun",
@@ -18382,7 +18617,8 @@
         "article": "das",
         "nominative_sg": "das Buch",
         "nominative_pl": "die Bücher"
-      }
+      },
+      "topic_id": "ucheba"
     },
     {
       "slug": "krank-adj",
@@ -18459,7 +18695,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "rabota"
     },
     {
       "slug": "arzt-noun",
@@ -18536,7 +18773,8 @@
         "article": "der",
         "nominative_sg": "der Arzt",
         "nominative_pl": "die Ärzte"
-      }
+      },
+      "topic_id": "rabota"
     },
     {
       "slug": "party-noun",
@@ -18613,7 +18851,8 @@
         "article": "die",
         "nominative_sg": "die Party",
         "nominative_pl": "die Partys"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "erklären-verb",
@@ -18690,7 +18929,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "leicht-adj",
@@ -18767,7 +19007,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "kaufen-verb",
@@ -18844,7 +19085,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "himmel-noun",
@@ -18921,7 +19163,8 @@
         "article": "der",
         "nominative_sg": "der Himmel",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "laut-adj",
@@ -18998,7 +19241,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "sitzen-verb",
@@ -19075,7 +19319,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "schlüssel-noun",
@@ -19152,7 +19397,8 @@
         "article": "der",
         "nominative_sg": "der Schlüssel",
         "nominative_pl": "die Schlüssel"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "schreiben-verb",
@@ -19229,7 +19475,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "wohnung-noun",
@@ -19306,7 +19553,8 @@
         "article": "die",
         "nominative_sg": "die Wohnung",
         "nominative_pl": "die Wohnungen"
-      }
+      },
+      "topic_id": "dom_i_vesci"
     },
     {
       "slug": "krankenhaus-noun",
@@ -19383,7 +19631,8 @@
         "article": "das",
         "nominative_sg": "das Krankenhaus",
         "nominative_pl": "die Krankenhäuser"
-      }
+      },
+      "topic_id": "rabota"
     },
     {
       "slug": "klasse-noun",
@@ -19460,7 +19709,8 @@
         "article": "die",
         "nominative_sg": "die Klasse",
         "nominative_pl": "die Klassen"
-      }
+      },
+      "topic_id": "ucheba"
     },
     {
       "slug": "tragen-verb",
@@ -19538,7 +19788,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "anrufen-verb",
@@ -19615,7 +19866,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "mund-noun",
@@ -19692,7 +19944,8 @@
         "article": "der",
         "nominative_sg": "der Mund",
         "nominative_pl": "die Münder"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "lustig-adj",
@@ -19769,7 +20022,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "laden-noun",
@@ -19846,7 +20100,8 @@
         "article": "der",
         "nominative_sg": "der Laden",
         "nominative_pl": "die Läden"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "lesen-verb",
@@ -19913,7 +20168,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "hobby_i_dosug"
     },
     {
       "slug": "geschäft-noun",
@@ -19990,7 +20246,8 @@
         "article": "das",
         "nominative_sg": "das Geschäft",
         "nominative_pl": "die Geschäfte"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "mögen-verb",
@@ -20068,7 +20325,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "acht-num",
@@ -20145,7 +20403,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "tisch-noun",
@@ -20222,7 +20481,8 @@
         "article": "der",
         "nominative_sg": "der Tisch",
         "nominative_pl": "die Tische"
-      }
+      },
+      "topic_id": "dom_i_vesci"
     },
     {
       "slug": "liegen-verb",
@@ -20299,7 +20559,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "verkaufen-verb",
@@ -20366,7 +20627,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "hotel-noun",
@@ -20443,7 +20705,8 @@
         "article": "das",
         "nominative_sg": "das Hotel",
         "nominative_pl": "die Hotels"
-      }
+      },
+      "topic_id": "rabota"
     },
     {
       "slug": "antwort-noun",
@@ -20520,7 +20783,8 @@
         "article": "die",
         "nominative_sg": "die Antwort",
         "nominative_pl": "die Antworten"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "sieben-num",
@@ -20597,7 +20861,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "gewinnen-verb",
@@ -20674,7 +20939,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "hobby_i_dosug"
     },
     {
       "slug": "bild-noun",
@@ -20751,7 +21017,8 @@
         "article": "das",
         "nominative_sg": "das Bild",
         "nominative_pl": "die Bilder"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "neu-adj",
@@ -20828,7 +21095,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "odezhda"
     },
     {
       "slug": "bezahlen-verb",
@@ -20905,7 +21173,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "auge-noun",
@@ -20982,7 +21251,8 @@
         "article": "das",
         "nominative_sg": "das Auge",
         "nominative_pl": "die Augen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "fenster-noun",
@@ -21059,7 +21329,8 @@
         "article": "das",
         "nominative_sg": "das Fenster",
         "nominative_pl": "die Fenster"
-      }
+      },
+      "topic_id": "dom_i_vesci"
     },
     {
       "slug": "welcher-det",
@@ -21136,7 +21407,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "offen-adj",
@@ -21213,7 +21485,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "bier-noun",
@@ -21290,7 +21563,8 @@
         "article": "das",
         "nominative_sg": "das Bier",
         "nominative_pl": "die Biere"
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "klein-adj",
@@ -21367,7 +21641,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "odezhda"
     },
     {
       "slug": "monat-noun",
@@ -21444,7 +21719,8 @@
         "article": "der",
         "nominative_sg": "der Monat",
         "nominative_pl": "die Monate"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "arm-noun",
@@ -21521,7 +21797,8 @@
         "article": "der",
         "nominative_sg": "der Arm",
         "nominative_pl": "die Arme"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "chef-noun",
@@ -21598,7 +21875,8 @@
         "article": "der",
         "nominative_sg": "der Chef",
         "nominative_pl": "die Chefs"
-      }
+      },
+      "topic_id": "rabota"
     },
     {
       "slug": "tanzen-verb",
@@ -21675,7 +21953,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "hobby_i_dosug"
     },
     {
       "slug": "reise-noun",
@@ -21752,7 +22031,8 @@
         "article": "die",
         "nominative_sg": "die Reise",
         "nominative_pl": "die Reisen"
-      }
+      },
+      "topic_id": "puteshestviya"
     },
     {
       "slug": "tschüss-interj",
@@ -21829,7 +22109,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "kalt-adj",
@@ -21906,7 +22187,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "minute-noun",
@@ -21983,7 +22265,8 @@
         "article": "die",
         "nominative_sg": "die Minute",
         "nominative_pl": "die Minuten"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "zug-noun",
@@ -22060,7 +22343,8 @@
         "article": "der",
         "nominative_sg": "der Zug",
         "nominative_pl": "die Züge"
-      }
+      },
+      "topic_id": "puteshestviya"
     },
     {
       "slug": "müde-adj",
@@ -22137,7 +22421,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "brief-noun",
@@ -22214,7 +22499,8 @@
         "article": "der",
         "nominative_sg": "der Brief",
         "nominative_pl": "die Briefe"
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "beispiel-noun",
@@ -22291,7 +22577,8 @@
         "article": "der",
         "nominative_sg": "der Beispiel",
         "nominative_pl": "die Beispiele"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "geschenk-noun",
@@ -22368,7 +22655,8 @@
         "article": "das",
         "nominative_sg": "das Geschenk",
         "nominative_pl": "die Geschenke"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "tasche-noun",
@@ -22445,7 +22733,8 @@
         "article": "die",
         "nominative_sg": "die Tasche",
         "nominative_pl": "die Taschen"
-      }
+      },
+      "topic_id": "puteshestviya"
     },
     {
       "slug": "hunger-noun",
@@ -22522,7 +22811,8 @@
         "article": "der",
         "nominative_sg": "der Hunger",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "preis-noun",
@@ -22599,7 +22889,8 @@
         "article": "der",
         "nominative_sg": "der Preis",
         "nominative_pl": "die Preise"
-      }
+      },
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "neben-prep",
@@ -22676,7 +22967,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "firma-noun",
@@ -22753,7 +23045,8 @@
         "article": "die",
         "nominative_sg": "die Firma",
         "nominative_pl": "die Firmen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "rücken-noun",
@@ -22830,7 +23123,8 @@
         "article": "der",
         "nominative_sg": "der Rücken",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "öffnen-verb",
@@ -22907,7 +23201,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "jung-adj",
@@ -22984,7 +23279,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "aussehen-verb",
@@ -23061,7 +23357,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "links-adv",
@@ -23138,7 +23435,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "kirche-noun",
@@ -23215,7 +23513,8 @@
         "article": "die",
         "nominative_sg": "die Kirche",
         "nominative_pl": "die Kirchen"
-      }
+      },
+      "topic_id": "puteshestviya"
     },
     {
       "slug": "geburtstag-noun",
@@ -23292,7 +23591,8 @@
         "article": "der",
         "nominative_sg": "der Geburtstag",
         "nominative_pl": "die Geburtstage"
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "traurig-adj",
@@ -23369,7 +23669,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "karte-noun",
@@ -23446,7 +23747,8 @@
         "article": "die",
         "nominative_sg": "die Karte",
         "nominative_pl": "die Karten"
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "sonne-noun",
@@ -23523,7 +23825,8 @@
         "article": "die",
         "nominative_sg": "die Sonne",
         "nominative_pl": "die Sonnen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "nase-noun",
@@ -23600,7 +23903,8 @@
         "article": "die",
         "nominative_sg": "die Nase",
         "nominative_pl": "die Nasen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "singen-verb",
@@ -23677,7 +23981,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "hobby_i_dosug"
     },
     {
       "slug": "bank-noun",
@@ -23754,7 +24059,8 @@
         "article": "die",
         "nominative_sg": "die Bank",
         "nominative_pl": "die Banken"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "computer-noun",
@@ -23831,7 +24137,8 @@
         "article": "der",
         "nominative_sg": "der Computer",
         "nominative_pl": "die Computer"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "wein-noun",
@@ -23908,7 +24215,8 @@
         "article": "der",
         "nominative_sg": "der Wein",
         "nominative_pl": "die Weine"
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "gehören-verb",
@@ -23985,7 +24293,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "antworten-verb",
@@ -24062,7 +24371,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "rechts-adv",
@@ -24139,7 +24449,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "interessant-adj",
@@ -24216,7 +24527,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "wohnen-verb",
@@ -24294,7 +24606,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "kaputt-adj",
@@ -24371,7 +24684,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "flugzeug-noun",
@@ -24448,7 +24762,8 @@
         "article": "das",
         "nominative_sg": "das Flugzeug",
         "nominative_pl": "die Flugzeuge"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "tee-noun",
@@ -24525,7 +24840,8 @@
         "article": "der",
         "nominative_sg": "der Tee",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "weiss-adj",
@@ -24602,7 +24918,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "sauber-adj",
@@ -24679,7 +24996,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "odezhda"
     },
     {
       "slug": "besuchen-verb",
@@ -24756,7 +25074,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "küche-noun",
@@ -24833,7 +25152,8 @@
         "article": "die",
         "nominative_sg": "die Küche",
         "nominative_pl": "die Küchen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "feiern-verb",
@@ -24910,7 +25230,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "wald-noun",
@@ -24987,7 +25308,8 @@
         "article": "der",
         "nominative_sg": "der Wald",
         "nominative_pl": "die Wälder"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "kleid-noun",
@@ -25064,7 +25386,8 @@
         "article": "das",
         "nominative_sg": "das Kleid",
         "nominative_pl": "die Kleider"
-      }
+      },
+      "topic_id": "odezhda"
     },
     {
       "slug": "abendessen-noun",
@@ -25141,7 +25464,8 @@
         "article": "das",
         "nominative_sg": "das Abendessen",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "beginnen-verb",
@@ -25218,7 +25542,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "aufgabe-noun",
@@ -25295,7 +25620,8 @@
         "article": "die",
         "nominative_sg": "die Aufgabe",
         "nominative_pl": "die Aufgaben"
-      }
+      },
+      "topic_id": "ucheba"
     },
     {
       "slug": "neun-num",
@@ -25372,7 +25698,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "adresse-noun",
@@ -25449,7 +25776,8 @@
         "article": "die",
         "nominative_sg": "die Adresse",
         "nominative_pl": "die Adressen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "gesund-adj",
@@ -25526,7 +25854,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "bedeuten-verb",
@@ -25603,7 +25932,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "eis-noun",
@@ -25680,7 +26010,8 @@
         "article": "das",
         "nominative_sg": "das Eis",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "danken-verb",
@@ -25757,7 +26088,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "wochenende-noun",
@@ -25834,7 +26166,8 @@
         "article": "das",
         "nominative_sg": "das Wochenende",
         "nominative_pl": "die Wochenenden"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "schmerz-noun",
@@ -25911,7 +26244,8 @@
         "article": "der",
         "nominative_sg": "der Schmerz",
         "nominative_pl": "die Schmerzen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "fernsehen-verb",
@@ -25988,7 +26322,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "hobby_i_dosug"
     },
     {
       "slug": "nah-adj",
@@ -26065,7 +26400,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "insel-noun",
@@ -26142,7 +26478,8 @@
         "article": "die",
         "nominative_sg": "die Insel",
         "nominative_pl": "die Inseln"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "dorf-noun",
@@ -26219,7 +26556,8 @@
         "article": "das",
         "nominative_sg": "das Dorf",
         "nominative_pl": "die Dörfer"
-      }
+      },
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "leise-adj",
@@ -26296,7 +26634,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "park-noun",
@@ -26373,7 +26712,8 @@
         "article": "der",
         "nominative_sg": "der Park",
         "nominative_pl": "die Parks"
-      }
+      },
+      "topic_id": "hobby_i_dosug"
     },
     {
       "slug": "fleisch-noun",
@@ -26450,7 +26790,8 @@
         "article": "das",
         "nominative_sg": "das Fleisch",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "zeitung-noun",
@@ -26527,7 +26868,8 @@
         "article": "die",
         "nominative_sg": "die Zeitung",
         "nominative_pl": "die Zeitungen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "taxi-noun",
@@ -26604,7 +26946,8 @@
         "article": "das",
         "nominative_sg": "das Taxi",
         "nominative_pl": "die Taxis"
-      }
+      },
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "see-noun",
@@ -26681,7 +27024,8 @@
         "article": "der",
         "nominative_sg": "der See",
         "nominative_pl": "die Seen"
-      }
+      },
+      "topic_id": "puteshestviya"
     },
     {
       "slug": "wind-noun",
@@ -26758,7 +27102,8 @@
         "article": "der",
         "nominative_sg": "der Wind",
         "nominative_pl": "die Winde"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "bus-noun",
@@ -26835,7 +27180,8 @@
         "article": "der",
         "nominative_sg": "der Bus",
         "nominative_pl": "die Busse"
-      }
+      },
+      "topic_id": "puteshestviya"
     },
     {
       "slug": "meer-noun",
@@ -26912,7 +27258,8 @@
         "article": "das",
         "nominative_sg": "das Meer",
         "nominative_pl": "die Meere"
-      }
+      },
+      "topic_id": "puteshestviya"
     },
     {
       "slug": "bein-noun",
@@ -26989,7 +27336,8 @@
         "article": "das",
         "nominative_sg": "das Bein",
         "nominative_pl": "die Beine"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "frühstück-noun",
@@ -27066,7 +27414,8 @@
         "article": "das",
         "nominative_sg": "das Frühstück",
         "nominative_pl": "die Frühstücke"
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "brücke-noun",
@@ -27143,7 +27492,8 @@
         "article": "die",
         "nominative_sg": "die Brücke",
         "nominative_pl": "die Brücken"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "leer-adj",
@@ -27220,7 +27570,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "kosten-verb",
@@ -27297,7 +27648,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "haar-noun",
@@ -27374,7 +27726,8 @@
         "article": "das",
         "nominative_sg": "das Haar",
         "nominative_pl": "die Haare"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "tier-noun",
@@ -27451,7 +27804,8 @@
         "article": "das",
         "nominative_sg": "das Tier",
         "nominative_pl": "die Tiere"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "geschlossen-adj",
@@ -27528,7 +27882,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "urlaub-noun",
@@ -27605,7 +27960,8 @@
         "article": "der",
         "nominative_sg": "der Urlaub",
         "nominative_pl": "die Urlaube"
-      }
+      },
+      "topic_id": "rabota"
     },
     {
       "slug": "baum-noun",
@@ -27682,7 +28038,8 @@
         "article": "der",
         "nominative_sg": "der Baum",
         "nominative_pl": "die Bäume"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "lehrer-noun",
@@ -27759,7 +28116,8 @@
         "article": "der",
         "nominative_sg": "der Lehrer",
         "nominative_pl": "die Lehrer"
-      }
+      },
+      "topic_id": "rabota"
     },
     {
       "slug": "hoffen-verb",
@@ -27836,7 +28194,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "katze-noun",
@@ -27913,7 +28272,8 @@
         "article": "die",
         "nominative_sg": "die Katze",
         "nominative_pl": "die Katzen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "sommer-noun",
@@ -27990,7 +28350,8 @@
         "article": "der",
         "nominative_sg": "der Sommer",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "hose-noun",
@@ -28067,7 +28428,8 @@
         "article": "die",
         "nominative_sg": "die Hose",
         "nominative_pl": "die Hosen"
-      }
+      },
+      "topic_id": "odezhda"
     },
     {
       "slug": "restaurant-noun",
@@ -28144,7 +28506,8 @@
         "article": "das",
         "nominative_sg": "das Restaurant",
         "nominative_pl": "die Restaurants"
-      }
+      },
+      "topic_id": "rabota"
     },
     {
       "slug": "bad-noun",
@@ -28221,7 +28584,8 @@
         "article": "das",
         "nominative_sg": "das Bad",
         "nominative_pl": "die Bäder"
-      }
+      },
+      "topic_id": "dom_i_vesci"
     },
     {
       "slug": "flug-noun",
@@ -28298,7 +28662,8 @@
         "article": "der",
         "nominative_sg": "der Flug",
         "nominative_pl": "die Flüge"
-      }
+      },
+      "topic_id": "puteshestviya"
     },
     {
       "slug": "fisch-noun",
@@ -28375,7 +28740,8 @@
         "article": "der",
         "nominative_sg": "der Fisch",
         "nominative_pl": "die Fische"
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "kuchen-noun",
@@ -28452,7 +28818,8 @@
         "article": "der",
         "nominative_sg": "der Kuchen",
         "nominative_pl": "die Kuchen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "farbe-noun",
@@ -28529,7 +28896,8 @@
         "article": "die",
         "nominative_sg": "die Farbe",
         "nominative_pl": "die Farben"
-      }
+      },
+      "topic_id": "odezhda"
     },
     {
       "slug": "garten-noun",
@@ -28606,7 +28974,8 @@
         "article": "der",
         "nominative_sg": "der Garten",
         "nominative_pl": "die Gärten"
-      }
+      },
+      "topic_id": "puteshestviya"
     },
     {
       "slug": "vogel-noun",
@@ -28683,7 +29052,8 @@
         "article": "der",
         "nominative_sg": "der Vogel",
         "nominative_pl": "die Vögel"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "schwarz-adj",
@@ -28760,7 +29130,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "tsveta"
     },
     {
       "slug": "langweilig-adj",
@@ -28837,7 +29208,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "rot-adj",
@@ -28914,7 +29286,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "tsveta"
     },
     {
       "slug": "reisen-verb",
@@ -28991,7 +29364,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "puteshestviya"
     },
     {
       "slug": "fluss-noun",
@@ -29068,7 +29442,8 @@
         "article": "der",
         "nominative_sg": "der Fluss",
         "nominative_pl": "die Flüsse"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "sprache-noun",
@@ -29145,7 +29520,8 @@
         "article": "die",
         "nominative_sg": "die Sprache",
         "nominative_pl": "die Sprachen"
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "aufstehen-verb",
@@ -29222,7 +29598,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "milch-noun",
@@ -29299,7 +29676,8 @@
         "article": "die",
         "nominative_sg": "die Milch",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "kochen-verb",
@@ -29376,7 +29754,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "warm-adj",
@@ -29453,7 +29832,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "freitag-noun",
@@ -29530,7 +29910,8 @@
         "article": "der",
         "nominative_sg": "der Freitag",
         "nominative_pl": "die Freitage"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "dunkel-adj",
@@ -29607,7 +29988,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "odezhda"
     },
     {
       "slug": "freundlich-adj",
@@ -29684,7 +30066,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "stuhl-noun",
@@ -29761,7 +30144,8 @@
         "article": "der",
         "nominative_sg": "der Stuhl",
         "nominative_pl": "die Stühle"
-      }
+      },
+      "topic_id": "dom_i_vesci"
     },
     {
       "slug": "gast-noun",
@@ -29838,7 +30222,8 @@
         "article": "der",
         "nominative_sg": "der Gast",
         "nominative_pl": "die Gäste"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "teuer-adj",
@@ -29915,7 +30300,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "theater-noun",
@@ -29992,7 +30378,8 @@
         "article": "das",
         "nominative_sg": "das Theater",
         "nominative_pl": "die Theater"
-      }
+      },
+      "topic_id": "hobby_i_dosug"
     },
     {
       "slug": "regen-noun",
@@ -30069,7 +30456,8 @@
         "article": "der",
         "nominative_sg": "der Regen",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "flughafen-noun",
@@ -30146,7 +30534,8 @@
         "article": "der",
         "nominative_sg": "der Flughafen",
         "nominative_pl": "die Flughäfen"
-      }
+      },
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "post-noun",
@@ -30223,7 +30612,8 @@
         "article": "die",
         "nominative_sg": "die Post",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "fehlen-verb",
@@ -30301,7 +30691,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "schwimmen-verb",
@@ -30378,7 +30769,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "hobby_i_dosug"
     },
     {
       "slug": "ohr-noun",
@@ -30455,7 +30847,8 @@
         "article": "das",
         "nominative_sg": "das Ohr",
         "nominative_pl": "die Ohren"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "schüler-noun",
@@ -30532,7 +30925,8 @@
         "article": "der",
         "nominative_sg": "der Schüler",
         "nominative_pl": "die Schüler"
-      }
+      },
+      "topic_id": "ucheba"
     },
     {
       "slug": "sonntag-noun",
@@ -30609,7 +31003,8 @@
         "article": "der",
         "nominative_sg": "der Sonntag",
         "nominative_pl": "die Sonntage"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "zwölf-num",
@@ -30686,7 +31081,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "rechnung-noun",
@@ -30763,7 +31159,8 @@
         "article": "die",
         "nominative_sg": "die Rechnung",
         "nominative_pl": "die Rechnungen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "kino-noun",
@@ -30840,7 +31237,8 @@
         "article": "das",
         "nominative_sg": "das Kino",
         "nominative_pl": "die Kinos"
-      }
+      },
+      "topic_id": "hobby_i_dosug"
     },
     {
       "slug": "medizin-noun",
@@ -30917,7 +31315,8 @@
         "article": "die",
         "nominative_sg": "die Medizin",
         "nominative_pl": "die Medikamente"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "samstag-noun",
@@ -30994,7 +31393,8 @@
         "article": "der",
         "nominative_sg": "der Samstag",
         "nominative_pl": "die Samstage"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "bauch-noun",
@@ -31071,7 +31471,8 @@
         "article": "der",
         "nominative_sg": "der Bauch",
         "nominative_pl": "die Bäuche"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "berg-noun",
@@ -31148,7 +31549,8 @@
         "article": "der",
         "nominative_sg": "der Berg",
         "nominative_pl": "die Berge"
-      }
+      },
+      "topic_id": "puteshestviya"
     },
     {
       "slug": "montag-noun",
@@ -31225,7 +31627,8 @@
         "article": "der",
         "nominative_sg": "der Montag",
         "nominative_pl": "die Montage"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "beruf-noun",
@@ -31302,7 +31705,8 @@
         "article": "der",
         "nominative_sg": "der Beruf",
         "nominative_pl": "die Berufe"
-      }
+      },
+      "topic_id": "rabota"
     },
     {
       "slug": "jacke-noun",
@@ -31379,7 +31783,8 @@
         "article": "die",
         "nominative_sg": "die Jacke",
         "nominative_pl": "die Jacken"
-      }
+      },
+      "topic_id": "odezhda"
     },
     {
       "slug": "mittagessen-noun",
@@ -31456,7 +31861,8 @@
         "article": "das",
         "nominative_sg": "das Mittagessen",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "wetter-noun",
@@ -31533,7 +31939,8 @@
         "article": "das",
         "nominative_sg": "das Wetter",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "brot-noun",
@@ -31610,7 +32017,8 @@
         "article": "das",
         "nominative_sg": "das Brot",
         "nominative_pl": "die Brote"
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "hemd-noun",
@@ -31687,7 +32095,8 @@
         "article": "das",
         "nominative_sg": "das Hemd",
         "nominative_pl": "die Hemden"
-      }
+      },
+      "topic_id": "odezhda"
     },
     {
       "slug": "winter-noun",
@@ -31764,7 +32173,8 @@
         "article": "der",
         "nominative_sg": "der Winter",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "blau-adj",
@@ -31841,7 +32251,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "tsveta"
     },
     {
       "slug": "deutschland-name",
@@ -31918,7 +32329,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "strany"
     },
     {
       "slug": "null-num",
@@ -31995,7 +32407,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "hungrig-adj",
@@ -32072,7 +32485,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "treppe-noun",
@@ -32149,7 +32563,8 @@
         "article": "die",
         "nominative_sg": "die Treppe",
         "nominative_pl": "die Treppen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "mantel-noun",
@@ -32226,7 +32641,8 @@
         "article": "der",
         "nominative_sg": "der Mantel",
         "nominative_pl": "die Mäntel"
-      }
+      },
+      "topic_id": "odezhda"
     },
     {
       "slug": "spazieren-verb",
@@ -32303,7 +32719,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "hobby_i_dosug"
     },
     {
       "slug": "tausend-num",
@@ -32380,7 +32797,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "schrank-noun",
@@ -32457,7 +32875,8 @@
         "article": "der",
         "nominative_sg": "der Schrank",
         "nominative_pl": "die Schränke"
-      }
+      },
+      "topic_id": "dom_i_vesci"
     },
     {
       "slug": "einladung-noun",
@@ -32534,7 +32953,8 @@
         "article": "die",
         "nominative_sg": "die Einladung",
         "nominative_pl": "die Einladungen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "waschen-verb",
@@ -32611,7 +33031,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "lecker-adj",
@@ -32688,7 +33109,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "internet-noun",
@@ -32765,7 +33187,8 @@
         "article": "das",
         "nominative_sg": "das Internet",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "schnee-noun",
@@ -32842,7 +33265,8 @@
         "article": "der",
         "nominative_sg": "der Schnee",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "brille-noun",
@@ -32919,7 +33343,8 @@
         "article": "die",
         "nominative_sg": "die Brille",
         "nominative_pl": "die Brillen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "ei-noun",
@@ -32996,7 +33421,8 @@
         "article": "das",
         "nominative_sg": "das Ei",
         "nominative_pl": "die Eier"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "grün-adj",
@@ -33073,7 +33499,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "tsveta"
     },
     {
       "slug": "einladen-verb",
@@ -33150,7 +33577,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "käse-noun",
@@ -33227,7 +33655,8 @@
         "article": "der",
         "nominative_sg": "der Käse",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "wiederholen-verb",
@@ -33304,7 +33733,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "bestellen-verb",
@@ -33371,7 +33801,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "april-noun",
@@ -33448,7 +33879,8 @@
         "article": "der",
         "nominative_sg": "der April",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "zucker-noun",
@@ -33525,7 +33957,8 @@
         "article": "der",
         "nominative_sg": "der Zucker",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "markt-noun",
@@ -33602,7 +34035,8 @@
         "article": "der",
         "nominative_sg": "der Markt",
         "nominative_pl": "die Märkte"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "elf-num",
@@ -33679,7 +34113,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "hundert-num",
@@ -33756,7 +34191,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "dienstag-noun",
@@ -33833,7 +34269,8 @@
         "article": "der",
         "nominative_sg": "der Dienstag",
         "nominative_pl": "die Dienstage"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "suppe-noun",
@@ -33910,7 +34347,8 @@
         "article": "die",
         "nominative_sg": "die Suppe",
         "nominative_pl": "die Suppen"
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "üben-verb",
@@ -33987,7 +34425,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "donnerstag-noun",
@@ -34064,7 +34503,8 @@
         "article": "der",
         "nominative_sg": "der Donnerstag",
         "nominative_pl": "die Donnerstage"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "ausweis-noun",
@@ -34121,7 +34561,8 @@
         "article": "der",
         "nominative_sg": "der Ausweis",
         "nominative_pl": "die Ausweise"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "sport-noun",
@@ -34198,7 +34639,8 @@
         "article": "der",
         "nominative_sg": "der Sport",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "hobby_i_dosug"
     },
     {
       "slug": "einkaufen-verb",
@@ -34275,7 +34717,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "lehrerin-noun",
@@ -34352,7 +34795,8 @@
         "article": "die",
         "nominative_sg": "die Lehrerin",
         "nominative_pl": "die Lehrerinnen"
-      }
+      },
+      "topic_id": "rabota"
     },
     {
       "slug": "aussteigen-verb",
@@ -34429,7 +34873,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "euro-noun",
@@ -34506,7 +34951,8 @@
         "article": "der",
         "nominative_sg": "der Euro",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "satz-noun",
@@ -34583,7 +35029,8 @@
         "article": "der",
         "nominative_sg": "der Satz",
         "nominative_pl": "die Sätze"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "fahrrad-noun",
@@ -34660,7 +35107,8 @@
         "article": "das",
         "nominative_sg": "das Fahrrad",
         "nominative_pl": "die Fahrräder"
-      }
+      },
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "kollege-noun",
@@ -34737,7 +35185,8 @@
         "article": "der",
         "nominative_sg": "der Kollege",
         "nominative_pl": "die Kollegen"
-      }
+      },
+      "topic_id": "rabota"
     },
     {
       "slug": "universität-noun",
@@ -34814,7 +35263,8 @@
         "article": "die",
         "nominative_sg": "die Universität",
         "nominative_pl": "die Universitäten"
-      }
+      },
+      "topic_id": "rabota"
     },
     {
       "slug": "mai-noun",
@@ -34891,7 +35341,8 @@
         "article": "der",
         "nominative_sg": "der Mai",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "prüfung-noun",
@@ -34968,7 +35419,8 @@
         "article": "die",
         "nominative_sg": "die Prüfung",
         "nominative_pl": "die Prüfungen"
-      }
+      },
+      "topic_id": "ucheba"
     },
     {
       "slug": "bibliothek-noun",
@@ -35045,7 +35497,8 @@
         "article": "die",
         "nominative_sg": "die Bibliothek",
         "nominative_pl": "die Bibliotheken"
-      }
+      },
+      "topic_id": "ucheba"
     },
     {
       "slug": "bahnhof-noun",
@@ -35122,7 +35575,8 @@
         "article": "der",
         "nominative_sg": "der Bahnhof",
         "nominative_pl": "die Bahnhöfe"
-      }
+      },
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "ärztin-noun",
@@ -35199,7 +35653,8 @@
         "article": "die",
         "nominative_sg": "die Ärztin",
         "nominative_pl": "die Ärztinnen"
-      }
+      },
+      "topic_id": "rabota"
     },
     {
       "slug": "studieren-verb",
@@ -35276,7 +35731,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "duschen-verb",
@@ -35353,7 +35809,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "museum-noun",
@@ -35430,7 +35887,8 @@
         "article": "das",
         "nominative_sg": "das Museum",
         "nominative_pl": "die Museen"
-      }
+      },
+      "topic_id": "hobby_i_dosug"
     },
     {
       "slug": "august-noun",
@@ -35507,7 +35965,8 @@
         "article": "der",
         "nominative_sg": "der August",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "hell-adj",
@@ -35584,7 +36043,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "odezhda"
     },
     {
       "slug": "durst-noun",
@@ -35661,7 +36121,8 @@
         "article": "der",
         "nominative_sg": "der Durst",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "schmutzig-adj",
@@ -35738,7 +36199,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "odezhda"
     },
     {
       "slug": "juli-noun",
@@ -35815,7 +36277,8 @@
         "article": "der",
         "nominative_sg": "der Juli",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "mittwoch-noun",
@@ -35892,7 +36355,8 @@
         "article": "der",
         "nominative_sg": "der Mittwoch",
         "nominative_pl": "die Mittwoche"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "schmecken-verb",
@@ -35969,7 +36433,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "stift-noun",
@@ -36046,7 +36511,8 @@
         "article": "der",
         "nominative_sg": "der Stift",
         "nominative_pl": "die Stifte"
-      }
+      },
+      "topic_id": "ucheba"
     },
     {
       "slug": "schuh-noun",
@@ -36123,7 +36589,8 @@
         "article": "der",
         "nominative_sg": "der Schuh",
         "nominative_pl": "die Schuhe"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "einsteigen-verb",
@@ -36160,7 +36627,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "ankommen-verb",
@@ -36237,7 +36705,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "salz-noun",
@@ -36314,7 +36783,8 @@
         "article": "das",
         "nominative_sg": "das Salz",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "café-noun",
@@ -36391,7 +36861,8 @@
         "article": "das",
         "nominative_sg": "das Café",
         "nominative_pl": "die Cafés"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "september-noun",
@@ -36468,7 +36939,8 @@
         "article": "der",
         "nominative_sg": "der September",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "putzen-verb",
@@ -36545,7 +37017,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "dom_i_vesci"
     },
     {
       "slug": "billig-adj",
@@ -36622,7 +37095,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "juni-noun",
@@ -36699,7 +37173,8 @@
         "article": "der",
         "nominative_sg": "der Juni",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "besetzt-adj",
@@ -36776,7 +37251,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "blume-noun",
@@ -36853,7 +37329,8 @@
         "article": "die",
         "nominative_sg": "die Blume",
         "nominative_pl": "die Blumen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "zentrum-noun",
@@ -36930,7 +37407,8 @@
         "article": "das",
         "nominative_sg": "das Zentrum",
         "nominative_pl": "die Zentren"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "salat-noun",
@@ -37007,7 +37485,8 @@
         "article": "der",
         "nominative_sg": "der Salat",
         "nominative_pl": "die Salate"
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "butter-noun",
@@ -37084,7 +37563,8 @@
         "article": "die",
         "nominative_sg": "die Butter",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "saft-noun",
@@ -37161,7 +37641,8 @@
         "article": "der",
         "nominative_sg": "der Saft",
         "nominative_pl": "die Säfte"
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "gemüse-noun",
@@ -37238,7 +37719,8 @@
         "article": "das",
         "nominative_sg": "das Gemüse",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "zahn-noun",
@@ -37315,7 +37797,8 @@
         "article": "der",
         "nominative_sg": "der Zahn",
         "nominative_pl": "die Zähne"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "oktober-noun",
@@ -37392,7 +37875,8 @@
         "article": "der",
         "nominative_sg": "der Oktober",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "lampe-noun",
@@ -37469,7 +37953,8 @@
         "article": "die",
         "nominative_sg": "die Lampe",
         "nominative_pl": "die Lampen"
-      }
+      },
+      "topic_id": "dom_i_vesci"
     },
     {
       "slug": "frühling-noun",
@@ -37546,7 +38031,8 @@
         "article": "der",
         "nominative_sg": "der Frühling",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "reis-noun",
@@ -37623,7 +38109,8 @@
         "article": "der",
         "nominative_sg": "der Reis",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "apfel-noun",
@@ -37700,7 +38187,8 @@
         "article": "der",
         "nominative_sg": "der Apfel",
         "nominative_pl": "die Äpfel"
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "zwanzig-num",
@@ -37777,7 +38265,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "november-noun",
@@ -37854,7 +38343,8 @@
         "article": "der",
         "nominative_sg": "der November",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "kellner-noun",
@@ -37931,7 +38421,8 @@
         "article": "der",
         "nominative_sg": "der Kellner",
         "nominative_pl": "die Kellner"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "dezember-noun",
@@ -38008,7 +38499,8 @@
         "article": "der",
         "nominative_sg": "der Dezember",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "märz-noun",
@@ -38085,7 +38577,8 @@
         "article": "der",
         "nominative_sg": "der März",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "herbst-noun",
@@ -38162,7 +38655,8 @@
         "article": "der",
         "nominative_sg": "der Herbst",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "gelb-adj",
@@ -38239,7 +38733,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "tsveta"
     },
     {
       "slug": "orange-noun",
@@ -38316,7 +38811,8 @@
         "article": "die",
         "nominative_sg": "die Orange",
         "nominative_pl": "die Orangen"
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "supermarkt-noun",
@@ -38393,7 +38889,8 @@
         "article": "der",
         "nominative_sg": "der Supermarkt",
         "nominative_pl": "die Supermärkte"
-      }
+      },
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "januar-noun",
@@ -38470,7 +38967,8 @@
         "article": "der",
         "nominative_sg": "der Januar",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "braun-adj",
@@ -38547,7 +39045,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "tsveta"
     },
     {
       "slug": "chefin-noun",
@@ -38624,7 +39123,8 @@
         "article": "die",
         "nominative_sg": "die Chefin",
         "nominative_pl": "die Chefinnen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "frühstücken-verb",
@@ -38701,7 +39201,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "februar-noun",
@@ -38778,7 +39279,8 @@
         "article": "der",
         "nominative_sg": "der Februar",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "feuerwehr-noun",
@@ -38855,7 +39357,8 @@
         "article": "die",
         "nominative_sg": "die Feuerwehr",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "kellnerin-noun",
@@ -38932,7 +39435,8 @@
         "article": "die",
         "nominative_sg": "die Kellnerin",
         "nominative_pl": "die Kellnerinnen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "kollegin-noun",
@@ -39009,7 +39513,8 @@
         "article": "die",
         "nominative_sg": "die Kollegin",
         "nominative_pl": "die Kolleginnen"
-      }
+      },
+      "topic_id": "rabota"
     },
     {
       "slug": "backen-verb",
@@ -39086,7 +39591,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "obst-noun",
@@ -39163,7 +39669,8 @@
         "article": "das",
         "nominative_sg": "das Obst",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "wolke-noun",
@@ -39240,7 +39747,8 @@
         "article": "die",
         "nominative_sg": "die Wolke",
         "nominative_pl": "die Wolken"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "student-noun",
@@ -39317,7 +39825,8 @@
         "article": "der",
         "nominative_sg": "der Student",
         "nominative_pl": "die Studenten"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "apotheke-noun",
@@ -39394,7 +39903,8 @@
         "article": "die",
         "nominative_sg": "die Apotheke",
         "nominative_pl": "die Apotheken"
-      }
+      },
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "grau-adj",
@@ -39471,7 +39981,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "tsveta"
     },
     {
       "slug": "regnen-verb",
@@ -39548,7 +40059,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "rathaus-noun",
@@ -39625,7 +40137,8 @@
         "article": "das",
         "nominative_sg": "das Rathaus",
         "nominative_pl": "die Rathäuser"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "vorname-noun",
@@ -39702,7 +40215,8 @@
         "article": "der",
         "nominative_sg": "der Vorname",
         "nominative_pl": "die Vornamen"
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "strasse-noun",
@@ -39779,7 +40293,8 @@
         "article": "die",
         "nominative_sg": "die Straße",
         "nominative_pl": "die Straßen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "niedrig-adj",
@@ -39856,7 +40371,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "durstig-adj",
@@ -39933,7 +40449,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "schülerin-noun",
@@ -40010,7 +40527,8 @@
         "article": "die",
         "nominative_sg": "die Schülerin",
         "nominative_pl": "die Schülerinnen"
-      }
+      },
+      "topic_id": "ucheba"
     },
     {
       "slug": "nachname-noun",
@@ -40087,7 +40605,8 @@
         "article": "der",
         "nominative_sg": "der Nachname",
         "nominative_pl": "die Nachnamen"
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "studentin-noun",
@@ -40164,7 +40683,8 @@
         "article": "die",
         "nominative_sg": "die Studentin",
         "nominative_pl": "die Studentinnen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "gross-adj",
@@ -40241,7 +40761,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "banane-noun",
@@ -40318,7 +40839,8 @@
         "article": "die",
         "nominative_sg": "die Banane",
         "nominative_pl": "die Bananen"
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "fahrkarte-noun",
@@ -40395,7 +40917,8 @@
         "article": "die",
         "nominative_sg": "die Fahrkarte",
         "nominative_pl": "die Fahrkarten"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "bäckerei-noun",
@@ -40472,7 +40995,8 @@
         "article": "die",
         "nominative_sg": "die Bäckerei",
         "nominative_pl": "die Bäckereien"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "heft-noun",
@@ -40549,7 +41073,8 @@
         "article": "das",
         "nominative_sg": "das Heft",
         "nominative_pl": "die Hefte"
-      }
+      },
+      "topic_id": "ucheba"
     },
     {
       "slug": "speisekarte-noun",
@@ -40626,7 +41151,8 @@
         "article": "die",
         "nominative_sg": "die Speisekarte",
         "nominative_pl": "die Speisekarten"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "reservieren-verb",
@@ -40703,7 +41229,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "heissen-verb",
@@ -40780,7 +41307,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "abfahren-verb",
@@ -40857,7 +41385,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "kartoffel-noun",
@@ -40924,7 +41453,8 @@
         "article": "die",
         "nominative_sg": "die Kartoffel",
         "nominative_pl": "die Kartoffeln"
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "heiss-adj",
@@ -41001,7 +41531,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "fuss-noun",
@@ -41078,7 +41609,8 @@
         "article": "der",
         "nominative_sg": "der Fuß",
         "nominative_pl": "die Füße"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "haltestelle-noun",
@@ -41155,7 +41687,8 @@
         "article": "die",
         "nominative_sg": "die Haltestelle",
         "nominative_pl": "die Haltestellen"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "schliessen-verb",
@@ -41232,7 +41765,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "schneien-verb",
@@ -41309,7 +41843,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "umsteigen-verb",
@@ -41376,7 +41911,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "fahrplan-noun",
@@ -41453,7 +41989,8 @@
         "article": "der",
         "nominative_sg": "der Fahrplan",
         "nominative_pl": "die Fahrpläne"
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "hausaufgabe-noun",
@@ -41530,7 +42067,8 @@
         "article": "die",
         "nominative_sg": "die Hausaufgabe",
         "nominative_pl": "die Hausaufgaben"
-      }
+      },
+      "topic_id": "ucheba"
     },
     {
       "slug": "fussball-noun",
@@ -41607,7 +42145,8 @@
         "article": "der",
         "nominative_sg": "der Fußball",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "dreissig-num",
@@ -41684,7 +42223,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "es-gibt-phrase",
@@ -41762,7 +42302,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     }
   ],
   "card_merge": {

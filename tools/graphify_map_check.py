@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
+import argparse
 import os
-import sys
 import re
-
-GRAPHIFY_DIR = "D:\\tmp\\st-graphify"
-SECTIONS_DIR = os.path.join(GRAPHIFY_DIR, "docs", "graphify", "sections")
+import sys
 
 def collect_python_files(root_dir):
     py_files = []
@@ -67,9 +65,25 @@ def estimate_module_role(filepath):
     else:
         return f"Модуль {basename}"
 
-def main():
-    all_py = collect_python_files(GRAPHIFY_DIR)
-    documented = collect_documented_files(SECTIONS_DIR)
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Check graphify coverage for desktop Python modules")
+    parser.add_argument(
+        "--root",
+        default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        help="Desktop repository root (defaults to the repository containing this script)",
+    )
+    args = parser.parse_args(argv)
+    graphify_dir = os.path.abspath(args.root)
+    if not os.path.isdir(os.path.join(graphify_dir, "stamina")):
+        parser.error(f"not a desktop repository root (missing stamina/): {graphify_dir}")
+    sections_dir = os.path.join(graphify_dir, "docs", "graphify", "sections")
+    if not os.path.isdir(sections_dir):
+        parser.error(f"missing graphify sections directory: {sections_dir}")
+
+    all_py = collect_python_files(graphify_dir)
+    if not all_py:
+        parser.error(f"no root-level Python modules found under stamina/: {graphify_dir}")
+    documented = collect_documented_files(sections_dir)
     undocumented = []
     for py in all_py:
         if py not in documented:

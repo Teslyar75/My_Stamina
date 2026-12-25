@@ -1,8 +1,12 @@
-# Trainer Terra — Терраформер (модели, стратегия, тренер, изо)
+# Trainer Terra — desktop → web сверка
 
-| id узла | Раздел | Файлы десктопа | Веб-аналог | Тесты |
-|---------|--------|----------------|------------|-------|
-| `trainer-terra-strategy` | Стратегический слой | `stamina/terraformer_strategy.py`, `stamina/terraformer_trainer.py` | `D:\tmp\stw-graphify` (frontend/, backend/) — есть базовые константы, веб использует свою систему уровней; недостает разделение на под-уровни (B1.1, B1.2), worm logic в вебе не реализован | `tests/test_terraformer_strategy.py`, `tests/test_terraformer_models.py` |
-| `trainer-terra-trainer` | Основной игровой цикл | `stamina/lounge/trainer.py`, `stamina/terraformer_trainer.py` | `D:\tmp\stw-graphify` (frontend/, backend/) — core loop перенесен, но camera math (edge-scrolling, zoom_at) адаптирован под Canvas/React; недостает inertia-based camera movement, painter's order redraw, tk-specific `after(1)` loop | `tests/test_terraformer_trainer.py`, `tests/test_terraformer_iso.py`, `tests/test_terraformer_s3_holds.py` |
-| `trainer-terra-models` | Модели роботов | `stamina/terraformer_models.py`, `stamina/lounge/iso.py` | `D:\tmp\stw-graphify` (frontend/, backend/) — есть базовая структура перенесена, но веб-рендерер использует Three.js вместо Tk/Pillow; недостает полноценный кэш спрайтов, детерминированный порядок отрисовки по высоте | `tests/test_terraformer_models.py`, `tests/test_terraformer_iso.py`, `tests/test_terraformer_iso_render.py` |
-| `trainer-terra-iso` | Изометрический вид | `stamina/lounge/iso.py`, `stamina/lounge/trainer.py` | `D:\tmp\stw-graphify` (frontend/, backend/) — есть базовая математика перенесена, веб-рендерер использует свою систему координат; недостает surface-aware zoom, painter's order с высоко-LOW culling, kэш текстур по высоте | `tests/test_terraformer_iso.py`, `tests/test_terraformer_iso_render.py`, `tests/test_terraformer_iso_relief.py` |
+Сверено по desktop commit `084520a` (3.9.32), 2026-12-16.
+
+| id | Desktop-файлы | Web-файлы | Текущее отличие |
+|---|---|---|---|
+| `trainer-terra-strategy` | `stamina/terraformer_strategy.py`, `stamina/terraformer_trainer.py` | `frontend/src/terraformer/isoEngine.ts` | Веб использует отдельную, упрощённую реализацию; данные и проверки не общие с desktop. |
+| `trainer-terra-trainer` | `stamina/lounge/trainer.py`, `stamina/terraformer_trainer.py` | `frontend/src/terraformer/TerraformerStrategy.tsx`, запускается из `frontend/src/lounge/LoungePanel.tsx` | Web-карточка Lounge открывает существующую стратегию; состояние сохраняется в `localStorage`. |
+| `trainer-terra-models` | `stamina/terraformer_models.py` | `frontend/src/terraformer/robots.ts`, `TerraformerBay.tsx` | Модели показаны в веб-ангаре; способ отрисовки — web/Canvas, не Tk. |
+| `trainer-terra-iso` | `stamina/lounge/iso.py`, `stamina/lounge/trainer.py` | Canvas-проекция в `TerraformerStrategy.tsx` | Изометрический интерфейс веба имеет собственную реализацию. |
+
+Desktop-карточка Lounge открывает `TrainerGame` (стратегию). Web-карточка Lounge теперь запускает `TerraformerStrategy` напрямую; ангар роботов остаётся отдельным отсеком. Тексты и задания Терраформера пока не загружаются из общей content-БД.

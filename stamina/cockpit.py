@@ -25,6 +25,7 @@ from stamina.session_storage import clear_session, load_session
 from stamina.sounds import SoundBoard
 from stamina.storage import Store
 from stamina.text_processing import process_text
+from stamina.lesson_sentences import show_lesson_sentence_selector, init_lesson_sentences_integration
 from stamina.theme import AMBER, BG, CYAN, CYAN_DIM, GREEN, LINE, MUTED, PANEL, TEXT, blend, px
 
 
@@ -1521,6 +1522,59 @@ class Cockpit(tk.Tk):
             pass
         return ""
 
+    def _on_lesson_sentence_selected(self, sentence: dict) -> None:
+        """Обработчик выбранного предложения из урока.
+
+        Вставляет предложение в Мостик для набора слепой печатью.
+        """
+        en_text = sentence.get("en", "")
+        ru_text = sentence.get("ru", "")
+
+        if not en_text:
+            return
+
+        # Подготовленное предложение для набора
+        from stamina import text_processing
+
+        # Получаем опции cargo
+        opts = self.store.settings.get("cargo_opts", {})
+        lower = bool(opts.get("lower", True))
+        punct = bool(opts.get("punct", True))
+        spaces = bool(opts.get("spaces", True))
+
+        # Обрабатываем текст предложения
+        prepared = text_processing.process_text(
+            en_text,
+            lower=lower,
+            punct=punct,
+            spaces=spaces,
+            translit=False,
+            yo=False,
+            glue=True
+        )
+
+        # Сохраняем как свой текст (cargo)
+        self.store.save_cargo(prepared, en_text)
+
+        # Переходим в режим cargo на Мостике
+        self.show("bridge")
+        # Находим экран Мостика и устанавливаем режим cargo
+        bridge = self.screens.get("bridge")
+        if bridge and hasattr(bridge, "state"):
+            # Перезапускаем.engine с предложением
+            import time
+            now = time.perf_counter()
+            from stamina.engine import TypingEngine
+            eng = TypingEngine(prepared, index=0, case_sensitive=False)
+            bridge.engine = eng
+            bridge._update_cursor()
+            bridge.refresh_stats()
+            # Подставляем подзаголовок
+            bridge.strip.set(
+                title=_t("ПРЕДЛОЖЕНИЕ ИЗ УРОКА"),
+                subtitle=_t("Перепишите предложение: {0}").format(en_text[:50])
+            )
+
     def _bootstrap_main(self) -> None:
         saved = load_session()
         adapted, original = self.store.load_cargo()
@@ -1801,6 +1855,15 @@ class Cockpit(tk.Tk):
         if (e.state & 0x4) and (e.state & 0x1) and (e.keycode == 80 or e.keysym in ("P", "p")):
             self.switch_pilot()
             return
+        # Ctrl+L — выбор предложения из урока иностранного языка для Мостика
+        if (e.state & 0x4) and (e.keysym == "l"):
+            from stamina.lesson_sentences import show_lesson_sentence_selector
+            try:
+                show_lesson_sentence_selector(self, lang_code="en",
+                                            on_sentence_selected=lambda sent: _on_lesson_sentence_selected(sent))
+            except Exception:
+                pass
+            return "break"
         if self._chrome_hotkey(e):
             return "break"      # не даём тому же хоткею сработать ещё раз через bind_all
         # «Опытный пилот» на пустом экране: стрелки ходят по чёрточкам и сразу
