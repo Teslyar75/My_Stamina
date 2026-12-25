@@ -30,12 +30,14 @@ class TypingCardsDialog(tk.Toplevel):
         opts = app.store.settings.setdefault("cargo_cards", {})
         self.opts = opts
         opts.setdefault("lang", "en")
-        opts.setdefault("source", "study")
+        opts["source"] = tc.LESSON                # каждый раз с текущего урока, а не с прошлого выбора
         opts.setdefault("per_word", 1)
         opts.setdefault("total", 20)
         self.offset = self.count = 0
         self.items: list[dict] = []
         self.vars: list[tk.BooleanVar] = []
+        self._place: tuple[str, dict] | None = None      # (уровень, урок) из «Пути»
+        self._lesson: list[dict] = []
         self._data = None                         # (прогресс, словарь) выбранного языка
         self._gen = 0
         self.title(_t("ПРЕДЛОЖЕНИЯ ИЗ КАРТОЧЕК СЛОВ"))
@@ -117,6 +119,7 @@ class TypingCardsDialog(tk.Toplevel):
     # -- данные --------------------------------------------------------------------
     def set_lang(self, code: str) -> None:
         self.opts["lang"], self.offset, self._data = code, 0, None
+        self.opts["source"] = tc.LESSON
         for c, b in self.lang_btns.items():
             b.set_active(c == code)
         self._clear()
@@ -129,17 +132,32 @@ class TypingCardsDialog(tk.Toplevel):
         scr, prog = _load(self.app, storage.DATA_DIR, code)
         cache = self.app.__dict__.setdefault("_typing_vocab", {})
         vocab = getattr(scr, "vocab", None) or cache.get(code)
-        if vocab is None:
+        fresh = vocab is None
+        if fresh:
             vocab = cache[code] = langpack.get(code).make_vocab()
-            threading.Thread(target=vocab.load, daemon=True, name="typing-cards").start()
+        done: list = []
+
+        def work() -> None:
+            if fresh:
+                vocab.load()
+            try:
+                from stamina.languages.path_data import current_lesson
+                place = current_lesson(langpack.get(code), prog)
+                done.append((place, tc.lesson_words(place[1]) if place else []))
+            except Exception:  # noqa: BLE001 — нет уроков: остаются остальные источники
+                from stamina import speedread_hook
+                speedread_hook._log(__import__("traceback").format_exc())
+                done.append((None, []))
+        threading.Thread(target=work, daemon=True, name="typing-cards").start()
 
         def wait() -> None:
             if gen != self._gen or not self.winfo_exists():
                 return
-            if not vocab.ready:
+            if not vocab.ready or not done:
                 self.after(80, wait)
                 return
             self._data = (prog, vocab)
+            self._place, self._lesson = done[0]
             self._fill_sources()
             self.reload()
         wait()
@@ -150,7 +168,12 @@ class TypingCardsDialog(tk.Toplevel):
                 w.destroy()
         self.src_btns = {}
         found = tc.sources(*self._data)
-        if self.opts["source"] not in {sid for sid, _n, _c in found}:
+        if self._lesson:
+            level, lesson = self._place
+            self.src_btns[tc.LESSON] = self.row_src.add(HudButton(
+                self.row_src, f"{_t('ТЕКУЩИЙ УРОК')} {level} · {lesson['index']} · {len(self._lesson)}",
+                lambda: self.set_source(tc.LESSON), height=28, font_size=9, color=GREEN))
+        if self.opts["source"] not in {*self.src_btns, *(sid for sid, _n, _c in found)}:
             self.opts["source"] = "study"
         for sid, name, n in found:
             row = self.row_lists if name else self.row_src
@@ -186,14 +209,17 @@ class TypingCardsDialog(tk.Toplevel):
             b.set_active(sid == self.opts["source"])
         self._clear()
         self.items, self.count = tc.rows(*self._data, self.opts["source"], per_word=self.opts["per_word"],
-                                         limit=self.opts["total"], offset=self.offset)
+                                         limit=self.opts["total"], offset=self.offset, lesson=self._lesson)
         self.btn_prev.set_enabled(self.offset > 0)
         self.btn_next.set_enabled(self.offset + len(self.items) < self.count)
         if not self.items:
             self.info.configure(text=_t("Здесь пока нет слов с предложениями"))
             return
-        self.info.configure(text=_t("Предложения {0}–{1} из {2}").format(
-            self.offset + 1, self.offset + len(self.items), self.count))
+        text = _t("Предложения {0}–{1} из {2}").format(
+            self.offset + 1, self.offset + len(self.items), self.count)
+        if self.opts["source"] == tc.LESSON:
+            text = glossing.tr(self._place[1]["topic"], self.opts["lang"]) + " · " + text
+        self.info.configure(text=text)
         for it in self.items:
             row = tk.Frame(self.inner, bg=PANEL)
             row.pack(fill=tk.X, padx=px(4), pady=px(3))

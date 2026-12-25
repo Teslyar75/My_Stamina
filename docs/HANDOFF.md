@@ -10,6 +10,12 @@ Decisions: ответ в условии миссии не пишем; Python у�
 
 Done (`agent/claude/lounge-courses-cs`): курсы «Алгоритмы», «Паттерны и SOLID», «Архитектура ПО», HTML, CSS, JavaScript; исполнитель страниц — `web_harness.js` и `web_run.py`.
 
+Done (место в книге): набор из карточек слов не трогает книгу на борту, место каждой книги хранится на полке — узел `bridge-own-text`, тесты `tests/test_book_place.py`.
+
+Done (карточки и урок): «Из карточек слов» открывается на текущем уроке «Пути» — `path_data.current_lesson`, `typing_cards.lesson_words`.
+
+Done (колесо мыши): `lounge/screen.py` больше не вызывает `bind_all("<MouseWheel>")` — он стирал `wheel_router`; в «Бортжурнале» ↑ ↓ End и Ctrl+PgUp/PgDn/Home (`LogScreen.on_key`).
+
 Problems: семь заданий курса PyTorch не прогонялись — на машине нет `torch`. Тексты курсов только на русском, интерфейс — на семи языках.
 
 Next: слить ветку; прогнать PyTorch после установки `torch`; пересеять контент веба.

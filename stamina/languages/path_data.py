@@ -305,5 +305,23 @@ class PathCourse:
                              for b in blocks if b.get("kind") == "example"]}
 
 
+def current_lesson(pack, progress) -> tuple[str, dict] | None:
+    """(уровень, урок), на котором пилот стоит в «Пути»; ещё не заходил — первый непройденный."""
+    c = PathCourse(pack, progress)
+    if not c.levels:
+        return None
+    place = progress.data.get("path_place")
+    place = place if isinstance(place, dict) else {}
+    level, n = place.get("level"), int(lp.num(place.get("n")))
+    if level not in c.levels or c.locked(level) is not None:
+        level, n = c.levels[0], 0
+    lessons = lessons_of(pack, level)
+    if not lessons:
+        return None
+    if not 1 <= n <= len(lessons):
+        n = max(0, c.view(level).level()["next"]) + 1
+    return level, lessons[n - 1]
+
+
 def course(ctx) -> PathCourse:
     return PathCourse(langpack.of(ctx), ctx.progress)

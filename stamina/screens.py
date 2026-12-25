@@ -252,6 +252,7 @@ class CargoScreen(tk.Frame):
         super().__init__(master, bg=BG)
         self.app = app
         self._original: str | None = None
+        self._adapted = ""
         self._readonly = False
         top = tk.Frame(self, bg=BG)
         top.pack(fill=tk.X, padx=px(14), pady=(px(10), px(2)))
@@ -551,18 +552,24 @@ class CargoScreen(tk.Frame):
     def _update_preview(self) -> None:
         self._process_async(self._get(), self._show_preview)
 
-    def _show_preview(self, adapted: str) -> None:
+    def refresh_resume(self) -> None:
+        """«Продолжить» ведёт к тексту на борту, даже когда в поле другой (например, из карточек)."""
+        adapted = self._adapted
         saved = load_session()
         same = bool(saved) and saved.text == adapted
-        self.btn_resume.set_enabled(same)
+        self.btn_resume.set_enabled(bool(saved))
         self.btn_resume.set_text(_t("▶ ПРОДОЛЖИТЬ С {0:.0f}%").format(saved.index / len(saved.text) * 100)
-                                 if same else _t("▶ ПРОДОЛЖИТЬ С МЕСТА"))
+                                 if saved else _t("▶ ПРОДОЛЖИТЬ С МЕСТА"))
         if saved and not same:
             self.status.configure(text=_t("На борту другой незаконченный текст."))
         elif same:
             self.status.configure(text=_t("Этот текст уже на борту: пройдено {0} из {1}.").format(fmt_int(saved.index), fmt_int(len(saved.text))))
         else:
             self.status.configure(text="")
+
+    def _show_preview(self, adapted: str) -> None:
+        self._adapted = adapted
+        self.refresh_resume()
         if not adapted:
             self.preview_info.configure(text=_t("Текст пуст"))
             self.preview.configure(text=_t("Откройте файл или вставьте текст."))
@@ -688,10 +695,10 @@ class CargoScreen(tk.Frame):
             messagebox.showwarning(_t("Пустой текст"), _t("Введите текст или откройте файл."), parent=self)
             return
         saved = load_session()
-        if saved and saved.index > 0:
+        if saved and saved.index > 0 and saved.text == adapted:
+            # другой текст заменяем без вопроса: место прежнего остаётся на полке
             pct = saved.index / len(saved.text) * 100
-            msg = (_t("Этот текст уже пройден на {0:.0f}%.\nНачать его с самого начала? (Чтобы продолжить — кнопка «Продолжить с места».)").format(pct)) if saved.text == adapted else (
-                   _t("На борту незаконченный текст (пройдено {0:.0f}%).\nЗаменить его новым? Прогресс старого текста будет потерян.").format(pct))
+            msg = _t("Этот текст уже пройден на {0:.0f}%.\nНачать его с самого начала? (Чтобы продолжить — кнопка «Продолжить с места».)").format(pct)
             if not messagebox.askyesno(_t("Заменить текст?"), msg, parent=self):
                 return
         original = current
@@ -839,6 +846,23 @@ class LogScreen(tk.Frame):
                     self.scroll.yview_moveto(0)
         finally:
             self._relaying = False
+
+    def on_key(self, e) -> bool:
+        """↑ ↓ — прокрутка, End — в конец; с Ctrl также PgUp / PgDn — страницами и Home — в начало
+        (без Ctrl эти три клавиши заняты Орионом, слайдами и экраном)."""
+        ks = getattr(e, "keysym", "")
+        ctrl = bool(int(getattr(e, "state", 0) or 0) & 0x4)
+        if not self._bar_on or isinstance(getattr(e, "widget", None), tk.Entry):
+            return False
+        if ks in ("Up", "Down"):
+            self.scroll.yview_scroll(-2 if ks == "Up" else 2, "units")
+        elif ks == "End" or (ctrl and ks == "Home"):
+            self.scroll.yview_moveto(1.0 if ks == "End" else 0.0)
+        elif ctrl and ks in ("Prior", "Next"):
+            self.scroll.yview_scroll(-1 if ks == "Prior" else 1, "pages")
+        else:
+            return False
+        return True
 
     def _wheel(self, e):
         if not self._bar_on or not self.winfo_viewable():

@@ -14,7 +14,7 @@ from stamina.hud import (
     HudButton, HudKeyboard, HudPanel, Readouts, RingGauge, SegmentBar, SpeedGauge,
     TranslatorPanel, Viewport,
 )
-from stamina.session_storage import SessionState, clear_session, save_session
+from stamina.session_storage import SessionState, clear_session, load_session, save_session
 from stamina.theme import (
     AMBER, BG, CYAN, GREEN, LINE, LINE_HI, MUTED, PANEL, RED, TEXT, blend,
     chamfer, px,
@@ -281,7 +281,9 @@ class Bridge(tk.Frame):
 
     def start(self, text: str, *, mode: str, title: str, subtitle: str,
               mission: dict | None = None, resume: SessionState | None = None,
-              original: str = "", case_sensitive: bool = False, process=None) -> None:
+              original: str = "", case_sensitive: bool = False, process=None,
+              keep: bool = True) -> None:
+        """keep=False — практика по карточкам: место не пишется, книга на борту не тронута."""
         self.leave_current()
         self.hide_debrief()
         # В памяти держим окно вокруг курсора, а не весь текст: прогресс считается
@@ -299,7 +301,7 @@ class Bridge(tk.Frame):
         lang = missions.detect_lang(text)
         self.meta = {"mode": mode, "title": title, "subtitle": subtitle,
                      "mission": mission, "lang": lang, "original": original,
-                     "process": process}
+                     "process": process, "keep": keep}
         self.state = "ready"
         self.keyboard.set_lang(lang)
         self.keyboard.set_heat(None)
@@ -547,7 +549,9 @@ class Bridge(tk.Frame):
             from stamina import theme as _th
             old_rank, new_rank = _th.skin_rank(old_rank), _th.skin_rank(new_rank)
         if self.meta.get("mode") == "cargo":
-            clear_session()
+            if self.meta.get("keep", True):
+                clear_session()
+                self.app.forget_typing_place(self._full_text)
             self._session_dirty = False
         self.state = "done"
         passed = stars > 0 or not m
@@ -624,6 +628,9 @@ class Bridge(tk.Frame):
             HudButton(row, t("▶ ДАЛЕЕ: {0}  →").format(nxt['title'].upper()),
                       lambda: self.app.start_mission(nxt), color=GREEN,
                       height=36, font_size=9).pack(side=tk.LEFT, padx=px(4))
+        if not self.meta.get("keep", True) and load_session() is not None:
+            HudButton(row, t("▶ ПРОДОЛЖИТЬ КНИГУ"), self.app.resume_cargo, color=GREEN,
+                      height=36, font_size=9).pack(side=tk.LEFT, padx=px(4))
         if weak or self.app.store.weakest_keys():
             HudButton(row, t("⚙ РЕМОНТ  R"), lambda: self.app.start_repair(self.meta.get("lang")),
                       color=AMBER, height=36, font_size=9).pack(side=tk.LEFT, padx=px(4))
@@ -658,6 +665,8 @@ class Bridge(tk.Frame):
     def persist(self, force: bool = False) -> None:
         eng = self.engine
         if eng is None or self.meta.get("mode") != "cargo" or eng.finished:
+            return
+        if not self.meta.get("keep", True):
             return
         now = time.perf_counter()
         if not force and (not self._session_dirty or now - self._last_persist < 3.0):

@@ -853,6 +853,7 @@ class Cockpit(tk.Tk):
             self.zen.apply()             # дзен-режим виден только на «Полёте»
         if name == "cargo":
             scr.text.focus_set()
+            scr.refresh_resume()
         elif name == comm_hook.KEY and hasattr(scr, "focus_input"):
             scr.focus_input()
         elif name == docs_hook.KEY and hasattr(scr, "focus_input"):
@@ -1341,40 +1342,66 @@ class Cockpit(tk.Tk):
         return opts
 
     def start_cargo(self, adapted: str, original: str, switch: bool = True) -> None:
+        from stamina.english.typing_cards import is_cards
+        if is_cards(original):
+            # практика по карточкам: книга остаётся на борту со своим местом (session.json, cargo*.txt)
+            self._start_cargo_engine(adapted, original, None, switch=switch)
+            return
+        try:  # общая библиотека: место прежнего текста — на полку, новый текст доступен и для чтения
+            lib = self._typing_library()
+            self.screens["bridge"].persist(force=True)
+            old = load_session()
+            old_original = self._original_for(old.text, self.store.load_cargo()[1]) if old else ""
+            lib.keep_typing_place(self._cargo_opts(old_original), old_original)
+            lib.upsert_from_cargo(adapted, original, self._cargo_opts(original))
+        except Exception:  # noqa: BLE001
+            speedread_hook._log(__import__("traceback").format_exc())
         self.store.save_cargo(adapted, original)
-        spd = self.screens.get(speedread_hook.KEY)
-        if spd is not None:  # общая библиотека: текст сразу доступен и для чтения
-            try:
-                spd.lib.upsert_from_cargo(adapted, original, self._cargo_opts(original))
-            except Exception:  # noqa: BLE001
-                speedread_hook._log(__import__("traceback").format_exc())
         clear_session()
         self._start_cargo_engine(adapted, original, None, switch=switch)
 
+    def _typing_library(self):
+        from stamina.library import Library
+        spd = self.screens.get(speedread_hook.KEY)
+        return getattr(spd, "lib", None) or Library()
+
+    def forget_typing_place(self, prepared: str) -> None:
+        try:
+            self._typing_library().finish_typing(prepared)
+        except Exception:  # noqa: BLE001
+            speedread_hook._log(__import__("traceback").format_exc())
+
     def resume_cargo(self) -> None:
         saved = load_session()
+        bridge = self.screens["bridge"]
+        if saved is not None and getattr(bridge, "_full_text", "") == saved.text:
+            bridge.persist(force=True)      # последние секунды набора ещё не на диске
+            saved = load_session() or saved
         if saved is None:
             self.show("cargo")
             return
-        adapted, original = self.store.load_cargo()
-        if not original or self.cargo_process(original)(original) != saved.text:
-            original = ""
+        # оригинал нужен переводу под набором: если на борту его нет, берём из библиотеки
+        original = self._original_for(saved.text, self.store.load_cargo()[1])
         self._start_cargo_engine(saved.text, original, saved)
 
     def _start_cargo_engine(self, text: str, original: str, resume, switch: bool = True) -> None:
         preview = text[:40] + ("…" if len(text) > 40 else "")
         lower = bool((self.store.settings.get("cargo_opts") or {}).get("lower", True))
+        from stamina.english.typing_cards import is_cards
+        keep = not is_cards(original)
         case_sensitive = resume.case_sensitive if resume is not None else not lower
         self.screens["bridge"].start(
             text, mode="cargo", resume=resume, original=original,
-            case_sensitive=case_sensitive, process=self.cargo_process(original),
+            case_sensitive=case_sensitive, process=self.cargo_process(original), keep=keep,
             title=tr_("СВОЙ ТЕКСТ · ДОСТАВКА ГРУЗА"),
-            subtitle=tr_("«{0}» · прогресс сохраняется автоматически, можно закрыть программу").format(preview)
+            subtitle=(tr_("«{0}» · прогресс сохраняется автоматически, можно закрыть программу") if keep else
+                      tr_("«{0}» · предложения из карточек, место в книге не меняется")).format(preview)
                      + (tr_(" · с заглавными буквами") if case_sensitive else ""))
 
         def again():
             if messagebox.askyesno(tr_("Заново"), tr_("Начать этот текст с самого начала?"), parent=self):
-                clear_session()
+                if keep:
+                    clear_session()
                 self._start_cargo_engine(text, original, None)
         self._last_action = again
         if switch:
@@ -1562,6 +1589,12 @@ class Cockpit(tk.Tk):
     def _bootstrap_main(self) -> None:
         saved = load_session()
         adapted, original = self.store.load_cargo()
+        if saved is not None:
+            # прежние версии писали практику по карточкам поверх книги: такое место не продолжаем
+            from stamina.english.typing_cards import is_cards
+            if is_cards(self._original_for(saved.text, original)):
+                clear_session()
+                saved = None
         if not adapted and saved:
             adapted = saved.text
         self.screens["cargo"].load_initial(adapted, original)
@@ -1936,7 +1969,7 @@ class Cockpit(tk.Tk):
             self.screens[docs_hook.KEY].on_key(e)
         elif self.current == orion_hook.KEY:
             self.screens[orion_hook.KEY].on_key(e)
-        elif self.current in ("honor", "achievements", "homework"):
+        elif self.current in ("honor", "achievements", "homework", "log"):
             self.screens[self.current].on_key(e)
 
     def _on_key_up(self, e: tk.Event) -> None:

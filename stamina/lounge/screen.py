@@ -313,7 +313,9 @@ class LoungeScreen(tk.Frame):
         scroll_frame = tk.Frame(self.lobby, bg=BG)
         scroll_frame.pack(fill=tk.BOTH, expand=True, padx=px(14), pady=px(8))
 
-        canvas = tk.Canvas(scroll_frame, bg=BG, highlightthickness=0, bd=0)
+        # Колесо крутит общий wheel_router. Свой bind_all здесь нельзя: он стирал роутер,
+        # и после «Отдыха» колесо не работало ни в одном другом отсеке.
+        canvas = tk.Canvas(scroll_frame, bg=BG, highlightthickness=0, bd=0, yscrollincrement=px(40))
         vbar = tk.Scrollbar(scroll_frame, orient=tk.VERTICAL, command=canvas.yview)
         canvas.configure(yscrollcommand=vbar.set)
         canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
@@ -330,21 +332,6 @@ class LoungeScreen(tk.Frame):
         def _on_canvas_configure(_e):
             canvas.itemconfigure(grid_id, width=_e.width)
         canvas.bind("<Configure>", _on_canvas_configure)
-
-        def _scroll(step: int) -> None:
-            # Колесо привязано глобально: после выхода из лобби холст уже мёртв.
-            try:
-                if canvas.winfo_exists():
-                    canvas.yview_scroll(step, "units")
-            except tk.TclError:
-                pass
-
-        def _on_mousewheel(e):
-            _scroll(int(-1 * (e.delta / 120)))
-
-        canvas.bind_all("<MouseWheel>", _on_mousewheel)
-        canvas.bind_all("<Button-4>", lambda e: _scroll(-1))
-        canvas.bind_all("<Button-5>", lambda e: _scroll(1))
 
         # 3 columns
         for i in range(3):

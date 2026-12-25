@@ -181,6 +181,7 @@ class Library:
         self.root = Path(root)
         self.index_path = self.root / "library.json"
         self.lock = threading.RLock()
+        self._stamp = self._index_stamp()
         self.index = self._load_index()
         self._maps: dict[str, tuple[str, TextMap]] = {}
 
@@ -195,14 +196,32 @@ class Library:
         return {"version": 1, "migrated": False, "active_typing": None, "active_reading": None,
                 "texts": []}
 
+    def _index_stamp(self) -> tuple[int, int] | None:
+        try:
+            st = self.index_path.stat()
+        except OSError:
+            return None
+        return st.st_mtime_ns, st.st_size
+
+    def _sync_index(self) -> None:
+        """Перечитать список, если его изменил другой отсек: у «Своего текста» и «Скорочтения»
+        свои объекты Library, и запись устаревшего списка убирала бы книги с полки."""
+        with self.lock:
+            stamp = self._index_stamp()
+            if stamp is not None and stamp != self._stamp:
+                self.index = self._load_index()
+                self._stamp = stamp
+
     def save_index(self) -> None:
         with self.lock:
             _write_atomic(self.index_path, json.dumps(self.index, ensure_ascii=False, indent=1))
+            self._stamp = self._index_stamp()
 
     def _dir(self, tid: str) -> Path:
         return self.root / "texts" / tid
 
     def ids(self) -> list[str]:
+        self._sync_index()
         return [t["id"] for t in self.index["texts"]]
 
     def meta(self, tid: str) -> dict | None:
@@ -217,6 +236,7 @@ class Library:
         meta["updated"] = _now()
         _write_atomic(self._dir(meta["id"]) / "meta.json", json.dumps(meta, ensure_ascii=False, indent=1))
         with self.lock:
+            self._sync_index()
             row = {"id": meta["id"], "title": meta["title"], "author": meta.get("author", ""),
                    "lang": meta.get("lang", ""), "kind": meta.get("kind", BOOK_KIND_TEXT),
                    "updated": meta["updated"]}
@@ -387,6 +407,7 @@ class Library:
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(d), str(dest))
         with self.lock:
+            self._sync_index()
             self.index["texts"] = [t for t in self.index["texts"] if t["id"] != tid]
             for k in ("active_typing", "active_reading"):
                 if self.index.get(k) == tid:
@@ -516,10 +537,28 @@ class Library:
 
     def set_active(self, kind: str, tid: str | None) -> None:
         with self.lock:
+            self._sync_index()
             self.index[f"active_{kind}"] = tid
             self.save_index()
 
     # -- связь со «СВОИМ ТЕКСТОМ» ---------------------------------------------------------
+    def keep_typing_place(self, opts: dict | None, original: str = "") -> str | None:
+        """Перенести место печати из session.json в книгу на полке — перед сменой текста. → id."""
+        from stamina.session_storage import load_session
+        s = load_session()
+        if s is None:
+            return None
+        tid = self.find_by_prepared(s.text) or self.upsert_from_cargo(s.text, original, opts)
+        if tid:
+            self.set_position(tid, "typing", s.index)
+        return tid
+
+    def finish_typing(self, prepared: str) -> None:
+        """Книга набрана до конца: следующий набор — с начала, а не со старого места."""
+        tid = self.find_by_prepared(prepared)
+        if tid:
+            self.set_position(tid, "typing", 0)
+
     def upsert_from_cargo(self, adapted: str, original: str, opts: dict | None,
                           source: dict | None = None) -> str | None:
         """Вызывается при «Сохранить на борт / Старт» в «СВОЁМ ТЕКСТЕ». → id текста."""
