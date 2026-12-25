@@ -1,7 +1,8 @@
 # ship-lounge-courses — Курсы и новое ядро тренажёров «Отдыха»
 > Сверено по ветке `agent/claude/lounge-courses` (от `a95d0dc`, 3.9.39); карта создана 2026-12-25.
 
-Узел описывает восемь курсов (SQL, MongoDB, Python, Go, Data Science, Machine Learning, нейросети, PyTorch)
+Узел описывает 14 курсов (SQL, MongoDB, Python, Go, Data Science, Machine Learning, нейросети, PyTorch, алгоритмы,
+паттерны и SOLID, архитектура ПО, HTML, CSS, JavaScript; последние шесть — ветка `agent/claude/lounge-courses-cs`)
 и общее ядро терминальных тренажёров. Где он расходится с `ship-lounge-terminal`, `ship-lounge-docker` и
 `ship_lounge-vim`, верен этот узел.
 
@@ -11,7 +12,7 @@
 |---|---|
 | `stamina/lounge/course_game.py` | `CourseGame(GameShell)`: список уроков, теория, вопросы, редактор, вывод, повторение, установка библиотек |
 | `stamina/lounge/courses/loader.py` | Разбор текстов курсов; формат описан в docstring |
-| `stamina/lounge/courses/content/*.md` | Содержание восьми курсов: теория, вопросы, задания с эталоном и подсказками |
+| `stamina/lounge/courses/content/*.md` | Содержание курсов: теория, вопросы, задания с эталоном и подсказками |
 | `stamina/lounge/courses/checker.py` | Проверка ответов и кода, правила `%%require` / `%%forbid` |
 | `stamina/lounge/courses/progress.py` | XP, цена подсказок, интервалы повторения 1/3/7/21/60 дней |
 | `stamina/lounge/courses/sql_run.py` | SQLite в памяти с учебной базой; ATTACH запрещён, лимит 3 с |
@@ -19,6 +20,8 @@
 | `stamina/lounge/courses/go_interp.py`, `go_parse.py`, `go_run.py` | Подмножество Go: разбор, проверка типов, исполнение, горутины |
 | `stamina/lounge/courses/py_harness.py` | Обвязка запуска Python (десктоп — процесс, веб — Pyodide) |
 | `stamina/lounge/courses/py_run.py` | Только десктоп: отдельный процесс, лимит 20 с, `pip --target` в `course_libs` |
+| `stamina/lounge/courses/web_harness.js` | Обвязка HTML, CSS и JS: вывод, ошибки, проверка, учебные `fetch` и `localStorage`; общая с вебом |
+| `stamina/lounge/courses/web_run.py` | Только десктоп: Edge/Chrome без окна, сеть закрыта, лимит 20 с, снимок страницы |
 | `stamina/lounge/terminal_game.py` | `TerminalTrainerGame` — общий класс Docker, Linux и PowerShell |
 | `stamina/lounge/terminal_missions.py` | Миссии трёх тренажёров, `prepare` / `solved` / `reward` |
 | `stamina/lounge/linux_sim.py`, `ps_sim.py`, `docker_sim.py` | Стенды с живым состоянием |
@@ -50,6 +53,7 @@
 | `courses/*`, `content/*` | `backend/app/lounge_courses/` | Копия один в один: `backend/tools/sync_lounge.py --check` |
 | `*_sim.py`, `terminal_missions.py`, `*_reference.py` | `backend/app/lounge_sim/` | То же |
 | `course_game.py` | `frontend/src/lounge/courses/CoursePanel.tsx`, `backend/app/api_courses.py` | Поведение то же |
+| `web_run.py` (браузер без окна) | `courses/webRunner.ts` (рамка `iframe sandbox`) | Обвязка одна; в вебе страница живая, на десктопе — снимок |
 | `py_run.py` (процесс) | `courses/pythonWorker.js` (Pyodide) | Отличается: сервер не исполняет чужой Python |
 | Код PyTorch | — | Отличается: в Pyodide нет `torch`; в вебе доступны теория и вопросы |
 | `terminal_game.py` | `TerminalTrainer.tsx`, `lounge_sim/engine.py` | Подсказки, разбор, `setup`, переход к следующей миссии |

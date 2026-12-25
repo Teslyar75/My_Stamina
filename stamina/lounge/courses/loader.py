@@ -14,8 +14,9 @@
     ! разбор
     >> Название задания | xp
     условие
-    %%start / %%solution / %%check / %%hint / %%require / %%forbid / %%need / %%after
+    %%start / %%solution / %%check / %%hint / %%require / %%forbid / %%need / %%page / %%after
 
+``%%page`` — готовая страница для курсов CSS и JavaScript, она видна в условии.
 ``%%hint``, ``%%require``, ``%%forbid`` можно повторять. id заданий — ``урок.номер``.
 """
 from __future__ import annotations
@@ -35,11 +36,19 @@ COURSES = (
     ("ml", "python"),
     ("pytorch", "python"),
     ("neural", "python"),
+    ("algorithms", "python"),
+    ("patterns", "python"),
+    ("architecture", "python"),
+    ("html", "html"),
+    ("css", "css"),
+    ("javascript", "js"),
 )
 COURSE_IDS = tuple(c for c, _ in COURSES)
 LANG = dict(COURSES)
+#: Исполняются в браузере: в вебе — у ученика, на десктопе — Edge/Chrome без окна.
+WEB = ("html", "css", "js")
 MULTI = ("hint", "require", "forbid")
-SECTIONS = ("start", "solution", "check", "need", "after", *MULTI)
+SECTIONS = ("start", "solution", "check", "need", "page", "after", *MULTI)
 
 
 class CourseError(ValueError):
@@ -121,7 +130,7 @@ def parse(text: str, name: str = "?") -> list[dict]:
             flush()
             title, _, xp = line[3:].partition("|")
             item, section = new_item("code", title=title.strip(), xp=int(xp or 20), prompt="", start="",
-                                     solution="", check="", need="", after="",
+                                     solution="", check="", need="", page="", after="",
                                      hint=[], require=[], forbid=[]), ""
         elif item is not None and item["kind"] == "code" and line.startswith("%%"):
             flush()
@@ -146,6 +155,8 @@ def parse(text: str, name: str = "?") -> list[dict]:
         else:
             buf.append(line.rstrip())
     flush()
+    for it in (it for les in lessons for it in les["items"] if it.get("page")):
+        it["prompt"] += f"\n\nСтраница:\n```\n{it['page']}\n```"
     _validate(lessons, name)
     return lessons
 

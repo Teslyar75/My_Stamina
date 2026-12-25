@@ -8,6 +8,8 @@ Done: узел карты `ship-lounge-courses`; курсы — `stamina/lounge/
 
 Decisions: ответ в условии миссии не пишем; Python ученика — отдельный процесс, библиотеки — только по кнопке в `course_libs`; Go — свой интерпретатор без дженериков.
 
+Done (`agent/claude/lounge-courses-cs`): курсы «Алгоритмы», «Паттерны и SOLID», «Архитектура ПО», HTML, CSS, JavaScript; исполнитель страниц — `web_harness.js` и `web_run.py`.
+
 Problems: семь заданий курса PyTorch не прогонялись — на машине нет `torch`. Тексты курсов только на русском, интерфейс — на семи языках.
 
 Next: слить ветку; прогнать PyTorch после установки `torch`; пересеять контент веба.

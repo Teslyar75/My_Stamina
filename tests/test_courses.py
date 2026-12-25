@@ -6,7 +6,7 @@ import importlib.util
 
 import pytest
 
-from stamina.lounge.courses import checker, go_run, loader, mongo_sim, progress, py_run, sql_run
+from stamina.lounge.courses import checker, go_run, loader, mongo_sim, progress, py_run, sql_run, web_run
 
 DAY = progress.DAY
 
@@ -33,7 +33,7 @@ def test_course_structure(course):
 
 #: Python-курсы: каждое решение — отдельный процесс, поэтому выполняем по одному тесту на задание.
 _PY = [(c, it["id"]) for c in loader.COURSE_IDS if loader.LANG[c] == "python" for _l, it in _code_items(c)]
-_FAST = [(c, it["id"]) for c in loader.COURSE_IDS if loader.LANG[c] != "python" for _l, it in _code_items(c)]
+_FAST = [(c, it["id"]) for c in loader.COURSE_IDS if loader.LANG[c] not in ("python", *loader.WEB) for _l, it in _code_items(c)]
 
 
 @pytest.mark.parametrize("course,item_id", _FAST + _PY)
@@ -46,6 +46,50 @@ def test_solution_passes_and_start_does_not(course, item_id):
     assert res["ok"], (res["error"], res["message"], res["output"][:300])
     if it["start"]:
         assert not checker.run_code(course, it["start"], it, python=_python)["ok"], "заготовка засчитывается без решения"
+
+
+needs_browser = pytest.mark.skipif(not web_run.browser(), reason="нет Edge/Chrome")
+
+
+@needs_browser
+@pytest.mark.parametrize("course", [c for c, lang in loader.COURSES if lang in loader.WEB])
+def test_web_solutions_pass_and_starts_do_not(course):
+    """Все задания курса — за один запуск браузера."""
+    lang, items = loader.LANG[course], [it for _l, it in _code_items(course)]
+    jobs = [checker.web_job(lang, it, code) for it in items for code in (it["solution"], it["start"] or " ")]
+    results = web_run.run_jobs(jobs, 90)
+    for n, it in enumerate(items):
+        good, start = results[2 * n], results[2 * n + 1]
+        assert good["ok"], (it["id"], good["error"], good["message"])
+        assert checker.rules(it, it["solution"], lang) == "", it["id"]
+        assert not start["ok"] or checker.rules(it, it["start"], lang), f"{it['id']}: заготовка засчитывается"
+
+
+@needs_browser
+class TestWeb:
+    @staticmethod
+    def js(code, **kw):
+        return web_run.run_job({"lang": "js", "code": code, "mode": "run", **kw})
+
+    def test_output_error_line_and_picture(self):
+        res = self.js("console.log([1, 'a'], {b: null});\nnull.x")
+        assert res["output"] == '[1, "a"] {b: null}' and "Строка 2: null.x" in res["error"] and not res["image"]
+        page = web_run.run_job({"lang": "html", "code": "<h1>x</h1></script>", "mode": "run"})
+        assert not page["error"] and page["image"]
+
+    def test_endless_loop_is_stopped_and_next_run_works(self):
+        res = web_run.run_job({"lang": "js", "code": "while (true) {}", "mode": "run"}, timeout=5)
+        assert "бесконечный" in res["error"]
+        assert self.js("console.log('жив')")["output"] == "жив"
+
+    def test_loop_guard_leaves_strings_and_finite_loops_alone(self):
+        res = self.js("const a = 'while(x)', b = `for(;;)${(() => { let n = 0; for (let i = 0; i < 3; i++) n += i; return n; })()}`;"
+                      "let k = 0; for (;;) if (++k > 2) break; do k++; while (k < 9); console.log(a, b, k)")
+        assert res["output"] == "while(x) for(;;)3 9", res
+
+    def test_no_network_only_study_server(self):
+        code = "const r = await fetch('https://example.com/'); console.log(r.status, (await (await fetch('/api/ships/1')).json()).name)"
+        assert self.js(code)["output"] == "404 Orion"
 
 
 class TestLoader:

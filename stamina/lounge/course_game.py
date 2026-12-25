@@ -20,10 +20,11 @@ from stamina.theme import AMBER, BG, BG2, CYAN, GREEN, MUTED, PANEL, PURPLE, RED
 
 from . import store
 from .base import GameShell
-from .courses import checker, loader, progress, py_run
+from .courses import checker, loader, progress, py_run, web_run
 from .ref_list import ScrollList
 
-LANG_NAMES = {"sql": "SQL · SQLite", "mongo": "mongosh", "go": "Go", "python": "Python"}
+LANG_NAMES = {"sql": "SQL · SQLite", "mongo": "mongosh", "go": "Go", "python": "Python",
+              "html": "HTML", "css": "CSS", "js": "JavaScript"}
 _WORDS = {
     "python": "and as assert async await break class continue def del elif else except finally for from global if "
               "import in is lambda None nonlocal not or pass raise return True False try while with yield",
@@ -35,8 +36,15 @@ _WORDS = {
            "rollback exists explain query plan asc desc",
     "mongo": "db true false null find findOne aggregate insertOne insertMany updateOne updateMany deleteOne "
              "deleteMany countDocuments distinct createIndex sort limit skip explain",
+    "html": "DOCTYPE doctype html head body main nav header footer article section div span form input label button "
+            "select option table thead tbody tr th td ul ol li dl dt dd a p img figure",
+    "css": "media container layer keyframes supports root hover focus not has nth-child before after var calc min max clamp",
+    "js": "async await break case catch class const continue default delete do else export extends false finally for from "
+          "function get if import in instanceof let new null of return set static super switch this throw true try typeof "
+          "undefined while yield",
 }
-_COMMENT = {"python": r"#[^\n]*", "sql": r"--[^\n]*"}
+_COMMENT = {"python": r"#[^\n]*", "sql": r"--[^\n]*", "html": r"<!--[\s\S]*?-->", "css": r"/\*[\s\S]*?\*/",
+            "js": r"/\*[\s\S]*?\*/|//[^\n]*"}
 
 
 def highlight_rules(lang: str) -> list[tuple[str, re.Pattern]]:
@@ -424,7 +432,7 @@ class CourseGame(GameShell):
                 self.editor.tag_add(tag, f"1.0+{m.start()}c", f"1.0+{m.end()}c")
 
     def _indent(self) -> str:
-        return "\t" if self.lang == "go" else "  " if self.lang in ("sql", "mongo") else "    "
+        return "\t" if self.lang == "go" else "  " if self.lang in ("sql", "mongo", *loader.WEB) else "    "
 
     def _on_tab(self, _e) -> str:
         self.editor.insert(tk.INSERT, self._indent())
@@ -485,7 +493,8 @@ class CourseGame(GameShell):
         def work() -> None:
             try:
                 res = checker.run_code(self.course, code, it if check else None,
-                                       python=lambda job: py_run.run_job(job, libs))
+                                       python=lambda job: py_run.run_job(job, libs),
+                                       web=web_run.run_job, page=it["page"])
             except Exception as exc:  # noqa: BLE001 — сбой стенда не должен вешать кнопку
                 res = {**checker.EMPTY, "error": f"{type(exc).__name__}: {exc}"}
             out.put(("run", item_id, check, res))
@@ -671,3 +680,9 @@ DataScienceCourse = _course("datascience", _t("DATA SCIENCE · NUMPY, PANDAS, MA
 MlCourse = _course("ml", _t("МАШИННОЕ ОБУЧЕНИЕ"))
 PytorchCourse = _course("pytorch", _t("PYTORCH"))
 NeuralCourse = _course("neural", _t("НЕЙРОННЫЕ СЕТИ"))
+AlgorithmsCourse = _course("algorithms", _t("АЛГОРИТМЫ И СТРУКТУРЫ ДАННЫХ"))
+PatternsCourse = _course("patterns", _t("ПАТТЕРНЫ ПРОЕКТИРОВАНИЯ · SOLID"))
+ArchitectureCourse = _course("architecture", _t("АРХИТЕКТУРА ПО"))
+HtmlCourse = _course("html", _t("HTML"))
+CssCourse = _course("css", _t("CSS"))
+JavascriptCourse = _course("javascript", _t("JAVASCRIPT"))

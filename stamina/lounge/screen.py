@@ -20,7 +20,8 @@ from .docker_trainer import DockerTrainerGame
 from .linux_trainer import LinuxTrainerGame
 from .powershell_trainer import PowerShellTrainerGame
 from .course_game import (
-    DataScienceCourse, GolangCourse, MlCourse, MongoCourse, NeuralCourse, PythonCourse, PytorchCourse, SqlCourse,
+    AlgorithmsCourse, ArchitectureCourse, CssCourse, DataScienceCourse, GolangCourse, HtmlCourse, JavascriptCourse,
+    MlCourse, MongoCourse, NeuralCourse, PatternsCourse, PythonCourse, PytorchCourse, SqlCourse,
 )
 from .courses import loader as course_loader
 
@@ -238,6 +239,31 @@ GAMES += [
                  _t("Тензоры, autograd, nn.Module, цикл обучения, данные и отладка."),
                  AMBER, [("opt.zero_grad()", AMBER), ("loss = loss_fn(model(xb), yb)", AMBER),
                          ("loss.backward()", AMBER), ("opt.step()", AMBER), ("acc 0.981", CYAN)]),
+    _course_card(AlgorithmsCourse, _t("АЛГОРИТМЫ"), _t("СТРУКТУРЫ ДАННЫХ"),
+                 _t("Сложность, поиск, сортировки, деревья, графы, динамика. Проверка замечает медленные решения."),
+                 CYAN, [("while lo < hi:", AMBER), ("    mid = (lo + hi) // 2", TEXT), ("    if a[mid] < x:", TEXT),
+                        ("        lo = mid + 1", TEXT), ("O(log n)", CYAN)]),
+    _course_card(PatternsCourse, _t("ПАТТЕРНЫ И SOLID"), _t("ПРОЕКТИРОВАНИЕ КЛАССОВ"),
+                 _t("SOLID, все 23 паттерна GoF и современные: репозиторий, предохранитель, шина событий, Result."),
+                 PURPLE, [("class Logistics(ABC):", AMBER), ("    @abstractmethod", TEXT),
+                          ("    def create_transport(self): ...", TEXT), ("class SeaLogistics(Logistics):", AMBER),
+                          ("S · O · L · I · D", CYAN)]),
+    _course_card(ArchitectureCourse, _t("АРХИТЕКТУРА ПО"), _t("ОТ СЛОЁВ ДО СИСТЕМ"),
+                 _t("Слои, порты и адаптеры, события, DDD, API, данные, кеш, надёжность, безопасность и выпуск."),
+                 GREEN, [("HTTP → порт → ПРАВИЛА", AMBER), ("ПРАВИЛА → порт → база", AMBER), ("R + W > N", TEXT),
+                         ("p95 ≤ 300 мс", TEXT), ("SLO 99,9%", CYAN)]),
+    _course_card(HtmlCourse, _t("HTML"), _t("СТРУКТУРА СТРАНИЦЫ"),
+                 _t("Разметка, формы, таблицы, доступность и готовые элементы. Страница видна сразу после запуска."),
+                 AMBER, [("<main>", AMBER), ("  <h1>Станция Орион</h1>", TEXT), ("  <form action=\"/crew\">", TEXT),
+                         ("    <button>Старт</button>", TEXT), ("</main>", AMBER)]),
+    _course_card(CssCourse, _t("CSS"), _t("ВНЕШНИЙ ВИД И РАСКЛАДКА"),
+                 _t("Каскад, Flexbox, Grid, адаптивность, состояния, анимация и новые возможности CSS."),
+                 CYAN, [(".cards {", AMBER), ("  display: grid;", TEXT), ("  gap: 16px;", TEXT), ("}", AMBER),
+                        ("▢ ▢ ▢", CYAN)]),
+    _course_card(JavascriptCourse, _t("JAVASCRIPT"), _t("ЯЗЫК ВЕБ-СТРАНИЦ"),
+                 _t("Язык, замыкания, промисы, запросы, DOM, события и формы. В конце — своё приложение."),
+                 AMBER, [("const res = await fetch(url);", AMBER), ("list.addEventListener(", TEXT),
+                         ("  \"click\", (e) => {", TEXT), ("    toggle(e.target);", TEXT), ("});", AMBER)]),
 ]
 
 

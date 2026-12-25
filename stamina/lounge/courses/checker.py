@@ -5,6 +5,8 @@ import re
 
 from . import loader
 
+_COMMENTS = {"python": r"#[^\n]*", "sql": r"--[^\n]*", "html": r"<!--.*?-->", "css": r"/\*.*?\*/",
+             "js": r"/\*.*?\*/|(?<![:\"'`])//[^\n]*"}
 EMPTY = {"output": "", "error": "", "ok": False, "message": "", "image": ""}
 
 
@@ -22,8 +24,7 @@ def check_answer(item: dict, value) -> bool:
 
 def _bare(code: str, lang: str) -> str:
     """Код без комментариев и строк: требования ищем в самом решении."""
-    code = re.sub({"python": r"#[^\n]*", "sql": r"--[^\n]*"}.get(lang, r"//[^\n]*"), "", code)
-    return code
+    return re.sub(_COMMENTS.get(lang, r"//[^\n]*"), "", code, flags=re.S)
 
 
 def rules(item: dict, code: str, lang: str) -> str:
@@ -45,11 +46,19 @@ def python_job(item: dict | None, code: str) -> dict:
     return {"code": code, "mode": "check", "check": item["check"], "solution": item["solution"]}
 
 
-def run_code(course: str, code: str, item: dict | None = None, *, python=None) -> dict:
+def web_job(lang: str, item: dict | None, code: str) -> dict:
+    """Задание для web_harness.js (десктоп — браузер без окна, веб — рамка на странице)."""
+    page = {"lang": lang, "code": code, "page": item["page"] if item else ""}
+    if item is None:
+        return {**page, "mode": "run"}
+    return {**page, "mode": "check", "check": item["check"], "solution": item["solution"]}
+
+
+def run_code(course: str, code: str, item: dict | None = None, *, python=None, web=None, page: str = "") -> dict:
     """Выполнить код курса. ``item`` — проверить как решение, без него — просто запустить.
 
-    ``python(job)`` исполняет Python-задание; на сервере веба его нет — Python там
-    выполняется в браузере.
+    ``python(job)`` и ``web(job)`` исполняют Python и HTML/CSS/JS; на сервере веба их нет —
+    там этот код выполняется в браузере ученика. ``page`` — страница задания для простого запуска.
     """
     lang = loader.LANG[course]
     if not code.strip():
@@ -65,6 +74,11 @@ def run_code(course: str, code: str, item: dict | None = None, *, python=None) -
     elif lang == "go":
         from . import go_run
         res = go_run.run(code, item)
+    elif lang in loader.WEB:
+        if web is None:
+            raise RuntimeError("Код страниц выполняет клиент")
+        job = web_job(lang, item, code)
+        res = web({**job, "page": job["page"] or page})
     else:
         if python is None:
             raise RuntimeError("Python-задания выполняет клиент")
