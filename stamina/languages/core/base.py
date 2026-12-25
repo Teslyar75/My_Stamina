@@ -264,6 +264,7 @@ class WordEntry:
     verified: bool = False
     ipa: str = ""
     respelling: str = ""
+    topic_id: str = ""
 
 
 @dataclass

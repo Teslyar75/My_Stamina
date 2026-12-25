@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-SUBS = ["overview", "sets", "practice", "review", "warehouse", "book", "lists", "log", "settings", "grammar"]
+SUBS = ["overview", "lessons", "sets", "practice", "review", "warehouse", "book", "lists", "log", "settings", "grammar"]
 
 
 def _app(current_set):

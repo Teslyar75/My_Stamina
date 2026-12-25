@@ -68,4 +68,5 @@ def _word_from_obj(obj: dict) -> WordEntry:
         tags=set(obj.get("tags") or []),
         source=obj.get("source") or "",
         verified=bool(obj.get("verified")),
+        topic_id=obj.get("topic_id") or "",
     )

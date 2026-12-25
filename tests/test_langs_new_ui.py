@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 LANGS = ["de", "es", "it", "fr"]
-SUBS = ["overview", "sets", "practice", "review", "warehouse", "book", "lists", "log", "settings", "grammar"]
+SUBS = ["overview", "lessons", "sets", "practice", "review", "warehouse", "book", "lists", "log", "settings", "grammar"]
 
 
 # -- данные языка (без окна) ------------------------------------------------------------
