@@ -17,7 +17,7 @@ import tkinter as tk
 from pathlib import Path
 
 from stamina.english.ui import Flow
-from stamina import clip_html, docs_dialogs, docs_imgdrag, docs_templates, docs_visual, compose, docs, docs_format, docs_import, docs_tools, mailer, shots, theme, zen_mode
+from stamina import clip_html, docs_dialogs, docs_imgdrag, docs_templates, docs_visual, compose, docs, docs_format, docs_import, docs_scheme, docs_tools, mailer, shots, theme, zen_mode
 from stamina.docs_dialogs import confirm
 from stamina.docs_preview import DocPreview
 from stamina.docs_undo import DocUndo
@@ -37,7 +37,8 @@ def _label(master, text="", *, fg=None, size=10, bold=False, bg=None, **kw):
     return tk.Label(master, text=text, fg=fg, bg=bg, font=theme.font(size, bold), **kw)
 
 
-class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visual.VisualMixin, docs_tools.ToolsMixin, docs_tools.ReadAloudMixin, tk.Frame):
+class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visual.VisualMixin, docs_tools.ToolsMixin, docs_tools.ReadAloudMixin, docs_scheme.SchemeMixin,
+                 tk.Frame):
     """Список документов и редактор с автосохранением."""
 
     def __init__(self, master, app) -> None:
@@ -125,7 +126,8 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
         self.listbox.bind("<<ListboxSelect>>", self._on_pick)
         self._view: list[dict] = []        # то, что сейчас показано (после поиска и сортировки)
         self.empty_hint = _label(lb, _t("Здесь появятся ваши документы.\nНажмите «+ НОВЫЙ» и пишите —\nвсё сохраняется само."),
-                                 fg=MUTED, size=9, bg=PANEL, justify="left")
+                                 fg=MUTED, size=9, bg=PANEL, justify="left", anchor="nw")
+        self.empty_hint.bind("<Configure>", lambda e: self.empty_hint.configure(wraplength=max(60, e.width)))
 
         # -- редактор
         right = HudPanel(body, title=_t("РЕДАКТОР"))
@@ -151,6 +153,8 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
         self.img_btn = HudButton(ins, _t("КАРТИНКА ▾"), self.image_menu, height=30, font_size=9,
                                  color=CYAN)
         ins.add(self.img_btn, gap_before=6)
+        self.scheme_btn = HudButton(ins, _t("СХЕМА ▾"), self.scheme_menu, height=30, font_size=9, color=CYAN)
+        ins.add(self.scheme_btn, gap_before=2)
         store = getattr(self.app, "store", None)
         self.mic = MicControl(ins, on_text=self.insert_dictation, on_status=self._mic_status,
                               label=_t("ДИКТОВКА F9"), height=30, font_size=9,
@@ -185,10 +189,11 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
         self.more_btn._flow_shown = False
         ins.add(self.more_btn, gap_before=6)
         self._ins, self._compact, self._head = ins, None, None
+        ins.bind("<Configure>", lambda _e: self.after_idle(self._place_scheme), add="+")
         self.bind("<Configure>", lambda _e: self._compact_later(), add="+")
         # на компактном экране эти кнопки уходят в «⋯ ЕЩЁ» — для аудита alt-раскладки они
         # «открываются кнопкой», а не потеряны
-        for b in (self.img_btn, self.tr_btn, self.check_btn):
+        for b in (self.img_btn, self.scheme_btn, self.tr_btn, self.check_btn):
             b._alt_toggle = True
         self.export_btn = HudButton(out, _t("ЭКСПОРТ"), self._export_menu, height=32, font_size=9,
                                     color=AMBER)
@@ -245,7 +250,7 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
     # -- для кокпита ------------------------------------------------------------
     def focus_input(self) -> None:
         self.refresh()
-        self.text.focus_set()
+        (self._scheme["view"].canvas if self._scheme else self.text).focus_set()
 
     def on_key(self, e):
         """Набор принадлежит редактору; O/Щ — зенид, только вне полей ввода.
@@ -330,6 +335,7 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
 
     def on_leave(self) -> None:
         self.toggle_focus(False)
+        self.fresh_pictures()
         self.save_now()
 
     def dictate(self) -> None:
@@ -400,7 +406,7 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
         self._view = docs.filter_items(self._items, q)
         stamp = "created" if self._sort_key() == "created" else "modified"
         for i, it in enumerate(self._view):
-            title = it["title"] or _t("Без названия")
+            title = docs_scheme.MARKS.get(it.get("kind"), "") + (it["title"] or _t("Без названия"))
             when = self._when(it.get(stamp) or 0)
             self.listbox.insert(tk.END, f" {title}  · {when}" if when else f" {title}")
             if it.get("broken"):
@@ -410,12 +416,12 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
         self.listbox.yview_moveto(top)
         if q and not self._view:
             self.empty_hint.config(text=_t("Ничего не найдено по «{0}».").format(q))
-            self.empty_hint.place(relx=0.04, rely=0.08)
+            self.empty_hint.place(in_=self.listbox, relx=0.02, y=px(6), relwidth=0.96)
         elif self._items:
             self.empty_hint.place_forget()
         else:
             self.empty_hint.config(text=_t("Здесь появятся ваши документы.\nНажмите «+ НОВЫЙ» и пишите —\nвсё сохраняется само."))
-            self.empty_hint.place(relx=0.04, rely=0.08)
+            self.empty_hint.place(in_=self.listbox, relx=0.02, y=px(6), relwidth=0.96)
 
     def _sync_list(self) -> None:
         """После автосохранения: обновить строку текущего документа на месте, без пересортировки
@@ -459,14 +465,14 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
         it = self._view[sel[0]]
         if self.doc and self.doc.path and Path(self.doc.path) == Path(it["path"]):
             return
-        self.save_now()
+        self.leave_doc()
         try:
             self._show_doc(docs.load(it["path"]))
         except Exception as exc:  # noqa: BLE001
             self._say(_t("Не открылся: {0}").format(exc), AMBER)
 
     def new_doc(self) -> None:
-        self.save_now()
+        self.leave_doc()
         self._show_doc(docs.Document())
         self.listbox.selection_clear(0, tk.END)
         self.title_entry.focus_set()
@@ -477,12 +483,14 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
         m = self._menu()
         for tid, label, _title, _text in docs_templates.templates():
             m.add_command(label=label, command=lambda k=tid: self.new_from_template(k))
+        m.add_separator()
+        self.fill_scheme_menu(m, self.new_scheme)
         b = self.tpl_btn
         m.tk_popup(b.winfo_rootx(), b.winfo_rooty() + b.winfo_height())
 
     def new_from_template(self, tid: str) -> None:
         tpl = {t[0]: t for t in docs_templates.templates()}[tid]
-        self.save_now()
+        self.leave_doc()
         self._show_doc(docs.Document(tpl[2], [{"t": tpl[3]}]))
         self.listbox.selection_clear(0, tk.END)
         # курсор — на первое пустое место заготовки
@@ -521,6 +529,7 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
         if not (self.doc and self.doc.path):
             self._say(_t("У нового документа ещё нет версий"), AMBER)
             return
+        self.fresh_pictures()
         self.save_now()
         items = docs.list_versions(self.doc.path)
         rows = [(f"{self._stamp(it['when'])}  · {(it.get('search') or '')[:40].strip()}", it["path"]) for it in items]
@@ -542,7 +551,9 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
         """Вернуть версию: нынешнее — в версии (принудительно), содержимое — из old, файл тот же."""
         doc = self.doc
         docs.snapshot(doc.path, force=True)
+        self.close_scheme(focus=False)
         doc.title, doc.segments, doc.images = old.title, old.segments, old.images
+        doc.schemes, doc.kind, doc.stale = old.schemes, old.kind, old.stale
         docs.save(doc)
         self._show_doc(docs.load(doc.path))
         self.refresh()
@@ -560,7 +571,7 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
             if not res:
                 return
             path, mode = res
-        self.save_now()
+        self.leave_doc()
         try:
             doc = docs_import.import_file(Path(path))
         except Exception as exc:  # noqa: BLE001
@@ -584,6 +595,7 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
             self.preview()
 
     def save_to_source(self) -> None:
+        self.fresh_pictures()
         self.save_now()
         if not (self.doc and docs_import.can_write_back(self.doc)):
             return
@@ -611,6 +623,7 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
 
     # -- редактор ------------------------------------------------------------------
     def _show_doc(self, doc) -> None:
+        self.close_scheme(focus=False)
         if self.tts is not None:
             self.read_stop()
         self._loading = True
@@ -631,6 +644,8 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
         self._saved_at = doc.modified if (doc and doc.path) else None
         self.highlight()
         self._update_status()
+        if doc and doc.kind != "text" and doc.schemes:
+            self.edit_scheme(next(iter(doc.schemes)))
 
     def _ensure_doc(self) -> docs.Document:
         if self.doc is None:
@@ -746,7 +761,7 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
         for b in btns:
             if isinstance(b, HudButton):
                 b.rescale(k)
-        for b in (self.img_btn, self.tr_btn, self.check_btn):
+        for b in (self.img_btn, self.scheme_btn, self.tr_btn, self.check_btn):
             b._flow_shown = not on
         self.set_format_compact(on)
         self.more_btn._flow_shown = on
@@ -804,6 +819,7 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
     def more_menu(self) -> None:
         m = self._menu()
         m.add_cascade(label=_t("КАРТИНКА ▾"), menu=self._fill_image_menu(self._menu(m)))
+        m.add_cascade(label=_t("СХЕМА ▾"), menu=self.fill_scheme_menu(self._menu(m), lambda d, _n: self.insert_scheme(d)))
         m.add_cascade(label=_t("ПЕРЕВОД ▾"), menu=self._fill_translate_menu(self._menu(m)))
         m.add_command(label=_t("ПРОВЕРКА"), command=self.check_text)
         m.add_cascade(label=_t("ЭКСПОРТ"), menu=self._fill_export_menu(self._menu(m)))
@@ -889,6 +905,9 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
         if not name or not self.doc:
             return None
         m = tk.Menu(self, tearoff=0, bg=PANEL, fg=TEXT, activebackground=CYAN)
+        if self.is_scheme(name):
+            m.add_command(label=_t("Править схему"), command=lambda n=name: self.edit_scheme(n))
+            m.add_separator()
         for pct in SIZES:
             m.add_command(label=_t("Размер {0}%").format(pct), command=lambda p=pct, n=name: self._resize(n, p))
         m.add_separator()
@@ -931,6 +950,9 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
 
     def _open_image_at(self, e):
         name = self._image_at(e)
+        if self.is_scheme(name):
+            self.edit_scheme(name)
+            return "break"
         if name:
             self._open_image(name)
             return "break"
@@ -1008,6 +1030,10 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
             return
         if saved:
             self._saved_at = time.time()
+        if self.doc.kind != "text":
+            when = time.strftime("%H:%M", time.localtime(self._saved_at)) if self._saved_at and self._save_job is None else ""
+            self._say(_t("сохранено {0}").format(when) if when else _t("сохраняю…"), GREEN if saved else MUTED)
+            return
         words, chars = self.count(self.text.get("1.0", "end-1c"))
         line = _t("{0} слов · {1} знаков").format(words, chars)
         try:
@@ -1021,6 +1047,7 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
 
     # -- просмотр: готовый документ страницей, только чтение ------------------------
     def preview(self) -> None:
+        self.fresh_pictures()
         self.save_now()
         if not self.doc:
             self._say(_t("Выберите документ или создайте новый"), MUTED)
@@ -1028,6 +1055,7 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
         DocPreview(self, self.doc, self._widths)
 
     def save_pdf(self) -> None:
+        self.fresh_pictures()
         self.save_now()
         if not self.doc:
             return
@@ -1051,6 +1079,7 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
     def print_doc(self) -> None:
         """Ctrl+P: документ — PDF во временной папке, открывается в просмотрщике (печать оттуда).
         Без fpdf2 — HTML-страница в браузере (там тоже Ctrl+P)."""
+        self.fresh_pictures()
         self.save_now()
         if not self.doc:
             return
@@ -1095,6 +1124,7 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
         return m
 
     def _export(self, kind: str) -> None:
+        self.fresh_pictures()
         self.save_now()
         if not self.doc:
             return
@@ -1119,7 +1149,7 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
         path = filedialog.askopenfilename(parent=self, filetypes=[("Markdown", "*.md *.markdown *.txt")])
         if not path:
             return
-        self.save_now()
+        self.leave_doc()
         try:
             doc = docs.import_md(Path(path))
         except Exception as exc:  # noqa: BLE001
@@ -1133,6 +1163,7 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
     # -- письмо ------------------------------------------------------------------------
     def send_mail(self) -> None:
         """Письмо с документом (.docx) во вложении — окно почтовой программы, отправляет пилот."""
+        self.fresh_pictures()
         self.save_now()
         if not self.doc:
             self._say(_t("Выберите документ или создайте новый"), MUTED)
@@ -1181,6 +1212,8 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
         if getattr(self, "_help_on", False):
             self.toggle_help(False)
             return True
+        if self._scheme and not self._scheme["alone"]:
+            return self.close_scheme()
         return False
 
     def update_empty_hint(self) -> None:

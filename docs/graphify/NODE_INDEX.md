@@ -158,7 +158,8 @@
 
 | id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
 |---|--------|---------------|------------|-------|
-| [docs-system](sections/docs-system.md) | Система документов | stamina/docs*.py (13 файлов) | frontend/, backend/ (модуль документов) | tests/test_docs*.py |
+| [docs-system](sections/docs-system.md) | Отсек «Документы» | stamina/docs*.py<br>stamina/mdlite.py | backend/app/api_docs.py<br>docs_files.py, docs_io.py, docs_shared/<br>frontend/src/docs/ | tests/test_docs*.py |
+| [docs-schemes](sections/docs-schemes.md) | Блок-схемы и макеты сайтов | stamina/scheme_*.py<br>stamina/docs_scheme.py | backend/app/docs_shared/<br>frontend/src/docs/scheme/ | tests/test_scheme_*.py<br>tests/test_docs_scheme.py |
 | [monkeytype](sections/monkeytype.md) | Интеграция Monkeytype | stamina/monkeytype.py | frontend/, backend/ (профиль, статистика) | tests/test_monkeytype.py |
 | [zen-mode](sections/zen-mode.md) | Дзен-режим | stamina/zen.py<br>stamina/zen_engine.py | frontend/, backend/ (режим набора) | tests/test_zen.py |
 | [text-processing](sections/text-processing.md) | Обработка текста | stamina/text_processing.py | frontend/, backend/ (нормализация, разбиение) | tests/test_text_processing.py |
@@ -200,7 +201,8 @@
 - **i18n** → все секции
 - **справка** → `help_texts/`
 - **скины** → `core-themes`
-- **документация** → `docs-system`
+- **документы**, **документация**, **Word**, **PDF** → `docs-system`
+- **блок-схема**, **диаграмма**, **макет сайта** → `docs-schemes`
 - **monkeytype** → `monkeytype`
 - **монак** → `zen-mode`
 - **suggest** → `text-processing`, `suggest`

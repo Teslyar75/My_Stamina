@@ -15,6 +15,7 @@
 | `suggest` | `stamina/suggest.py` | Подсказчики пульта: Dictionary с словами/фразами и частотами, Suggester который выдает варианты (Suggestion kind='phrase'|'word'), словари с частотами, match_case для регистра, phrases_of для continuation контекста |
 
 ## Связи между узлами
+- `docs-system` ↔ `docs-schemes`: схема в документе — картинка с источником (`stamina/docs_scheme.py`, `stamina/scheme_*.py`)
 - `docs-system` ↔ `monkeytype` ↔ `zen-mode`: обмен данными XP/уровень/статистика
 - `text-processing` используется всеми тренажёрами: `vim_reference.py`, `terminal_sim.py`, `docker_trainer.py`, `languages/scanner.py`
 - `prompt-box` ↔ `suggest`: Tab вызывает Suggester подсказки
