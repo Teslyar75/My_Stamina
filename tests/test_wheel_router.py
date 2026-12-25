@@ -137,3 +137,24 @@ def test_install_survives_new_tk_after_destroy():
         assert cv.yview()[0] > 0
     finally:
         nxt.destroy()
+
+
+def test_fast_wheel_and_touchpad_on_tk9(root):
+    """Tk 9: сдвиг не в один щелчок приходит как <TouchpadScroll> — раньше он терялся."""
+    if root.tk.call("info", "commands", "tk::PreciseScrollDeltas") == "":
+        pytest.skip("Tk 8.6")
+    wheel_router.install(root)
+    wheel_router._rest = 0
+    cv, inner = _scroller(root)
+    root.update()
+    lbl = inner.winfo_children()[3]
+
+    def turn(dy):
+        lbl.event_generate("<TouchpadScroll>", delta=dy & 0xFFFF)
+        root.update()
+        return cv.canvasy(0)
+    two = turn(-240)
+    assert two > 0
+    assert turn(-50) == two and turn(-50) == two         # щелчок ещё не набран
+    assert turn(-50) > two
+    assert turn(240) < two

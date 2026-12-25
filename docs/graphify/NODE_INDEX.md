@@ -96,6 +96,7 @@
 | [media-backgrounds](sections/media-backgrounds.md) | Фоновые сцены | stamina/backgrounds/scenes.py<br>stamina/backgrounds/image_backdrop.py | frontend/, backend/ (сцены дня/ночи, фильтры) | tests/test_backgrounds.py<br>tests/test_skins.py<br>tests/test_scene_transitions.py |
 | [media-reading](sections/media-reading.md) | Библиотека | stamina/library.py<br>stamina/book_shelf.py<br>stamina/book_catalog.py<br>stamina/pdf_import.py<br>stamina/living_space.py | frontend/, backend/ (чтение текста, PDF импорт) | tests/test_library.py<br>tests/test_book_shelf.py<br>tests/test_book_catalog.py<br>tests/test_pdf_import.py<br>tests/test_living_space.py |
 | [media-speedread](sections/media-speedread.md) | Скорочтение | stamina/speedread/screen.py<br>stamina/speedread/rsvp.py<br>stamina/speedread/paper_tex.py<br>stamina/speedread/quiz.py<br>stamina/speedread/book_reader.py<br>stamina/speedread/text_norm.py<br>stamina/speedread/exercises.py<br>stamina/speedread/store.py | frontend/, backend/ (RSVP, WPM, экспорт) | tests/test_speedread.py<br>tests/test_rsvp.py<br>tests/test_paper_tex.py<br>tests/test_quiz.py<br>tests/test_speedread_store.py |
+| [media-speedread-drills](sections/media-speedread-drills.md) | Тренажёры скорочтения | stamina/speedread/drill_core.py<br>stamina/speedread/drills.py<br>stamina/speedread/exercises.py | backend/app/drill_core.py, backend/app/api_speedread.py, frontend/src/speedread/DrillView.tsx | tests/test_speed_drills.py |
 
 ## Лобби и тренажёры
 
@@ -183,6 +184,7 @@
 - **радио** → `media-radio`
 - **библиотека** → `media-reading`
 - **скорочтение** → `media-speedread`
+- **тренажёры скорочтения**, **указка**, **вспышка**, **Шульте** → `media-speedread-drills`
 - **лобби** → `ship-lounge-*`
 - **Орион** → `ship-orion-*`
 - **свой текст**, **из карточек слов**, **язык перевода** → `bridge-own-text`

@@ -34,7 +34,8 @@ class ScrollFrame(tk.Frame):
         bg = BG if bg is None else bg  # токен скина — в момент вызова, не при импорте
         super().__init__(master, bg=bg, **kw)
         from stamina.adapt import make_vscroll
-        self.canvas = tk.Canvas(self, bg=bg, highlightthickness=0, bd=0)
+        # шаг 40 точек: без него Tk крутит десятыми долями окна, и лента прыгает на треть страницы
+        self.canvas = tk.Canvas(self, bg=bg, highlightthickness=0, bd=0, yscrollincrement=px(40))
         self.bar = make_vscroll(self, command=self.canvas.yview)
         self.inner = tk.Frame(self.canvas, bg=bg)
         self._win = self.canvas.create_window(0, 0, window=self.inner, anchor="nw")

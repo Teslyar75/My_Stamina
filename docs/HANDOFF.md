@@ -16,6 +16,8 @@ Done (карточки и урок): «Из карточек слов» откр
 
 Done (колесо мыши): `lounge/screen.py` больше не вызывает `bind_all("<MouseWheel>")` — он стирал `wheel_router`; в «Бортжурнале» ↑ ↓ End и Ctrl+PgUp/PgDn/Home (`LogScreen.on_key`).
 
+Done (скорочтение): 12 тренажёров на общем с вебом `speedread/drill_core.py`, экраны — `speedread/drills.py`, узел `media-speedread-drills`. Колесо: на Tk 9 быстрый поворот и тачпад приходят как `<TouchpadScroll>` — разбор в `wheel_router.precise`.
+
 Problems: семь заданий курса PyTorch не прогонялись — на машине нет `torch`. Тексты курсов только на русском, интерфейс — на семи языках.
 
 Next: слить ветку; прогнать PyTorch после установки `torch`; пересеять контент веба.
