@@ -4,6 +4,7 @@ from __future__ import annotations
 from stamina.i18n import t as _t
 
 import tkinter as tk
+from pathlib import Path
 import tkinter.font as tkfont
 
 from stamina import theme
@@ -110,6 +111,24 @@ def _draw_game_frame(
 
     # Inner content area (1px inset from border)
     return ox + 1, oy + 1, box_w - 2, box_h - 2
+
+
+EMBLEMS = Path(__file__).resolve().parents[1] / "assets" / "lounge_emblems"
+
+
+def emblem_file(game_id: str) -> Path | None:
+    """Знак технологии: «course_python», «docker_trainer» → PNG. У аркад своего знака нет."""
+    path = EMBLEMS / f"{game_id.removeprefix('course_').removesuffix('_trainer')}.png"
+    return path if path.is_file() else None
+
+
+def _load_emblem(path: Path, size: int, master) -> tk.PhotoImage:
+    try:
+        from PIL import Image, ImageTk
+        return ImageTk.PhotoImage(Image.open(path).convert("RGBA").resize((size, size), Image.LANCZOS), master=master)
+    except ImportError:                 # без Pillow — ближайшее целое уменьшение
+        img = tk.PhotoImage(file=str(path), master=master)
+        return img.subsample(max(1, round(img.width() / size)))
 
 
 def _mission_count(cls) -> int:
@@ -342,7 +361,8 @@ class LoungeScreen(tk.Frame):
             card.grid(row=row, column=col, sticky="nsew", padx=px(6), pady=px(6))
             body = card.body
             tk.Label(body, text=g["title"], bg=PANEL, fg=g["color"],
-                     font=theme.font(20, True)).pack(anchor="w", pady=(px(8), px(4)))
+                     font=theme.font(26, True), wraplength=px(340), justify="left").pack(
+                anchor="w", pady=(px(6), px(4)))
             tk.Label(body, text=g["blurb"], bg=PANEL, fg=TEXT, wraplength=px(260),
                      justify="left", font=theme.font(13)).pack(anchor="w", pady=(0, px(12)))
             rec = tk.Label(body, text="", bg=PANEL, fg=MUTED, font=theme.font(12, True, mono=True))
@@ -352,7 +372,7 @@ class LoungeScreen(tk.Frame):
                 side=tk.BOTTOM, fill=tk.X, pady=(px(12), px(8)))
             # мини-превью на canvas (без Living Space — иначе превью тоже «дрожит»)
             prev = tk.Canvas(body, bg=blend(PANEL, g["color"], 0.12), highlightthickness=0,
-                             height=px(80))
+                             height=px(100))
             prev.living_skip = True
             prev.pack(fill=tk.X, pady=(px(8), px(10)))
             # Фокус карточки = выбранная. Обводку рисуем сами: у HudPanel
@@ -376,9 +396,20 @@ class LoungeScreen(tk.Frame):
         c.configure(width=w)
         preview = next((g.get("preview") for g in GAMES if g["id"] == gid), None)
 
+        path = emblem_file(gid)
+        size, gap = px(72), px(14)
+        left = gap + size if path else 0        # место под знак слева, рисунок — правее
+        c.emblem = _load_emblem(path, size, c) if path else None
+
         def draw(_e=None):
+            paint()
+            if c.emblem is not None:
+                c.move("all", left, 0)
+                c.create_image(gap, max(c.winfo_height(), 40) // 2, image=c.emblem, anchor="w", tags="emblem")
+
+        def paint():
             c.delete("all")
-            ww = max(c.winfo_width(), 40)
+            ww = max(c.winfo_width() - left, 40)
             hh = max(c.winfo_height(), 40)
             if gid == "tetris":
                 ox, oy, box_w, box_h = _draw_game_frame(c, ww, hh, color)

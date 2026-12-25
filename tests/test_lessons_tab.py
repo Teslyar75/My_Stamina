@@ -18,7 +18,7 @@ def test_lessons_english_has_mobile_order_and_path():
     assert [r["icon"] for r in rows] == ["🔍", "🗄️", "📖", "✍️", "🔧", "🔗", "🧩", "🎓", "🔤", "📍"]
     assert [r["title"] for r in rows] == [
         "Найти слово", "Склад слов", "Книги", "Грамматика", "Склонение глаголов",
-        "Фразовые глаголы", "Словообразование", "Наборы слов A1 — C2", "Другие наборы слов",
+        "Фразовые глаголы", "Словообразование", "Наборы слов A1 — C2", "Другие наборы слов", "Путь",
     ]
     assert rows[0]["hint"].startswith("Карточка слова")
     assert rows[5]["hint"].startswith("20 базовых глаголов")
@@ -39,7 +39,7 @@ def test_lessons_filters_edge_cases():
     from stamina.english.pages_lessons import visible_lessons
 
     assert len(visible_lessons(None)) == 10
-    assert [r["id"] for r in visible_lessons(["words"])] == ["search"]
+    assert [r["id"] for r in visible_lessons(["words"])] == ["search", "path"]
     assert [r["id"] for r in visible_lessons(["verbs"])] == ["verbs", "phrasal", "word_formation"]
     assert visible_lessons([]) == []
 
