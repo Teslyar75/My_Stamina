@@ -77,3 +77,19 @@ def test_dot_follows_the_tab_inside(xp_app):  # noqa: F811
     app.update()
     assert app.screens["settings"].current_tab == "skins"
     assert app._xp_side.active_id() == "settings:skins"
+
+
+def test_enter_opens_the_dot_after_its_caption_is_gone(xp_app):  # noqa: F811
+    """Подпись у точки гаснет сама через 2 с: Enter всё равно открывает выбранную точку."""
+    app = xp_app(slides=False)
+    app.show("bridge")
+    experienced.close_work(app)
+    app.update()
+    while app._xp_top.active_id() != "settings":
+        press(app, "Right")
+    press(app, "Down")
+    want = app._xp_side.active_id()
+    app._xp_side.close_popup()
+    press(app, "Return")
+    assert app._xp_work_open
+    assert f"settings:{app.screens['settings'].current_tab}" == want

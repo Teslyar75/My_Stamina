@@ -334,8 +334,8 @@ class Cockpit(tk.Tk):
         Иначе при крупном интерфейсе шапка и клавиатура не влезают и выглядят
         «сломанными»: текст обрезан, кнопки наезжают.
         """
-        if getattr(self, "_layout", "classic") == "alt":
-            return
+        if getattr(self, "_layout", "classic") in ("alt", "experienced"):
+            return              # оба прокручиваются; «Опытный пилот» здесь сжимался до 1000×600
         try:
             if self.state() == "zoomed":
                 return                      # развёрнутое окно уже во весь экран
@@ -2098,6 +2098,7 @@ class Cockpit(tk.Tk):
                 side = getattr(self, "_xp_side", None)
                 ks = e.keysym
                 if ks in ("Left", "Right") and top is not None:
+                    self._xp_key_ribbon = top
                     top._move_focus(-1 if ks == "Left" else 1)
                     if side is not None:
                         try:
@@ -2123,6 +2124,7 @@ class Cockpit(tk.Tk):
                             self._xp_side_preview_zone = zone
                     return "break"
                 if ks in ("Up", "Down") and side is not None:
+                    self._xp_key_ribbon = side
                     side._move_focus(-1 if ks == "Up" else 1)
                     if top is not None:
                         try:
@@ -2136,6 +2138,8 @@ class Cockpit(tk.Tk):
                         ribbon = top
                     elif side is not None and getattr(side, "_popup", None) is not None:
                         ribbon = side
+                    elif side is not None and getattr(self, "_xp_key_ribbon", None) is side:
+                        ribbon = side       # подпись гаснет через 2 с, а выбранная точка остаётся
                     elif top is not None:
                         ribbon = top
                     if ribbon is not None:
