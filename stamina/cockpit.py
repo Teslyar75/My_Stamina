@@ -2213,6 +2213,15 @@ class Cockpit(tk.Tk):
             return
         self.after(33 if smooth else 200, self._tick)
 
+    def destroy(self) -> None:
+        """Закрыть окно целиком: на снятом чужим виджетом таймере Tk обрывал разбор на середине."""
+        from stamina import reskin
+        try:
+            reskin._drop_dead_commands(self)
+        except tk.TclError:              # окно уже закрыто
+            pass
+        super().destroy()
+
     def _on_close(self) -> None:
         watcher = getattr(self, "orion_link_watcher", None)
         if watcher is not None:
