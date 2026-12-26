@@ -12,7 +12,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox
 
-from stamina import avatars, pilot_pin, pilots, theme
+from stamina import avatars, head_count, pilot_pin, pilots, theme
 from stamina import monitors
 from stamina.hud import HudButton, HudPanel
 from stamina.pilot_stats import pilot_stats
@@ -771,7 +771,11 @@ class LoginScreen(tk.Frame):
         L(code_frame, tr_("Введите этот код в OpenCode CLI при заселении агента."),
           fg=MUTED, size=8).pack(anchor="w")
         tk.Frame(self, bg=LINE, height=1).pack(fill=tk.X, padx=px(16), pady=px(6))
-        L(self, tr_("ВЫБЕРИТЕ ПИЛОТА"), fg=AMBER, size=12, bold=True, bg=BG).pack(anchor="w", padx=px(20))
+        pick = tk.Frame(self, bg=BG)
+        pick.pack(fill=tk.X, padx=px(20))
+        L(pick, tr_("ВЫБЕРИТЕ ПИЛОТА"), fg=AMBER, size=12, bold=True, bg=BG).pack(side=tk.LEFT)
+        self.count = L(pick, "", fg=MUTED, size=8, bg=BG)      # сколько нас всего; без связи - пусто
+        self.count.pack(side=tk.RIGHT)
         L(self, tr_("← → — выбор · Enter или двойной щелчок — вход · Insert — новый пилот · F2 — личное дело · F4 — подключить агента · Del — списать"),
           fg=MUTED, size=8, bg=BG).pack(anchor="w", padx=px(20))
         # Скины (S0): предпросмотр окна + сохранение в профиль при входе
@@ -957,7 +961,11 @@ class LoginScreen(tk.Frame):
     def _tick(self) -> None:
         if self.winfo_exists():
             self.clock.configure(text=time.strftime("%H:%M"))
-            self._jobs = [self.after(5000, self._tick)]
+            got = head_count.latest(head_count.server_for(self.sel))
+            self.count.configure(text=tr_("Всего пилотов: {0} · сейчас в сети: {1}").format(
+                *(f"{n:,}".replace(",", " ") for n in got)) if got else "")
+            self._ticks = getattr(self, "_ticks", 0) + 1
+            self._jobs = [self.after(1000 if self._ticks < 8 else 5000, self._tick)]   # первый ответ - без ожидания
 
     def _ask_changed(self) -> None:
         reg = pilots.load_registry()
