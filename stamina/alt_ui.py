@@ -1582,6 +1582,11 @@ class ScrollViewport(tk.Frame):
     def required(self) -> int:
         scr = self._current()
         wp = working_page(scr) if scr is not None else None
+        if wp and getattr(wp[0], "alt_fit", False):
+            # страница сама подгоняет содержимое под высоту (читалка): по окну, без прокрутки
+            # ниже своего минимума страница не ужимается — тогда включается прокрутка
+            around = scr.winfo_reqheight() - wp[0].master.winfo_reqheight()      # шапка отсека
+            return max(px(wp[0].alt_fit) + max(0, around), self.canvas.winfo_height())
         if wp:
             # рабочая страница: высота — её собственная (а не самой высокой страницы
             # в общей ячейке grid), прокрутка — только если карточка правда не влезает

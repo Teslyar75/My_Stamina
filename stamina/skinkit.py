@@ -46,6 +46,19 @@ def legible(color: str, bg: str, need: float = 4.0) -> str:
     return theme.TEXT
 
 
+def on_surface(color: str, bg: str, need: float) -> str:
+    """Цвет, читаемый на чужой подложке: тянем к самому контрастному, пока не хватит."""
+    from stamina.alt_ui import contrast
+    if contrast(color, bg) >= need:
+        return color
+    best = readable(bg)
+    for k in range(1, 10):
+        c = blend(color, best, k / 10)
+        if contrast(c, bg) >= need:
+            return c
+    return best
+
+
 def rounded(x1: float, y1: float, x2: float, y2: float, r: float) -> list[float]:
     return theme.corner_points(x1, y1, x2, y2, r, "round")
 
@@ -69,6 +82,11 @@ def button(cv, w: int, h: int, col: str, *, enabled: bool, pressed: bool, active
     line = theme.FAINT if not enabled else col if (lit or hover) else blend(col, theme.BG, 0.5)
     tint = blend(theme.PANEL, col, 0.24 if lit else 0.12)
     fill = tint if enabled and (lit or hover) else base
+    # Кнопка может стоять не на панели скина: панели читалки тёмные при любом скине, и чернила
+    # «Скриптория» на них пропадали. Подпись и черту сверяем с тем, на чём они нарисованы.
+    if enabled and st in ("ribbon", "bracket") and not lit:
+        under = tint if hover else cv.cget("bg")
+        fg, line = on_surface(fg, under, 4.5), on_surface(line, under, 1.6)
 
     if st == "pill":            # батискаф: капсула, у включённой — кольцо люка
         r = (h - 3) / 2

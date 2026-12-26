@@ -138,6 +138,11 @@ class SpeedReadScreen(tk.Frame):
             self.changed()
         self.after(200, poll)
 
+    # Читалка и гипердрайв — рабочие страницы: занимают окно целиком, их кнопки не сворачиваются
+    # в «ещё» (правило «глубинных окон» alt_ui; классика метод не вызывает).
+    def alt_working(self):
+        return (self.pages[self.current], 4000) if self.current in ("reader", "book", "library") else None
+
     # -- интерфейс для страниц -------------------------------------------------------------
     def show(self, name: str) -> None:
         if self.current == "reader" and name != "reader":
@@ -509,6 +514,15 @@ class ExercisesPage(tk.Frame):
 
 # ======================================================================================
 class LibraryPage(tk.Frame):
+    @property
+    def alt_fit(self) -> int:
+        """По высоте окна: отсюда загружают книги, кнопки всегда на экране. В узком окне список и
+        паспорт стоят друг под другом — тогда прокрутка, иначе списку книг не остаётся места."""
+        stacked = int(self.detail.grid_info().get("row", 0) or 0) > 0
+        return 820 if stacked else 300
+
+    _alt_nocompact = True
+
     def __init__(self, master, ctx: SpeedReadScreen) -> None:
         super().__init__(master, bg=BG)
         self.ctx = ctx
@@ -602,6 +616,17 @@ class LibraryPage(tk.Frame):
             L(b, _t("Выберите текст слева."), fg=MUTED, size=10).pack(anchor="w")
             return
         tid = m["id"]
+        from stamina.english.ui import Flow, ScrollFrame
+        host, about = b, ScrollFrame(b, bg=PANEL)     # описание прокручивается, кнопки под ним — нет
+        about.autohide = True
+        about.canvas.configure(height=1)
+        b = about.inner
+
+        def wrap(e) -> None:                          # длинное название и пояснения — по ширине паспорта
+            for w in about.inner.winfo_children():
+                if isinstance(w, tk.Label) and e.width > px(80):
+                    w.configure(wraplength=e.width - px(8), justify="left")
+        about.inner.bind("<Configure>", wrap, add="+")
         L(b, m["title"], fg=TEXT, size=16, bold=True, anchor="w").pack(fill=tk.X)
         L(b, m.get("author") or _t("автор не указан"), fg=MUTED, size=10, anchor="w").pack(fill=tk.X)
         chips = tk.Frame(b, bg=PANEL)
@@ -647,6 +672,21 @@ class LibraryPage(tk.Frame):
         else:
             info = (_t("ВЕРСИЯ ДЛЯ ЧТЕНИЯ   {0:,} зн. · {1:,} слов\nВЕРСИЯ ДЛЯ ПЕЧАТИ   {2:,} зн.\nЧТЕНИЕ              слово {3:,} ({4})\nПЕЧАТЬ              знак {5:,} ({6})").format(m['original']['chars'], words, m['prepared']['chars'], rw, pct(rw, words), tp, pct(tp, m['prepared']['chars']))
                     + (_t(" ≈ слово {0:,}").format(tw) if tw else "")).replace(",", " ")
+        # Кнопки занимают место раньше описания и переносятся на новую строку: при крупных
+        # шрифтах скина нижний ряд («Переименовать», «Удалить») сплющивался и уходил за край.
+        acts = Flow(host, gap=6)
+        acts.pack(side=tk.BOTTOM, fill=tk.X, pady=(px(6), 0))
+        acts.add(HudButton(acts, _t("▶ ГИПЕРДРАЙВ"), lambda: self.ctx.read(tid), color=AMBER, height=40))
+        acts.add(HudButton(acts, _t("📖 КНИГА"), lambda: self.ctx.read_book(tid), color=GREEN, height=40))
+        if tw and allows_print(m):
+            acts.add(HudButton(acts, _t("ГИПЕРДРАЙВ С МЕСТА ПЕЧАТИ"), lambda: self.ctx.read(tid, tw), height=40))
+        if allows_print(m):
+            acts.add(HudButton(acts, _t("⌨ ПЕЧАТАТЬ"), lambda: self.type_text(tid), color=CYAN, height=40))
+        if m["original"]["status"] == "missing" and allows_edit(m):
+            acts.add(HudButton(acts, _t("ПРИВЯЗАТЬ ОРИГИНАЛ"), lambda: self.attach(tid), color=AMBER, height=40))
+        acts.add(HudButton(acts, _t("ПЕРЕИМЕНОВАТЬ"), lambda: self.rename(tid), height=40))
+        acts.add(HudButton(acts, _t("✕ УДАЛИТЬ"), lambda: self.delete(tid), color=RED, height=40))
+        about.pack(fill=tk.BOTH, expand=True)
         L(b, info, fg=TEXT, size=10, mono=True, justify="left", anchor="w").pack(fill=tk.X)
         if m["original"].get("note"):
             L(b, m["original"]["note"], fg=MUTED, size=8, anchor="w", wraplength=px(560),
@@ -666,25 +706,6 @@ class LibraryPage(tk.Frame):
                       font_size=8).pack(side=tk.LEFT)
             HudButton(r, _t("НЕ НАДО"), lambda: self.dismiss_offer(tid), height=30, font_size=8).pack(
                 side=tk.LEFT, padx=px(6))
-        acts2 = tk.Frame(b, bg=PANEL)
-        acts2.pack(side=tk.BOTTOM, fill=tk.X, pady=(px(6), 0))
-        acts = tk.Frame(b, bg=PANEL)
-        acts.pack(side=tk.BOTTOM, fill=tk.X)
-        HudButton(acts, _t("▶ ГИПЕРДРАЙВ"), lambda: self.ctx.read(tid), color=AMBER, height=40).pack(
-            side=tk.LEFT, padx=(0, px(6)))
-        HudButton(acts, _t("📖 КНИГА"), lambda: self.ctx.read_book(tid), color=GREEN, height=40).pack(
-            side=tk.LEFT, padx=(0, px(6)))
-        if tw and allows_print(m):
-            HudButton(acts, _t("ГИПЕРДРАЙВ С МЕСТА ПЕЧАТИ"), lambda: self.ctx.read(tid, tw), height=40).pack(
-                side=tk.LEFT, padx=(0, px(6)))
-        if allows_print(m):
-            HudButton(acts, _t("⌨ ПЕЧАТАТЬ"), lambda: self.type_text(tid), color=CYAN, height=40).pack(
-                side=tk.LEFT, padx=(0, px(6)))
-        if m["original"]["status"] == "missing" and allows_edit(m):
-            HudButton(acts2, _t("ПРИВЯЗАТЬ ОРИГИНАЛ"), lambda: self.attach(tid), color=AMBER, height=40).pack(
-                side=tk.LEFT, padx=(0, px(6)))
-        HudButton(acts2, _t("ПЕРЕИМЕНОВАТЬ"), lambda: self.rename(tid), height=40).pack(side=tk.LEFT, padx=(0, px(6)))
-        HudButton(acts2, _t("✕ УДАЛИТЬ"), lambda: self.delete(tid), color=RED, height=40).pack(side=tk.RIGHT)
 
     # -- действия -----------------------------------------------------------------------
     def _opts(self) -> dict:

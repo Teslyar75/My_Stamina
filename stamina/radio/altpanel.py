@@ -271,7 +271,13 @@ class AltRadioPanel:
                 self.frame.place(x=xy[0], y=xy[1], relx=0, rely=0, anchor="nw")
             self.frame.lift()
         elif mode == "tab":
-            if pos is None:
+            # Внутри раздела «Опытного пилота» — в верхней полосе, справа от чёрточек: сбоку
+            # ярлычок закрывал угол страницы.
+            strip = pos is None and self.pinned and getattr(self.app, "_xp_work_open", False)
+            self.tab_lbl.configure(text=f"{self.glyph} ‹" if strip else f"{self.glyph}\n‹", pady=px(1 if strip else 6))
+            if strip:
+                self.tab.place(relx=1.0, rely=0, anchor="ne", x=-px(4), y=px(4))
+            elif pos is None:
                 self.tab.place(relx=1.0, rely=0.5, anchor="e", x=-(self.right_inset + px(2)))
             else:
                 # ярлычок — у ближайшего края, на высоте перенесённой панели

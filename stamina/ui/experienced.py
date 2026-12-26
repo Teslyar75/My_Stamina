@@ -227,7 +227,7 @@ def build_chrome(app) -> tk.Frame:
                 # В верхней полосе, сразу за чёрточками: внизу слева она закрывала отсек, а
                 # правый край — место плеера.
                 end = app._xp_top._total if app._xp_top is not None else px(520)
-                room = canvas.winfo_width() - px(SIDE_W) - px(8) - screen_btn.winfo_reqwidth()
+                room = canvas.winfo_width() - px(84) - screen_btn.winfo_reqwidth()     # справа — плеер
                 screen_btn.place(relx=0, rely=0, x=max(px(8), min(end + px(10), room)), y=px(6), anchor="nw")
             _use_ribbon_surface(top_overlay, side_overlay)
         else:

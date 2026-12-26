@@ -296,6 +296,9 @@ def _paginate_bilingual_sentences(
 
 
 class BookReaderPage(tk.Frame):
+    alt_fit = 300        # в «Пульте-кабине» и «Опытном пилоте» — по высоте окна, не ниже этого
+    _alt_nocompact = True   # и все кнопки на своих местах: в «⋯ ЕЩЁ» уходили листание, режимы, голос
+
     def __init__(self, master, ctx) -> None:
         super().__init__(master, bg=BG)
         self.ctx = ctx
@@ -366,7 +369,8 @@ class BookReaderPage(tk.Frame):
 
         # ---- bottom bar ------------------------------------------------------
         self.bot_bar = tk.Frame(self.chrome, bg=th0["bar"], height=px(36))
-        self.bot_bar.pack(fill=tk.X, side=tk.BOTTOM)
+        # раньше страницы: в низком окне сжимается книга, а не панель с чтением вслух
+        self.bot_bar.pack(fill=tk.X, side=tk.BOTTOM, before=self.read_shell)
         self.bot_bar.pack_propagate(False)
         self._build_bot_bar(self.bot_bar)
 
@@ -484,11 +488,14 @@ class BookReaderPage(tk.Frame):
         for w in bar.winfo_children():
             w.destroy()
 
+        # Не помещаются в строку — переносятся: раньше в узком окне крайние кнопки пропадали.
+        self._bar_btns: list[HudButton] = []
+
         def btn(text, cmd, tip, *, color=None, width=None, active=False):
             b = HudButton(bar, text, cmd, height=30, font_size=8,
                           width=width or max(50, 10 + len(text) * 7),
                           color=color or th["accent"], active=active)
-            b.pack(side=tk.LEFT, padx=px(1), pady=px(6))
+            self._bar_btns.append(b)
             self._tip(b, tip)
             return b
 
@@ -525,16 +532,52 @@ class BookReaderPage(tk.Frame):
         # справа — нельзя пропустить: карточки из прочитанного
         cards = HudButton(bar, _t("→ КАРТОЧКИ"), self.to_book_cards, height=30, font_size=9,
                           width=120, color=AMBER, active=True)
-        cards.pack(side=tk.RIGHT, padx=px(8), pady=px(6))
         self._tip(cards, _t("Собрать карточки из уже прочитанного текста и открыть АНГЛИЙСКИЙ → ИЗ КНИГИ"))
         bridge = HudButton(bar, _t("⌨ НА МОСТИК"), self.to_bridge, height=30, font_size=9,
                            width=120, color=CYAN)
-        bridge.pack(side=tk.RIGHT, padx=px(2), pady=px(6))
         self._tip(bridge, _t("Отправить эту книгу в слепую печать на мостике (через фильтры подготовки)"))
 
         self.lbl_title = tk.Label(bar, text=_t("КНИГА"), bg=th["bar"], fg=th["bar_fg"],
                                   font=theme.font(9, True))
-        self.lbl_title.pack(side=tk.LEFT, padx=px(6))
+        self._bar_tail = (cards, bridge)
+        self._bar_plan = None
+        bar.bind("<Configure>", lambda e: self._place_top_bar(bar, e.width))
+        self._place_top_bar(bar, bar.winfo_width())
+
+    def _place_top_bar(self, bar: tk.Frame, width: int) -> None:
+        """Разложить кнопки по строкам: в одну, если помещаются, иначе с переносом."""
+        gap = px(2)
+        tail = sum(b.winfo_reqwidth() + px(8) for b in self._bar_tail)
+        room = width if width > 1 else 10 ** 6
+        rows: list[list] = [[]]
+        used = 0
+        for b in self._bar_btns:
+            w = b.winfo_reqwidth() + gap
+            if rows[-1] and used + w > room:
+                rows.append([])
+                used = 0
+            rows[-1].append(b)
+            used += w
+        if used + tail > room:
+            rows.append([])
+        plan = tuple(len(row) for row in rows)
+        if plan == self._bar_plan:
+            return
+        self._bar_plan = plan
+        for w in getattr(self, "_bar_lines", []):
+            w.destroy()
+        self._bar_lines = []
+        for row in rows:
+            line = tk.Frame(bar, bg=bar.cget("bg"))
+            line.pack(side=tk.TOP, fill=tk.X)
+            line.lower()                       # кнопки — соседи строки, а не дети: им быть выше
+            self._bar_lines.append(line)
+            for b in row:
+                b.pack(in_=line, side=tk.LEFT, padx=px(1), pady=px(6))
+        for b in self._bar_tail:
+            b.pack(in_=line, side=tk.RIGHT, padx=px(4), pady=px(6))
+        self.lbl_title.pack(in_=line, side=tk.LEFT, padx=px(6))
+        bar.configure(height=px(44) * len(rows))
 
     def _go_library(self) -> None:
         if self._fullscreen:
@@ -627,7 +670,7 @@ class BookReaderPage(tk.Frame):
             return
         th = self._theme()
         self.top_bar.pack(fill=tk.X, before=self.read_shell)
-        self.bot_bar.pack(fill=tk.X, side=tk.BOTTOM)
+        self.bot_bar.pack(fill=tk.X, side=tk.BOTTOM, before=self.read_shell)
         self._chrome_visible = True
         self._schedule_hide_chrome()
 
@@ -1241,6 +1284,13 @@ class BookReaderPage(tk.Frame):
             self.tts = None
 
     # -- панель «Aa» ---------------------------------------------------------
+    def _aa_drop(self) -> None:
+        """Полный экран строит страницу заново: прежняя панель «Aa» осталась под ним или уже
+        уничтожена вместе со страницей — забыть её, следующая откроется на своём месте."""
+        frame, self._aa_frame = self._aa_frame, None
+        if frame is not None and frame.winfo_exists():
+            frame.destroy()
+
     def _aa_visible(self) -> bool:
         return bool(self._aa_frame is not None and self._aa_frame.winfo_ismapped())
 
@@ -1262,7 +1312,8 @@ class BookReaderPage(tk.Frame):
 
     def _aa_build(self) -> None:
         if self._aa_frame is None:
-            self._aa_frame = tk.Frame(self.read_shell, bd=0, highlightthickness=1)
+            area = self._fs_area if self._fullscreen else self.read_shell
+            self._aa_frame = tk.Frame(area, bd=0, highlightthickness=1)
         f = self._aa_frame
         for w in f.winfo_children():
             w.destroy()
@@ -2324,6 +2375,7 @@ class BookReaderPage(tk.Frame):
         self._fs.place(x=0, y=0, relwidth=1, relheight=1)
         self._fs.lift()
 
+        self._aa_drop()
         self.top_bar_fs = tk.Frame(self._fs, bg=th["bar"], height=px(44))
         self.top_bar_fs.pack(fill=tk.X)
         self.top_bar_fs.pack_propagate(False)
@@ -2432,6 +2484,7 @@ class BookReaderPage(tk.Frame):
         self.ctx.set_focus_mode(False)
         # восстановить chrome в обычном виде
         self.top_bar = [w for w in self.chrome.winfo_children() if isinstance(w, tk.Frame)][0]
+        self._aa_drop()
         # проще пересобрать bars
         for w in self.chrome.winfo_children():
             w.destroy()
