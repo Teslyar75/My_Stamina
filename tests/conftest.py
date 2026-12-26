@@ -74,6 +74,51 @@ def _isolate_stamina_globals():
             c.clear()
 
 
+def _retry_tk_startup() -> None:
+    """Windows: под нагрузкой tk.Tk() изредка не может прочитать свой же auto.tcl / tk.tcl
+    («couldn't read file ... no such file or directory»), хотя файл на месте. Одна повторная
+    попытка - только для этой ошибки, остальные видны как прежде."""
+    import time
+    import tkinter
+
+    start = tkinter.Tk.__init__
+
+    def init(self, *args, **kwargs):
+        try:
+            start(self, *args, **kwargs)
+        except tkinter.TclError as e:
+            if "couldn't read file" not in str(e):
+                raise
+            time.sleep(0.5)
+            start(self, *args, **kwargs)
+
+    tkinter.Tk.__init__ = init
+
+
+if sys.platform == "win32":
+    try:
+        _retry_tk_startup()
+    except ImportError:
+        pass
+
+
+# Эти тесты сами просят настоящий фокус клавиатуры.
+_REAL_FOCUS = {"test_docs_tools", "test_english_scanner_compact", "test_keynav"}
+
+
+@pytest.fixture(autouse=True)
+def _no_forced_focus_on_x11(request, monkeypatch):
+    """`focus -force` в X11 роняет процесс, если в нём уже закрывали другой tk.Tk().
+
+    Tk 8.6 (tkFocus.c, TkSetFocusWin) помнит окно с фокусом, общее для всех Tk() процесса,
+    и читает его, даже если то приложение уничтожено. В программе главное окно одно, а тесты
+    создают их сотнями. Обычный `focus` к чужому окну не обращается."""
+    if sys.platform in ("win32", "darwin") or request.module.__name__.split(".")[-1] in _REAL_FOCUS:
+        return
+    import tkinter
+    monkeypatch.setattr(tkinter.Misc, "focus_force", tkinter.Misc.focus_set)
+
+
 class _MemoryCredStore:
     """Credential Manager stand-in: tests never write to the real Windows vault."""
 
