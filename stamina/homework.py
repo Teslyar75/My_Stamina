@@ -178,6 +178,8 @@ def check(ex: dict, answers: dict) -> tuple[bool, list[dict]] | None:
         got = _norm(answers.get(name, ""))
         return {"id": name, "ok": bool(got) and got in [_norm(f) for f in forms], "answer": right, "why": ""}
 
+    if ex.get("exam"):                       # срез: правильных ответов сервер не присылает, проверит сам
+        return None
     if ex["kind"] in ("word", "sentence"):
         parts = [part("text", ex["label"], [ex["label"]])]
     elif ex["kind"] == "verb":
