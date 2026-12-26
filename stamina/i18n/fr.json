@@ -5505,5 +5505,11 @@
   "СНЯТЬ ОБОЛОЧКУ · F10": "ENLEVER LA SURCOUCHE · F10",
   "Применить эту тему ко всей программе?": "Appliquer ce thème à tout le programme ?",
   "Меню отсеков: развернуть или свернуть · F8": "Menu des sections : déplier ou replier · F8",
-  "Справка, слайды, полный экран, звук": "Aide, diapositives, plein écran, son"
+  "Справка, слайды, полный экран, звук": "Aide, diapositives, plein écran, son",
+  "Домашнее задание": "Devoir",
+  "Срез": "Contrôle",
+  "На каждый пункт один ответ, без подсказок. Итог — в процентах.": "Une réponse par point, sans indice. Le résultat est en pourcentage.",
+  "Результат {0}%": "Résultat {0}%",
+  "не отвечал": "pas de réponse",
+  "Ответ принят. Результат увидите в конце.": "Réponse enregistrée. Vous verrez le résultat à la fin."
 }

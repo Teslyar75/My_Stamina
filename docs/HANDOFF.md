@@ -1,5 +1,11 @@
 # Handoff
 
+## Срез в кабинете учителя (26.12.2026, ветки `agent/claude/check-cabinet` здесь и `agent/claude/check-cabinets` на сайте)
+
+Done: вид работы при выдаче (`teacher_page._set_work`), процент в таблице, у ученика и в работе; в срезе ученику не говорят, верно ли, до конца.
+
+Next: в «Мобильном модуле» появятся занятия без сети и «принять / вернуть» — после слияния New_MyLingoStar #10 и следующего PR нужна новая сборка в `stamina/mobile_module/bundle` и на сайт.
+
 ## «Мобильный модуль»: сборка с новинками (26.12.2026, ветка `agent/claude/module-update` в программе и на сайте)
 
 Done: `stamina/mobile_module/bundle` — сборка New_MyLingoStar `d18b0c2`, та же, что в `frontend/public/mobile-module` сайта. Код программы не менялся.

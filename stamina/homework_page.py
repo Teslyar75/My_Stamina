@@ -214,8 +214,9 @@ class Board(Desk):
             HudButton(f, _t("ПРОДОЛЖИТЬ") if begun else _t("НАЧАТЬ"), lambda: self.open(t), color=AMBER,
                       height=32).pack(side=tk.RIGHT, padx=(px(8), 0))
         text(f, t["title"], size=11, bold=True)
+        exam = t.get("kind") == "check"
         who = _t("Своё задание") if t["role"] == "own" else t.get("teacher") or ""
-        text(f, " · ".join(x for x in (LANGS.get(t["lang"], t["lang"]), who, t.get("group") or "") if x), fg=MUTED, size=9)
+        text(f, " · ".join(x for x in (_t("Срез") if exam else "", LANGS.get(t["lang"], t["lang"]), who, t.get("group") or "") if x), fg=MUTED, size=9)
         if t.get("note"):
             text(f, t["note"], size=10)
         if t.get("review_note"):
@@ -225,6 +226,8 @@ class Board(Desk):
         state(row, t).pack(side=tk.LEFT)
         ready = sum(1 for i in t["items"] if i["ready"])
         info = _t("Сделано {0} из {1}").format(max(ready, t["done_items"]), len(t["items"]))
+        if exam and t["state"] in homework.CLOSED:
+            info += " · " + _t("Результат {0}%").format(t.get("result") or 0)
         if t.get("deadline"):
             info += " · " + _t("Срок: {0}").format(day(t["deadline"]))
         L(row, " · " + info, size=10).pack(side=tk.LEFT)
@@ -404,7 +407,8 @@ class Board(Desk):
         for w in self.fields.values():
             if isinstance(w, tk.Entry):
                 w.configure(state="disabled", disabledbackground=PANEL, disabledforeground=TEXT)
-        v, parts = self.verdict, r.get("parts") or []
+        exam = bool(self.ex.get("exam"))        # срез: верно или нет, ученик узнаёт в конце
+        v, parts = self.verdict, [] if exam else r.get("parts") or []
         names = {d["id"]: n for n, d in enumerate(self.ex.get("drills") or [], 1)}
         for part in parts:
             n = f"{names[part['id']]}. " if part["id"] in names else ""
@@ -422,6 +426,8 @@ class Board(Desk):
         elif r.get("kept"):
             text(v, _t("Ответ записан и уйдёт, когда появится связь.") if parts or r["counted"] is not None
                  else _t("Ответ записан. Проверим, когда появится связь."), fg=AMBER)
+        elif exam:
+            text(v, _t("Ответ принят. Результат увидите в конце."), fg=MUTED)
         else:
             text(v, (f"{r['score']}% · " if not parts else "") + _t("Зачтено {0} из {1}").format(
                 min(r["good"], r["goal"]), r["goal"]), fg=GREEN if r["counted"] else MUTED)

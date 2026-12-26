@@ -5505,5 +5505,11 @@
   "СНЯТЬ ОБОЛОЧКУ · F10": "QUITAR LA CAPA · F10",
   "Применить эту тему ко всей программе?": "¿Aplicar este tema a todo el programa?",
   "Меню отсеков: развернуть или свернуть · F8": "Menú de secciones: desplegar o plegar · F8",
-  "Справка, слайды, полный экран, звук": "Ayuda, diapositivas, pantalla completa, sonido"
+  "Справка, слайды, полный экран, звук": "Ayuda, diapositivas, pantalla completa, sonido",
+  "Домашнее задание": "Deberes",
+  "Срез": "Prueba corta",
+  "На каждый пункт один ответ, без подсказок. Итог — в процентах.": "Una respuesta por punto, sin pistas. El resultado, en porcentaje.",
+  "Результат {0}%": "Resultado {0}%",
+  "не отвечал": "sin respuesta",
+  "Ответ принят. Результат увидите в конце.": "Respuesta recibida. Verás el resultado al final."
 }
