@@ -1553,7 +1553,7 @@ def _fit_height(page, own: int, h: int) -> int:
 
 # экраны без страниц, где вся высота — один список со своей прокруткой (вписываем в окно);
 # в остальных (трюм, скорочтение) соседняя колонка выше списка — там остаётся одна внешняя прокрутка
-ALT_FIT_SCREENS = {"help"}
+ALT_FIT_SCREENS = {"help", "docs"}
 
 
 class ScrollViewport(tk.Frame):
