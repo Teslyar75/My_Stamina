@@ -12,6 +12,7 @@ from tkinter import filedialog, messagebox
 
 from stamina import theme
 from stamina.hud import Readouts, RingGauge
+from stamina.progress_mark import ProgressMark
 from stamina.theme import (AMBER, BG, BG2, CYAN, GREEN, LINE_HI, MUTED, PANEL, RED,
                            TEXT, blend, px)
 
@@ -591,6 +592,16 @@ class LibraryPage(tk.Frame):
             c = L(row, "● " + s, fg=col, size=7, bold=True, bg=row["bg"], anchor="w")
             c.pack(fill=tk.X, padx=px(8), pady=(0, px(4)))
             clickable.extend([a, c])
+            words = m["original"]["words"] or 0
+            read = m["positions"]["reading"].get("word", 0)
+            typed = m["positions"]["typing"].get("char", 0)
+            chars = m["prepared"]["chars"] or 0
+            if words or chars:              # что дальше ушло - чтение или печать
+                far = max((read, words), (typed, chars), key=lambda x: x[0] / x[1] if x[1] else 0)
+                mark = ProgressMark(row, short=True)
+                mark.set(*far)
+                mark.pack(fill=tk.X, padx=px(8), pady=(0, px(4)))
+                clickable.append(mark)
             for w in clickable:
                 w.bind("<Button-1>", lambda _e, i=m["id"]: self.select(i))
         if not metas:

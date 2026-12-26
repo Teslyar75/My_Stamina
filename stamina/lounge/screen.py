@@ -9,8 +9,10 @@ import tkinter.font as tkfont
 
 from stamina import theme
 from stamina.hud import HudButton, HudPanel
+from stamina.progress_mark import ProgressMark
 from stamina.theme import AMBER, BG, CYAN, GREEN, MUTED, PANEL, PURPLE, RED, TEXT, blend, px
 
+from . import passed
 from . import store
 from .breakout import BreakoutGame
 from .snake import SnakeGame
@@ -354,6 +356,7 @@ class LoungeScreen(tk.Frame):
                      justify="left", font=theme.font(13)).pack(anchor="w", pady=(0, px(12)))
             rec = tk.Label(body, text="", bg=PANEL, fg=MUTED, font=theme.font(12, True, mono=True))
             rec.pack(anchor="w")
+            mark = ProgressMark(body)           # пройдено; у аркад конца нет - там только рекорд
             HudButton(body, _t("▶ ИГРАТЬ"), lambda gid=g["id"]: self.launch(gid),
                       color=g["color"], height=48, font_size=14).pack(
                 side=tk.BOTTOM, fill=tk.X, pady=(px(12), px(8)))
@@ -368,7 +371,7 @@ class LoungeScreen(tk.Frame):
             card.bind("<FocusOut>", lambda _e, c=card: self._mark_card(c, False), add="+")
             card.takefocus = 1
             self._card_widgets.append(card)
-            self.cards.append({"id": g["id"], "rec": rec, "prev": prev, "color": g["color"]})
+            self.cards.append({"id": g["id"], "rec": rec, "mark": mark, "cls": g["cls"], "prev": prev, "color": g["color"]})
             self._draw_preview(prev, g["id"], g["color"])
 
         # Footer (fixed at bottom of scroll area)
@@ -789,8 +792,16 @@ class LoungeScreen(tk.Frame):
     def refresh(self) -> None:
         if self.game is not None:
             return
+        data = store.load()
         for card in self.cards:
             card["rec"].configure(text=_t("РЕКОРД  {0}").format(store.best(card["id"])))
+            got = passed.of(card["cls"], data)
+            if got is None:
+                card["mark"].pack_forget()
+                continue
+            card["mark"].set(*got)
+            if not card["mark"].winfo_manager():
+                card["mark"].pack(fill=tk.X, pady=(px(4), 0), after=card["rec"])
 
     def launch(self, game_id: str) -> None:
         meta = next((g for g in GAMES if g["id"] == game_id), None)

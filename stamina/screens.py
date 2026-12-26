@@ -15,6 +15,7 @@ from stamina.hud import HudButton, HudKeyboard, HudPanel, LineChart
 from stamina.session_storage import load_session
 from stamina.storage import DATA_DIR
 from stamina.text_processing import process_text
+from stamina import progress_mark
 from stamina.theme import (
     AMBER, BG, BG2, CYAN, CYAN_DIM, FAINT, GREEN, LINE, MUTED, PANEL, PANEL_HI,
     RED, TEXT, blend, chamfer, px,
@@ -124,6 +125,7 @@ class MissionCard(tk.Canvas):
             if rec.get("best_cpm"):
                 self.create_text(w - px(12), h - px(40), text=_t("рекорд {0:.0f}").format(rec['best_cpm']),
                                  anchor="e", fill=MUTED, font=theme.font(7))
+            progress_mark.draw(self, px(14), h - px(7), w - px(12), stars, 3)
 
 
 class MissionsScreen(tk.Frame):
@@ -140,6 +142,8 @@ class MissionsScreen(tk.Frame):
         self.btn_ru.pack(side=tk.RIGHT, padx=(0, px(8)))
         self.btn_en = HudButton(top, "ENGLISH  QWERTY", lambda: self.set_lang("en"), height=32)
         self.btn_en.pack(side=tk.RIGHT, padx=px(8))
+        self.mark = progress_mark.ProgressMark(top, width=190)      # пройдено миссий этой раскладки
+        self.mark.pack(side=tk.RIGHT, padx=px(8))
         _label(self, _t("Каждая миссия добавляет новые клавиши. Пройдите с точностью от {0:.0f}%, чтобы открыть следующую. Звёзды дают за точность и скорость.").format(missions.PASS_ACCURACY),
                fg=MUTED, size=9, bg=BG, wraplength=px(900)).pack(anchor="w", padx=px(16))
         self.grid_frame = tk.Frame(self, bg=BG)
@@ -185,6 +189,7 @@ class MissionsScreen(tk.Frame):
     def refresh(self) -> None:
         for c in self.cards:
             c.redraw()
+        self.mark.set(sum(1 for c in self.cards if self.app.store.mission_record(c.m["id"]).get("stars")), len(self.cards))
         weak = self.app.store.weakest_keys(self.lang)
         if weak:
             keys = "  ".join(f"«{ch}» {r * 100:.0f}%" for ch, r in weak)

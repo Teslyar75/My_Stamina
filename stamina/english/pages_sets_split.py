@@ -11,6 +11,7 @@ import tkinter as tk
 
 from stamina.hud import HudButton
 from stamina.i18n import t as _t
+from stamina.progress_mark import ProgressMark
 from stamina.theme import AMBER, BG, CYAN, GREEN, LINE, LINE_HI, MUTED, PANEL, TEXT, px
 
 from .pages_main import ScannerPage, SetsPage
@@ -107,6 +108,8 @@ class SetsScannerSplit(SetsPage):
 
         self.summary = L(left, "", fg=MUTED, size=8, bg=BG)
         self.summary.pack(fill=tk.X, padx=px(6), pady=(0, px(3)))
+        self.mark = ProgressMark(left)          # сколько слов набора уже знаю
+        self.mark.pack(fill=tk.X, padx=px(6), pady=(0, px(3)))
 
         # фильтры — свёрнуты под кнопкой, чтобы список оставался высоким
         self.filter_box = tk.Frame(left, bg=PANEL)
@@ -218,6 +221,7 @@ class SetsScannerSplit(SetsPage):
         known = self.ctx.progress.known_or_learned([w["slug"] for w in words])
         self.summary.configure(text=_t("СЕКТОР {0} · {1} · знаю {2}/{3}").format(
             name[4], name[2].upper(), known, len(words)))
+        self.mark.set(known, len(words))
         self.count.configure(text=_t("НАЙДЕНО: {0}").format(len(self.items)))
 
     def refresh(self) -> None:

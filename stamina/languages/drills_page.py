@@ -13,6 +13,7 @@ from stamina.english.mic import MicPanel
 from stamina.english.ui import Flow, L, ScrollFrame, entry
 from stamina.hud import HudButton
 from stamina.i18n import t as _t
+from stamina.progress_mark import ProgressMark
 from stamina.theme import AMBER, BG, CYAN, GREEN, LINE, MUTED, PANEL, RED, TEXT, px
 
 from . import drills
@@ -145,6 +146,10 @@ class DrillsPage(tk.Frame):
         wrap(L(card, _t("Заданий: {0} · начато: {1} · усвоено: {2} · на повтор: {3}").format(
             s["total"], s["started"], s["known"], s["again"])
                if s["total"] else _t("Здесь пока пусто"), fg=MUTED, size=9)).pack(fill=tk.X, padx=px(12))
+        if s["total"]:
+            mark = ProgressMark(card)
+            mark.set(s["known"], s["total"])
+            mark.pack(fill=tk.X, padx=px(12), pady=(px(4), 0))
         row = Flow(card, gap=6)
         row.pack(fill=tk.X, padx=px(12), pady=px(8))
         modes = (("full", _t("▶ ПРЕДЛОЖЕНИЕ ЦЕЛИКОМ")), ("gaps", _t("▶ ТОЛЬКО ПРОПУСКИ"))) \
