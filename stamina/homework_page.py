@@ -323,9 +323,9 @@ class Board(Desk):
         self.row.pack(fill=tk.X, pady=px(6))
         if kind != "say":
             HudButton(self.row, _t("ПРОВЕРИТЬ"), self.submit, color=AMBER, height=36).pack(side=tk.LEFT)
-        if kind not in ("lesson", "say"):
+        if kind not in ("lesson", "say") and not ex.get("exam"):
             HudButton(self.row, _t("ПОКАЗАТЬ ОТВЕТ"), self.show_hint, height=36).pack(side=tk.LEFT, padx=px(6))
-        if kind != "lesson":
+        if kind == "say" or (kind != "lesson" and not ex.get("exam")):
             self._mic(ex)
         first = next((w for w in self.fields.values() if isinstance(w, tk.Entry)), None)
         if first is not None:

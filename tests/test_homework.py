@@ -156,3 +156,10 @@ def test_interface_language_goes_with_the_request(monkeypatch):
     with pytest.raises(SyncError):
         service._request("GET", "/api/english/practice/count")
     assert seen["X-ui-lang"] == "ru"
+
+
+def test_check_waits_for_server() -> None:
+    """Срез приходит без правильных ответов: сам десктоп вердикт не выносит."""
+    ex = {"key": "w:1", "kind": "word", "label": "", "translation": "дом", "exam": True}
+    assert homework.check(ex, {"text": "house"}) is None
+    assert homework.check({**ex, "label": "house", "exam": False}, {"text": "house"})[0] is True
