@@ -13,6 +13,7 @@ import tkinter.font as tkfont
 from stamina import missions, theme, zen_mode
 from stamina.adapt import bind_wraplength
 from stamina.hud import HudButton, HudPanel, Readouts, RingGauge, SegmentBar
+from stamina import progress_mark
 from stamina.theme import (AMBER, BG, BG2, CYAN, CYAN_DIM, FAINT, GREEN, LINE, LINE_HI, MUTED, PANEL,
                            PANEL_HI, RED, TEXT, blend, chamfer, px)
 
@@ -95,7 +96,12 @@ class SectorCard(tk.Canvas):
             for x, y in pts:
                 self.create_polygon(x, y - px(3), x + px(3), y, x, y + px(3), x - px(3), y, fill=col if known else CYAN_DIM)
         n, gap = (12, px(2)) if self.compact else (16, px(3))
-        sw = (w - px(24) - gap * (n - 1)) / n
+        pct = 0
+        if total:
+            pct = self.create_text(w - px(12), h - px(17), text=f"{progress_mark.percent(known, total)}%", anchor="e",
+                                   fill=col if known else MUTED, font=theme.font(8, True))
+        room = w - self.bbox(pct)[0] + px(18) if pct else px(24)      # полоска кончается перед процентом
+        sw = (w - room - gap * (n - 1)) / n
         filled = round(frac * n) if known == 0 else max(1, round(frac * n))
         for i in range(n):
             x1 = px(12) + i * (sw + gap)

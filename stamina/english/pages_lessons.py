@@ -11,6 +11,7 @@ import tkinter as tk
 
 from stamina import theme
 from stamina.i18n import t as _t
+from stamina.progress_mark import ProgressMark
 from stamina.theme import AMBER, BG, CYAN, MUTED, PANEL, TEXT, px
 
 from .ui import L, ScrollFrame
@@ -161,6 +162,8 @@ class LessonsPage(tk.Frame):
         super().__init__(master, bg=BG)
         self.ctx = ctx
         self._cards: list[tuple[dict[str, str], tk.Frame]] = []
+        self._marks: dict[str, ProgressMark] = {}
+        self._marks_job = None
         self._build()
 
     # -- построение -----------------------------------------------------------
@@ -199,9 +202,72 @@ class LessonsPage(tk.Frame):
         for w in self.sf.inner.winfo_children():
             w.destroy()
         self._cards = []
+        self._marks = {}
         for item in self.lessons():
             self._cards.append((item, self._make_card(self.sf.inner, item)))
         self.sf.top()
+        self._sync_marks()
+
+    # -- прогресс разделов -------------------------------------------------------
+    def _passed(self, target: str) -> tuple[int, int] | None:
+        """(пройдено, всего) раздела; None - у поиска, склада и книг общего конца нет."""
+        ctx = self.ctx
+        p = getattr(ctx, "progress", None)
+        pack = self._pack_of_lang()
+        if p is None or pack is None:
+            return None
+        if target == "frequency":
+            slugs = {w["slug"] for s in pack.sets for w in ctx.vocab.in_set(s[0])}
+            return p.known_or_learned(slugs), len(slugs)
+        if target == "cefr":
+            slugs = {w["slug"] for lv in pack.cefr.available() for w in pack.cefr.prepared_view(lv)}
+            return p.known_or_learned(slugs), len(slugs)
+        if not pack.is_english:
+            return None
+        if target == "grammar":
+            from . import pages_grammar
+            units = pages_grammar.gl.units()
+            return sum(1 for u in units if p.grammar_done(u["n"])), len(units)
+        if target == "verbs":
+            from . import verbs
+            words = [e["slug"] for e in verbs.entries()]
+            return sum(1 for w in words if p.verb_mark(w) == "known"), len(words)
+        if target == "phrasal":
+            from . import pages_phrasal as pp
+            ids = {e["id"] for e in pp.phrasal.PhrasalDB(pp.DATA_PATH).get_all()}
+            return len(ids & set(p.data.get("phrasal_known") or ())), len(ids)
+        if target == "word_formation":
+            from .word_formation import WordFormationDB
+            ids = {e["id"] for e in WordFormationDB().all_entries()}
+            return len(ids & set(p.data.get("wf_known") or ())), len(ids)
+        return None
+
+    def _sync_marks(self) -> None:
+        """Полоски появляются следом за страницей, по одной: первый подсчёт уровней A1-C2 - до секунды."""
+        if self._marks_job is not None:
+            self.after_cancel(self._marks_job)
+        self._marks_job = self.after(30, self._next_mark, list(self._marks))
+
+    def _next_mark(self, todo: list[str]) -> None:
+        self._marks_job = None
+        if not self.winfo_exists() or not todo:
+            return
+        if not getattr(getattr(self.ctx, "vocab", None), "ready", True):      # словарь ещё читается
+            self._marks_job = self.after(700, self._next_mark, todo)
+            return
+        target, mark = todo[0], self._marks.get(todo[0])
+        try:
+            got = self._passed(target)
+        except Exception:  # noqa: BLE001 - раздел без данных остаётся без полоски
+            got = None
+        if mark is not None:
+            if got and got[1]:
+                mark.set(*got)
+                if not mark.winfo_manager():
+                    mark.pack(fill=tk.X, pady=(px(4), 0))
+            else:
+                mark.pack_forget()
+        self._marks_job = self.after(30, self._next_mark, todo[1:])
 
     def _make_card(self, parent, item: dict[str, str]) -> tk.Frame:
         card = tk.Frame(parent, bg=PANEL, highlightthickness=1,
@@ -227,6 +293,9 @@ class LessonsPage(tk.Frame):
         arrow = tk.Label(body, text="→", bg=PANEL, fg=CYAN, font=theme.font(16, True))
         arrow.pack(side=tk.RIGHT, padx=(px(10), 0))
 
+        mark = ProgressMark(text)
+        self._marks[item["target"]] = mark
+
         def _wrap(event) -> None:
             try:
                 hint.configure(wraplength=max(px(220), event.width - px(24)))
@@ -250,7 +319,7 @@ class LessonsPage(tk.Frame):
         def _click(_e=None, target=item["target"]) -> None:
             self.activate(target)
 
-        for w in (card, body, icon, text, title, hint, arrow):
+        for w in (card, body, icon, text, title, hint, arrow, mark):
             w.bind("<Button-1>", _click)
             w.bind("<Enter>", _enter)
             w.bind("<Leave>", _leave)
@@ -275,6 +344,8 @@ class LessonsPage(tk.Frame):
         want = [item["id"] for item in self.lessons()]
         if want != self.card_ids():
             self._render()
+        else:
+            self._sync_marks()
 
     def on_key(self, event) -> None:
         pass

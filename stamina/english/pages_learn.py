@@ -10,6 +10,7 @@ import tkinter as tk
 
 from stamina import theme
 from stamina.hud import HudButton, HudPanel, Readouts, RingGauge
+from stamina import progress_mark
 from stamina.theme import AMBER, BG, CYAN, FAINT, GREEN, LINE_HI, MUTED, PANEL, RED, TEXT, px
 
 from .speech_std import advance_later, passed as std_passed
@@ -202,6 +203,7 @@ class MissionCardC(tk.Canvas):
         self.create_text(px(12), px(42), text=title, anchor="w", fill=TEXT, font=theme.font(14, True))
         self.create_text(px(12), px(70), text=desc, anchor="nw", width=w - px(24), fill=MUTED, font=theme.font(8))
         best = rec.get("best_acc")
+        progress_mark.draw(self, px(12), h - px(6), w - px(12), stars, 3)
         self.create_text(w - px(12), h - px(18), text="★" * stars + "☆" * (3 - stars), anchor="e", fill=AMBER,
                          font=theme.font(14, True))
         if best is not None:

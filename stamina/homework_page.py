@@ -11,6 +11,7 @@ from stamina.english.ui import Bar, Flow, L, ScrollFrame, entry
 from stamina.hud import HudButton, HudPanel
 from stamina.i18n import t as _t
 from stamina.mobile_module import service
+from stamina.progress_mark import ProgressMark
 from stamina.theme import AMBER, BG, CYAN, GREEN, LINE, MUTED, PANEL, RED, TEXT, px
 
 LANGS = {"en": _t("Английский"), "de": _t("Немецкий"), "fr": _t("Французский"), "es": _t("Испанский"),
@@ -227,6 +228,10 @@ class Board(Desk):
         if t.get("deadline"):
             info += " · " + _t("Срок: {0}").format(day(t["deadline"]))
         L(row, " · " + info, size=10).pack(side=tk.LEFT)
+        if t["items"]:
+            mark = ProgressMark(row, short=True, width=110)
+            mark.set(max(ready, t["done_items"]), len(t["items"]))
+            mark.pack(side=tk.LEFT, padx=px(8))
         tk.Frame(p, bg=LINE, height=1).pack(fill=tk.X)
 
     # -- группы, где я ученик

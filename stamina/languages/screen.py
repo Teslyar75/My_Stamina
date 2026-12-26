@@ -129,8 +129,10 @@ class LanguagesScreen(tk.Frame):
                 if not is_locked:
                     self._select_language(code)
 
-            def _stats(is_locked=locked, started=bool(level)):
-                return (1, 0 if is_locked or not started else 1)
+            xp = min(self._xp_of(plugin.code, pilot_dir), 5000)
+
+            def _stats(xp=xp):
+                return 5000, xp       # путь до C2 (пороги - в _get_current_level)
 
             group = {
                 "code": plugin.code.upper(),
@@ -146,6 +148,15 @@ class LanguagesScreen(tk.Frame):
             self.lang_cards.append({"plugin": plugin, "locked": locked, "widget": card})
         from stamina.nav_back import notify
         notify(self.app)
+
+    @staticmethod
+    def _xp_of(lang: str, pilot_dir: Path | None) -> int:
+        try:
+            import json
+            data = json.loads((pilot_dir / f"lang_{lang}.json").read_text(encoding="utf-8"))
+            return int(data.get("xp", {}).get("total", 0) or 0)
+        except (OSError, ValueError, TypeError, AttributeError):
+            return 0
 
     def _get_current_level(self, lang: str, pilot_dir: Path | None) -> str | None:
         if not pilot_dir:

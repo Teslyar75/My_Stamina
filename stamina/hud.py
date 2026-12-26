@@ -960,6 +960,10 @@ class Viewport(tk.Canvas):
         cw, lh = self._cw, self._lh
         cx, cy = w / 2, h / 2 + px(4)
         T = ("txt",)
+        # фото скина под строкой набора мешает читать: текст лежит на ровном листе.
+        # У звёздного неба (stars) фон тёмный и пустой - там остаётся окно в космос.
+        if getattr(self, "living", False) and not skinkit.get("stars"):
+            self.create_rectangle(0, 0, w, h, fill=BG2, outline="", tags=T)
         # рамка-иллюминатор
         c = px(14)
         if skinkit.get("channel") == "bevel":
@@ -995,6 +999,9 @@ class Viewport(tk.Canvas):
         f_ahead = getattr(self, "_font_ahead", self._font)
         c_typed = getattr(self, "col_typed", CYAN_DIM)
         c_ahead = getattr(self, "col_ahead", TEXT)
+        light = theme.is_light()
+        if light and c_typed == CYAN_DIM:     # набранное отступает, взгляд остаётся на нужной букве
+            c_typed = blend(CYAN, BG2, 0.4)
         recent, older = typed[-10:], typed[:-10]
         if recent:
             self.create_text(left_edge - px(4), cy, text=recent, anchor="e", fill=c_typed,
@@ -1002,7 +1009,7 @@ class Viewport(tk.Canvas):
         if older:
             rw = tkfont.Font(font=f_typed).measure(recent)
             self.create_text(left_edge - px(4) - rw, cy, text=older, anchor="e",
-                             fill=blend(c_typed, BG, 0.5), font=f_typed, tags=T)
+                             fill=blend(c_typed, BG2, 0.3 if light else 0.5), font=f_typed, tags=T)
         near, far = rest[:14], rest[14:]
         if near:
             self.create_text(right_edge + px(4), cy, text=near, anchor="w", fill=c_ahead,
@@ -1015,9 +1022,11 @@ class Viewport(tk.Canvas):
         err = time.monotonic() < self._err_until
         col = RED if err else AMBER
         top, bot = cy - lh / 2 - px(5), cy + lh / 2 + px(5)
+        # светлый скин: нужная буква - светлая на сплошной плашке, её видно боковым зрением
+        spot = col if light else (RED_DIM if err else blend(AMBER, BG, 0.85))
         if getattr(self, "sight", True):
             self.create_rectangle(left_edge - px(3), top, right_edge + px(3), bot,
-                                  fill=RED_DIM if err else blend(AMBER, BG, 0.85),
+                                  fill=spot,
                                   outline=blend(col, BG, 0.4), width=px(5), tags=T)
             self.create_rectangle(left_edge - px(3), top, right_edge + px(3), bot,
                                   outline=col, width=1, tags=T)
@@ -1027,17 +1036,22 @@ class Viewport(tk.Canvas):
             self.create_polygon(cx - tri, bot + px(9), cx + tri, bot + px(9), cx, bot + px(2),
                                 fill=col, outline="", tags=T)
         elif cur != " ":
+            self.create_rectangle(left_edge - px(3), top, right_edge + px(3), bot - px(4),
+                                  fill=spot, outline="", tags=T)
             self.create_line(left_edge, bot - px(4), right_edge, bot - px(4), fill=col,
                              width=px(3), tags=T)
         c_cur = getattr(self, "col_cursor", "#FFFFFF")
+        if light:
+            c_cur = skinkit.readable(spot)
+        c_line = c_cur if light and getattr(self, "sight", True) else col     # пробел на плашке
         if cur == " ":
             self.create_line(left_edge + px(3), cy + lh * 0.30, right_edge - px(3), cy + lh * 0.30,
-                             fill=col if (self._blink_phase or err) else blend(col, BG, 0.7),
+                             fill=c_line if (self._blink_phase or err) else blend(c_line, spot if light else BG, 0.5),
                              width=px(3), tags=T)
         elif cur:
             dim = not self._blink_phase and not err
             self.create_text(cx, cy, text=cur,
-                             fill=RED if err else (blend(c_cur, BG, 0.7) if dim else c_cur),
+                             fill=c_cur if light else RED if err else blend(c_cur, BG, 0.35) if dim else c_cur,
                              font=self._font_b, tags=T)
         if self.finger and self.mode != "pause":
             name, color = self.finger
@@ -1334,7 +1348,7 @@ class TranslatorPanel(tk.Canvas):
         self.create_line(1, 1 + c, 1, h - 2, fill=AMBER, width=3)
 
         # 1) Заголовок + статус
-        self.create_text(px(14), px(12), text=_t("UPLINK // ПЕРЕВОДЧИК   {0}").format(self.direction),
+        self.create_text(px(14), px(10), text=_t("UPLINK // ПЕРЕВОДЧИК   {0}").format(self.direction),
                          anchor="w", fill=AMBER, font=theme.font(8, True))
         if self.status:
             self.create_text(w - px(14), px(12), text=self.status, anchor="e",
@@ -1346,7 +1360,7 @@ class TranslatorPanel(tk.Canvas):
 
         # 2) Исходное предложение — узкая полоска под заголовком (окошко слова выше)
         src = self._fit(self.source, self._f_src, full_w * 0.72, 1)
-        self.create_text(margin, px(22), text=src or "—", anchor="w",
+        self.create_text(margin, px(24), text=src or "—", anchor="w",
                          fill=MUTED, font=self._f_src)
 
         # 3) Внутреннее окошко под прицелом: слово и перевод целиком, без обрезки
@@ -1365,7 +1379,7 @@ class TranslatorPanel(tk.Canvas):
         box_h = px(56)
         box_x0 = center_x - box_w / 2
         box_x1 = center_x + box_w / 2
-        box_top = px(26)   # ещё выше — ближе к прицелу
+        box_top = px(32)   # ниже строки предложения, чтобы не накрывать её
         box_bot = box_top + box_h
 
         # Если даже на полной ширине не влезает — чуть уменьшаем шрифт перевода слова
@@ -1407,21 +1421,26 @@ class TranslatorPanel(tk.Canvas):
         right_x = box_x1 - pad
         x = left_x
         cursor = self.word_cursor
+        light = theme.is_light()
         for i, ch in enumerate(word_src):
             color = self.col_on if i == cursor else CYAN
+            if light and i == cursor:         # на светлом цвета букв сливаются - буква на плашке
+                self.create_rectangle(x - 1, box_top + px(6), x + f_word.measure(ch) + 1, box_bot - px(6),
+                                      fill=self.col_on, outline="")
+                color = skinkit.readable(self.col_on)
             # уже набранные буквы слова — чуть приглушённые
             if 0 <= cursor and i < cursor:
                 color = blend(CYAN, PANEL, 0.45)
             self.create_text(x, mid_y, text=ch, anchor="w",
                              fill=color, font=self._f_word)
             x += f_word.measure(ch)
-        self.create_text(center_x, mid_y, text="→", anchor="center",
+        self.create_text((x + right_x - f_wtr.measure(show_dst)) / 2, mid_y, text="→", anchor="center",
                          fill=AMBER, font=theme.font(14, True))
         self.create_text(right_x, mid_y, text=show_dst, anchor="e",
                          fill=TEXT, font=word_tr_font)
 
         # 4) Под окошком — крупный перевод всего предложения
-        sent_y = box_bot + px(14)
+        sent_y = box_bot + px(8)
         sent = self._fit(self.translation, self._f_tr, full_w, 2)
         self.create_text(margin, sent_y, text=sent or "—", anchor="nw",
                          fill=TEXT, font=self._f_tr, width=full_w)

@@ -14,6 +14,7 @@ from stamina.hud import HudButton, HudPanel
 from stamina.i18n import t as _t
 from stamina.languages.core.sqlite_vocab import PORTION, count_band, portion_slugs
 from stamina.languages.ui import WordTile
+from stamina.progress_mark import ProgressMark
 from stamina.theme import AMBER, BG, CYAN, GREEN, PANEL, TEXT, px
 
 LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
@@ -58,6 +59,8 @@ class WordsPage(tk.Frame):
         self.block_row.pack(fill=tk.X, pady=(px(4), 0))
         self.info = tk.Label(self.lev.body, text="", bg=PANEL, fg=CYAN, font=theme.font(9), anchor="w")
         self.info.pack(anchor="w", pady=(px(5), 0))
+        self.mark = ProgressMark(self.info.master)       # весь набор уровня, а не только блок
+        self.mark.pack(fill=tk.X, pady=(px(3), 0))
 
         self.gridf = tk.Frame(self, bg=BG)
         self.gridf.pack(fill=tk.BOTH, expand=True, padx=px(10), pady=px(4))
@@ -204,10 +207,13 @@ class WordsPage(tk.Frame):
         known = sum(1 for word in self.words if self._done(word.slug))
         self.info.configure(text=_t("блок {0} из {1} · слов {2} · пройдено {3}").format(
             self.block + 1, self._n_blocks, len(self.words), known))
+        everything = portion_slugs(self.vocab, freq.id, 0, learn_n)
+        self.mark.set(sum(1 for slug in everything if self._done(slug)), len(everything))
         self.tip.configure(text=_t("Клик по слову — сканер слова и фразы."))
         self._render_grid()
 
     def _show_empty(self) -> None:
+        self.mark.set(0, 0)
         self.slugs = []
         self.words = []
         self._n_blocks = 0

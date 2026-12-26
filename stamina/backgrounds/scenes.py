@@ -70,7 +70,8 @@ def _load_cover_raw(theme_id: str, w: int, h: int):
         left, top = max(0, (nw - w) // 2), max(0, (nh - h) // 2)
         src = src.crop((left, top, left + w, top + h))
         dark = Image.new("RGB", src.size, _rgb(_theme.BG))
-        return Image.blend(src.filter(ImageFilter.GaussianBlur(7)), dark, 0.58)
+        # на светлом скине пёстрое фото спорит с тёмным текстом - оставляем лишь намёк
+        return Image.blend(src.filter(ImageFilter.GaussianBlur(7)), dark, 0.80 if _theme.is_light() else 0.58)
     except OSError:
         return Image.new("RGB", (w, h), _rgb(_theme.BG))
 
@@ -138,7 +139,7 @@ class SkinScene:
         if st is None:
             return None
         if self._frost is None or self.t - self._frost_t >= FROST_REFRESH:
-            self._frost = frost_small(st)
+            self._frost = frost_small(st, amount=0.94 if _theme.is_light() else 0.76)
             self._frost_t = self.t
             self.frost_gen += 1
         return self._frost
@@ -174,6 +175,8 @@ class SkinScene:
         fs = self.frost_static()
         if fs is None:
             return None
+        if _theme.is_light():      # точки, плывущие по панелям, отвлекают от чтения
+            return fs
         out = fs.copy()
         d = ImageDraw.Draw(out)
         accent = _rgb(_theme.CYAN)

@@ -3,6 +3,7 @@
 Ошибка, которую ловим: страницы лежали в кадре-держателе без pack() — хаб
 рисовал вкладки и подсказку, а тело оставалось пустым.
 """
+import time
 import tkinter as tk
 
 import pytest
@@ -205,6 +206,18 @@ def test_open_set_switches_screen_and_set(tmp_path):
         root.destroy()
 
 
+def _wait_mapped(root, cards, seconds: float = 5.0) -> bool:
+    """X11 сообщает о показе окон с задержкой: один update() под нагрузкой его не дожидается."""
+    end = time.monotonic() + seconds
+    while True:
+        root.update()
+        if all(c.winfo_ismapped() for c in cards):
+            return True
+        if time.monotonic() > end:
+            return False
+        time.sleep(0.01)
+
+
 def test_overview_plates_fit_the_window(tmp_path):
     """Плашки секторов и частотных наборов не обрезаются на низком окне."""
     from stamina.english.pages_main import OverviewPage
@@ -224,7 +237,7 @@ def test_overview_plates_fit_the_window(tmp_path):
         assert len(ov.freq_cards) == 4
         bottom = ov.sec.winfo_y() + ov.sec.winfo_height()
         assert bottom <= ov.left_col.winfo_height() + 1
-        assert all(c.winfo_ismapped() for c in ov.freq_cards)
+        assert _wait_mapped(root, ov.freq_cards)
         # совсем низкое окно: книга убирается, ряд плашек остаётся целиком
         root.geometry("1350x500")
         root.update()
@@ -232,6 +245,6 @@ def test_overview_plates_fit_the_window(tmp_path):
         assert not ov.footnote.winfo_manager()
         bottom = ov.sec.winfo_y() + ov.sec.winfo_height()
         assert bottom <= ov.left_col.winfo_height() + 1
-        assert all(c.winfo_ismapped() for c in ov.freq_cards)
+        assert _wait_mapped(root, ov.freq_cards)
     finally:
         root.destroy()

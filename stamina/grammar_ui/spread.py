@@ -16,6 +16,7 @@ import traceback
 from stamina import theme, zen_mode
 from stamina.hud import HudButton, HudPanel
 from stamina.i18n import t as _t
+from stamina.progress_mark import with_percent
 from stamina.theme import AMBER, BG, BG2, CYAN, FAINT, GREEN, LINE, MUTED, PANEL, RED, TEXT, px
 
 from stamina.english.ui import L, ScrollFrame, entry
@@ -564,7 +565,7 @@ class GrammarSpread(tk.Frame):
 
     def _update_counter(self) -> None:
         try:
-            self._done_lbl.configure(text=self.catalog.progress_text())
+            self._done_lbl.configure(text=with_percent(self.catalog.progress_text()))
         except Exception:  # noqa: BLE001
             pass
 

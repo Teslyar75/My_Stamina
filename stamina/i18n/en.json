@@ -2899,6 +2899,7 @@
   "Щелчок печатной машинки на верную клавишу, «бззт» — на ошибку, колокольчик — в конце миссии. Горячая клавиша F9.": "Typewriter click on a correct key, a “bzzt” on an error, a bell at the end of a mission. Hotkey F9.",
   "ЭВОЛЮЦИЯ ХАРАКТЕРА": "CHARACTER EVOLUTION",
   "ЭКИПАЖ": "CREW",
+  "Всего пилотов: {0} · сейчас в сети: {1}": "Pilots in total: {0} · online now: {1}",
   "ЭКИПАЖ: {0} {1}": "CREW: {0} {1}",
   "ЭКРАН": "SCREEN",
   "ЭКСПОРТ": "EXPORTS",

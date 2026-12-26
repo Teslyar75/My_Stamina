@@ -181,6 +181,18 @@ class Bridge(tk.Frame):
             self._alt_responsive = False
             if alt_ui._stack_grid(self):
                 self.keyboard.configure(height=px(200))
+                self._keyboard_under_text()
+
+    def _keyboard_under_text(self) -> None:
+        """В столбце клавиатура с подсказкой идёт сразу под текстом, приборы - ниже."""
+        order = sorted(self.grid_slaves(), key=lambda k: int(k.grid_info()["row"]))
+        if self.center not in order or self.viewport not in order:
+            return
+        order.remove(self.center)
+        after = self.uplink if self.uplink in order else self.viewport
+        order.insert(order.index(after) + 1, self.center)
+        for n, k in enumerate(order):
+            k.grid_configure(row=n)
 
     def _window(self, full: str, index: int) -> tuple[int, str, int]:
         """Окно текста вокруг курсора → (смещение, кусок текста, индекс внутри куска).
