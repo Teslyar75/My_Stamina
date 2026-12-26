@@ -141,9 +141,13 @@ _retry_tk_start()
 @pytest.fixture(autouse=True)
 def _gc_on_main_thread():
     """Мусор прошлых окон Tk собираем здесь, в главном потоке, — иначе его подберёт
-    фоновый поток следующего теста и Tcl на Linux упадёт (Illegal instruction)."""
+    фоновый поток следующего теста и Tcl упадёт (Linux — Illegal instruction,
+    Windows — 0x80000003). Одной сборки в конце мало: объект теста отпускают уже после
+    неё, поэтому автоматический сборщик, который срабатывает в любом потоке, выключен."""
     import gc
+    gc.disable()
     yield
+    gc.disable()                     # stamina.tk_gc при закрытии окна включает его обратно
     gc.collect()
 
 
