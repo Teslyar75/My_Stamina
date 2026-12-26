@@ -5505,5 +5505,11 @@
   "СНЯТЬ ОБОЛОЧКУ · F10": "HÜLLE ABNEHMEN · F10",
   "Применить эту тему ко всей программе?": "Dieses Design auf das ganze Programm anwenden?",
   "Меню отсеков: развернуть или свернуть · F8": "Abteilungsmenü: aus- oder einklappen · F8",
-  "Справка, слайды, полный экран, звук": "Hilfe, Diashow, Vollbild, Ton"
+  "Справка, слайды, полный экран, звук": "Hilfe, Diashow, Vollbild, Ton",
+  "Домашнее задание": "Hausaufgabe",
+  "Срез": "Kurztest",
+  "На каждый пункт один ответ, без подсказок. Итог — в процентах.": "Eine Antwort pro Punkt, keine Hinweise. Das Ergebnis in Prozent.",
+  "Результат {0}%": "Ergebnis {0}%",
+  "не отвечал": "keine Antwort",
+  "Ответ принят. Результат увидите в конце.": "Antwort angenommen. Das Ergebnis sehen Sie am Ende."
 }

@@ -28,6 +28,7 @@ SECTION_OF = {"typing": "typing", "speaking": "speaking", "speech": "speaking", 
               "path": "drills", "dictation": "drills", "gender": "drills", "sounds": "drills", "meaning": "drills",
               "shadow": "speaking"}
 LEVELS = ("", "A1", "A2", "B1", "B2", "C1", "C2")
+WORKS = {"homework": _t("Домашнее задание"), "check": _t("Срез")}
 COLUMNS = 5                          # столько заданий видно в таблице сразу
 
 
@@ -209,6 +210,8 @@ class Cabinet(Desk):
         for n, c in enumerate(cols, 1):
             f = cell(0, n)
             HudButton(f, _short(c["title"]), lambda c=c: self._edit_batch(c), height=26, font_size=9).pack(anchor="w")
+            if c.get("kind") == "check":
+                L(f, WORKS["check"], fg=AMBER, size=8).pack(anchor="w")
             if c["deadline"]:
                 L(f, _t("Срок: {0}").format(day(c["deadline"])), fg=RED if c["deadline"] < today else MUTED,
                   size=8).pack(anchor="w")
@@ -235,6 +238,8 @@ class Cabinet(Desk):
         label = (_short(x["title"]) + ": " if title else "") + name
         if x["state"] not in ("done", "accepted"):
             label += f" {x['done_items']}/{x['total_items']}"
+        if x.get("kind") == "check" and x["attempts"]:
+            label += f" · {x['result']}%"
         HudButton(f, label, lambda: self.go(self.task, x["task_id"]), height=26, font_size=9, color=color).pack(anchor="w")
         extra = [_t("позже срока")] if x["late"] else []
         extra += [_t("оценка с устройства")] if x["device"] else []
@@ -338,7 +343,10 @@ class Cabinet(Desk):
         self.who: set[int] = set()
         f = self.panel(_t("Задание"))
         self.basics = self._basics(f, "", in_days(7), "")
-        row = Flow(f, gap=4, bg=PANEL)
+        self.works = self._switch(f, WORKS, "homework", self._set_work)
+        self.work_note = L(f, _t("На каждый пункт один ответ, без подсказок. Итог — в процентах."), fg=MUTED, size=9)
+        self.work_note.configure(anchor="w")
+        row = self.goal_row = Flow(f, gap=4, bg=PANEL)
         row.pack(fill=tk.X, pady=px(4))
         row.add(L(row, _t("Сколько раз выполнить каждый пункт"), fg=MUTED))
         self.goal = tk.Spinbox(row, from_=1, to=20, width=4, bg=BG2, fg=TEXT, buttonbackground=PANEL, relief="flat",
@@ -347,6 +355,7 @@ class Cabinet(Desk):
         self.goal.insert(0, "2")
         row.add(self.goal)
         self.lang_btns = self._switch(f, LANGS, self.lang, self._set_lang)
+        self._set_work("homework")
         self.kinds = tk.Frame(f, bg=PANEL)
         self.kinds.pack(fill=tk.X)
         self.pick = tk.Frame(f, bg=PANEL)
@@ -375,6 +384,15 @@ class Cabinet(Desk):
             out[key] = HudButton(row, title, lambda k=key: command(k), height=28, font_size=9, active=key == active)
             row.add(out[key])
         return out
+
+    def _set_work(self, work: str) -> None:
+        """Срез отвечают один раз: число повторов ему не нужно."""
+        self.work = work
+        for k, b in self.works.items():
+            b.set_active(k == work)
+        shown, hidden = (self.work_note, self.goal_row) if work == "check" else (self.goal_row, self.work_note)
+        hidden.pack_forget()
+        shown.pack(fill=tk.X, pady=px(4), after=next(iter(self.works.values())).master)
 
     def _set_lang(self, code: str) -> None:
         if code != self.lang:
@@ -523,7 +541,7 @@ class Cabinet(Desk):
         except ValueError:
             goal = 2
         items = [{**{k: v for k, v in x.items() if k != "translation"}, "detail": x["translation"]} for x in self.chosen]
-        body.update(lang=self.lang, goal=goal, student_ids=sorted(self.who), items=items)
+        body.update(lang=self.lang, goal=goal, kind=self.work, student_ids=sorted(self.who), items=items)
 
         def given(r: dict) -> None:
             self._back.pop()
@@ -549,6 +567,8 @@ class Cabinet(Desk):
         for x in r["tasks"]:
             name, color = STATES[x["state"]]
             right = f"{name} · " + _t("Сделано {0} из {1}").format(x["done_items"], x["total_items"])
+            if x.get("kind") == "check" and x["attempts"]:
+                right += " · " + _t("Результат {0}%").format(x["result"])
             right += " · " + _t("оценка с устройства") if x["device"] else ""
             line(p, x["title"], right, lambda x=x: self.go(self.task, x["task_id"]), color)
         p = self.panel(_t("По неделям"))
@@ -641,10 +661,15 @@ class Cabinet(Desk):
             info += " · " + _t("Сделано {0}").format(day(t["done_at"]))
             if _far(t["done_at"], t["received_at"]):
                 info += ". " + _t("Получено {0}").format(day(t["received_at"]))
-        L(row, " · " + info).pack(side=tk.LEFT)
+        exam = t.get("kind") == "check"
+        if exam and t["done_items"]:
+            info += " · " + _t("Результат {0}%").format(t["result"])
+        L(row, " · " + (WORKS["check"] + " · " if exam else "") + info).pack(side=tk.LEFT)
         for i in t["items"]:
             right = _t("Зачтено {0} из {1}").format(min(i["good"], t["goal"]), t["goal"])
-            if i["misses"]:
+            if exam:
+                right = f"{i['last_score']}%" if i["attempts"] else _t("не отвечал")
+            if i["misses"] and not exam:
                 right += " · " + _t("Ошибок: {0} из {1}").format(i["misses"], i["attempts"])
             if i["good"] > i["checked"]:
                 right += " · " + _t("оценка с устройства")

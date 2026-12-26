@@ -5505,5 +5505,11 @@
   "СНЯТЬ ОБОЛОЧКУ · F10": "TAKE THE SHELL OFF · F10",
   "Применить эту тему ко всей программе?": "Apply this theme to the whole program?",
   "Меню отсеков: развернуть или свернуть · F8": "Section menu: expand or collapse · F8",
-  "Справка, слайды, полный экран, звук": "Help, slides, full screen, sound"
+  "Справка, слайды, полный экран, звук": "Help, slides, full screen, sound",
+  "Домашнее задание": "Homework",
+  "Срез": "Quick test",
+  "На каждый пункт один ответ, без подсказок. Итог — в процентах.": "One answer per item, no hints. The result is in percent.",
+  "Результат {0}%": "Result {0}%",
+  "не отвечал": "no answer",
+  "Ответ принят. Результат увидите в конце.": "Answer accepted. You will see the result at the end."
 }
