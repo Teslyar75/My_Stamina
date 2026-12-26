@@ -19,7 +19,7 @@
 | `ship-agent-dialog` | `sections/ship-agent-dialog.md` | `stamina/agent_dialog.py` | Модальное окно создания/редактирования custom-агентов (валидация, тест, импорт/экспорт JSON). |
 | `ship-agent-connect` | `sections/ship-agent-connect.md` | `stamina/agent_connect.py` | Модальное окно подключения по ссылке/QR/ID сессии (парсинг, валидация, ошибки). |
 | `ship-bridge` | `sections/ship-bridge.md` | `stamina/bridge.py`, `stamina/bridge_settings.py` | Мостик: сбор контекста (файлы, терминал, ошибки, git), запросы к агентам (патч, команда, объяснение), настройки. |
-| `ship-comm-screen` | `sections/ship-comm-screen.md` | `stamina/comm_screen.py` | Экран «Связь»: 4 канала (Входящие/Исходящие/Система/Агенты), уведомления, персистентность, бейджи. |
+| `ship-comm-screen` | `sections/ship-comm-screen.md` | `stamina/comm_screen.py` | «Эфир»: общий чат, комнаты, личные диалоги, лента этого компьютера, окно переписки поверх отсеков. |
 | `ship-voice` | `ship-voice.md` | `stamina/voice/` | Голосовая подсистема: STT (Vosk/Whisper), TTS (edge-tts/SAPI), микрофон, команды, голосовой чат с агентом. |
 | `ship-task-progress` | `ship-task-progress.md` | `stamina/task_progress.py` | Трекер долгих задач: `TaskManager`, `Task`/`TaskProgress`, пул воркеров, UI панель, тосты. |
 | `ship-roles` | `ship-roles.md` | `stamina/roles.py` | Роли пилота (COMMANDER…GUEST), матрица разрешений, маппинг в `AccessLevel`, профиль пилота. |
@@ -170,9 +170,7 @@ Code → TaskManager.submit(Task)
 | Кнопка «ОРИОН» в лобби | `lobby_screen.py` | Открывает `OrionScreen` |
 | Кнопка «СВЯЗЬ» в лобби | `lobby_screen.py` | Открывает `CommScreen` |
 | ПКМ в редакторе → «Спросить Ориона» | `bridge.py` | Открывает Bridge панель |
-| Deep link `stamina://orion/...` | `comm_screen.py` | Обрабатывает входящее приглашение |
 | Хоткей `Ctrl+Shift+B` | `bridge.py` | Быстрый доступ к Мостику |
-| Хоткей `Ctrl+Shift+C` | `comm_screen.py` | Быстрый доступ к Связи |
 | Голосовая команда «Орион, ...» | `voice/commands.py` | Запуск AgentVoice |
 
 ---
@@ -189,7 +187,7 @@ Code → TaskManager.submit(Task)
 | `tests/test_agent_connect.py` | `agent_connect.py` — парсинг ссылок, QR, подключение, ошибки |
 | `tests/test_bridge.py` | `bridge.py` — контекст, запросы, патчи, команды |
 | `tests/test_bridge_settings.py` | `bridge_settings.py` — load/save/update/reset |
-| `tests/test_comm_screen.py` | `comm_screen.py` — каналы, сообщения, персистентность, бейджи |
+| `tests/test_comm_net.py` | «Эфир» на сервере: лента, перевод, очередь, экран, окно |
 | `tests/test_voice_engine.py` | `voice/engine.py` — инициализация, say/listen, команды |
 | `tests/test_stt.py` | `voice/stt.py` — распознавание, модели |
 | `tests/test_tts.py` | `voice/tts.py` — синтез, голоса, кэш |

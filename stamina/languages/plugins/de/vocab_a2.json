@@ -169,7 +169,8 @@
         "wiedersehen-intj",
         "wiedersehen-noun",
         "wiedersehen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "frei-noun",
@@ -315,7 +316,8 @@
         "frei-name",
         "frei-noun",
         "frei-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "wen-pron",
@@ -463,7 +465,8 @@
       "merged_slugs": [
         "wen-abbrev",
         "wen-pron"
-      ]
+      ],
+      "topic_id": "lex_function"
     },
     {
       "slug": "drauf-adv",
@@ -541,7 +544,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "möglich-adj",
@@ -623,7 +627,8 @@
         "article": "der",
         "nominative_sg": "der möglich",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "irgendwie-adv",
@@ -701,7 +706,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "reicht-verb",
@@ -781,7 +787,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "fest-noun",
@@ -956,7 +963,8 @@
         "fest-name",
         "fest-noun",
         "fest-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "besten-noun",
@@ -1101,7 +1109,8 @@
       "merged_slugs": [
         "besten-adj",
         "besten-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "waffe-noun",
@@ -1178,7 +1187,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "kaum-adv",
@@ -1261,7 +1271,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "irgendwas-pron",
@@ -1338,7 +1349,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "klingt-verb",
@@ -1418,7 +1430,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "platz-noun",
@@ -1523,7 +1536,8 @@
         "platz-intj",
         "platz-noun",
         "platz-verb"
-      ]
+      ],
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "brauchst-verb",
@@ -1600,7 +1614,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "rede-noun",
@@ -1764,7 +1779,8 @@
         "rede-intj",
         "rede-noun",
         "rede-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "papa-noun",
@@ -1898,7 +1914,8 @@
         "papa-noun",
         "papa-soft-redirect",
         "papa-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "falsch-adj",
@@ -1994,7 +2011,8 @@
       "merged_slugs": [
         "falsch-adj",
         "falsch-adv"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "sondern-verb",
@@ -2096,7 +2114,8 @@
         "sondern-conj",
         "sondern-intj",
         "sondern-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "alten-noun",
@@ -2259,7 +2278,8 @@
         "alten-adj",
         "alten-name",
         "alten-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "nummer-noun",
@@ -2358,7 +2378,8 @@
       "merged_slugs": [
         "nummer-noun",
         "nummer-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "früher-adj",
@@ -2458,7 +2479,8 @@
       "merged_slugs": [
         "früher-adj",
         "früher-adv"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "jungen-noun",
@@ -2622,7 +2644,8 @@
         "jungen-adj",
         "jungen-noun",
         "jungen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "wohin-adv",
@@ -2706,7 +2729,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "ausser-prep",
@@ -2802,7 +2826,8 @@
       "merged_slugs": [
         "ausser-conj",
         "ausser-prep"
-      ]
+      ],
+      "topic_id": "lex_function"
     },
     {
       "slug": "früh-noun",
@@ -2940,7 +2965,8 @@
         "früh-adj",
         "früh-adv",
         "früh-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "setzen-noun",
@@ -3093,7 +3119,8 @@
       "merged_slugs": [
         "setzen-noun",
         "setzen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "zuerst-adv",
@@ -3174,7 +3201,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "wahrscheinlich-adj",
@@ -3265,7 +3293,8 @@
       "merged_slugs": [
         "wahrscheinlich-adj",
         "wahrscheinlich-adv"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "dürfen-verb",
@@ -3349,7 +3378,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "jede-noun",
@@ -3520,7 +3550,8 @@
         "jede-pron",
         "jede-unknown",
         "jede-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "arsch-noun",
@@ -3597,7 +3628,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "telefon-noun",
@@ -3674,7 +3706,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "tue-verb",
@@ -3773,7 +3806,8 @@
         "tue-abbrev",
         "tue-unknown",
         "tue-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "kennst-verb",
@@ -3850,7 +3884,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "willkommen-noun",
@@ -4024,7 +4059,8 @@
         "willkommen-intj",
         "willkommen-noun",
         "willkommen-phrase"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "plan-noun",
@@ -4136,7 +4172,8 @@
         "plan-name",
         "plan-noun",
         "plan-verb"
-      ]
+      ],
+      "topic_id": "puteshestviya"
     },
     {
       "slug": "grossen-noun",
@@ -4283,7 +4320,8 @@
       "merged_slugs": [
         "grossen-adj",
         "grossen-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "retten-noun",
@@ -4400,7 +4438,8 @@
       "merged_slugs": [
         "retten-noun",
         "retten-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "hierher-adv",
@@ -4480,7 +4519,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "wär-verb",
@@ -4557,7 +4597,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "bring-verb",
@@ -4634,7 +4675,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "fehler-noun",
@@ -4711,7 +4753,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "wollt-verb",
@@ -4789,7 +4832,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "dollar-noun",
@@ -4866,7 +4910,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "zehn-noun",
@@ -5017,7 +5062,8 @@
       "merged_slugs": [
         "zehn-noun",
         "zehn-num"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "allem-pron",
@@ -5107,7 +5153,8 @@
       "merged_slugs": [
         "allem-pron",
         "allem-unknown"
-      ]
+      ],
+      "topic_id": "lex_function"
     },
     {
       "slug": "pass-noun",
@@ -5256,7 +5303,8 @@
         "pass-noun",
         "pass-unknown",
         "pass-verb"
-      ]
+      ],
+      "topic_id": "puteshestviya"
     },
     {
       "slug": "nächste-adj",
@@ -5336,7 +5384,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "stunde-noun",
@@ -5431,7 +5480,8 @@
       "merged_slugs": [
         "stunde-noun",
         "stunde-verb"
-      ]
+      ],
+      "topic_id": "ucheba"
     },
     {
       "slug": "hände-noun",
@@ -5510,7 +5560,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "gegeben-verb",
@@ -5603,7 +5654,8 @@
       "merged_slugs": [
         "gegeben-adj",
         "gegeben-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "menge-noun",
@@ -5686,7 +5738,8 @@
         "article": "die",
         "nominative_sg": "die Menge",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "langsam-adj",
@@ -5778,7 +5831,8 @@
       "merged_slugs": [
         "langsam-adj",
         "langsam-adv"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "bereits-adv",
@@ -5858,7 +5912,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "wartet-verb",
@@ -5938,7 +5993,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "sechs-noun",
@@ -6085,7 +6141,8 @@
       "merged_slugs": [
         "sechs-noun",
         "sechs-num"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "lieben-noun",
@@ -6236,7 +6293,8 @@
         "lieben-adj",
         "lieben-noun",
         "lieben-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "meines-pron",
@@ -6358,7 +6416,8 @@
         "meines-det",
         "meines-pron",
         "meines-unknown"
-      ]
+      ],
+      "topic_id": "lex_function"
     },
     {
       "slug": "büro-noun",
@@ -6437,7 +6496,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "rabota"
     },
     {
       "slug": "nächsten-adj",
@@ -6517,7 +6577,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "gebe-verb",
@@ -6597,7 +6658,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "wochen-noun",
@@ -6674,7 +6736,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "ruf-noun",
@@ -6821,7 +6884,8 @@
       "merged_slugs": [
         "ruf-noun",
         "ruf-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "schaffen-noun",
@@ -6932,7 +6996,8 @@
       "merged_slugs": [
         "schaffen-noun",
         "schaffen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "leider-noun",
@@ -7093,7 +7158,8 @@
         "leider-adj",
         "leider-adv",
         "leider-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "scheiss-noun",
@@ -7174,7 +7240,8 @@
         "scheiss-adv",
         "scheiss-noun",
         "scheiss-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "hölle-noun",
@@ -7251,7 +7318,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "trotzdem-adv",
@@ -7347,7 +7415,8 @@
       "merged_slugs": [
         "trotzdem-adv",
         "trotzdem-conj"
-      ]
+      ],
+      "topic_id": "lex_adv"
     },
     {
       "slug": "doktor-noun",
@@ -7429,7 +7498,8 @@
         "article": "die",
         "nominative_sg": "die Doktor",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "tja-intj",
@@ -7477,7 +7547,8 @@
       "merged_slugs": [
         "tja-intj",
         "tja-particle"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "new-adj",
@@ -7567,7 +7638,8 @@
       "merged_slugs": [
         "new-abbrev",
         "new-adj"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "voll-adj",
@@ -7672,7 +7744,8 @@
         "voll-adj",
         "voll-adv",
         "voll-prep"
-      ]
+      ],
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "film-noun",
@@ -7768,7 +7841,8 @@
       "merged_slugs": [
         "film-noun",
         "film-verb"
-      ]
+      ],
+      "topic_id": "o_sebe"
     },
     {
       "slug": "überall-adv",
@@ -7848,7 +7922,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "hund-noun",
@@ -7943,7 +8018,8 @@
       "merged_slugs": [
         "hund-name",
         "hund-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "geworden-verb",
@@ -8036,7 +8112,8 @@
       "merged_slugs": [
         "geworden-adj",
         "geworden-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "direkt-adj",
@@ -8133,7 +8210,8 @@
       "merged_slugs": [
         "direkt-adj",
         "direkt-adv"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "wolltest-verb",
@@ -8213,7 +8291,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "tat-noun",
@@ -8365,7 +8444,8 @@
       "merged_slugs": [
         "tat-noun",
         "tat-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "denkt-verb",
@@ -8442,7 +8522,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "schiff-noun",
@@ -8545,7 +8626,8 @@
         "schiff-name",
         "schiff-noun",
         "schiff-verb"
-      ]
+      ],
+      "topic_id": "puteshestviya"
     },
     {
       "slug": "neues-noun",
@@ -8691,7 +8773,8 @@
       "merged_slugs": [
         "neues-adj",
         "neues-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "wem-pron",
@@ -8771,7 +8854,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "könig-noun",
@@ -8866,7 +8950,8 @@
       "merged_slugs": [
         "könig-name",
         "könig-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "danach-adv",
@@ -8945,7 +9030,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "funktioniert-verb",
@@ -9025,7 +9111,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "hattest-verb",
@@ -9102,7 +9189,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "lernen-noun",
@@ -9255,7 +9343,8 @@
       "merged_slugs": [
         "lernen-noun",
         "lernen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "deswegen-adv",
@@ -9335,7 +9424,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "wow-intj",
@@ -9372,7 +9462,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "nennen-verb",
@@ -9456,7 +9547,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "hm-noun",
@@ -9538,7 +9630,8 @@
         "hm-intj",
         "hm-noun",
         "hm-particle"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "feuer-noun",
@@ -9634,7 +9727,8 @@
       "merged_slugs": [
         "feuer-noun",
         "feuer-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "laufen-noun",
@@ -9783,7 +9877,8 @@
       "merged_slugs": [
         "laufen-noun",
         "laufen-verb"
-      ]
+      ],
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "alleine-adj",
@@ -9873,7 +9968,8 @@
       "merged_slugs": [
         "alleine-adj",
         "alleine-adv"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "erinnern-noun",
@@ -10025,7 +10121,8 @@
       "merged_slugs": [
         "erinnern-noun",
         "erinnern-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "völlig-adj",
@@ -10116,7 +10213,8 @@
       "merged_slugs": [
         "völlig-adj",
         "völlig-adv"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "kleines-adj",
@@ -10193,7 +10291,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "könnt-verb",
@@ -10270,7 +10369,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "stelle-noun",
@@ -10424,7 +10524,8 @@
       "merged_slugs": [
         "stelle-noun",
         "stelle-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "kumpel-noun",
@@ -10507,7 +10608,8 @@
         "article": "der",
         "nominative_sg": "der Kumpel",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "verlieren-noun",
@@ -10659,7 +10761,8 @@
       "merged_slugs": [
         "verlieren-noun",
         "verlieren-verb"
-      ]
+      ],
+      "topic_id": "hobby_i_dosug"
     },
     {
       "slug": "probleme-noun",
@@ -10736,7 +10839,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "spricht-verb",
@@ -10813,7 +10917,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "kaffee-noun",
@@ -10891,7 +10996,8 @@
         "article": "das",
         "nominative_sg": "das Kaffee",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "luft-noun",
@@ -10993,7 +11099,8 @@
       "merged_slugs": [
         "luft-name",
         "luft-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "fand-verb",
@@ -11070,7 +11177,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "i-noun",
@@ -11252,7 +11360,8 @@
         "i-soft-redirect",
         "i-symbol",
         "i-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "i-abbrev",
@@ -11274,7 +11383,8 @@
         "article": "das",
         "nominative_sg": "das i.",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "entschuldige-verb",
@@ -11354,7 +11464,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "ziehen-noun",
@@ -11507,7 +11618,8 @@
       "merged_slugs": [
         "ziehen-noun",
         "ziehen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "verschwinden-noun",
@@ -11650,7 +11762,8 @@
       "merged_slugs": [
         "verschwinden-noun",
         "verschwinden-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "könntest-verb",
@@ -11727,7 +11840,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "seht-verb",
@@ -11807,7 +11921,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "aufhören-noun",
@@ -11900,7 +12015,8 @@
       "merged_slugs": [
         "aufhören-noun",
         "aufhören-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "eigenen-adj",
@@ -11980,7 +12096,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "richtige-noun",
@@ -12127,7 +12244,8 @@
       "merged_slugs": [
         "richtige-adj",
         "richtige-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "unserem-pron",
@@ -12217,7 +12335,8 @@
       "merged_slugs": [
         "unserem-pron",
         "unserem-unknown"
-      ]
+      ],
+      "topic_id": "lex_function"
     },
     {
       "slug": "suche-noun",
@@ -12414,7 +12533,8 @@
         "suche-name",
         "suche-noun",
         "suche-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "zwar-adv",
@@ -12511,7 +12631,8 @@
       "merged_slugs": [
         "zwar-adv",
         "zwar-conj"
-      ]
+      ],
+      "topic_id": "lex_adv"
     },
     {
       "slug": "gross-noun",
@@ -12637,7 +12758,8 @@
         "gross-adj",
         "gross-name",
         "gross-noun"
-      ]
+      ],
+      "topic_id": "odezhda"
     },
     {
       "slug": "hol-noun",
@@ -12767,7 +12889,8 @@
         "hol-adv",
         "hol-noun",
         "hol-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "buch-noun",
@@ -12869,7 +12992,8 @@
         "buch-name",
         "buch-noun",
         "buch-verb"
-      ]
+      ],
+      "topic_id": "ucheba"
     },
     {
       "slug": "krank-verb",
@@ -12961,7 +13085,8 @@
       "merged_slugs": [
         "krank-adj",
         "krank-verb"
-      ]
+      ],
+      "topic_id": "rabota"
     },
     {
       "slug": "fühle-verb",
@@ -13041,7 +13166,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "jedes-pron",
@@ -13177,7 +13303,8 @@
       "merged_slugs": [
         "jedes-pron",
         "jedes-unknown"
-      ]
+      ],
+      "topic_id": "lex_function"
     },
     {
       "slug": "verstehst-verb",
@@ -13254,7 +13381,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "wert-noun",
@@ -13416,7 +13544,8 @@
         "wert-adj",
         "wert-noun",
         "wert-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "arzt-noun",
@@ -13513,7 +13642,8 @@
         "arzt-name",
         "arzt-noun",
         "arzt-verb"
-      ]
+      ],
+      "topic_id": "rabota"
     },
     {
       "slug": "froh-adj",
@@ -13595,7 +13725,8 @@
         "article": "der",
         "nominative_sg": "der froh",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "versuche-noun",
@@ -13743,7 +13874,8 @@
       "merged_slugs": [
         "versuche-noun",
         "versuche-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "strasse-noun",
@@ -13823,7 +13955,8 @@
         "article": "das",
         "nominative_sg": "das Straße",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "rufen-noun",
@@ -13975,7 +14108,8 @@
       "merged_slugs": [
         "rufen-noun",
         "rufen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "heiraten-noun",
@@ -14122,7 +14256,8 @@
       "merged_slugs": [
         "heiraten-noun",
         "heiraten-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "super-noun",
@@ -14231,7 +14366,8 @@
         "super-adv",
         "super-noun",
         "super-prep"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "sam-verb",
@@ -14324,7 +14460,8 @@
         "sam-name",
         "sam-num",
         "sam-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "lebt-verb",
@@ -14401,7 +14538,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "gutes-noun",
@@ -14547,7 +14685,8 @@
       "merged_slugs": [
         "gutes-adj",
         "gutes-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "lasse-verb",
@@ -14639,7 +14778,8 @@
       "merged_slugs": [
         "lasse-adj",
         "lasse-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "onkel-noun",
@@ -14716,7 +14856,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "total-noun",
@@ -14840,7 +14981,8 @@
         "total-adv",
         "total-noun",
         "total-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "gebracht-verb",
@@ -14938,7 +15080,8 @@
         "gebracht-adj",
         "gebracht-unknown",
         "gebracht-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "party-noun",
@@ -15015,7 +15158,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "erklären-noun",
@@ -15166,7 +15310,8 @@
       "merged_slugs": [
         "erklären-noun",
         "erklären-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "spielt-verb",
@@ -15243,7 +15388,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "wahl-noun",
@@ -15339,7 +15485,8 @@
       "merged_slugs": [
         "wahl-name",
         "wahl-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "vertrauen-noun",
@@ -15488,7 +15635,8 @@
       "merged_slugs": [
         "vertrauen-noun",
         "vertrauen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "damals-adv",
@@ -15569,7 +15717,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "tagen-noun",
@@ -15666,7 +15815,8 @@
       "merged_slugs": [
         "tagen-noun",
         "tagen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "leicht-adj",
@@ -15762,7 +15912,8 @@
       "merged_slugs": [
         "leicht-adj",
         "leicht-adv"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "nachdem-conj",
@@ -15843,7 +15994,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "gegangen-verb",
@@ -15920,7 +16072,8 @@
         "article": "der",
         "nominative_sg": "der gegangen",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "gefühl-noun",
@@ -15998,7 +16151,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "kaufen-noun",
@@ -16145,7 +16299,8 @@
       "merged_slugs": [
         "kaufen-noun",
         "kaufen-verb"
-      ]
+      ],
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "geschafft-verb",
@@ -16236,7 +16391,8 @@
       "merged_slugs": [
         "geschafft-adj",
         "geschafft-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "typen-noun",
@@ -16327,7 +16483,8 @@
       "merged_slugs": [
         "typen-noun",
         "typen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "interessiert-verb",
@@ -16418,7 +16575,8 @@
       "merged_slugs": [
         "interessiert-adj",
         "interessiert-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "möchten-verb",
@@ -16495,7 +16653,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "halte-noun",
@@ -16643,7 +16802,8 @@
       "merged_slugs": [
         "halte-noun",
         "halte-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "hält-verb",
@@ -16720,7 +16880,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "glaub-verb",
@@ -16800,7 +16961,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "irgendwo-adv",
@@ -16878,7 +17040,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "stück-noun",
@@ -16974,7 +17137,8 @@
       "merged_slugs": [
         "stück-noun",
         "stück-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "genauso-adv",
@@ -17054,7 +17218,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "kennt-verb",
@@ -17134,7 +17299,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "genommen-verb",
@@ -17211,7 +17377,8 @@
         "article": "der",
         "nominative_sg": "der genommen",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "zukunft-noun",
@@ -17289,7 +17456,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "weniger-adj",
@@ -17436,7 +17604,8 @@
         "weniger-adj",
         "weniger-adv",
         "weniger-name"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "cool-adj",
@@ -17514,7 +17683,8 @@
         "article": "der",
         "nominative_sg": "der cool",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "licht-noun",
@@ -17627,7 +17797,8 @@
         "licht-name",
         "licht-noun",
         "licht-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "getroffen-verb",
@@ -17719,7 +17890,8 @@
       "merged_slugs": [
         "getroffen-adj",
         "getroffen-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "himmel-noun",
@@ -17815,7 +17987,8 @@
       "merged_slugs": [
         "himmel-noun",
         "himmel-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "nachricht-noun",
@@ -17897,7 +18070,8 @@
         "article": "die",
         "nominative_sg": "die Nachricht",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "drüben-adv",
@@ -17980,7 +18154,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "passt-verb",
@@ -18072,7 +18247,8 @@
       "merged_slugs": [
         "passt-unknown",
         "passt-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "sagten-verb",
@@ -18152,7 +18328,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "kümmern-verb",
@@ -18257,7 +18434,8 @@
       "merged_slugs": [
         "kümmern-name",
         "kümmern-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "laut-noun",
@@ -18436,7 +18614,8 @@
         "laut-noun",
         "laut-prep",
         "laut-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "vergiss-verb",
@@ -18526,7 +18705,8 @@
       "merged_slugs": [
         "vergiss-unknown",
         "vergiss-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "angerufen-verb",
@@ -18603,7 +18783,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "sitzen-noun",
@@ -18730,7 +18911,8 @@
       "merged_slugs": [
         "sitzen-noun",
         "sitzen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "erde-noun",
@@ -18834,7 +19016,8 @@
         "erde-name",
         "erde-noun",
         "erde-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "grosser-noun",
@@ -18939,7 +19122,8 @@
       "merged_slugs": [
         "grosser-adj",
         "grosser-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "schlüssel-noun",
@@ -19030,7 +19214,8 @@
       "merged_slugs": [
         "schlüssel-noun",
         "schlüssel-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "rest-noun",
@@ -19129,7 +19314,8 @@
         "rest-abbrev",
         "rest-name",
         "rest-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "passieren-verb",
@@ -19211,7 +19397,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "eher-adj",
@@ -19307,7 +19494,8 @@
       "merged_slugs": [
         "eher-adj",
         "eher-adv"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "gefragt-verb",
@@ -19398,7 +19586,8 @@
       "merged_slugs": [
         "gefragt-adj",
         "gefragt-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "gefängnis-noun",
@@ -19476,7 +19665,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "opfer-noun",
@@ -19571,7 +19761,8 @@
       "merged_slugs": [
         "opfer-noun",
         "opfer-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "körper-noun",
@@ -19651,7 +19842,8 @@
         "article": "das",
         "nominative_sg": "das Körper",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "solche-pron",
@@ -19765,7 +19957,8 @@
       "merged_slugs": [
         "solche-pron",
         "solche-unknown"
-      ]
+      ],
+      "topic_id": "lex_function"
     },
     {
       "slug": "mist-noun",
@@ -19869,7 +20062,8 @@
         "mist-intj",
         "mist-noun",
         "mist-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "mr-noun",
@@ -19942,7 +20136,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "findet-verb",
@@ -20022,7 +20217,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "schreiben-noun",
@@ -20176,7 +20372,8 @@
       "merged_slugs": [
         "schreiben-noun",
         "schreiben-verb"
-      ]
+      ],
+      "topic_id": "semya"
     },
     {
       "slug": "böse-noun",
@@ -20340,7 +20537,8 @@
         "böse-adj",
         "böse-adv",
         "böse-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "gesprochen-verb",
@@ -20417,7 +20615,8 @@
         "article": "der",
         "nominative_sg": "der gesprochen",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "versuch-noun",
@@ -20568,7 +20767,8 @@
       "merged_slugs": [
         "versuch-noun",
         "versuch-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "vorstellen-verb",
@@ -20652,7 +20852,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "wovon-adv",
@@ -20801,7 +21002,8 @@
       "merged_slugs": [
         "wovon-adv",
         "wovon-pron"
-      ]
+      ],
+      "topic_id": "lex_adv"
     },
     {
       "slug": "sobald-conj",
@@ -20881,7 +21083,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "nochmal-adv",
@@ -20972,7 +21175,8 @@
       "merged_slugs": [
         "nochmal-adv",
         "nochmal-particle"
-      ]
+      ],
+      "topic_id": "lex_adv"
     },
     {
       "slug": "herren-noun",
@@ -21050,7 +21254,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "sex-noun",
@@ -21152,7 +21357,8 @@
         "sex-noun",
         "sex-num",
         "sex-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "waffen-noun",
@@ -21229,7 +21435,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "wohnung-noun",
@@ -21307,7 +21514,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "dom_i_vesci"
     },
     {
       "slug": "weh-noun",
@@ -21418,7 +21626,8 @@
         "weh-intj",
         "weh-noun",
         "weh-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "heissen-noun",
@@ -21521,7 +21730,8 @@
         "heissen-adj",
         "heissen-noun",
         "heissen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "krankenhaus-noun",
@@ -21598,7 +21808,8 @@
         "article": "das",
         "nominative_sg": "das Krankenhaus",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "rabota"
     },
     {
       "slug": "bringe-verb",
@@ -21678,7 +21889,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "höre-verb",
@@ -21758,7 +21970,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "millionen-noun",
@@ -21835,7 +22048,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "klasse-noun",
@@ -21954,7 +22168,8 @@
       "merged_slugs": [
         "klasse-adj",
         "klasse-noun"
-      ]
+      ],
+      "topic_id": "ucheba"
     },
     {
       "slug": "hart-noun",
@@ -22059,7 +22274,8 @@
         "hart-adj",
         "hart-adv",
         "hart-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "worden-verb",
@@ -22149,7 +22365,8 @@
       "merged_slugs": [
         "worden-unknown",
         "worden-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "sinn-noun",
@@ -22253,7 +22470,8 @@
         "sinn-name",
         "sinn-noun",
         "sinn-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "ausserdem-adv",
@@ -22330,7 +22548,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "verletzt-verb",
@@ -22421,7 +22640,8 @@
       "merged_slugs": [
         "verletzt-adj",
         "verletzt-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "ändern-noun",
@@ -22561,7 +22781,8 @@
       "merged_slugs": [
         "ändern-noun",
         "ändern-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "erfahren-verb",
@@ -22658,7 +22879,8 @@
       "merged_slugs": [
         "erfahren-adj",
         "erfahren-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "tragen-noun",
@@ -22811,7 +23033,8 @@
       "merged_slugs": [
         "tragen-noun",
         "tragen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "wenigstens-adv",
@@ -22893,7 +23116,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "vorsichtig-adj",
@@ -22988,7 +23212,8 @@
       "merged_slugs": [
         "vorsichtig-adj",
         "vorsichtig-adv"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "daddy-noun",
@@ -23010,7 +23235,8 @@
         "article": "der",
         "nominative_sg": "der Daddy",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "stolz-noun",
@@ -23161,7 +23387,8 @@
       "merged_slugs": [
         "stolz-adj",
         "stolz-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "stark-adj",
@@ -23257,7 +23484,8 @@
       "merged_slugs": [
         "stark-adj",
         "stark-adv"
-      ]
+      ],
+      "topic_id": "o_sebe"
     },
     {
       "slug": "fällt-verb",
@@ -23337,7 +23565,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "möchtest-verb",
@@ -23414,7 +23643,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "leuten-noun",
@@ -23491,7 +23721,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "besonders-adv",
@@ -23573,7 +23804,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "schöne-noun",
@@ -23736,7 +23968,8 @@
         "schöne-adj",
         "schöne-noun",
         "schöne-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "schicken-verb",
@@ -23834,7 +24067,8 @@
       "merged_slugs": [
         "schicken-adj",
         "schicken-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "person-noun",
@@ -23912,7 +24146,8 @@
         "article": "das",
         "nominative_sg": "das Person",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "schätze-noun",
@@ -24027,7 +24262,8 @@
       "merged_slugs": [
         "schätze-noun",
         "schätze-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "solange-adv",
@@ -24123,7 +24359,8 @@
       "merged_slugs": [
         "solange-adv",
         "solange-conj"
-      ]
+      ],
+      "topic_id": "lex_adv"
     },
     {
       "slug": "länger-verb",
@@ -24213,7 +24450,8 @@
       "merged_slugs": [
         "länger-adj",
         "länger-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "grossartig-adj",
@@ -24315,7 +24553,8 @@
         "grossartig-adj",
         "grossartig-adv",
         "grossartig-intj"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "lacht-verb",
@@ -24395,7 +24634,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "anrufen-noun",
@@ -24490,7 +24730,8 @@
       "merged_slugs": [
         "anrufen-noun",
         "anrufen-verb"
-      ]
+      ],
+      "topic_id": "semya"
     },
     {
       "slug": "stand-noun",
@@ -24617,7 +24858,8 @@
       "merged_slugs": [
         "stand-noun",
         "stand-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "redest-verb",
@@ -24697,7 +24939,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "fühlen-noun",
@@ -24835,7 +25078,8 @@
       "merged_slugs": [
         "fühlen-noun",
         "fühlen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "erwartet-verb",
@@ -24926,7 +25170,8 @@
       "merged_slugs": [
         "erwartet-adj",
         "erwartet-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "boden-noun",
@@ -25010,7 +25255,8 @@
         "article": "der",
         "nominative_sg": "der Boden",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "boss-noun",
@@ -25052,7 +25298,8 @@
         "boss-noun",
         "boss-unknown",
         "boss-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "stimme-noun",
@@ -25204,7 +25451,8 @@
       "merged_slugs": [
         "stimme-noun",
         "stimme-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "glaubt-verb",
@@ -25284,7 +25532,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "still-verb",
@@ -25387,7 +25636,8 @@
         "still-adj",
         "still-adv",
         "still-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "sicherheit-noun",
@@ -25470,7 +25720,8 @@
         "article": "die",
         "nominative_sg": "die Sicherheit",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "setz-verb",
@@ -25547,7 +25798,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "ma-verb",
@@ -25587,7 +25839,8 @@
         "ma-pron",
         "ma-unknown",
         "ma-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "ma-abbrev",
@@ -25609,7 +25862,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "mund-noun",
@@ -25707,7 +25961,8 @@
         "mund-name",
         "mund-noun",
         "mund-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "kämpfen-noun",
@@ -25798,7 +26053,8 @@
       "merged_slugs": [
         "kämpfen-noun",
         "kämpfen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "wisst-verb",
@@ -25888,7 +26144,8 @@
       "merged_slugs": [
         "wisst-unknown",
         "wisst-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "lachen-noun",
@@ -26038,7 +26295,8 @@
       "merged_slugs": [
         "lachen-noun",
         "lachen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "hörst-verb",
@@ -26115,7 +26373,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "zeug-noun",
@@ -26211,7 +26470,8 @@
       "merged_slugs": [
         "zeug-noun",
         "zeug-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "lustig-adj",
@@ -26294,7 +26554,8 @@
         "article": "der",
         "nominative_sg": "der lustig",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "umbringen-noun",
@@ -26389,7 +26650,8 @@
       "merged_slugs": [
         "umbringen-noun",
         "umbringen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "sollst-verb",
@@ -26466,7 +26728,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "hasse-noun",
@@ -26570,7 +26833,8 @@
       "merged_slugs": [
         "hasse-noun",
         "hasse-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "schlimm-adj",
@@ -26665,7 +26929,8 @@
       "merged_slugs": [
         "schlimm-adj",
         "schlimm-adv"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "o-noun",
@@ -26911,7 +27176,8 @@
         "o-pron",
         "o-soft-redirect",
         "o-symbol"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "o-abbrev",
@@ -26933,7 +27199,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "unglaublich-adj",
@@ -27027,7 +27294,8 @@
       "merged_slugs": [
         "unglaublich-adj",
         "unglaublich-adv"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "wärst-verb",
@@ -27104,7 +27372,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "laden-noun",
@@ -27232,7 +27501,8 @@
       "merged_slugs": [
         "laden-noun",
         "laden-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "führen-noun",
@@ -27372,7 +27642,8 @@
       "merged_slugs": [
         "führen-noun",
         "führen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "gestorben-verb",
@@ -27463,7 +27734,8 @@
       "merged_slugs": [
         "gestorben-adj",
         "gestorben-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "schauen-noun",
@@ -27626,7 +27898,8 @@
         "schauen-adj",
         "schauen-noun",
         "schauen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "meinung-noun",
@@ -27706,7 +27979,8 @@
         "article": "die",
         "nominative_sg": "die Meinung",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "lesen-noun",
@@ -27846,7 +28120,8 @@
       "merged_slugs": [
         "lesen-noun",
         "lesen-verb"
-      ]
+      ],
+      "topic_id": "hobby_i_dosug"
     },
     {
       "slug": "mörder-noun",
@@ -27923,7 +28198,8 @@
         "article": "die",
         "nominative_sg": "die Mörder",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "frank-noun",
@@ -27988,7 +28264,8 @@
         "frank-adj",
         "frank-name",
         "frank-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "ähm-intj",
@@ -28025,7 +28302,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "geschehen-noun",
@@ -28134,7 +28412,8 @@
       "merged_slugs": [
         "geschehen-noun",
         "geschehen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "geschäft-noun",
@@ -28217,7 +28496,8 @@
         "article": "das",
         "nominative_sg": "das Geschäft",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "idiot-noun",
@@ -28310,7 +28590,8 @@
       "merged_slugs": [
         "idiot-adj",
         "idiot-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "verzeihung-noun",
@@ -28404,7 +28685,8 @@
       "merged_slugs": [
         "verzeihung-intj",
         "verzeihung-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "fliegen-noun",
@@ -28556,7 +28838,8 @@
       "merged_slugs": [
         "fliegen-noun",
         "fliegen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "zeig-verb",
@@ -28633,7 +28916,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "team-noun",
@@ -28713,7 +28997,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "general-noun",
@@ -28795,7 +29080,8 @@
         "article": "die",
         "nominative_sg": "die General",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "mike-name",
@@ -28872,7 +29158,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "aufs-abbrev",
@@ -28962,7 +29249,8 @@
       "merged_slugs": [
         "aufs-abbrev",
         "aufs-contraction"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "york-noun",
@@ -29048,7 +29336,8 @@
       "merged_slugs": [
         "york-name",
         "york-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "vorher-adv",
@@ -29129,7 +29418,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "schluss-noun",
@@ -29210,7 +29500,8 @@
         "article": "der",
         "nominative_sg": "der Schluß",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "schneller-adj",
@@ -29290,7 +29581,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "liebt-verb",
@@ -29370,7 +29662,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "verdient-verb",
@@ -29464,7 +29757,8 @@
       "merged_slugs": [
         "verdient-adj",
         "verdient-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "mögen-verb",
@@ -29548,7 +29842,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "meisten-adj",
@@ -29628,7 +29923,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "denk-verb",
@@ -29762,7 +30058,8 @@
       "merged_slugs": [
         "denk-name",
         "denk-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "umgebracht-verb",
@@ -29839,7 +30136,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "perfekt-noun",
@@ -29937,7 +30235,8 @@
       "merged_slugs": [
         "perfekt-adj",
         "perfekt-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "versprochen-verb",
@@ -30027,7 +30326,8 @@
       "merged_slugs": [
         "versprochen-adj",
         "versprochen-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "handy-noun",
@@ -30117,7 +30417,8 @@
       "merged_slugs": [
         "handy-adj",
         "handy-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "hinten-adv",
@@ -30195,7 +30496,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "monate-noun",
@@ -30273,7 +30575,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "erinnere-verb",
@@ -30353,7 +30656,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "acht-noun",
@@ -30555,7 +30859,8 @@
         "acht-noun",
         "acht-num",
         "acht-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "arbeitet-verb",
@@ -30635,7 +30940,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "fallen-noun",
@@ -30741,7 +31047,8 @@
       "merged_slugs": [
         "fallen-noun",
         "fallen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "rufe-noun",
@@ -30901,7 +31208,8 @@
         "rufe-adj",
         "rufe-noun",
         "rufe-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "nötig-verb",
@@ -31003,7 +31311,8 @@
         "nötig-adj",
         "nötig-adv",
         "nötig-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "a-noun",
@@ -31251,7 +31560,8 @@
         "a-symbol",
         "a-unknown",
         "a-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "mord-noun",
@@ -31342,7 +31652,8 @@
       "merged_slugs": [
         "mord-noun",
         "mord-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "heraus-adv",
@@ -31422,7 +31733,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "tages-noun",
@@ -31499,7 +31811,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "unmöglich-adj",
@@ -31597,7 +31910,8 @@
       "merged_slugs": [
         "unmöglich-adj",
         "unmöglich-adv"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "liebling-noun",
@@ -31705,7 +32019,8 @@
       "merged_slugs": [
         "liebling-name",
         "liebling-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "charlie-name",
@@ -31738,7 +32053,8 @@
         "article": "der",
         "nominative_sg": "der Charlie",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "tatsächlich-adj",
@@ -31840,7 +32156,8 @@
         "tatsächlich-adj",
         "tatsächlich-adv",
         "tatsächlich-intj"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "folgen-noun",
@@ -31992,7 +32309,8 @@
       "merged_slugs": [
         "folgen-noun",
         "folgen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "bitten-noun",
@@ -32142,7 +32460,8 @@
       "merged_slugs": [
         "bitten-noun",
         "bitten-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "behalten-noun",
@@ -32293,7 +32612,8 @@
       "merged_slugs": [
         "behalten-noun",
         "behalten-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "nähe-noun",
@@ -32390,7 +32710,8 @@
       "merged_slugs": [
         "nähe-noun",
         "nähe-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "arbeite-verb",
@@ -32470,7 +32791,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "verdammte-noun",
@@ -32569,7 +32891,8 @@
         "verdammte-adj",
         "verdammte-noun",
         "verdammte-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "plötzlich-adj",
@@ -32660,7 +32983,8 @@
       "merged_slugs": [
         "plötzlich-adj",
         "plötzlich-adv"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "lebens-noun",
@@ -32737,7 +33061,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "hole-noun",
@@ -32829,7 +33154,8 @@
       "merged_slugs": [
         "hole-noun",
         "hole-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "tisch-noun",
@@ -32921,7 +33247,8 @@
       "merged_slugs": [
         "tisch-noun",
         "tisch-verb"
-      ]
+      ],
+      "topic_id": "dom_i_vesci"
     },
     {
       "slug": "michael-name",
@@ -33002,7 +33329,8 @@
         "article": "die",
         "nominative_sg": "die Michael",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "hörte-verb",
@@ -33082,7 +33410,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "jemals-adv",
@@ -33162,7 +33491,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "liegen-noun",
@@ -33280,7 +33610,8 @@
       "merged_slugs": [
         "liegen-noun",
         "liegen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "verkaufen-noun",
@@ -33416,7 +33747,8 @@
       "merged_slugs": [
         "verkaufen-noun",
         "verkaufen-verb"
-      ]
+      ],
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "gefährlich-adj",
@@ -33493,7 +33825,8 @@
         "article": "der",
         "nominative_sg": "der gefährlich",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "anfangen-noun",
@@ -33631,7 +33964,8 @@
       "merged_slugs": [
         "anfangen-noun",
         "anfangen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "bekommt-verb",
@@ -33711,7 +34045,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "machte-verb",
@@ -33791,7 +34126,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "ha-verb",
@@ -33882,7 +34218,8 @@
         "ha-particle",
         "ha-soft-redirect",
         "ha-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "hotel-noun",
@@ -33959,7 +34296,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "rabota"
     },
     {
       "slug": "hilft-verb",
@@ -34036,7 +34374,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "werdet-verb",
@@ -34116,7 +34455,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "meister-noun",
@@ -34227,7 +34567,8 @@
         "meister-name",
         "meister-noun",
         "meister-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "kampf-noun",
@@ -34304,7 +34645,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "antwort-noun",
@@ -34394,7 +34736,8 @@
       "merged_slugs": [
         "antwort-noun",
         "antwort-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "konnten-verb",
@@ -34471,7 +34814,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "geschickt-verb",
@@ -34570,7 +34914,8 @@
         "geschickt-adj",
         "geschickt-adv",
         "geschickt-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "jedem-noun",
@@ -34740,7 +35085,8 @@
         "jedem-pron",
         "jedem-unknown",
         "jedem-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "obwohl-conj",
@@ -34817,7 +35163,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "sieben-noun",
@@ -34981,7 +35328,8 @@
         "sieben-noun",
         "sieben-num",
         "sieben-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "komisch-adj",
@@ -35063,7 +35411,8 @@
         "article": "der",
         "nominative_sg": "der komisch",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "gewinnen-noun",
@@ -35182,7 +35531,8 @@
       "merged_slugs": [
         "gewinnen-noun",
         "gewinnen-verb"
-      ]
+      ],
+      "topic_id": "hobby_i_dosug"
     },
     {
       "slug": "ihres-pron",
@@ -35316,7 +35666,8 @@
         "ihres-det",
         "ihres-pron",
         "ihres-unknown"
-      ]
+      ],
+      "topic_id": "lex_function"
     },
     {
       "slug": "bezahlt-verb",
@@ -35396,7 +35747,8 @@
         "article": "der",
         "nominative_sg": "der bezahlt",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "you-pron",
@@ -35439,7 +35791,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "voller-adj",
@@ -35535,7 +35888,8 @@
       "merged_slugs": [
         "voller-adj",
         "voller-prep"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "unterwegs-adv",
@@ -35618,7 +35972,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "dumm-adj",
@@ -35695,7 +36050,8 @@
         "article": "der",
         "nominative_sg": "der dumm",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "ärger-noun",
@@ -35809,7 +36165,8 @@
         "ärger-noun",
         "ärger-symbol",
         "ärger-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "bild-noun",
@@ -35908,7 +36265,8 @@
         "bild-name",
         "bild-noun",
         "bild-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "george-name",
@@ -35981,7 +36339,8 @@
         "article": "das",
         "nominative_sg": "das George",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "neu-noun",
@@ -36151,7 +36510,8 @@
         "neu-adv",
         "neu-noun",
         "neu-verb"
-      ]
+      ],
+      "topic_id": "odezhda"
     },
     {
       "slug": "bezahlen-noun",
@@ -36270,7 +36630,8 @@
       "merged_slugs": [
         "bezahlen-noun",
         "bezahlen-verb"
-      ]
+      ],
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "dagegen-adv",
@@ -36364,7 +36725,8 @@
       "merged_slugs": [
         "dagegen-adv",
         "dagegen-conj"
-      ]
+      ],
+      "topic_id": "lex_adv"
     },
     {
       "slug": "seien-verb",
@@ -36441,7 +36803,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "starb-verb",
@@ -36518,7 +36881,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "tom-adj",
@@ -36625,7 +36989,8 @@
         "tom-adj",
         "tom-name",
         "tom-unknown"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "monaten-noun",
@@ -36702,7 +37067,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "leiche-noun",
@@ -36779,7 +37145,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "niemanden-noun",
@@ -36924,7 +37291,8 @@
         "niemanden-noun",
         "niemanden-pron",
         "niemanden-unknown"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "auge-noun",
@@ -37004,7 +37372,8 @@
         "article": "das",
         "nominative_sg": "das Auge",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "arschloch-noun",
@@ -37082,7 +37451,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "verheiratet-verb",
@@ -37177,7 +37547,8 @@
       "merged_slugs": [
         "verheiratet-adj",
         "verheiratet-verb"
-      ]
+      ],
+      "topic_id": "semya"
     },
     {
       "slug": "peter-name",
@@ -37254,7 +37625,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "zieh-verb",
@@ -37331,7 +37703,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "nimmt-verb",
@@ -37408,7 +37781,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "gerettet-verb",
@@ -37485,7 +37859,8 @@
         "article": "der",
         "nominative_sg": "der gerettet",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "agent-noun",
@@ -37536,7 +37911,8 @@
         "article": "die",
         "nominative_sg": "die Agent",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "traum-noun",
@@ -37613,7 +37989,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "entscheidung-noun",
@@ -37693,7 +38070,8 @@
         "article": "die",
         "nominative_sg": "die Entscheidung",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "schlimmer-verb",
@@ -37793,7 +38171,8 @@
         "schlimmer-adj",
         "schlimmer-adv",
         "schlimmer-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "regeln-noun",
@@ -37941,7 +38320,8 @@
       "merged_slugs": [
         "regeln-noun",
         "regeln-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "fenster-noun",
@@ -38032,7 +38412,8 @@
       "merged_slugs": [
         "fenster-noun",
         "fenster-verb"
-      ]
+      ],
+      "topic_id": "dom_i_vesci"
     },
     {
       "slug": "fangen-noun",
@@ -38187,7 +38568,8 @@
       "merged_slugs": [
         "fangen-noun",
         "fangen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "fort-noun",
@@ -38284,7 +38666,8 @@
       "merged_slugs": [
         "fort-adv",
         "fort-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "ständig-adj",
@@ -38365,7 +38748,8 @@
         "article": "der",
         "nominative_sg": "der ständig",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "findest-verb",
@@ -38445,7 +38829,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "gefahr-noun",
@@ -38523,7 +38908,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "absolut-noun",
@@ -38624,7 +39010,8 @@
         "absolut-adj",
         "absolut-adv",
         "absolut-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "mary-noun",
@@ -38732,7 +39119,8 @@
       "merged_slugs": [
         "mary-name",
         "mary-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "augenblick-noun",
@@ -38823,7 +39211,8 @@
       "merged_slugs": [
         "augenblick-intj",
         "augenblick-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "bescheid-noun",
@@ -38916,7 +39305,8 @@
       "merged_slugs": [
         "bescheid-noun",
         "bescheid-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "rum-noun",
@@ -39019,7 +39409,8 @@
         "rum-adv",
         "rum-name",
         "rum-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "gedanken-noun",
@@ -39099,7 +39490,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "werd-noun",
@@ -39212,7 +39604,8 @@
       "merged_slugs": [
         "werd-noun",
         "werd-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "ziel-noun",
@@ -39299,7 +39692,8 @@
       "merged_slugs": [
         "ziel-noun",
         "ziel-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "benutzt-verb",
@@ -39391,7 +39785,8 @@
       "merged_slugs": [
         "benutzt-adj",
         "benutzt-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "bewegung-noun",
@@ -39487,7 +39882,8 @@
       "merged_slugs": [
         "bewegung-intj",
         "bewegung-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "jemandem-pron",
@@ -39577,7 +39973,8 @@
       "merged_slugs": [
         "jemandem-pron",
         "jemandem-unknown"
-      ]
+      ],
+      "topic_id": "lex_function"
     },
     {
       "slug": "wünschte-verb",
@@ -39657,7 +40054,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "worte-noun",
@@ -39734,7 +40132,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "kamen-noun",
@@ -39835,7 +40234,8 @@
         "kamen-name",
         "kamen-noun",
         "kamen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "welcher-pron",
@@ -39933,7 +40333,8 @@
       "merged_slugs": [
         "welcher-det",
         "welcher-pron"
-      ]
+      ],
+      "topic_id": "lex_function"
     },
     {
       "slug": "zahlen-noun",
@@ -40084,7 +40485,8 @@
       "merged_slugs": [
         "zahlen-noun",
         "zahlen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "anfang-noun",
@@ -40161,7 +40563,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "legen-noun",
@@ -40313,7 +40716,8 @@
       "merged_slugs": [
         "legen-noun",
         "legen-verb"
-      ]
+      ],
+      "topic_id": "odezhda"
     },
     {
       "slug": "erinnerst-verb",
@@ -40390,7 +40794,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "anwalt-noun",
@@ -40467,7 +40872,8 @@
         "article": "die",
         "nominative_sg": "die Anwalt",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "fahr-verb",
@@ -40544,7 +40950,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "sitzt-verb",
@@ -40624,7 +41031,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "hilf-verb",
@@ -40701,7 +41109,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "offen-adj",
@@ -40797,7 +41206,8 @@
       "merged_slugs": [
         "offen-adj",
         "offen-adv"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "schönen-noun",
@@ -40929,7 +41339,8 @@
         "schönen-adj",
         "schönen-noun",
         "schönen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "monsieur-noun",
@@ -40951,7 +41362,8 @@
         "article": "der",
         "nominative_sg": "der Monsieur",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "müsste-verb",
@@ -41041,7 +41453,8 @@
       "merged_slugs": [
         "müsste-unknown",
         "müsste-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "arme-noun",
@@ -41190,7 +41603,8 @@
       "merged_slugs": [
         "arme-adj",
         "arme-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "bier-noun",
@@ -41292,7 +41706,8 @@
       "merged_slugs": [
         "bier-name",
         "bier-noun"
-      ]
+      ],
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "fürs-noun",
@@ -41401,7 +41816,8 @@
         "fürs-abbrev",
         "fürs-contraction",
         "fürs-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "partner-noun",
@@ -41481,7 +41897,8 @@
         "article": "die",
         "nominative_sg": "die Partner",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "klein-noun",
@@ -41605,7 +42022,8 @@
         "klein-adj",
         "klein-name",
         "klein-noun"
-      ]
+      ],
+      "topic_id": "odezhda"
     },
     {
       "slug": "david-name",
@@ -41673,7 +42091,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "klappe-noun",
@@ -41779,7 +42198,8 @@
         "klappe-intj",
         "klappe-noun",
         "klappe-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "süss-noun",
@@ -41876,7 +42296,8 @@
         "süss-adj",
         "süss-noun",
         "süss-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "herum-adv",
@@ -41956,7 +42377,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "finger-noun",
@@ -42053,7 +42475,8 @@
         "finger-name",
         "finger-noun",
         "finger-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "ehe-noun",
@@ -42216,7 +42639,8 @@
         "ehe-adv",
         "ehe-conj",
         "ehe-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "rolle-noun",
@@ -42320,7 +42744,8 @@
         "rolle-name",
         "rolle-noun",
         "rolle-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "liess-verb",
@@ -42397,7 +42822,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "gleiche-noun",
@@ -42561,7 +42987,8 @@
         "gleiche-adj",
         "gleiche-noun",
         "gleiche-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "monat-noun",
@@ -42640,7 +43067,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "hochzeit-noun",
@@ -42721,7 +43149,8 @@
         "article": "die",
         "nominative_sg": "die Hochzeit",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "max-name",
@@ -42758,7 +43187,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "führt-verb",
@@ -42838,7 +43268,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "paris-noun",
@@ -42950,7 +43381,8 @@
       "merged_slugs": [
         "paris-name",
         "paris-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "wach-verb",
@@ -43043,7 +43475,8 @@
       "merged_slugs": [
         "wach-adj",
         "wach-verb"
-      ]
+      ],
+      "topic_id": "o_sebe"
     },
     {
       "slug": "wozu-noun",
@@ -43194,7 +43627,8 @@
       "merged_slugs": [
         "wozu-adv",
         "wozu-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "arm-noun",
@@ -43356,7 +43790,8 @@
         "arm-adj",
         "arm-noun",
         "arm-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "arm-abbrev",
@@ -43378,7 +43813,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "geschrieben-verb",
@@ -43468,7 +43904,8 @@
       "merged_slugs": [
         "geschrieben-adj",
         "geschrieben-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "chef-noun",
@@ -43545,7 +43982,8 @@
         "article": "die",
         "nominative_sg": "die Chef",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "rabota"
     },
     {
       "slug": "benutzen-noun",
@@ -43680,7 +44118,8 @@
       "merged_slugs": [
         "benutzen-noun",
         "benutzen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "informationen-noun",
@@ -43759,7 +44198,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "erledigt-verb",
@@ -43854,7 +44294,8 @@
       "merged_slugs": [
         "erledigt-adj",
         "erledigt-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "hoffentlich-adv",
@@ -43934,7 +44375,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "müsst-verb",
@@ -44024,7 +44466,8 @@
       "merged_slugs": [
         "müsst-unknown",
         "müsst-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "fühlt-verb",
@@ -44104,7 +44547,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "tanzen-noun",
@@ -44253,7 +44697,8 @@
       "merged_slugs": [
         "tanzen-noun",
         "tanzen-verb"
-      ]
+      ],
+      "topic_id": "hobby_i_dosug"
     },
     {
       "slug": "ansehen-noun",
@@ -44387,7 +44832,8 @@
       "merged_slugs": [
         "ansehen-noun",
         "ansehen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "darfst-verb",
@@ -44464,7 +44910,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "zuhause-noun",
@@ -44614,7 +45061,8 @@
       "merged_slugs": [
         "zuhause-adv",
         "zuhause-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "wunderbar-adj",
@@ -44694,7 +45142,8 @@
         "article": "der",
         "nominative_sg": "der wunderbar",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "hältst-verb",
@@ -44771,7 +45220,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "reise-noun",
@@ -44920,7 +45370,8 @@
       "merged_slugs": [
         "reise-noun",
         "reise-verb"
-      ]
+      ],
+      "topic_id": "puteshestviya"
     },
     {
       "slug": "gewonnen-verb",
@@ -45013,7 +45464,8 @@
       "merged_slugs": [
         "gewonnen-adj",
         "gewonnen-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "dame-noun",
@@ -45109,7 +45561,8 @@
       "merged_slugs": [
         "dame-noun",
         "dame-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "irgendwann-adv",
@@ -45190,7 +45643,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "alex-name",
@@ -45273,7 +45727,8 @@
         "article": "der",
         "nominative_sg": "der Alex",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "steckt-verb",
@@ -45353,7 +45808,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "jedenfalls-adv",
@@ -45434,7 +45890,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "schreit-verb",
@@ -45514,7 +45971,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "tolle-noun",
@@ -45638,7 +46096,8 @@
         "tolle-adj",
         "tolle-noun",
         "tolle-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "rüber-adv",
@@ -45720,7 +46179,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "tschüss-intj",
@@ -45810,7 +46270,8 @@
       "merged_slugs": [
         "tschüss-intj",
         "tschüss-unknown"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "nennt-verb",
@@ -45890,7 +46351,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "raum-noun",
@@ -45988,7 +46450,8 @@
       "merged_slugs": [
         "raum-adj",
         "raum-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "heiss-verb",
@@ -46100,7 +46563,8 @@
         "heiss-adj",
         "heiss-name",
         "heiss-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "foto-noun",
@@ -46177,7 +46641,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "puteshestviya"
     },
     {
       "slug": "kalt-adj",
@@ -46271,7 +46736,8 @@
       "merged_slugs": [
         "kalt-adj",
         "kalt-adv"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "paul-name",
@@ -46351,7 +46817,8 @@
         "article": "der",
         "nominative_sg": "der Paul",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "irgendetwas-pron",
@@ -46435,7 +46902,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "weile-noun",
@@ -46531,7 +46999,8 @@
       "merged_slugs": [
         "weile-noun",
         "weile-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "bisher-adv",
@@ -46611,7 +47080,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "minute-noun",
@@ -46704,7 +47174,8 @@
       "merged_slugs": [
         "minute-adj",
         "minute-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "unbedingt-adj",
@@ -46803,7 +47274,8 @@
       "merged_slugs": [
         "unbedingt-adj",
         "unbedingt-adv"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "zug-noun",
@@ -46897,7 +47369,8 @@
       "merged_slugs": [
         "zug-name",
         "zug-noun"
-      ]
+      ],
+      "topic_id": "puteshestviya"
     },
     {
       "slug": "sekunden-noun",
@@ -46975,7 +47448,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "wofür-adv",
@@ -47055,7 +47529,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "erzähl-verb",
@@ -47132,7 +47607,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "nen-noun",
@@ -47189,7 +47665,8 @@
       "merged_slugs": [
         "nen-article",
         "nen-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "beweise-noun",
@@ -47282,7 +47759,8 @@
       "merged_slugs": [
         "beweise-noun",
         "beweise-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "nahm-verb",
@@ -47359,7 +47837,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "aller-noun",
@@ -47518,7 +47997,8 @@
         "aller-noun",
         "aller-pron",
         "aller-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "freut-verb",
@@ -47598,7 +48078,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "seele-noun",
@@ -47691,7 +48172,8 @@
       "merged_slugs": [
         "seele-noun",
         "seele-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "schiessen-noun",
@@ -47788,7 +48270,8 @@
       "merged_slugs": [
         "schiessen-noun",
         "schiessen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "müde-adj",
@@ -47867,7 +48350,8 @@
         "article": "der",
         "nominative_sg": "der müde",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "o_sebe"
     },
     {
       "slug": "dauert-verb",
@@ -47947,7 +48431,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "magst-verb",
@@ -48024,7 +48509,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "harry-verb",
@@ -48114,7 +48600,8 @@
       "merged_slugs": [
         "harry-name",
         "harry-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "brief-noun",
@@ -48204,7 +48691,8 @@
       "merged_slugs": [
         "brief-noun",
         "brief-verb"
-      ]
+      ],
+      "topic_id": "semya"
     },
     {
       "slug": "gelernt-verb",
@@ -48296,7 +48784,8 @@
       "merged_slugs": [
         "gelernt-adj",
         "gelernt-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "sucht-noun",
@@ -48446,7 +48935,8 @@
       "merged_slugs": [
         "sucht-noun",
         "sucht-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "bekannt-verb",
@@ -48541,7 +49031,8 @@
       "merged_slugs": [
         "bekannt-adj",
         "bekannt-verb"
-      ]
+      ],
+      "topic_id": "o_sebe"
     },
     {
       "slug": "weitere-verb",
@@ -48633,7 +49124,8 @@
       "merged_slugs": [
         "weitere-adj",
         "weitere-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "unfall-noun",
@@ -48710,7 +49202,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "dahin-adv",
@@ -48788,7 +49281,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "kontrolle-noun",
@@ -48869,7 +49363,8 @@
         "article": "die",
         "nominative_sg": "die Kontrolle",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "beispiel-noun",
@@ -48949,7 +49444,8 @@
         "article": "das",
         "nominative_sg": "das Beispiel",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "lady-noun",
@@ -48997,7 +49493,8 @@
         "article": "der",
         "nominative_sg": "der Lady",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "dasselbe-pron",
@@ -49074,7 +49571,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "herzen-noun",
@@ -49167,7 +49665,8 @@
       "merged_slugs": [
         "herzen-noun",
         "herzen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "schlagen-verb",
@@ -49247,7 +49746,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "wütend-verb",
@@ -49350,7 +49850,8 @@
         "wütend-adj",
         "wütend-adv",
         "wütend-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "weise-noun",
@@ -49518,7 +50019,8 @@
         "weise-adj",
         "weise-noun",
         "weise-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "damen-noun",
@@ -49595,7 +50097,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "darin-adv",
@@ -49672,7 +50175,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "gottes-noun",
@@ -49773,7 +50277,8 @@
       "merged_slugs": [
         "gottes-name",
         "gottes-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "holt-verb",
@@ -49853,7 +50358,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "fehlt-verb",
@@ -49933,7 +50439,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "vorsicht-noun",
@@ -50028,7 +50535,8 @@
       "merged_slugs": [
         "vorsicht-intj",
         "vorsicht-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "heisse-noun",
@@ -50130,7 +50638,8 @@
         "heisse-adj",
         "heisse-noun",
         "heisse-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "beweisen-noun",
@@ -50237,7 +50746,8 @@
       "merged_slugs": [
         "beweisen-noun",
         "beweisen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "gehabt-verb",
@@ -50314,7 +50824,8 @@
         "article": "der",
         "nominative_sg": "der gehabt",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "zumindest-adv",
@@ -50394,7 +50905,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adv"
     },
     {
       "slug": "vermisst-verb",
@@ -50494,7 +51006,8 @@
         "vermisst-adj",
         "vermisst-unknown",
         "vermisst-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "hübsch-adj",
@@ -50575,7 +51088,8 @@
         "article": "der",
         "nominative_sg": "der hübsch",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "kriegt-verb",
@@ -50635,7 +51149,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "verbindung-noun",
@@ -50719,7 +51234,8 @@
         "article": "die",
         "nominative_sg": "die Verbindung",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "tief-noun",
@@ -50847,7 +51363,8 @@
       "merged_slugs": [
         "tief-adj",
         "tief-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "richtung-noun",
@@ -50942,7 +51459,8 @@
       "merged_slugs": [
         "richtung-noun",
         "richtung-prep"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "lage-noun",
@@ -51040,7 +51558,8 @@
       "merged_slugs": [
         "lage-name",
         "lage-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "sowieso-noun",
@@ -51149,7 +51668,8 @@
         "sowieso-intj",
         "sowieso-noun",
         "sowieso-particle"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "kraft-noun",
@@ -51254,7 +51774,8 @@
         "kraft-name",
         "kraft-noun",
         "kraft-prep"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "normal-noun",
@@ -51372,7 +51893,8 @@
         "normal-intj",
         "normal-name",
         "normal-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "lauf-noun",
@@ -51553,7 +52075,8 @@
         "lauf-name",
         "lauf-noun",
         "lauf-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "ehre-noun",
@@ -51651,7 +52174,8 @@
       "merged_slugs": [
         "ehre-noun",
         "ehre-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "stell-verb",
@@ -51728,7 +52252,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "geschenk-noun",
@@ -51805,7 +52330,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "bar-noun",
@@ -52048,7 +52574,8 @@
         "bar-noun",
         "bar-postp",
         "bar-prep"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "tasche-noun",
@@ -52139,7 +52666,8 @@
       "merged_slugs": [
         "tasche-name",
         "tasche-noun"
-      ]
+      ],
+      "topic_id": "puteshestviya"
     },
     {
       "slug": "gelesen-verb",
@@ -52229,7 +52757,8 @@
       "merged_slugs": [
         "gelesen-adj",
         "gelesen-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "gekauft-verb",
@@ -52306,7 +52835,8 @@
         "article": "der",
         "nominative_sg": "der gekauft",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "wussten-verb",
@@ -52396,7 +52926,8 @@
       "merged_slugs": [
         "wussten-unknown",
         "wussten-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "gestohlen-verb",
@@ -52486,7 +53017,8 @@
       "merged_slugs": [
         "gestohlen-adj",
         "gestohlen-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "hunger-noun",
@@ -52579,7 +53111,8 @@
       "merged_slugs": [
         "hunger-noun",
         "hunger-verb"
-      ]
+      ],
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "leg-noun",
@@ -52719,7 +53252,8 @@
       "merged_slugs": [
         "leg-noun",
         "leg-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "lügen-noun",
@@ -52867,7 +53401,8 @@
       "merged_slugs": [
         "lügen-noun",
         "lügen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "beziehung-noun",
@@ -52949,7 +53484,8 @@
         "article": "die",
         "nominative_sg": "die Beziehung",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "ben-noun",
@@ -53034,7 +53570,8 @@
         "ben-adv",
         "ben-name",
         "ben-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "ben-abbrev",
@@ -53056,7 +53593,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "verschwunden-verb",
@@ -53150,7 +53688,8 @@
       "merged_slugs": [
         "verschwunden-adj",
         "verschwunden-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "steh-verb",
@@ -53227,7 +53766,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "nächstes-adj",
@@ -53304,7 +53844,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_adj"
     },
     {
       "slug": "gearbeitet-verb",
@@ -53381,7 +53922,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "preis-noun",
@@ -53480,7 +54022,8 @@
         "preis-name",
         "preis-noun",
         "preis-verb"
-      ]
+      ],
+      "topic_id": "gorod_i_magaziny"
     },
     {
       "slug": "witz-noun",
@@ -53564,7 +54107,8 @@
         "article": "das",
         "nominative_sg": "das Witz",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "meinte-verb",
@@ -53644,7 +54188,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "liste-noun",
@@ -53737,7 +54282,8 @@
       "merged_slugs": [
         "liste-noun",
         "liste-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "geist-noun",
@@ -53830,7 +54376,8 @@
       "merged_slugs": [
         "geist-noun",
         "geist-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "neben-prep",
@@ -53917,7 +54464,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_function"
     },
     {
       "slug": "gesucht-verb",
@@ -54007,7 +54555,8 @@
       "merged_slugs": [
         "gesucht-adj",
         "gesucht-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "firma-noun",
@@ -54108,7 +54657,8 @@
         "firma-adj",
         "firma-noun",
         "firma-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "süsse-noun",
@@ -54272,7 +54822,8 @@
         "süsse-adj",
         "süsse-noun",
         "süsse-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "rücken-noun",
@@ -54366,7 +54917,8 @@
       "merged_slugs": [
         "rücken-noun",
         "rücken-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "schrecklich-adj",
@@ -54457,7 +55009,8 @@
       "merged_slugs": [
         "schrecklich-adj",
         "schrecklich-adv"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "letzter-noun",
@@ -54595,7 +55148,8 @@
       "merged_slugs": [
         "letzter-adj",
         "letzter-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "verliebt-verb",
@@ -54691,7 +55245,8 @@
       "merged_slugs": [
         "verliebt-adj",
         "verliebt-verb"
-      ]
+      ],
+      "topic_id": "o_sebe"
     },
     {
       "slug": "öffnen-noun",
@@ -54842,7 +55397,8 @@
       "merged_slugs": [
         "öffnen-noun",
         "öffnen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "redet-verb",
@@ -54922,7 +55478,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "boot-noun",
@@ -55026,7 +55583,8 @@
         "boot-name",
         "boot-noun",
         "boot-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "seltsam-adj",
@@ -55118,7 +55676,8 @@
       "merged_slugs": [
         "seltsam-adj",
         "seltsam-adv"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "versteckt-verb",
@@ -55209,7 +55768,8 @@
       "merged_slugs": [
         "versteckt-adj",
         "versteckt-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "fürchte-noun",
@@ -55357,7 +55917,8 @@
       "merged_slugs": [
         "fürchte-noun",
         "fürchte-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "verschwinde-verb",
@@ -55437,7 +55998,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "erwischt-verb",
@@ -55517,7 +56079,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "verkauft-verb",
@@ -55610,7 +56173,8 @@
       "merged_slugs": [
         "verkauft-adj",
         "verkauft-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "tante-noun",
@@ -55688,7 +56252,8 @@
         "article": "das",
         "nominative_sg": "das Tante",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "erwarten-noun",
@@ -55837,7 +56402,8 @@
       "merged_slugs": [
         "erwarten-noun",
         "erwarten-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "pferd-noun",
@@ -55917,7 +56483,8 @@
         "article": "der",
         "nominative_sg": "der Pferd",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "wunder-noun",
@@ -56021,7 +56588,8 @@
         "wunder-adj",
         "wunder-noun",
         "wunder-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "sauer-noun",
@@ -56129,7 +56697,8 @@
         "sauer-name",
         "sauer-noun",
         "sauer-verb"
-      ]
+      ],
+      "topic_id": "eda_i_napitki"
     },
     {
       "slug": "vermutlich-adj",
@@ -56224,7 +56793,8 @@
       "merged_slugs": [
         "vermutlich-adj",
         "vermutlich-adv"
-      ]
+      ],
+      "topic_id": "lex_adj"
     },
     {
       "slug": "näher-noun",
@@ -56336,7 +56906,8 @@
         "näher-noun",
         "näher-unknown",
         "näher-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "major-noun",
@@ -56388,7 +56959,8 @@
         "major-adj",
         "major-noun",
         "major-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "jung-noun",
@@ -56508,7 +57080,8 @@
         "jung-intj",
         "jung-name",
         "jung-noun"
-      ]
+      ],
+      "topic_id": "o_sebe"
     },
     {
       "slug": "majestät-noun",
@@ -56558,7 +57131,8 @@
         "article": "die",
         "nominative_sg": "die Majestät",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "aussehen-noun",
@@ -56710,7 +57284,8 @@
       "merged_slugs": [
         "aussehen-noun",
         "aussehen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "ans-noun",
@@ -56814,7 +57389,8 @@
         "ans-contraction",
         "ans-name",
         "ans-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "de-pron",
@@ -56942,7 +57518,8 @@
         "de-det",
         "de-prep",
         "de-pron"
-      ]
+      ],
+      "topic_id": "lex_function"
     },
     {
       "slug": "and-noun",
@@ -56974,7 +57551,8 @@
         "and-abbrev",
         "and-conj",
         "and-noun"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "links-noun",
@@ -57137,7 +57715,8 @@
         "links-adv",
         "links-noun",
         "links-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "grosses-noun",
@@ -57259,7 +57838,8 @@
         "grosses-adj",
         "grosses-noun",
         "grosses-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "welches-verb",
@@ -57418,7 +57998,8 @@
         "welches-pron",
         "welches-unknown",
         "welches-verb"
-      ]
+      ],
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "beschützen-noun",
@@ -57524,7 +58105,8 @@
       "merged_slugs": [
         "beschützen-noun",
         "beschützen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "geboren-verb",
@@ -57618,7 +58200,8 @@
       "merged_slugs": [
         "geboren-adj",
         "geboren-verb"
-      ]
+      ],
+      "topic_id": "o_sebe"
     },
     {
       "slug": "erreichen-noun",
@@ -57723,7 +58306,8 @@
       "merged_slugs": [
         "erreichen-noun",
         "erreichen-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "punkt-noun",
@@ -57820,7 +58404,8 @@
       "merged_slugs": [
         "punkt-noun",
         "punkt-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "kindern-noun",
@@ -57897,7 +58482,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "kirche-noun",
@@ -57980,7 +58566,8 @@
         "article": "das",
         "nominative_sg": "das Kirche",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "puteshestviya"
     },
     {
       "slug": "verraten-noun",
@@ -58076,7 +58663,8 @@
       "merged_slugs": [
         "verraten-noun",
         "verraten-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "selber-pron",
@@ -58167,7 +58755,8 @@
       "merged_slugs": [
         "selber-pron",
         "selber-unknown"
-      ]
+      ],
+      "topic_id": "lex_function"
     },
     {
       "slug": "befehl-noun",
@@ -58260,7 +58849,8 @@
       "merged_slugs": [
         "befehl-noun",
         "befehl-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "colonel-noun",
@@ -58297,7 +58887,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "fährt-verb",
@@ -58374,7 +58965,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "zieht-verb",
@@ -58454,7 +59046,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "geburtstag-noun",
@@ -58531,7 +59124,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "semya"
     },
     {
       "slug": "haut-noun",
@@ -58647,7 +59241,8 @@
         "haut-noun",
         "haut-particle",
         "haut-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "wette-noun",
@@ -58798,7 +59393,8 @@
       "merged_slugs": [
         "wette-noun",
         "wette-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "reich-noun",
@@ -59017,7 +59613,8 @@
         "reich-name",
         "reich-noun",
         "reich-verb"
-      ]
+      ],
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "sekunde-noun",
@@ -59096,7 +59693,8 @@
         "article": "das",
         "nominative_sg": "das Sekunde",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     },
     {
       "slug": "fahre-verb",
@@ -59176,7 +59774,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "schwöre-verb",
@@ -59256,7 +59855,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "geredet-verb",
@@ -59333,7 +59933,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_verbs"
     },
     {
       "slug": "james-name",
@@ -59406,7 +60007,8 @@
         "article": "",
         "nominative_sg": "",
         "nominative_pl": ""
-      }
+      },
+      "topic_id": "lex_nouns"
     }
   ],
   "card_merge": {

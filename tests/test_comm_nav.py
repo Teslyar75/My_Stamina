@@ -5,7 +5,7 @@ import pytest
 
 tk = pytest.importorskip("tkinter")
 
-from stamina.comm_screen import CommScreen
+from stamina.comm_local import LocalFeed
 
 
 class _Text:
@@ -23,7 +23,7 @@ class _Text:
 def screen():
     root = tk.Tk()
     root.withdraw()
-    scr = CommScreen.__new__(CommScreen)
+    scr = LocalFeed.__new__(LocalFeed)
     scr.text = _Text()
     scr.entry = None
     yield scr

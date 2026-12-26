@@ -12,14 +12,15 @@ from tkinter import filedialog, messagebox
 
 from stamina import theme
 from stamina.hud import Readouts, RingGauge
-from stamina.theme import (AMBER, BG, BG2, CYAN, FAINT, GREEN, LINE_HI, MUTED, PANEL, RED,
+from stamina.theme import (AMBER, BG, BG2, CYAN, GREEN, LINE_HI, MUTED, PANEL, RED,
                            TEXT, blend, px)
 
 from stamina import library as libmod
 from stamina.library import allows_edit, allows_print, book_badges, is_bilingual
 
 from .book_reader import BookReaderPage
-from .exercises import CATALOG, EyeEx, FindEx, FlashEx, GapEx, PacerEx, PyramidEx, SchulteEx, best_text
+from . import drill_core, drills
+from .exercises import CATALOG, SchulteEx, best_text
 from .reader import ReaderPage
 from .store import SpeedStore
 from .ui import HudButton, HudPanel, L, ScrollFrame, Toggle, WpmChart, entry
@@ -136,6 +137,11 @@ class SpeedReadScreen(tk.Frame):
             self.lbl_info.configure(text=_t("БИБЛИОТЕКА: {0}").format(msg), fg=GREEN)
             self.changed()
         self.after(200, poll)
+
+    # Читалка и гипердрайв — рабочие страницы: занимают окно целиком, их кнопки не сворачиваются
+    # в «ещё» (правило «глубинных окон» alt_ui; классика метод не вызывает).
+    def alt_working(self):
+        return (self.pages[self.current], 4000) if self.current in ("reader", "book", "library") else None
 
     # -- интерфейс для страниц -------------------------------------------------------------
     def show(self, name: str) -> None:
@@ -383,10 +389,10 @@ class OverviewPage(tk.Frame):
         ])
         for w in self.cards.winfo_children():
             w.destroy()
-        for i, (code, title, desc, ready) in enumerate(CATALOG[1:]):
-            card = ExerciseCard(self.cards, code, title, desc, ready,
-                                best_text(code, st.exercise_best(code)) if ready else _t("скоро"),
-                                lambda c=code: self.ctx.pages["exercises"].launch(c))
+        day = drill_core.today(st.exercise_last())
+        for i, (code, title, desc, _ready) in enumerate(CATALOG[1:]):
+            card = ExerciseCard(self.cards, code, title, desc, best_text(code, st.exercise_best(code)),
+                                lambda c=code: self.ctx.pages["exercises"].launch(c), today=code in day)
             card.grid(row=i // 4, column=i % 4, sticky="nsew", padx=px(3), pady=px(3))
         for c in range(4):
             self.cards.grid_columnconfigure(c, weight=1)
@@ -422,22 +428,22 @@ def _scroll_keys(page, e) -> bool:
 
 
 class ExerciseCard(tk.Frame):
-    def __init__(self, master, code, title, desc, ready, best, command) -> None:
-        col = CYAN if ready else FAINT
-        super().__init__(master, bg=blend(col, BG, 0.5), padx=1, pady=1, cursor="hand2" if ready else "")
+    def __init__(self, master, code, title, desc, best, command, today: bool = False) -> None:
+        super().__init__(master, bg=blend(AMBER if today else CYAN, BG, 0.2 if today else 0.5), padx=1, pady=1, cursor="hand2")
         inner = tk.Frame(self, bg=PANEL, padx=px(10), pady=px(8))
         inner.pack(fill=tk.BOTH, expand=True)
-        a = L(inner, code, fg=AMBER if ready else FAINT, size=8, bold=True, mono=True)
+        minutes = next((d[3] for d in drill_core.DRILLS if d[0] == code), 2)
+        note = _t("{0} мин").format(minutes) + (" · " + _t("СЕГОДНЯ") if today else "")
+        a = L(inner, note, fg=AMBER if today else MUTED, size=8, bold=True)
         a.pack(anchor="w")
-        b = L(inner, title.upper(), fg=TEXT if ready else MUTED, size=11, bold=True)
+        b = L(inner, _t(title), fg=TEXT, size=13, bold=True)
         b.pack(anchor="w")
-        c = L(inner, desc, fg=MUTED, size=8, wraplength=px(230), justify="left")
+        c = L(inner, _t(desc), fg=MUTED, size=9, wraplength=px(260), justify="left")
         c.pack(anchor="w")
-        d = L(inner, (_t("ЛУЧШЕЕ: ") + best) if ready else _t("В РАЗРАБОТКЕ"), fg=GREEN if ready else FAINT, size=8, bold=True)
+        d = L(inner, _t("ЛУЧШЕЕ: ") + best, fg=GREEN, size=8, bold=True)
         d.pack(anchor="w", pady=(px(4), 0))
-        if ready:
-            for w in (self, inner, a, b, c, d):
-                w.bind("<Button-1>", lambda _e: command())
+        for w in (self, inner, a, b, c, d):
+            w.bind("<Button-1>", lambda _e: command())
 
 
 # ======================================================================================
@@ -447,38 +453,43 @@ class ExercisesPage(tk.Frame):
         self.ctx = ctx
         self.grid_rowconfigure(0, weight=1)
         self.grid_columnconfigure(0, weight=1)
-        self.catalog = tk.Frame(self, bg=BG)
-        self.catalog.grid(row=0, column=0, sticky="nsew")
+        self.sf = ScrollFrame(self)              # каталог длиннее окна ноутбука
+        self.sf.grid(row=0, column=0, sticky="nsew")
+        self.catalog = self.sf.inner
         self.active = None
 
     def refresh(self) -> None:
         if self.active is not None:
             return
-        for w in self.catalog.winfo_children():
-            w.destroy()
-        L(self.catalog, _t("ТРЕНАЖЁРЫ ОБЗОРА — расширяют поле зрения и убирают проговаривание. 5–10 минут перед чтением."), fg=MUTED, size=9, bg=BG).pack(anchor="w", padx=px(14))
-        grid = tk.Frame(self.catalog, bg=BG)
-        grid.pack(fill=tk.X, padx=px(14), pady=px(8))
+        self.sf.clear()
         st = self.ctx.sstore
-        for i, (code, title, desc, ready) in enumerate(CATALOG[1:]):
-            ExerciseCard(grid, code, title, desc, ready,
-                         best_text(code, st.exercise_best(code)) if ready else _t("скоро"),
-                         lambda c=code: self.launch(c)).grid(row=i // 3, column=i % 3, sticky="nsew",
-                                                              padx=px(4), pady=px(4))
-        for c in range(3):
-            grid.grid_columnconfigure(c, weight=1)
+        day = drill_core.today(st.exercise_last())
+        L(self.catalog, _t("Тренировка дня — карточки с пометкой «СЕГОДНЯ»: чтение, узнавание слов и поиск, около 7 минут. Раз в неделю делайте контрольный замер."),
+          fg=TEXT, size=10, bg=BG, wraplength=px(1000), justify="left").pack(anchor="w", padx=px(14))
+        for group, title, about in drill_core.GROUPS:
+            L(self.catalog, _t(title), fg=AMBER, size=11, bold=True, bg=BG).pack(anchor="w", padx=px(14), pady=(px(10), 0))
+            L(self.catalog, _t(about), fg=MUTED, size=9, bg=BG).pack(anchor="w", padx=px(14))
+            grid = tk.Frame(self.catalog, bg=BG)
+            grid.pack(fill=tk.X, padx=px(10), pady=(px(2), 0))
+            rows = [d for d in drill_core.DRILLS if d[1] == group]
+            for i, d in enumerate(rows):
+                ExerciseCard(grid, d[0], d[4], d[5], best_text(d[0], st.exercise_best(d[0])),
+                             lambda c=d[0]: self.launch(c), today=d[0] in day).grid(
+                    row=0, column=i, sticky="nsew", padx=px(4), pady=px(3))
+            for c in range(max(3, len(rows))):
+                grid.grid_columnconfigure(c, weight=1, uniform="ex")
 
     def launch(self, code: str) -> None:
         self.stop()
-        cls = {"E-SHL": lambda m, c, x: SchulteEx(m, c, x, gorbov=False),
-               "E-GRB": lambda m, c, x: SchulteEx(m, c, x, gorbov=True),
-               "E-PYR": PyramidEx, "E-TAC": FlashEx, "E-FND": FindEx, "E-GAP": GapEx, "E-EYE": EyeEx, "E-PCR": PacerEx}.get(code)
-        if cls is None:
+        if code not in drill_core.KIND:
             return
         if self.ctx.current != "exercises":
             self.ctx.current = None
             self.ctx.show("exercises")
-        self.active = cls(self, self.ctx, self.show_catalog)
+        if drill_core.KIND[code] == "grid":
+            self.active = SchulteEx(self, self.ctx, self.show_catalog, gorbov=code == "E-GRB")
+        else:
+            self.active = drills.make_view(self, self.ctx, self.show_catalog, code)
         self.active.grid(row=0, column=0, sticky="nsew")
         self.active.tkraise()
 
@@ -491,16 +502,27 @@ class ExercisesPage(tk.Frame):
     def show_catalog(self) -> None:
         self.stop()
         self.refresh()
-        self.catalog.tkraise()
+        self.sf.tkraise()
         self.ctx.changed()
 
     def on_key(self, e) -> None:
         if self.active is not None:
             self.active.on_key(e)
+        else:
+            _scroll_keys(self, e)
 
 
 # ======================================================================================
 class LibraryPage(tk.Frame):
+    @property
+    def alt_fit(self) -> int:
+        """По высоте окна: отсюда загружают книги, кнопки всегда на экране. В узком окне список и
+        паспорт стоят друг под другом — тогда прокрутка, иначе списку книг не остаётся места."""
+        stacked = int(self.detail.grid_info().get("row", 0) or 0) > 0
+        return 820 if stacked else 300
+
+    _alt_nocompact = True
+
     def __init__(self, master, ctx: SpeedReadScreen) -> None:
         super().__init__(master, bg=BG)
         self.ctx = ctx
@@ -594,6 +616,17 @@ class LibraryPage(tk.Frame):
             L(b, _t("Выберите текст слева."), fg=MUTED, size=10).pack(anchor="w")
             return
         tid = m["id"]
+        from stamina.english.ui import Flow, ScrollFrame
+        host, about = b, ScrollFrame(b, bg=PANEL)     # описание прокручивается, кнопки под ним — нет
+        about.autohide = True
+        about.canvas.configure(height=1)
+        b = about.inner
+
+        def wrap(e) -> None:                          # длинное название и пояснения — по ширине паспорта
+            for w in about.inner.winfo_children():
+                if isinstance(w, tk.Label) and e.width > px(80):
+                    w.configure(wraplength=e.width - px(8), justify="left")
+        about.inner.bind("<Configure>", wrap, add="+")
         L(b, m["title"], fg=TEXT, size=16, bold=True, anchor="w").pack(fill=tk.X)
         L(b, m.get("author") or _t("автор не указан"), fg=MUTED, size=10, anchor="w").pack(fill=tk.X)
         chips = tk.Frame(b, bg=PANEL)
@@ -639,6 +672,21 @@ class LibraryPage(tk.Frame):
         else:
             info = (_t("ВЕРСИЯ ДЛЯ ЧТЕНИЯ   {0:,} зн. · {1:,} слов\nВЕРСИЯ ДЛЯ ПЕЧАТИ   {2:,} зн.\nЧТЕНИЕ              слово {3:,} ({4})\nПЕЧАТЬ              знак {5:,} ({6})").format(m['original']['chars'], words, m['prepared']['chars'], rw, pct(rw, words), tp, pct(tp, m['prepared']['chars']))
                     + (_t(" ≈ слово {0:,}").format(tw) if tw else "")).replace(",", " ")
+        # Кнопки занимают место раньше описания и переносятся на новую строку: при крупных
+        # шрифтах скина нижний ряд («Переименовать», «Удалить») сплющивался и уходил за край.
+        acts = Flow(host, gap=6)
+        acts.pack(side=tk.BOTTOM, fill=tk.X, pady=(px(6), 0))
+        acts.add(HudButton(acts, _t("▶ ГИПЕРДРАЙВ"), lambda: self.ctx.read(tid), color=AMBER, height=40))
+        acts.add(HudButton(acts, _t("📖 КНИГА"), lambda: self.ctx.read_book(tid), color=GREEN, height=40))
+        if tw and allows_print(m):
+            acts.add(HudButton(acts, _t("ГИПЕРДРАЙВ С МЕСТА ПЕЧАТИ"), lambda: self.ctx.read(tid, tw), height=40))
+        if allows_print(m):
+            acts.add(HudButton(acts, _t("⌨ ПЕЧАТАТЬ"), lambda: self.type_text(tid), color=CYAN, height=40))
+        if m["original"]["status"] == "missing" and allows_edit(m):
+            acts.add(HudButton(acts, _t("ПРИВЯЗАТЬ ОРИГИНАЛ"), lambda: self.attach(tid), color=AMBER, height=40))
+        acts.add(HudButton(acts, _t("ПЕРЕИМЕНОВАТЬ"), lambda: self.rename(tid), height=40))
+        acts.add(HudButton(acts, _t("✕ УДАЛИТЬ"), lambda: self.delete(tid), color=RED, height=40))
+        about.pack(fill=tk.BOTH, expand=True)
         L(b, info, fg=TEXT, size=10, mono=True, justify="left", anchor="w").pack(fill=tk.X)
         if m["original"].get("note"):
             L(b, m["original"]["note"], fg=MUTED, size=8, anchor="w", wraplength=px(560),
@@ -658,25 +706,6 @@ class LibraryPage(tk.Frame):
                       font_size=8).pack(side=tk.LEFT)
             HudButton(r, _t("НЕ НАДО"), lambda: self.dismiss_offer(tid), height=30, font_size=8).pack(
                 side=tk.LEFT, padx=px(6))
-        acts2 = tk.Frame(b, bg=PANEL)
-        acts2.pack(side=tk.BOTTOM, fill=tk.X, pady=(px(6), 0))
-        acts = tk.Frame(b, bg=PANEL)
-        acts.pack(side=tk.BOTTOM, fill=tk.X)
-        HudButton(acts, _t("▶ ГИПЕРДРАЙВ"), lambda: self.ctx.read(tid), color=AMBER, height=40).pack(
-            side=tk.LEFT, padx=(0, px(6)))
-        HudButton(acts, _t("📖 КНИГА"), lambda: self.ctx.read_book(tid), color=GREEN, height=40).pack(
-            side=tk.LEFT, padx=(0, px(6)))
-        if tw and allows_print(m):
-            HudButton(acts, _t("ГИПЕРДРАЙВ С МЕСТА ПЕЧАТИ"), lambda: self.ctx.read(tid, tw), height=40).pack(
-                side=tk.LEFT, padx=(0, px(6)))
-        if allows_print(m):
-            HudButton(acts, _t("⌨ ПЕЧАТАТЬ"), lambda: self.type_text(tid), color=CYAN, height=40).pack(
-                side=tk.LEFT, padx=(0, px(6)))
-        if m["original"]["status"] == "missing" and allows_edit(m):
-            HudButton(acts2, _t("ПРИВЯЗАТЬ ОРИГИНАЛ"), lambda: self.attach(tid), color=AMBER, height=40).pack(
-                side=tk.LEFT, padx=(0, px(6)))
-        HudButton(acts2, _t("ПЕРЕИМЕНОВАТЬ"), lambda: self.rename(tid), height=40).pack(side=tk.LEFT, padx=(0, px(6)))
-        HudButton(acts2, _t("✕ УДАЛИТЬ"), lambda: self.delete(tid), color=RED, height=40).pack(side=tk.RIGHT)
 
     # -- действия -----------------------------------------------------------------------
     def _opts(self) -> dict:
@@ -898,7 +927,7 @@ class JournalPage(tk.Frame):
         for code, ex in st.data["exercises"].items():
             for variant, rec in ex.items():
                 for r in rec["runs"]:
-                    rows.append((r["ts"], _t("ТРЕНАЖЁР {0:<20} {1:<10} результат {2}  {3}").format(names.get(code, code)[:20], variant, r['result'], '★' * r.get('stars', 0)), AMBER))
+                    rows.append((r["ts"], _t("ТРЕНАЖЁР {0:<20} {1:<10} результат {2}  {3}").format(_t(names.get(code, code))[:20], "" if variant == drills.VARIANT else variant, r['result'], '★' * r.get('stars', 0)), AMBER))
         rows.sort(key=lambda x: -x[0])
         for ts, text, col in rows[:300]:
             r = tk.Frame(self.list.inner, bg=PANEL)

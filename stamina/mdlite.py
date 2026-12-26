@@ -129,6 +129,41 @@ def paragraphs(text: str) -> list[tuple[str, list]]:
     return res
 
 
+def blocks(text: str) -> list[tuple[str, list]]:
+    """Как paragraphs, но таблица — одним блоком: ("table", [[ячейка, …], …]) с исходной разметкой ячеек."""
+    res: list = []
+    plain_lines: list[str] = []
+
+    def flush():
+        if plain_lines:
+            res.extend(paragraphs("\n".join(plain_lines)))
+            plain_lines.clear()
+
+    rows: list | None = None
+    for line in text.split("\n"):
+        if block_of(line)[0] == "row":
+            flush()
+            if rows is None:
+                rows = []
+                res.append(("table", rows))
+            if not TABLE_SEP.match(line):
+                rows.append(table_cells(line))
+            continue
+        rows = None
+        plain_lines.append(line)
+    flush()
+    return [b for b in res if b[0] != "table" or b[1]]
+
+
+_SCHEME = re.compile(r"^([a-z][a-z0-9+.-]*):", re.I)
+
+
+def safe_url(url: str) -> bool:
+    """Ссылку можно открыть: обычный адрес, почта или место внутри страницы — не javascript: и не data:."""
+    m = _SCHEME.match(re.sub(r"[\x00-\x20]", "", url))
+    return m is None or m.group(1).lower() in ("http", "https", "mailto")
+
+
 def headings(text: str) -> list[tuple[int, int, str]]:
     """Оглавление: [(номер строки с 1, уровень 1/2, текст без разметки)]."""
     out = []
@@ -148,7 +183,7 @@ def run_html(rs) -> str:
         for tag, h in (("code", "code"), ("b", "b"), ("i", "i"), ("u", "u"), ("hl", "mark")):
             if tag in st:
                 s = f"<{h}>{s}</{h}>"
-        if url:
+        if url and safe_url(url):
             s = f'<a href="{html.escape(url, quote=True)}">{s}</a>'
         parts.append(s)
     return "".join(parts)

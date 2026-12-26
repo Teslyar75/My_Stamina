@@ -452,7 +452,8 @@ class LivingSpace:
         if not self.on or self.screen is None:
             return
         try:
-            if self.root.winfo_toplevel().state() == "iconic" or not self.screen.winfo_viewable():
+            held = time.monotonic() < getattr(self.root, "_living_hold", 0.0)     # грузится словарь
+            if held or self.root.winfo_toplevel().state() == "iconic" or not self.screen.winfo_viewable():
                 self._schedule(300)
                 return
             delay = self.frame()

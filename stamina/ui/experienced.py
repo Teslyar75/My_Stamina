@@ -17,24 +17,34 @@ TOP_H = 46
 SIDE_W = 30
 GAP = 4
 HOME_ID = "xp_home"
+MENU_MAX = 10          # длиннее — выпадающее меню сверху не помещается
 
 
-#: Только космос: виды корабля и станции. Растения на станции (Veggie с салатом),
-#: люди без скафандров и зал экипажа (lounge_*) в слайдер «Опытного пилота» не берём —
-#: они ломали атмосферу. Не возвращать без просьбы пилота.
-def _core_wallpapers() -> list:
-    base = Path(__file__).resolve().parents[1] / "assets" / "alt_wallpapers" / "starship"
-    names = ["bridge.jpg", "bridge_2.jpg", "bridge_3.jpg", "bridge_4.jpg"]
-    out = []
-    for n in names:
-        p = base / n
-        if p.is_file():
-            out.append(p)
-    return out
+ASSETS = Path(__file__).resolve().parents[1] / "assets"
+SKIN_ID, OFF_ID = "xp_skin", "xp_off"
+
+
+def _core_wallpapers(skin: str | None = None, cabin: bool = False) -> list[Path]:
+    """Фотографии пустого вида — из мира того скина, на который надета оболочка.
+
+    Звездолёт — только космос: виды корабля и станции. Растения на станции, люди без
+    скафандров и зал экипажа (lounge_*) ломали атмосферу — не возвращать без просьбы пилота.
+    Остальные миры: поверх «Пульта-кабины» — обои их отсеков, поверх классики — виды места.
+    """
+    skin = skin or theme.DEFAULT_THEME_ID
+    walls = ASSETS / "alt_wallpapers" / alt_ui.profile_id(skin)
+    if skin == theme.DEFAULT_THEME_ID:
+        return sorted(walls.glob("bridge*.jpg"))
+    rooms, views = sorted(walls.glob("*.jpg")), sorted((ASSETS / "idle_photos" / skin).glob("*.jpg"))
+    return (rooms or views) if cabin else (views or rooms)
 
 
 def build_chrome(app) -> tk.Frame:
-    """Build experienced-pilot chrome. Returns the hidden work-area host.
+    """Оболочка «Опытный пилот»: ложится поверх любого скина и вида.
+
+    Палитра, формы кнопок и приборов, компоновка мостика, голос и фотографии — от скина под
+    ней; рама рабочего окна — от вида (классика — чистый лист, «Пульт-кабина» — рама мира).
+    Оболочка добавляет только своё: пустой вид, две ленты чёрточек и радио.
 
     The home screen is only a full-window slideshow canvas. Ribbon dashes are
     drawn on that same canvas; the work window is a separate frame which stays
@@ -70,10 +80,14 @@ def build_chrome(app) -> tk.Frame:
     slides = Slideshow(canvas, interval_ms=25000, fade_ms=900, scrim_alpha=0.0,
                        on_frame=_raise_ribbons)
     app._xp_slideshow = slides
-    slides.set_frames(_core_wallpapers())
+    skin, cabin = theme.theme_id(), alt_ui.base_layout(st) == "alt"
+    frames = _core_wallpapers(skin, cabin)
+    slides.set_frames(frames)
     slides.start()
+    # Земля из космоса — картина «Звездолёта»; остальным мирам она чужая
+    space = skin == theme.DEFAULT_THEME_ID
 
-    manifest = Path(__file__).resolve().parents[1] / "assets" / "backgrounds" / "earth" / "manifest.json"
+    manifest = ASSETS / "backgrounds" / "earth" / "manifest.json"
 
     def _on_earth(path):
         try:
@@ -84,12 +98,13 @@ def build_chrome(app) -> tk.Frame:
     app._xp_earth = EarthDownloader(manifest, on_ready=_on_earth)
     try:
         cached = app._xp_earth.cached_files()
-        if cached:
-            slides.set_frames(_core_wallpapers() + cached)
+        if cached and space:
+            slides.set_frames(frames + cached)
     except Exception:
         pass
     try:
-        app._xp_earth.start()
+        if space:
+            app._xp_earth.start()
     except Exception:
         pass
 
@@ -163,7 +178,7 @@ def build_chrome(app) -> tk.Frame:
     app._alt_radio = None
     try:
         from stamina.radio.altpanel import AltRadioPanel
-        app._alt_radio = AltRadioPanel(app, body, prof, right_inset=px(SIDE_W) + px(4))
+        app._alt_radio = AltRadioPanel(app, body, prof, right_inset=px(SIDE_W) + px(4), pinned=True)
         body.bind("<Destroy>", lambda e, p=app._alt_radio: p.eng.unsubscribe(p._on_eng)
                   if e.widget is body else None, add="+")
     except Exception:  # noqa: BLE001
@@ -203,15 +218,23 @@ def build_chrome(app) -> tk.Frame:
         """Единый хук зенида: рабочее окно и ленты меняют место одной парой."""
         if on:
             app._xp_work_open = True
+            app._only_screen(getattr(app, "current", None))     # пустой вид убрал экран из раскладки
             _place_work()
             _place_overlays()
             # FocusMode спрятал кнопку ЭКРАН как «соседа» рабочего окна — вернём её.
             screen_btn = getattr(app, "_xp_screen_button", None)
-            if screen_btn is not None and not screen_btn.winfo_ismapped():
-                screen_btn.place(x=px(12), rely=1, y=-px(12), anchor="sw")
+            if screen_btn is not None:
+                # В верхней полосе, сразу за чёрточками: внизу слева она закрывала отсек, а
+                # правый край — место плеера.
+                end = app._xp_top._total if app._xp_top is not None else px(520)
+                room = canvas.winfo_width() - px(84) - screen_btn.winfo_reqwidth()     # справа — плеер
+                screen_btn.place(relx=0, rely=0, x=max(px(8), min(end + px(10), room)), y=px(6), anchor="nw")
             _use_ribbon_surface(top_overlay, side_overlay)
         else:
             app._xp_work_open = False
+            screen_btn = getattr(app, "_xp_screen_button", None)
+            if screen_btn is not None:
+                screen_btn.place(relx=0, rely=1, x=px(12), y=-px(12), anchor="sw")
             _use_ribbon_surface(canvas, canvas)
             work.place_forget()
             top_overlay.place_forget()
@@ -229,17 +252,24 @@ def build_chrome(app) -> tk.Frame:
             if slides is not None:
                 slides.start()
         _raise_ribbons()
+        radio = getattr(app, "_alt_radio", None)
+        if radio is not None:
+            radio.refresh(force=True)        # пустой вид — плеер целиком, раздел — ярлычок
         _lift_chrome(app)
 
     # zen_mode ищет хук на самом виджете: он сработает и для Ctrl+O, и для Esc Esc.
     work.after_zen_toggle = _on_zen
 
-    inner = tk.Frame(work, bg=BG)
+    if cabin:                        # под оболочкой «Пульт-кабина»: окно в раме своего мира
+        framed = alt_ui.wrap(work, prof, bg=BG, edge=12)
+        holder, inner = framed, framed.inner
+    else:
+        holder = inner = tk.Frame(work, bg=BG)
     # Верхняя и правая полосы заняты чёрточками — контент под них не заезжает.
-    inner.pack(fill=tk.BOTH, expand=True,
+    holder.pack(fill=tk.BOTH, expand=True,
                padx=(px(8), px(SIDE_W) + px(16)),
                pady=(px(TOP_H) + px(10), px(8)))
-    app._alt_frames = []
+    app._alt_frames = [holder] if cabin else []
 
     # Всё, что ждёт кабина от шапки, живёт внутри скрытого рабочего окна.
     tools = tk.Frame(work, bg=BG)
@@ -281,6 +311,9 @@ def build_chrome(app) -> tk.Frame:
     app.btn_screen = HB(app._mini_row, tr_("⛶ ЭКРАН"), app.toggle_fullscreen, height=32,
                         font_size=9, width=104, color=theme.CYAN)
     app.btn_screen.pack(side=tk.LEFT, padx=px(3))
+    if getattr(app, "pilot", None) is not None:
+        from stamina import comm_mini
+        comm_mini.add_button(app, app._mini_row, make=HB, height=32, side=tk.LEFT)
     HB(app._mini_row, tr_("★ ПИЛОТ"), lambda: app.pilot_menu(), height=32, font_size=9,
        width=104, color=theme.AMBER).pack(side=tk.LEFT, padx=px(3))
     app._radio_mini = None  # в опытном виде — плавающая AltRadioPanel, не плашка F8
@@ -316,34 +349,75 @@ def _top_action_factory(app):
         if iid == HOME_ID:
             close_work(app)
             return
+        if iid == SKIN_ID:
+            next_skin(app)
+            return
+        if iid == OFF_ID:
+            app.toggle_shell(False)
+            return
         if not from_popup:
             return
-        app.show_zone(iid)
-        open_work(app)
+        open_leaf(app, iid)
     return action
+
+
+def next_skin(app) -> None:
+    """Сменить мир, не выходя из оболочки."""
+    ids = [m["id"] for m in theme.list_themes()]
+    cur = theme.theme_id()
+    app.store.settings["skin"] = ids[(ids.index(cur) + 1) % len(ids)] if cur in ids else ids[0]
+    app.restyle()
 
 
 def _side_action_factory(app):
     def action(iid, _item, from_popup=False):
         if not from_popup:
             return
-        app.show(iid)
-        open_work(app)
+        open_leaf(app, iid)
     return action
+
+
+def open_leaf(app, iid: str) -> None:
+    """Открыть пункт ленты: раздел и сразу нужную страницу внутри него."""
+    zone, _sep, key = iid.partition(":")
+    if not key:
+        (app.show_zone if iid in dict(app.SCREENS) else app.show)(iid)
+    elif zone == "languages":
+        if key == "en":
+            app.show("english")
+        else:
+            app.show(zone)
+            app.screens[zone]._select_language(key)
+    else:
+        app.show(zone)
+        scr = app.screens.get(zone)
+        opener = next((f for f in (getattr(scr, n, None) for n in ("launch", "show_tab", "show")) if callable(f)), None)
+        if opener is not None:
+            opener(key)
+    open_work(app)
+    sync_leaf(app)
+
+
+def sync_leaf(app) -> None:
+    """Вкладку сменили внутри отсека — точка справа идёт за ней."""
+    side = getattr(app, "_xp_side", None)
+    if side is None:
+        return
+    screen = getattr(app, "current", None)
+    leaf = nav.current_leaf(screen, (getattr(app, "screens", None) or {}).get(screen))
+    if leaf != side.active_id() and leaf in {i.id for i in side.items()}:
+        side.set_active(leaf)
 
 
 def _lift_chrome(app) -> None:
     """Порядок слоёв: фото → рабочее окно → чёрточки → радио."""
     def lift(widget) -> None:
-        # HudButton и наладки — Canvas: их `raise` означает tag_raise, а не подъём
-        # виджета. Не даём этому сбою оборвать восстановление хрома.
+        # У Canvas (накладки, HudButton) ``lift`` поднимает фигуры, а не сам виджет: рабочее
+        # окно вставало выше лент, и чёрточки пропадали. Зовём ``raise`` окна напрямую.
         try:
-            widget.lift()
+            tk.Misc.tkraise(widget)
         except tk.TclError:
-            try:
-                widget.tag_raise("all")
-            except tk.TclError:
-                pass
+            pass
 
     work = getattr(app, "_xp_work", None)
     if work is not None and work.winfo_exists() and work.winfo_ismapped():
@@ -421,11 +495,14 @@ def _bottom_activate(app, item_id: str) -> None:
 
 
 def _rebuild_top(app) -> None:
-    items = [{"id": HOME_ID, "label": "⌂ " + tr_("ДОМОЙ")}]
+    home = "⌂ " + tr_("ДОМОЙ")
+    items = [{"id": HOME_ID, "label": home, "children": [
+        {"id": HOME_ID, "label": home}, {"id": SKIN_ID, "label": "◐ " + tr_("СЛЕДУЮЩИЙ СКИН")},
+        {"id": OFF_ID, "label": "▣ " + tr_("СНЯТЬ ОБОЛОЧКУ · F10")}]}]
     for name, title in getattr(app, "SCREENS", []):
-        children = []
-        if name == "bridge":
-            children = [{"id": k, "label": tr_(t)} for k, t in nav.BRIDGE_LEAVES]
+        inner = nav.leaves(name)
+        # длинный список (игры и курсы «Отдыха») в меню сверху не влезает: его листает правая лента
+        children = [{"id": k, "label": label} for k, label in inner] if 1 < len(inner) <= MENU_MAX else []
         items.append({"id": name, "label": tr_(dict(getattr(app, "SCREENS", [])).get(name, name)),
                       "children": children})
     app._xp_top.set_items(items)
@@ -490,14 +567,15 @@ class _NavProxy:
 
 
 def _rebuild_side(app, zone: str, active: str | None = None) -> None:
-    if zone == "bridge":
-        children = [{"id": k, "label": tr_(t)} for k, t in nav.BRIDGE_LEAVES]
-    else:
-        children = [{"id": zone, "label": tr_(nav.ZONE_TITLES.get(zone, zone.upper()))}]
+    """Справа — пункты раздела, выбранного сверху: сколько пунктов, столько и точек."""
+    children = [{"id": k, "label": label} for k, label in nav.leaves(zone)]
+    if active is not None and zone != "bridge":
+        active = nav.current_leaf(active, (getattr(app, "screens", None) or {}).get(active))
     app._xp_side.set_items(children)
     ids = {c["id"] for c in children}
     app._xp_side.set_active(active if active in ids else (children[0]["id"] if children else None))
-    app.subnav_buttons = {c["id"]: _NavProxy(app, c["id"], role="subnav") for c in children}
+    app.subnav_buttons = {k: _NavProxy(app, k, role="subnav")
+                          for k in ([c["id"] for c in children] if zone == "bridge" else [zone])}
 
 
 def toggle_drawer(app, open_: bool | None = None) -> None:

@@ -4,7 +4,7 @@ import inspect
 import tkinter as tk
 from dataclasses import dataclass, field
 
-from stamina import monitors, theme
+from stamina import monitors, skinkit, theme
 from stamina.theme import blend, px
 
 
@@ -237,7 +237,12 @@ class Timeline(tk.Canvas):
         return self._active_id
 
     def _gap(self) -> int:
-        return px(44) if self.orientation == "horizontal" else px(34)
+        if self.orientation == "horizontal":
+            return px(44)
+        # Длинный раздел (22 игры и курса): точки ближе друг к другу, но все на виду.
+        room = self.canvas.winfo_height() if self.surface is not None else self.winfo_height()
+        free = max(px(200), room - px(150)) if room > 1 else px(600)
+        return max(px(12), min(px(34), int(free / max(1, len(self._items)))))
 
     def _group_gap(self) -> int:
         return px(18)
@@ -306,8 +311,8 @@ class Timeline(tk.Canvas):
             x, ya = self._xy(cx, base_y)
             _, ybb = self._xy(cx, base_y + tick_h)
             self._tick_boxes[item.id] = (cx, base_y, cx, base_y + tick_h)
-            self.canvas.create_line(x, ya, x, ybb, fill=bright, width=width, tags=tags)
-            if active:
+            self._draw_dash(x, ya, x, ybb, bright, width, tags, active)
+            if active and skinkit.get("dash") != "bubble":
                 x3, y3 = self._xy(cx - px(3), base_y + tick_h)
                 x4, y4 = self._xy(cx + px(3), base_y + tick_h + px(6))
                 self.canvas.create_oval(x3, y3, x4, y4, fill=bright, outline="", tags=tags)
@@ -323,8 +328,8 @@ class Timeline(tk.Canvas):
             xa, ya = self._xy(base_x - tick_w, cy)
             xb, _ = self._xy(base_x, cy)
             self._tick_boxes[item.id] = (base_x - tick_w, cy, base_x, cy)
-            self.canvas.create_line(xa, ya, xb, ya, fill=bright, width=width, tags=tags)
-            if active:
+            self._draw_dash(xa, ya, xb, ya, bright, width, tags, active)
+            if active and skinkit.get("dash") != "bubble":
                 x3, y3 = self._xy(base_x + px(1), cy - px(3))
                 x4, y4 = self._xy(base_x + px(7), cy + px(3))
                 self.canvas.create_oval(x3, y3, x4, y4, fill=bright, outline="", tags=tags)
@@ -332,6 +337,50 @@ class Timeline(tk.Canvas):
                 x3, y3 = self._xy(base_x - px(6), cy - px(8))
                 x4, y4 = self._xy(base_x - px(2), cy - px(4))
                 self.canvas.create_oval(x3, y3, x4, y4, fill=theme.AMBER, outline="", tags=tags)
+
+    def _draw_dash(self, x0: float, y0: float, x1: float, y1: float, color: str, width: int, tags, active: bool = False) -> None:
+        """Чёрточка в форме мира скина. Подложка цвета фона держит её видимой на любом фото."""
+        cv, style = self.canvas, skinkit.get("dash")
+        halo = theme.BG
+        under = tags[:3] + tags[4:]      # подложка — часть ленты, но не сама чёрточка (tags[3] — её id)
+        vert = x0 == x1
+        n = abs(y1 - y0) if vert else abs(x1 - x0)
+
+        def capsule(half: float, col: str, tags=tags) -> None:
+            box = (x0 - half, y0, x0 + half, y1) if vert else (x0, y0 - half, x1, y0 + half)
+            cv.create_polygon(skinkit.rounded(*box, half), fill=col, outline="", tags=tags)
+
+        if style == "bubble":
+            # Один пункт — один пузырёк: по их числу пилот видит, сколько пунктов в разделе.
+            # Выбранный и тот, что под курсором, растут, но с общей оси не сходят.
+            x, y = (x0, y0 + px(5)) if vert else (x1 - px(5), y0)
+            r = min(px(7), px(3.2) + (n - px(8)) * 0.2)
+            cv.create_oval(x - r - 1.5, y - r - 1.5, x + r + 1.5, y + r + 1.5, fill=halo, outline="", tags=under)
+            cv.create_oval(x - r, y - r, x + r, y + r, fill=color if active else halo,
+                           outline=color if active else blend(color, theme.TEXT, 0.5), width=max(1.5, width - 1), tags=tags)
+        elif style == "pebble":          # речные камешки
+            half = px(2) + width * 0.5
+            capsule(half + 1.5, halo, under)
+            capsule(half, color)
+        else:
+            cv.create_line(x0, y0, x1, y1, fill=halo, width=width + 3, tags=under)
+            if style == "bar":           # неоновая трубка из сегментов
+                cv.create_line(x0, y0, x1, y1, fill=color, width=width + 2, dash=(6, 2), tags=tags)
+            elif style == "rule":        # двойная типографская линейка
+                o = 2
+                a, b = ((o, 0) if vert else (0, o))
+                cv.create_line(x0 - a, y0 - b, x1 - a, y1 - b, fill=color, width=width, tags=tags)
+                cv.create_line(x0 + a, y0 + b, x1 + a, y1 + b, fill=color, width=1, tags=tags)
+            elif style == "quill":       # штрих пера: от нажима к волоску
+                o = 1.5 + width * 0.6
+                pts = (x0 - o, y0, x0 + o, y0, x1, y1) if vert else (x1, y0 - o, x1, y0 + o, x0, y0)
+                cv.create_polygon(*pts, fill=color, outline="", tags=tags)
+            else:
+                cv.create_line(x0, y0, x1, y1, fill=color, width=width, tags=tags)
+                if style == "rivet":     # рычаг с латунной головкой
+                    r = px(1.6) + width * 0.5
+                    x, y = (x0, y0) if vert else (x1, y1)
+                    cv.create_oval(x - r, y - r, x + r, y + r, fill=color, outline=halo, tags=tags)
 
     def _draw_scroll_hint(self) -> None:
         w, h = self._view_size()
@@ -346,6 +395,7 @@ class Timeline(tk.Canvas):
                                 tags=(self._tag, "timeline", "dash"))
 
     def _item_at(self, x: int, y: int) -> TimelineItem | None:
+        best, near = None, None          # точки могут стоять тесно: берём ближайшую, а не первую
         for item in self._items:
             box = self._item_boxes.get(item.id)
             if not box:
@@ -353,8 +403,10 @@ class Timeline(tk.Canvas):
             x0, y0, x1, y1 = box
             pad = px(8)
             if x0 - pad <= x <= x1 + pad and y0 - pad <= y <= y1 + pad:
-                return item
-        return None
+                far = abs(x - (x0 + x1) / 2) if self.orientation == "horizontal" else abs(y - (y0 + y1) / 2)
+                if near is None or far < near:
+                    best, near = item, far
+        return best
 
     def _near_items(self, x: int, y: int) -> dict[str, float]:
         """Цели анимации для штрихов под курсором и рядом с ним.
@@ -507,7 +559,8 @@ class Timeline(tk.Canvas):
         inner.pack(fill=tk.BOTH, expand=True, padx=1, pady=1)
         title = tk.Label(inner, text=item.label, bg=theme.PANEL, fg=theme.CYAN,
                          font=theme.font(9, True), anchor="w")
-        title.pack(fill=tk.X, padx=px(10), pady=(px(8), px(4)))
+        if item.children:                # у пункта без вложенных название уже на самой кнопке
+            title.pack(fill=tk.X, padx=px(10), pady=(px(8), px(4)))
         btns: list[tk.Widget] = []
         targets = item.children if item.children else [item]
         for child in targets:
@@ -539,8 +592,10 @@ class Timeline(tk.Canvas):
         popup = self._popup
         if popup is None:
             return
-        self.update_idletasks()
-        popup.update_idletasks()
+        if not getattr(popup, "_measured", False):
+            # размер меню меряем один раз: на каждом кадре анимации это пересчитывало всё окно
+            popup._measured = True
+            popup.update_idletasks()
         x0, y0, x1, y1 = self._full_tick_screen_box(item)
         if x1 <= x0 and y1 <= y0:
             return
@@ -730,6 +785,10 @@ class Timeline(tk.Canvas):
         item = self._current_focus_item()
         if item is None:
             return None
+        if self.orientation == "vertical" and not item.children:
+            self.close_popup()           # пункт один и уже назван рядом с точкой: открываем сразу
+            self.activate(item, from_popup=True)
+            return "break"
         # Выделенная чёрточка должна раскрыть свою таблицу, даже если
         # фокус ещё не внутри кнопок: иначе Enter ничего не делает.
         if self._popup is None or self._popup_for != item.id:

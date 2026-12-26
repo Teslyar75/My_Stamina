@@ -28,6 +28,9 @@ def _bare(token: str) -> str:
 
 
 class ReaderPage(tk.Frame):
+    alt_fit = 300           # по высоте окна: кнопки под текстом всегда на экране
+    _alt_nocompact = True   # управление гипердрайвом всегда на виду, как в классике
+
     def __init__(self, master, ctx) -> None:
         super().__init__(master, bg=BG)
         self.ctx = ctx
@@ -404,14 +407,17 @@ class ReaderPage(tk.Frame):
         self.tr_text.tag_configure("mark", foreground=CYAN, font=theme.font(10, True), justify="center")
         self.tr_text.bind("<Key>", lambda _e: "break")
 
-        right = tk.Frame(pv, bg=BG, width=px(300))
-        right.grid(row=0, column=2, sticky="ns", padx=(px(4), px(14)), pady=(px(6), px(6)))
-        right.grid_propagate(False)
-        self._pause_side = right
+        # Настройки и телеметрия — в своей прокрутке: в низком окне они не сплющиваются и не
+        # выталкивают за край «Продолжить / Назад / Книга»; когда всё помещается, полосы нет.
+        from stamina.english.ui import Flow, ScrollFrame
+        side = self._pause_side = ScrollFrame(pv, bg=BG)
+        side.autohide = True
+        side.canvas.configure(height=1)
+        side.grid(row=0, column=2, sticky="ns", padx=(px(4), px(14)), pady=(px(6), px(6)))
+        right = side.inner
+        right.bind("<Configure>", lambda _e: side.canvas.configure(width=right.winfo_reqwidth()), add="+")
         sp = HudPanel(right, _t("СКОРОСТЬ"))
         sp.pack(fill=tk.X)
-        sp.configure(height=px(140))
-        sp.pack_propagate(False)
         row = tk.Frame(sp.body, bg=PANEL)
         row.pack(pady=(px(4), 0))
         HudButton(row, "▼", lambda: self.speed(-25), width=50, height=46, font_size=15).pack(side=tk.LEFT)
@@ -475,22 +481,21 @@ class ReaderPage(tk.Frame):
         tp.pack(fill=tk.BOTH, expand=True, pady=(px(8), 0))
         self.lbl_tele = L(tp.body, "", fg=TEXT, size=9, mono=True, justify="left", anchor="nw")
         self.lbl_tele.pack(fill=tk.BOTH, expand=True)
-        acts = tk.Frame(pv, bg=BG)
-        acts.grid(row=1, column=0, columnspan=3, sticky="w", padx=px(14), pady=(0, px(8)))
-        self.btn_go = HudButton(acts, _t("▶ ПРОДОЛЖИТЬ  ·  ПРОБЕЛ"), self.resume, color=AMBER, height=42,
-                                font_size=11, active=True)
-        self.btn_go.pack(side=tk.LEFT, padx=(0, px(6)))
-        HudButton(acts, _t("⟲ НАЗАД  ←"), lambda: self.jump("sent", -1), height=42, font_size=10).pack(side=tk.LEFT, padx=px(3))
-        HudButton(acts, _t("⇤ В НАЧАЛО ГЛАВЫ  HOME"), lambda: self.jump("chapter", -1), height=42,
-                  font_size=10).pack(side=tk.LEFT, padx=px(3))
-        HudButton(acts, _t("✓ ФИНИШ + ТЕСТ  ENTER"), lambda: self.finish(end=False), color=GREEN, height=42,
-                  font_size=10).pack(side=tk.LEFT, padx=px(3))
-        HudButton(acts, _t("📖 КНИГА"), lambda: self.ctx.open_current_book(), color=GREEN, height=42,
-                  font_size=10).pack(side=tk.LEFT, padx=px(3))
-        HudButton(acts, _t("БИБЛИОТЕКА"), lambda: self.ctx.show("library"), height=42,
-                  font_size=10).pack(side=tk.LEFT, padx=px(3))
+        # не помещаются в строку — переносятся: у скинов с засечками «Библиотека» уходила за край
+        acts = Flow(pv)
+        acts.grid(row=1, column=0, columnspan=3, sticky="ew", padx=px(14), pady=(0, px(8)))
+        self.btn_go = HudButton(acts, _t("▶ ПРОДОЛЖИТЬ  ·  ПРОБЕЛ"), self.resume, color=AMBER, height=36,
+                                font_size=10, active=True)
+        acts.add(self.btn_go)
+        for text, command, color in (
+                (_t("⟲ НАЗАД  ←"), lambda: self.jump("sent", -1), None),
+                (_t("⇤ В НАЧАЛО ГЛАВЫ  HOME"), lambda: self.jump("chapter", -1), None),
+                (_t("✓ ФИНИШ + ТЕСТ  ENTER"), lambda: self.finish(end=False), GREEN),
+                (_t("📖 КНИГА"), lambda: self.ctx.open_current_book(), GREEN),
+                (_t("БИБЛИОТЕКА"), lambda: self.ctx.show("library"), None)):
+            acts.add(HudButton(acts, text, command, color=color, height=36, font_size=9))
         self.lbl_sync = L(acts, "", fg=AMBER, size=9, bold=True, bg=BG)
-        self.lbl_sync.pack(side=tk.LEFT, padx=px(10))
+        acts.add(self.lbl_sync)
         self._layout_pause_panels()
 
     def _layout_pause_panels(self) -> None:

@@ -1,6 +1,6 @@
 # core-misc-files — Прочие файлы stamina/ (корневой уровень)
 
-> Карта по commit 2fe2496 (My_Stamina 3.9.26)
+> Инвентарь файлов сверён по commit `084520a` (3.9.32); описания узлов обновляются выборочно.
 
 ## Что это
 Сводная страница для файлов модуля `stamina/` на корневом уровне, которые не вошли в другие разделы карты (core-main, core-themes, core-screens). Содержит описание ролей и ключевых компонентов непокрытых файлов.
@@ -8,6 +8,7 @@
 ## Файлы десктопа
 | Путь | Роль | Ключевые классы/функции | Строк |
 |----|------|-------------------------|-------|
+| `stamina/access.py` | Решение о доступе к отсекам и сроках | `state`, `zone_allowed`, `grant_subscription`, `grant_donation`, `grant_owner`, `revoke` | ~250 |
 | `stamina/adapt.py` | Модуль адаптации UI | `layout_of`, `is_alt_like`, `make_content` | ~300 |
 | `stamina/alt2_ui.py` | Альтернативный UI-режим "опытный" | `layout_of`, `is_alt_like`, `make_content`, `SlimBar`, `HScrollStrip` | ~300 |
 | `stamina/avatars.py` | Avatars в интерфейсе | `Avatar`, `AvatarFrame` | ~150 |
@@ -17,8 +18,8 @@
 | `stamina/chat_md.py` | Markdown-чат | `ChatMarkdown`, `parse_chat` | ~100 |
 | `stamina/clip_html.py` | HTML-класс для буфера | `ClipHtml` | ~50 |
 | `stamina/clipboard.py` | Работа с буфером обмена | `clipboard_get`, `clipboard_set` | ~80 |
-| `stamina/comm.py` | Коммуникация с внешними сервисами | `send_request`, `handle_response` | ~150 |
-| `stamina/comm_hook.py` | Хук для коммуникаций | `install_comm_hook` | ~50 |
+| `stamina/comm.py` | Местная лента «Эфира» (`comm.json`), узел `ship-comm-screen` | `messages`, `send`, `unread`, `mark_read` | ~155 |
+| `stamina/comm_hook.py` | Врезка отсека «Эфир» | `load_class`, `create` | ~50 |
 | `stamina/compose.py` | Составление сообщений/commands | `compose_message`, `compose_command` | ~100 |
 | `stamina/deps.py` | Проверка зависимостей | `check_deps`, `ensure_deps` | ~80 |
 | `stamina/doc_translate.py` | Перевод документов | `translate_doc`, `detect_language` | ~120 |
@@ -63,6 +64,7 @@
 | `stamina/typing_style.py` | Стиль набора | `TypingStyle`, `get_style` | ~50 |
 | `stamina/updater.py` | Обновление приложения | `check_update`, `download_update` | ~150 |
 | `stamina/wheel_router.py` | Маршрутизация колеса | `WheelRouter`, `bind_wheel` | ~100 |
+| `stamina/zone_greeting.py` | Лимит приветствий при входе в отсек, счётчик по пилоту | `visits`, `should_greet`, `note_visit`, `reset` | ~80 |
 
 ## Точки входа
 - Загружаются динамически через механизм хуков (`*_hook.py`) при инициализации соответствующих отсеков

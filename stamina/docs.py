@@ -1,7 +1,8 @@
 """Документы пилота: формат .stdoc, список, автосохранение, экспорт.
 
 .stdoc — обычный zip: ``document.json`` (заголовок, время, сегменты текста и
-картинок) и папка ``images/`` с оригиналами снимков. Открыть можно любым
+картинок), папка ``images/`` с оригиналами снимков и ``schemes/`` — источники блок-схем
+и макетов (stamina/scheme_core.py). Схема в тексте — картинка, у сегмента которой есть ``scheme``. Открыть можно любым
 архиватором — документы пилота не заперты в программе.
 Модуль без Tk — его проверяют тесты.
 """
@@ -9,7 +10,6 @@ from __future__ import annotations
 
 from stamina.i18n import t as _t
 
-import html
 import io
 import json
 import os
@@ -71,13 +71,20 @@ def cleanup_temp() -> int:
     return n
 
 
+#: Обычный текст, отдельная блок-схема, отдельный макет сайта.
+KINDS = ("text", "flow", "site")
+
+
 class Document:
     """Документ в памяти: заголовок и сегменты ``{"t": текст}`` / ``{"img": имя, "w": ширина}``."""
 
     def __init__(self, title: str = "", segments: list | None = None, images: dict | None = None,
                  created: float | None = None, modified: float | None = None,
-                 path: Path | None = None, saved_ns: int | None = None) -> None:
+                 path: Path | None = None, saved_ns: int | None = None, kind: str = "text") -> None:
         self.title = title
+        self.kind = kind if kind in KINDS else "text"
+        self.schemes: dict[str, dict] = {}                   # имя картинки → данные схемы или макета
+        self.stale: set[str] = set()                         # схему правили, картинка ещё прежняя
         self.segments = list(segments or [])
         self.images: dict[str, bytes] = dict(images or {})   # имя → PNG/JPEG-байты
         self.created = created or time.time()
@@ -97,6 +104,35 @@ class Document:
         name = f"images/{n}{ext}"
         self.images[name] = data
         return name
+
+    def add_scheme(self, data: dict) -> tuple[str, int]:
+        """Нарисовать схему и положить в документ; → (имя картинки, логическая ширина рисунка)."""
+        from stamina import scheme_core
+        data = scheme_core.clean(data)
+        png, w, _h = scheme_core.to_png(data)
+        name = self.add_image(png)
+        self.schemes[name] = data
+        return name, w
+
+    def redraw(self) -> list[tuple[str, int, int]]:
+        """Нарисовать заново картинки изменённых схем; → [(имя, прежняя ширина, новая)]."""
+        from stamina import scheme_core
+        out = []
+        for name in sorted(self.stale & set(self.schemes)):
+            old = self.image_width(name)
+            self.images[name], new, _h = scheme_core.to_png(self.schemes[name])
+            out.append((name, old, new))
+        self.stale.clear()
+        return out
+
+    def image_width(self, name: str) -> int:
+        """Логическая ширина картинки схемы: рисуется вдвое крупнее, большая — мельче."""
+        try:
+            from PIL import Image
+            with Image.open(io.BytesIO(self.images.get(name, b""))) as im:
+                return max(1, round(im.width / 2))
+        except Exception:  # noqa: BLE001
+            return 1
 
     def migrate_widths(self, scale: float) -> None:
         """Формат 1 → 2: экранные px ширин картинок → логические (делим на масштаб экрана)."""
@@ -139,8 +175,14 @@ def save(doc: Document, path: Path | None = None) -> Path:
     prev = int(getattr(doc, "saved_ns", 0) or 0)
     doc.saved_ns = ns if ns > prev else prev + 1
     used = {s["img"] for s in doc.segments if "img" in s}
+    segs, sources = _with_schemes(doc)
     meta = {"format": FORMAT, "title": doc.title, "created": doc.created,
-            "modified": doc.modified, "saved_ns": doc.saved_ns, "segments": doc.segments}
+            "modified": doc.modified, "saved_ns": doc.saved_ns, "segments": segs}
+    if doc.kind != "text":
+        meta["kind"] = doc.kind
+    if sources:
+        from stamina import scheme_core
+        meta["scheme_text"] = " ".join(scheme_core.words(d) for d in sources.values())[:20_000]
     if getattr(doc, "source", None):
         meta["source"] = str(doc.source)
     tmp = path.with_suffix(path.suffix + ".tmp")
@@ -149,20 +191,57 @@ def save(doc: Document, path: Path | None = None) -> Path:
         for name, data in doc.images.items():
             if name in used:
                 z.writestr(name, data, compress_type=zipfile.ZIP_STORED)
+        for name, data in sources.items():
+            z.writestr(name, json.dumps(data, ensure_ascii=False))
     os.replace(tmp, path)
     doc.path = path
     return path
 
 
+def _with_schemes(doc: Document) -> tuple[list, dict]:
+    """Сегменты для записи: у схем — ссылка на источник; → (сегменты, {файл источника: данные})."""
+    segs, sources = [], {}
+    for s in doc.segments:
+        s = {k: v for k, v in s.items() if k not in ("scheme", "stale")}
+        data = doc.schemes.get(s.get("img")) if "img" in s else None
+        if data is not None:
+            s["scheme"] = "schemes/" + Path(s["img"]).stem + ".json"
+            if s["img"] in doc.stale:
+                s["stale"] = True
+            sources[s["scheme"]] = data
+        segs.append(s)
+    return segs, sources
+
+
 def load(path: Path) -> Document:
+    from stamina import docs_docx
     path = Path(path)
+    sources = {}
     with zipfile.ZipFile(path) as z:
+        docs_docx.check_zip(z, path.stat().st_size)
         meta = json.loads(z.read(DOC_JSON).decode("utf-8"))
-        images = {n: z.read(n) for n in z.namelist() if n.startswith("images/") and not n.endswith("/")}
+        names = set(z.namelist())
+        images = {n: z.read(n) for n in names if n.startswith("images/") and not n.endswith("/")}
+        for s in meta.get("segments") or []:
+            src = s.get("scheme") if isinstance(s, dict) else None
+            if isinstance(src, str) and src.startswith("schemes/") and src in names:
+                sources[s.get("img")] = z.read(src)
     segs = [s for s in meta.get("segments") or [] if isinstance(s, dict) and ("t" in s or "img" in s)]
     doc = Document(str(meta.get("title") or ""), segs, images, meta.get("created"),
                    meta.get("modified"), path, meta.get("saved_ns"))
     doc.source = meta.get("source") or None
+    if sources:
+        from stamina import scheme_core
+        for name, raw in sources.items():
+            try:
+                doc.schemes[name] = scheme_core.clean(raw)
+                if name not in images or any(s.get("img") == name and s.get("stale") for s in doc.segments):
+                    doc.stale.add(name)          # картинки нет или она отстала от источника
+            except scheme_core.SchemeError:
+                pass                             # испорченный источник: остаётся обычной картинкой
+        doc.redraw()
+    if meta.get("kind") in KINDS and (meta["kind"] == "text" or doc.schemes):
+        doc.kind = meta["kind"]
     try:
         fmt = int(meta.get("format") or 1)
     except (TypeError, ValueError):
@@ -194,7 +273,7 @@ def peek(path: Path) -> dict:
     except (OSError, zipfile.BadZipFile, KeyError, ValueError):
         stem = Path(path).stem
         return {"path": Path(path), "title": stem, "modified": 0.0, "created": 0.0, "snippet": "",
-                "search": stem.lower(), "words": 0, "images": 0, "saved_ns": 0,
+                "search": stem.lower(), "kind": "text", "words": 0, "images": 0, "saved_ns": 0,
                 "fs_mtime_ns": int(getattr(st, "st_mtime_ns", 0) or 0), "broken": True}
     doc = Document(str(meta.get("title") or ""), meta.get("segments") or [])
     text = " ".join(doc.text.split())
@@ -207,7 +286,9 @@ def peek(path: Path) -> dict:
     fs_mtime_ns = int(getattr(st, "st_mtime_ns", 0) or 0)
     return {"path": Path(path), "title": doc.display_title(), "modified": modified,
             "created": float(meta.get("created") or modified), "snippet": text[:120],
-            "search": (doc.title + "\n" + text).lower(), "words": len(text.split()), "images": pics,
+            "search": f"{doc.title}\n{text}\n{meta.get('scheme_text') or ''}".lower(),
+            "words": len(text.split()), "images": pics,
+            "kind": meta.get("kind") if meta.get("kind") in KINDS else "text",
             "saved_ns": saved_ns, "fs_mtime_ns": fs_mtime_ns, "broken": False}
 
 
@@ -342,10 +423,6 @@ def list_versions(path: Path) -> list[dict]:
 # -- экспорт ---------------------------------------------------------------------
 # Текст документа — Markdown (stamina/mdlite.py): в .md он уходит как есть,
 # в HTML/PDF/DOCX — настоящим форматированием, в TXT — без разметки.
-def _mime(name: str) -> str:
-    return "image/jpeg" if name.lower().endswith((".jpg", ".jpeg")) else "image/png"
-
-
 def export_txt(doc: Document, path: Path) -> Path:
     from stamina import mdlite
     head = (doc.title.strip() + "\n\n") if doc.title.strip() else ""
@@ -400,38 +477,10 @@ def import_md(path: Path) -> Document:
     return doc
 
 
-HTML_CSS = ("body{font-family:'Segoe UI',sans-serif;max-width:860px;margin:2em auto;padding:0 1em;"
-            "line-height:1.5;color:#1d2330}"
-            "h1,h2{line-height:1.25}blockquote{border-left:3px solid #aab;margin:.4em 0;padding-left:1em;color:#555}"
-            "code{background:#eef;padding:0 .2em;border-radius:3px}p{margin:.25em 0}mark{background:#ffe58a}"
-            "table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #bbc;padding:.25em .6em}"
-            "th{background:#eef}ul.tasks{list-style:none;padding-left:1em}"
-            "nav.toc{border:1px solid #dde;padding:.4em 1em;margin-bottom:1.5em}nav.toc ul{list-style:none;padding:0}"
-            "nav.toc .l2{padding-left:1.2em}img{display:block;margin:.5em 0}"
-            "@media print{nav.toc{display:none}}")
-
-
 def export_html(doc: Document, path: Path) -> Path:
-    """HTML с картинками внутри (data URI) — один файл, открывается где угодно.
-    Списки, задачи, таблицы, выделение; оглавление — если заголовков 3 и больше."""
-    import base64
-    toc = True
-    from stamina import mdlite
-    parts = [f"<h1>{html.escape(doc.title)}</h1>"] if doc.title.strip() else []
-    for s in doc.segments:
-        if "t" in s:
-            parts.append(mdlite.to_html(s["t"], toc=toc))
-            toc = False
-        elif s.get("img") in doc.images:
-            b64 = base64.b64encode(doc.images[s["img"]]).decode("ascii")
-            w = int(s.get("w") or 0)
-            style = f' style="width:{w}px;max-width:100%"' if w else ' style="max-width:100%"'
-            parts.append(f'<img src="data:{_mime(s["img"])};base64,{b64}"{style}>')
-    body = "\n".join(parts)
-    page = ("<!doctype html><html><head><meta charset=\"utf-8\">"
-            f"<title>{html.escape(doc.display_title())}</title>"
-            f"<style>{HTML_CSS}</style></head><body>{body}</body></html>")
-    Path(path).write_text(page, encoding="utf-8")
+    """HTML с картинками внутри (data URI) — один файл, открывается где угодно."""
+    from stamina import docs_export
+    Path(path).write_bytes(docs_export.html_bytes(doc.title, doc.segments, doc.images, doc.schemes))
     return Path(path)
 
 
@@ -442,119 +491,10 @@ def image_bytes(img, fmt: str = "PNG") -> bytes:
     return buf.getvalue()
 
 
-# -- DOCX (руками: zip + WordprocessingML, без зависимостей) ---------------------
-def _img_size(data: bytes, w_px: int) -> tuple[int, int]:
-    try:
-        from PIL import Image
-        with Image.open(io.BytesIO(data)) as im:
-            w = int(w_px or im.width)
-            w = min(w, 620)
-            return w, max(1, round(im.height * w / im.width))
-    except Exception:  # noqa: BLE001
-        return (w_px or 400), (w_px or 400) * 3 // 4
-
-
 def export_docx(doc: Document, path: Path) -> Path:
-    """Word .docx: заголовки, жирный/курсив/подчёркнутый, код, ссылки, списки, цитаты, снимки."""
-    from xml.sax.saxutils import escape
-    from stamina import mdlite
-    EMU = 9525
-    rels, body, media = [], [], {}
-
-    def run(text, st=frozenset()):
-        rpr = ""
-        if "b" in st:
-            rpr += "<w:b/>"
-        if "i" in st:
-            rpr += "<w:i/>"
-        if "u" in st or "link" in st:
-            rpr += '<w:u w:val="single"/>'
-        if "link" in st:
-            rpr += '<w:color w:val="1F5FBF"/>'
-        if "hl" in st:
-            rpr += '<w:highlight w:val="yellow"/>'
-        if "code" in st:
-            rpr += '<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/><w:shd w:val="clear" w:fill="EEEEEE"/>'
-        rpr = f"<w:rPr>{rpr}</w:rPr>" if rpr else ""
-        return f'<w:r>{rpr}<w:t xml:space="preserve">{escape(text)}</w:t></w:r>'
-
-    def para(kind, rs):
-        style = {"h1": "Heading1", "h2": "Heading2", "quote": "Quote", "li": "ListParagraph"}.get(kind)
-        ppr = f'<w:pPr><w:pStyle w:val="{style}"/></w:pPr>' if style else ""
-        return f"<w:p>{ppr}{''.join(run(t, st) for t, st, _u in rs)}</w:p>"
-
-    if doc.title.strip():
-        body.append(f'<w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr>{run(doc.title.strip())}</w:p>')
-    for s in doc.segments:
-        if "t" in s:
-            text = s["t"]
-            if text.endswith("\n"):
-                text = text[:-1]
-            if text:
-                body.extend(para(k, rs) for k, rs in mdlite.paragraphs(text))
-        elif s.get("img") in doc.images:
-            n = len(media) + 1
-            ext = ".jpg" if _mime(s["img"]) == "image/jpeg" else ".png"
-            media[f"word/media/image{n}{ext}"] = doc.images[s["img"]]
-            rid = f"rIdImg{n}"
-            rels.append(f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image{n}{ext}"/>')
-            w, h = _img_size(doc.images[s["img"]], int(s.get("w") or 0))
-            cx, cy = w * EMU, h * EMU
-            body.append(
-                f'<w:p><w:r><w:drawing><wp:inline><wp:extent cx="{cx}" cy="{cy}"/><wp:docPr id="{n}" name="img{n}"/>'
-                '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
-                f'<pic:pic><pic:nvPicPr><pic:cNvPr id="{n}" name="img{n}"/><pic:cNvPicPr/></pic:nvPicPr>'
-                f'<pic:blipFill><a:blip r:embed="{rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
-                f'<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm><a:prstGeom prst="rect"/></pic:spPr>'
-                '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>')
-    ns = ('xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
-          'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
-          'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" '
-          'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
-          'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"')
-    document = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document {ns}><w:body>'
-                + "".join(body) + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>'
-                '<w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="0" w:footer="0" w:gutter="0"/>'
-                '</w:sectPr></w:body></w:document>')
-
-    def st(sid, name, rpr, ppr=""):
-        return (f'<w:style w:type="paragraph" w:styleId="{sid}"><w:name w:val="{name}"/><w:basedOn w:val="Normal"/>'
-                f'<w:pPr>{ppr}</w:pPr><w:rPr>{rpr}</w:rPr></w:style>')
-    styles = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-              '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
-              '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>'
-              '<w:sz w:val="23"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="288" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'
-              '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>'
-              + st("Title", "Title", '<w:b/><w:sz w:val="40"/>', '<w:spacing w:after="240"/>')
-              + st("Heading1", "heading 1", '<w:b/><w:sz w:val="32"/>', '<w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="0"/>')
-              + st("Heading2", "heading 2", '<w:b/><w:sz w:val="27"/>', '<w:keepNext/><w:spacing w:before="200" w:after="100"/><w:outlineLvl w:val="1"/>')
-              + st("Quote", "Quote", '<w:i/><w:color w:val="555555"/>', '<w:ind w:left="567"/><w:pBdr><w:left w:val="single" w:sz="12" w:space="8" w:color="AAAAAA"/></w:pBdr>')
-              + st("ListParagraph", "List Paragraph", "", '<w:ind w:left="567" w:hanging="283"/>')
-              + '</w:styles>')
-    ct = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-          '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-          '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
-          '<Default Extension="xml" ContentType="application/xml"/>'
-          '<Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/>'
-          '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
-          '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
-          '</Types>')
-    root_rels = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-                 '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-                 '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'
-                 '</Relationships>')
-    doc_rels = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-                '<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
-                + "".join(rels) + '</Relationships>')
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("[Content_Types].xml", ct)
-        z.writestr("_rels/.rels", root_rels)
-        z.writestr("word/document.xml", document)
-        z.writestr("word/styles.xml", styles)
-        z.writestr("word/_rels/document.xml.rels", doc_rels)
-        for name, data in media.items():
-            z.writestr(name, data)
+    """Word .docx: заголовки, начертания, ссылки, списки, цитаты, таблицы, снимки и схемы."""
+    from stamina import docs_export
+    Path(path).write_bytes(docs_export.docx_bytes(doc.title, doc.segments, doc.images, doc.schemes))
     return Path(path)
 
 
@@ -593,10 +533,25 @@ def _font_variants(font: Path) -> dict:
     return out
 
 
+def _pdf_table(pdf, rows: list, have: set) -> None:
+    """Таблица с рамкой; ширина колонок — поровну, длинный текст переносится."""
+    from fpdf.fonts import FontFace
+    from stamina import mdlite
+    cols = max(len(r) for r in rows)
+    pdf.set_font("doc", "", size=10.5)
+    head = FontFace(emphasis="BOLD" if "B" in have else None)
+    with pdf.table(headings_style=head, first_row_as_headings=len(rows) > 1, line_height=6) as t:
+        for r in rows:
+            row = t.row()
+            for c in [*r, *[""] * (cols - len(r))]:
+                row.cell("".join(x[0] for x in mdlite.runs(c)))
+    pdf.ln(3)
+
+
 def export_pdf(doc: Document, path: Path, font: Path | None = None) -> Path:
     """PDF A4: заголовок, текст с разметкой (кириллица через TTF), картинки в своём размере."""
     from fpdf import FPDF
-    from stamina import mdlite
+    from stamina import docs_export, mdlite
     font = font or find_font()
     if font is None:
         raise RuntimeError(_t("нет TTF-шрифта с кириллицей"))
@@ -616,12 +571,16 @@ def export_pdf(doc: Document, path: Path, font: Path | None = None) -> Path:
         pdf.ln(3)
     width = pdf.w - pdf.l_margin - pdf.r_margin
     sizes = {"h1": (16, 8), "h2": (13.5, 7)}
-    for s in doc.segments:
+    segments, images = docs_export.expand(doc.segments, doc.images, doc.schemes)
+    for s in segments:
         if "t" in s:
             text = s["t"][:-1] if s["t"].endswith("\n") else s["t"]
             if not text:
                 continue
-            for kind, rs in mdlite.paragraphs(text):
+            for kind, rs in mdlite.blocks(text):
+                if kind == "table":
+                    _pdf_table(pdf, rs, have)
+                    continue
                 size, lh = sizes.get(kind, (11.5, 6))
                 indent = 6 if kind in ("li", "quote") else 0
                 pdf.set_x(pdf.l_margin + indent)
@@ -636,14 +595,17 @@ def export_pdf(doc: Document, path: Path, font: Path | None = None) -> Path:
                     pdf.write(lh, t, link=url or "")
                 pdf.set_text_color(0, 0, 0)
                 pdf.ln(lh)
-        elif s.get("img") in doc.images:
-            data = doc.images[s["img"]]
+        elif s.get("img") in images:
+            data = images[s["img"]]
             try:
                 from PIL import Image
                 with Image.open(io.BytesIO(data)) as im:
                     w_px = int(s.get("w") or im.width)
                     w_mm = min(width, w_px * PX_TO_MM)
                     h_mm = w_mm * im.height / im.width
+                    room = pdf.h - pdf.t_margin - pdf.b_margin
+                    if h_mm > room:                      # выше листа — ужать, иначе низ обрежется
+                        w_mm, h_mm = w_mm * room / h_mm, room
             except Exception:  # noqa: BLE001
                 continue
             if pdf.get_y() + h_mm > pdf.h - pdf.b_margin:

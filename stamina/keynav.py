@@ -77,6 +77,9 @@ def _on_button_key(e):
     k = e.keysym
     if k in ARROWS:
         dx, dy = ARROWS[k]
+        top = b.winfo_toplevel()
+        if dy and getattr(top, "current", None) == "log" and top.screens["log"].on_key(e):
+            return "break"               # «Бортжурнал» длинный: ↑ ↓ крутят его и с кнопки в фокусе
         nb = neighbour(b, visible_buttons(b.winfo_toplevel()), dx, dy)
         if nb is not None:
             nb.focus_set()

@@ -277,6 +277,8 @@ class RadioScreen(tk.Frame):
             pass
 
     def _on_list_cfg(self, e) -> None:
+        if e.width <= 1:                 # событие ещё не разложенного холста
+            return
         self.list_canvas.itemconfigure(self._list_win, width=e.width)
         # ширина перешла порог двух колонок — переложить плашки (по успокоению окна)
         if self._stations and self._columns_for(e.width) != self._list_cols \

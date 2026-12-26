@@ -5,6 +5,8 @@ build cache layers, and virtual disk. Realistic errors included.
 """
 from __future__ import annotations
 
+import json
+import re
 import shlex
 import uuid
 from dataclasses import dataclass, field
@@ -116,6 +118,8 @@ class Container:
     created_at: str = ""
     started_at: str = ""
     finished_at: str = ""
+    restart: str = "no"
+    memory: str = ""
 
     def add_log(self, line: str) -> None:
         self.logs.append(line)
@@ -192,7 +196,7 @@ class DockerSimulator:
         """Parse image reference into (name, tag)."""
         if ":" in ref and not ref.startswith("sha256:"):
             parts = ref.rsplit(":", 1)
-            if "/" in parts[1] or "." in parts[1]:
+            if "/" in parts[1]:          # localhost:5000/app — это порт реестра, а не тег (1.0 — тег)
                 # It's a hostname:port, not a tag
                 return ref, "latest"
             return parts[0], parts[1]
@@ -240,6 +244,10 @@ class DockerSimulator:
             if pb.host_port in self._used_host_ports:
                 raise PortAlreadyAllocated(f"driver failed programming external connectivity on endpoint {parsed.name or 'container'}: Bind for 0.0.0.0:{pb.host_port} failed: port is already allocated")
 
+        net_name = parsed.network or "bridge"
+        if net_name != "bridge" and net_name not in self.networks:
+            raise NetworkNotFound(f"network {net_name} not found")
+
         # Create container
         cid = self._container_id()
         container = Container(
@@ -251,6 +259,8 @@ class DockerSimulator:
             volumes=parsed.volumes,
             env=parsed.env,
             labels=parsed.labels,
+            restart=parsed.restart,
+            memory=parsed.memory,
         )
 
         # Reserve ports
@@ -260,8 +270,13 @@ class DockerSimulator:
         # Default network
         if "bridge" not in self.networks:
             self.networks["bridge"] = Network(name="bridge", driver="bridge", subnet="172.17.0.0/16", gateway="172.17.0.1")
-        container.networks.append("bridge")
-        self.networks["bridge"].containers.append(cid)
+        container.networks.append(net_name)
+        self.networks[net_name].containers.append(cid)
+        # Именованный том создаётся при первом использовании — как в настоящем Docker
+        for vm in parsed.volumes:
+            if vm.type == "volume":
+                self.volumes.setdefault(vm.source, Volume(
+                    name=vm.source, mountpoint=f"/var/lib/docker/volumes/{vm.source}/_data"))
 
         self.containers[cid] = container
 
@@ -275,7 +290,14 @@ class DockerSimulator:
             return cid + "\n", 0
         else:
             # Foreground - simulate running and capturing logs
-            return self._run_foreground(cid)
+            out = self._run_foreground(cid)
+            if parsed.command:
+                container.exit_code = 0 if self._inside(container, parsed.command)[1] == 0 else 127
+                out = self._inside(container, parsed.command)
+                container.logs = out[0].splitlines()
+            if parsed.rm:
+                self.cmd_rm([cid])
+            return out
 
     def _run_foreground(self, cid: str) -> tuple[str, int]:
         """Run container in foreground mode."""
@@ -296,7 +318,7 @@ class DockerSimulator:
 
     def _generate_startup_logs(self, container: Container) -> list[str]:
         """Generate realistic startup logs for ship modules."""
-        name = container.image.name
+        name = container.image.name.rpartition("/")[2]
         logs = [
             f"[{name}] Starting module...",
             f"[{name}] Loading configuration...",
@@ -345,6 +367,16 @@ class DockerSimulator:
         if not show_all:
             containers = [c for c in containers if c.status == "running"]
 
+        for i, a in enumerate(args):
+            if a in ("--filter", "-f") and i + 1 < len(args):
+                key, _, val = args[i + 1].partition("=")
+                val = {"exited": "stopped"}.get(val, val)
+                pool = list(self.containers.values()) if key == "status" else containers
+                containers = [c for c in pool if key == "status" and c.status == val
+                              or key == "name" and val in c.name or key == "network" and val in c.networks]
+        if "-q" in args or "-aq" in args or "-qa" in args:
+            pool = self.containers.values() if "a" in "".join(a for a in args if a.startswith("-")) else containers
+            return "".join(c.id + "\n" for c in pool), 0
         if not containers:
             return "CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n", 0
 
@@ -365,16 +397,25 @@ class DockerSimulator:
         """docker logs [OPTIONS] CONTAINER"""
         if not args:
             return "", 1
-        name_or_id = args[0]
-        container = self._find_container(name_or_id)
-        if not container:
-            raise NoSuchContainer(f"No such container: {name_or_id}")
-        return "\n".join(container.logs) + "\n", 0
+        tail, names, i = None, [], 0
+        while i < len(args):
+            key, eq, val = args[i].partition("=")
+            if key in ("--tail", "-n"):
+                if not eq:
+                    i += 1
+                    val = args[i] if i < len(args) else ""
+                tail = None if val == "all" else int(val)
+            elif not args[i].startswith("-"):
+                names.append(args[i])
+            i += 1
+        container = self._must(names[0] if names else "")
+        lines = container.logs if tail is None else container.logs[-tail:] if tail else []
+        return "\n".join(lines) + "\n", 0
 
     def cmd_stop(self, args: list[str]) -> tuple[str, int]:
         """docker stop [OPTIONS] CONTAINER [CONTAINER...]"""
         if not args:
-            return "", 1
+            raise DockerError('"docker stop" requires at least 1 argument')
         for name_or_id in args:
             container = self._find_container(name_or_id)
             if not container:
@@ -428,6 +469,13 @@ class DockerSimulator:
         key = f"{name}:{tag}"
         if key in self.images:
             return f"Status: Image is up to date for {ref}\n", 0
+        known = ("nginx", "redis", "postgres", "python", "alpine", "ubuntu", "node", "ship/")
+        if not name.startswith(known):
+            raise ImageNotFound(f"pull access denied for {name}, repository does not exist or may require 'docker login'")
+        img = Image(name=name, tag=tag)
+        img.layers = [ImageLayer(id=self._layer_id(f"PULL {key}"), instruction=f"PULL {key}", size=48 * 1024 * 1024)]
+        img.size = 48 * 1024 * 1024
+        self.images[key] = img
         # Simulate pulling
         return f"Pulling from {name}\nDigest: sha256:abcdef123456\nStatus: Downloaded newer image for {ref}\n", 0
 
@@ -445,6 +493,15 @@ class DockerSimulator:
         if not tag:
             raise BuildError("requires a tag with -t")
 
+        if not any(not a.startswith("-") for k, a in enumerate(args) if k == 0 or args[k - 1] not in ("-t", "--tag", "-f")):
+            raise BuildError('"docker build" requires exactly 1 argument: контекст сборки, обычно точка')
+        name, ver = self._parse_image_ref(tag)
+        img = Image(name=name, tag=ver)
+        img.layers = [ImageLayer(id=self._layer_id(x), instruction=x, size=n) for x, n in (
+            ("FROM ship/base", 1536 * 1024), ("COPY app.py /app", 2048), ("EXPOSE 8080", 0),
+            ('CMD ["python", "app.py"]', 0))]
+        img.size = sum(x.size for x in img.layers)
+        self.images[img.full_name] = img
         # Simulate build with cache
         lines = [
             "Sending build context to Docker daemon  2.56kB",
@@ -642,6 +699,318 @@ class DockerSimulator:
             f"Total reclaimed space: 0B\n"
         ), 0
 
+    # ─── Диагностика и жизненный цикл ───────────────────────────────────
+
+    #: Файлы проекта рядом с терминалом: их читают миссии про сборку и compose.
+    HOST_FILES = {
+        "Dockerfile": 'FROM ship/base\nWORKDIR /app\nCOPY app.py /app\nEXPOSE 8080\nCMD ["python", "app.py"]\n',
+        "app.py": 'print("ship app started")\n',
+        "compose.yml": ("services:\n  orion:\n    image: ship/orion\n    ports: [\"9000:9000\"]\n    depends_on: [base]\n"
+                        "  lab:\n    image: ship/lab\n  base:\n    image: ship/base\n    volumes: [db_data:/var/lib/data]\n"
+                        "volumes:\n  db_data:\n"),
+        ".dockerignore": ".git\nnode_modules\n*.log\n.env\n",
+    }
+
+    def _host(self, tokens: list[str]) -> tuple[str, int]:
+        if tokens[0] == "pwd":
+            return "/home/orion/app\n", 0
+        if tokens[0] == "ls":
+            hidden = any("a" in t for t in tokens[1:] if t.startswith("-"))
+            return "".join(n + "\n" for n in sorted(self.HOST_FILES) if hidden or not n.startswith(".")), 0
+        out = ""
+        for name in tokens[1:]:
+            if name.removeprefix("./") not in self.HOST_FILES:
+                return f"cat: {name}: No such file or directory\n", 1
+            out += self.HOST_FILES[name.removeprefix("./")]
+        return out, 0
+
+    def _must(self, ref: str) -> Container:
+        if not ref:
+            raise DockerError("не указан контейнер (requires at least 1 argument)")
+        container = self._find_container(ref)
+        if not container:
+            raise NoSuchContainer(f"No such container: {ref}")
+        return container
+
+    @staticmethod
+    def _names(args: list[str]) -> list[str]:
+        return [a for a in args if not a.startswith("-")]
+
+    def cmd_start(self, args: list[str]) -> tuple[str, int]:
+        """docker start CONTAINER [CONTAINER...]"""
+        for ref in self._names(args) or [""]:
+            c = self._must(ref)
+            if c.status != "running":
+                for pb in c.ports:
+                    if pb.host_port in self._used_host_ports:
+                        raise PortAlreadyAllocated(f"Bind for 0.0.0.0:{pb.host_port} failed: port is already allocated")
+                    self._used_host_ports.add(pb.host_port)
+                c.status, c.exit_code = "running", 0
+                c.logs += self._generate_startup_logs(c)
+        return "\n".join(self._names(args)) + "\n", 0
+
+    def cmd_restart(self, args: list[str]) -> tuple[str, int]:
+        names = self._names(args)
+        for ref in names or [""]:
+            self.cmd_stop([self._must(ref).id])
+        return self.cmd_start(names)
+
+    def cmd_kill(self, args: list[str]) -> tuple[str, int]:
+        out = self.cmd_stop([self._must(ref).id for ref in self._names(args) or [""]])
+        for ref in self._names(args):
+            self._must(ref).exit_code = 137
+        return "\n".join(self._names(args)) + "\n", out[1]
+
+    def cmd_rename(self, args: list[str]) -> tuple[str, int]:
+        if len(args) != 2:
+            raise DockerError('"docker rename" requires exactly 2 arguments')
+        self._must(args[0]).name = args[1]
+        return "", 0
+
+    def _inside(self, c: Container, cmd: list[str]) -> tuple[str, int]:
+        """Несколько обычных команд внутри контейнера."""
+        if cmd and cmd[0] in ("sh", "bash") and "-c" in cmd:
+            cmd = shlex.split(cmd[cmd.index("-c") + 1])
+        head = cmd[0] if cmd else ""
+        short = c.image.name.rpartition("/")[2]
+        if head in ("sh", "bash"):
+            return ("(оболочка внутри контейнера; в тренажёре выполняй команды сразу: "
+                    f"docker exec {c.name} ls /app)\n"), 0
+        if head in ("env", "printenv"):
+            env = {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOSTNAME": c.id, **c.env}
+            if len(cmd) > 1:
+                return (env[cmd[1]] + "\n", 0) if cmd[1] in env else ("", 1)
+            return "".join(f"{k}={v}\n" for k, v in env.items()), 0
+        if head == "ls":
+            path = next((a for a in cmd[1:] if not a.startswith("-")), "/")
+            mounts = {v.target.rstrip("/"): "data.db\n" for v in c.volumes}
+            return {"/": "app\nbin\netc\nusr\nvar\n", "/app": f"{short}\nconfig.yml\nlog.txt\n", **mounts}.get(
+                path.rstrip("/") or "/", f"ls: {path}: No such file or directory\n"), 0
+        if head in ("ping", "curl", "getent"):
+            host = next((a for a in reversed(cmd) if not a.startswith("-") and a not in ("hosts",)), "")
+            host = re.sub(r"^https?://|[:/].*$", "", host)
+            mates = [x for x in self.containers.values() if x is not c and x.status == "running" and x.name == host
+                     and any(n in c.networks and n != "bridge" for n in x.networks)]
+            if host == "localhost" or mates:
+                return (f"PING {host} (172.18.0.3): 56 data bytes\n64 bytes from 172.18.0.3: seq=0 ttl=64 time=0.08 ms\n"
+                        if head == "ping" else f"hello from {host}\n"), 0
+            return f"{head}: bad address '{host}' (контейнеры находят друг друга по имени только в общей своей сети)\n", 1
+        simple = {"whoami": "root\n", "hostname": c.id + "\n", "pwd": "/app\n", "date": "Fri Nov 20 10:00:00 UTC 2026\n",
+                  "ps": f"PID   USER     COMMAND\n1     root     ./{short}\n"}
+        if head in simple:
+            return simple[head], 0
+        if head == "echo":
+            return " ".join(cmd[1:]) + "\n", 0
+        if head == "cat":
+            path = cmd[-1]
+            texts = {"/app/config.yml": f"module: {short}\n", "/app/log.txt": "\n".join(c.logs) + "\n",
+                     "/etc/os-release": 'NAME="Alpine Linux"\n'}
+            return (texts[path], 0) if path in texts else (f"cat: {path}: No such file or directory\n", 1)
+        return f'OCI runtime exec failed: exec: "{head}": executable file not found in $PATH\n', 127
+
+    def cmd_exec(self, args: list[str]) -> tuple[str, int]:
+        """docker exec [OPTIONS] CONTAINER COMMAND [ARG...]"""
+        i = 0
+        while i < len(args) and args[i].startswith("-"):
+            i += 2 if args[i] in ("-u", "--user", "-e", "-w") else 1
+        if i >= len(args):
+            raise DockerError('"docker exec" requires at least 2 arguments: контейнер и команда')
+        c = self._must(args[i])
+        if c.status != "running":
+            raise ContainerNotRunning(f"Container {c.name} is not running")
+        if not args[i + 1:]:
+            raise DockerError('"docker exec" requires at least 2 arguments: контейнер и команда')
+        return self._inside(c, args[i + 1:])
+
+    def _describe(self, c: Container) -> dict:
+        return {
+            "Id": c.id, "Name": "/" + c.name, "Image": c.image.full_name,
+            "State": {"Status": {"stopped": "exited"}.get(c.status, c.status), "Running": c.status == "running",
+                      "ExitCode": c.exit_code},
+            "Config": {"Env": [f"{k}={v}" for k, v in c.env.items()], "Cmd": c.command, "Labels": c.labels},
+            "HostConfig": {"RestartPolicy": {"Name": c.restart}, "Memory": c.memory or 0},
+            "Mounts": [{"Type": v.type, "Source": v.source, "Destination": v.target, "RW": not v.read_only} for v in c.volumes],
+            "NetworkSettings": {"Networks": {n: {"IPAddress": "172.18.0.3" if n != "bridge" else "172.17.0.2"} for n in c.networks},
+                                "Ports": {f"{p.container_port}/{p.protocol}": [{"HostPort": str(p.host_port)}] for p in c.ports}},
+        }
+
+    def cmd_inspect(self, args: list[str]) -> tuple[str, int]:
+        """docker inspect [-f ШАБЛОН] ИМЯ"""
+        fmt, names, i = "", [], 0
+        while i < len(args):
+            key, eq, val = args[i].partition("=")
+            if key in ("-f", "--format"):
+                if not eq:
+                    i += 1
+                    val = args[i] if i < len(args) else ""
+                fmt = val
+            else:
+                names.append(args[i])
+            i += 1
+        out = []
+        for ref in names or [""]:
+            c = self._find_container(ref) if ref else None
+            if c:
+                out.append(self._describe(c))
+            elif ref in self.networks:
+                out.append(self._net_info(ref))
+            elif ref in self.volumes:
+                out.append(self._vol_info(ref))
+            else:
+                img = self.images.get(":".join(self._parse_image_ref(ref)))
+                if img is None:
+                    raise DockerError(f"No such object: {ref}")
+                out.append({"RepoTags": [img.full_name], "Size": img.size,
+                            "RootFS": {"Layers": [x.id for x in img.layers]}, "Config": {"Cmd": img.layers[-1].instruction}})
+        if fmt:
+            def value(data, m):
+                cur = data
+                for part in filter(None, m[1].split(".")):
+                    if not isinstance(cur, dict) or part not in cur:
+                        raise DockerError(f"template parsing error: map has no entry for key \"{part}\"")
+                    cur = cur[part]
+                return cur if isinstance(cur, str) else json.dumps(cur)
+            return "".join(re.sub(r"\{\{\s*(?:json\s+)?(\.[\w.]*)\s*\}\}", lambda m, d=d: value(d, m), fmt) + "\n" for d in out), 0
+        return json.dumps(out, indent=4, ensure_ascii=False) + "\n", 0
+
+    def cmd_stats(self, args: list[str]) -> tuple[str, int]:
+        rows = [c for c in self.containers.values() if c.status == "running"]
+        return "CONTAINER ID   NAME            CPU %     MEM USAGE / LIMIT\n" + "".join(
+            f"{c.id:<14} {c.name:<15} {0.4 + i:.2f}%     {38 + 11 * i}MiB / {c.memory or '7.6GiB'}\n" for i, c in enumerate(rows)), 0
+
+    def cmd_top(self, args: list[str]) -> tuple[str, int]:
+        c = self._must(self._names(args)[0] if self._names(args) else "")
+        return f"UID    PID    CMD\nroot   4021   ./{c.image.name.rpartition('/')[2]}\n", 0
+
+    def cmd_cp(self, args: list[str]) -> tuple[str, int]:
+        names = self._names(args)
+        if len(names) != 2 or (":" in names[0]) == (":" in names[1]):
+            raise DockerError("вид команды: docker cp КОНТЕЙНЕР:ПУТЬ ПУТЬ или docker cp ПУТЬ КОНТЕЙНЕР:ПУТЬ")
+        c = self._must((names[0] if ":" in names[0] else names[1]).partition(":")[0])
+        return f"Successfully copied 2.05kB {'from' if ':' in names[0] else 'to'} {c.name}\n", 0
+
+    # образы
+    def cmd_tag(self, args: list[str]) -> tuple[str, int]:
+        if len(args) != 2:
+            raise DockerError('"docker tag" requires exactly 2 arguments: исходный образ и новое имя')
+        src = self._get_image(args[0])
+        name, tag = self._parse_image_ref(args[1])
+        self.images[f"{name}:{tag}"] = Image(name=name, tag=tag, size=src.size, layers=list(src.layers))
+        return "", 0
+
+    def cmd_rmi(self, args: list[str]) -> tuple[str, int]:
+        out = ""
+        for ref in self._names(args):
+            img = self._get_image(ref)
+            users = [c for c in self.containers.values() if c.image.full_name == img.full_name]
+            if users and "-f" not in args:
+                raise DockerError(f"conflict: unable to remove repository reference \"{ref}\" - container {users[0].id} is using it")
+            del self.images[img.full_name]
+            out += f"Untagged: {img.full_name}\n"
+        return out, 0
+
+    def cmd_push(self, args: list[str]) -> tuple[str, int]:
+        img = self._get_image(self._names(args)[0] if self._names(args) else "")
+        return f"The push refers to repository [docker.io/{img.name}]\n{img.tag}: digest: sha256:abcdef123456 size: 1573\n", 0
+
+    def cmd_history(self, args: list[str]) -> tuple[str, int]:
+        img = self._get_image(self._names(args)[0] if self._names(args) else "")
+        return "IMAGE          CREATED BY                      SIZE\n" + "".join(
+            f"{x.id[7:19]:<14} {x.instruction:<31} {x.size}B\n" for x in reversed(img.layers)), 0
+
+    def cmd_image_prune(self, args: list[str]) -> tuple[str, int]:
+        used = {c.image.full_name for c in self.containers.values()}
+        gone = [k for k in self.images if k not in used and not k.startswith("ship/")] if "-a" in args else []
+        for k in gone:
+            del self.images[k]
+        return f"Deleted Images: {len(gone)}\n", 0
+
+    def cmd_container_prune(self, args: list[str]) -> tuple[str, int]:
+        gone = [cid for cid, c in self.containers.items() if c.status != "running"]
+        if gone:
+            self.cmd_rm(gone)
+        return f"Deleted Containers: {len(gone)}\n", 0
+
+    def cmd_system_df(self, args: list[str]) -> tuple[str, int]:
+        run = sum(c.status == "running" for c in self.containers.values())
+        size = sum(i.size for i in self.images.values()) / 1024 / 1024
+        return ("TYPE            TOTAL     ACTIVE    SIZE\n"
+                f"Images          {len(self.images):<9} {len({c.image.full_name for c in self.containers.values()}):<9} {size:.1f}MB\n"
+                f"Containers      {len(self.containers):<9} {run:<9} 0B\nLocal Volumes   {len(self.volumes):<9} 0         0B\n"), 0
+
+    # сети и тома
+    def _net(self, name: str) -> Network:
+        if name not in self.networks:
+            raise NetworkNotFound(f"network {name} not found")
+        return self.networks[name]
+
+    def _net_info(self, name: str) -> dict:
+        net = self._net(name)
+        return {"Name": name, "Driver": net.driver, "Containers": {
+            cid: {"Name": self.containers[cid].name} for cid in net.containers if cid in self.containers}}
+
+    def _vol_info(self, name: str) -> dict:
+        if name not in self.volumes:
+            raise VolumeNotFound(f"No such volume: {name}")
+        v = self.volumes[name]
+        return {"Name": v.name, "Driver": v.driver, "Mountpoint": v.mountpoint}
+
+    def cmd_network_inspect(self, args: list[str]) -> tuple[str, int]:
+        return json.dumps([self._net_info(n) for n in self._names(args)], indent=4) + "\n", 0
+
+    def cmd_volume_inspect(self, args: list[str]) -> tuple[str, int]:
+        return json.dumps([self._vol_info(n) for n in self._names(args)], indent=4) + "\n", 0
+
+    def cmd_network_connect(self, args: list[str]) -> tuple[str, int]:
+        if len(self._names(args)) != 2:
+            raise DockerError("вид команды: docker network connect СЕТЬ КОНТЕЙНЕР")
+        net, c = self._net(self._names(args)[0]), self._must(self._names(args)[1])
+        if c.id not in net.containers:
+            net.containers.append(c.id)
+            c.networks.append(net.name)
+        return "", 0
+
+    def cmd_network_disconnect(self, args: list[str]) -> tuple[str, int]:
+        if len(self._names(args)) != 2:
+            raise DockerError("вид команды: docker network disconnect СЕТЬ КОНТЕЙНЕР")
+        net, c = self._net(self._names(args)[0]), self._must(self._names(args)[1])
+        if c.id in net.containers:
+            net.containers.remove(c.id)
+            c.networks.remove(net.name)
+        return "", 0
+
+    def cmd_network_rm(self, args: list[str]) -> tuple[str, int]:
+        for name in self._names(args):
+            if self._net(name).containers:
+                raise DockerError(f"error while removing network: network {name} has active endpoints")
+            del self.networks[name]
+        return "\n".join(self._names(args)) + "\n", 0
+
+    def cmd_volume_prune(self, args: list[str]) -> tuple[str, int]:
+        used = {v.source for c in self.containers.values() for v in c.volumes}
+        gone = [v for v in self.volumes if v not in used]
+        for v in gone:
+            del self.volumes[v]
+        return f"Deleted Volumes: {len(gone)}\n", 0
+
+    def cmd_compose_logs(self, args: list[str]) -> tuple[str, int]:
+        want = self._names(args)
+        rows = [c for c in self.containers.values() if c.name.startswith("compose_") and (not want or c.name[8:] in want)]
+        return "".join(f"{c.name[8:]}  | {ln}\n" for c in rows for ln in c.logs), 0
+
+    def cmd_compose_exec(self, args: list[str]) -> tuple[str, int]:
+        names = [a for a in args if a not in ("-it", "-T", "-i", "-t")]
+        return self.cmd_exec([f"compose_{names[0]}", *names[1:]]) if names else ("не указан сервис\n", 1)
+
+    def cmd_compose_restart(self, args: list[str]) -> tuple[str, int]:
+        rows = [c for c in self.containers.values() if c.name.startswith("compose_") and (not args or c.name[8:] in args)]
+        for c in rows:
+            self.cmd_restart([c.id])
+        return "".join(f"Container {c.name}  Started\n" for c in rows), 0
+
+    def cmd_compose_config(self, args: list[str]) -> tuple[str, int]:
+        return self.HOST_FILES["compose.yml"], 0
+
     # ─── Main entry point ──────────────────────────────────────────────
 
     def execute(self, command_line: str) -> tuple[str, int]:
@@ -651,6 +1020,8 @@ class DockerSimulator:
         except ValueError as e:
             return f"docker: {e}\n", 1
 
+        if tokens and tokens[0] in ("cat", "ls", "pwd"):
+            return self._host(tokens)
         if not tokens or tokens[0] != "docker":
             return "docker: invalid command\n", 1
 
@@ -676,6 +1047,14 @@ class DockerSimulator:
                 return f"docker: {e.message}\n", 1
             except Exception as e:
                 return f"docker: {e}\n", 1
+
+        aliases = {("container", "ls"): "ps", ("container", "rm"): "rm", ("container", "stop"): "stop",
+                   ("container", "start"): "start", ("container", "logs"): "logs", ("image", "ls"): "images",
+                   ("image", "rm"): "rmi", ("image", "pull"): "pull", ("image", "build"): "build"}
+        if args and (subcmd, args[0]) in aliases:
+            return self.execute(shlex.join(["docker", aliases[subcmd, args[0]], *args[1:]]))
+        if subcmd in ("--version", "-v", "version"):
+            return "Docker version 27.3.1, build ce12230\n", 0
 
         # Handle subcommands with two-word commands (volume create, network create, system prune, etc.)
         if subcmd in ("volume", "network", "system", "image", "container") and args:
@@ -710,7 +1089,7 @@ class DockerSimulator:
         """Serialize simulator state for sandbox persistence."""
         return {
             "images": {k: {"name": v.name, "tag": v.tag, "size": v.size, "layers": [{"id": l.id, "instruction": l.instruction, "size": l.size, "cached": l.cached} for l in v.layers]} for k, v in self.images.items()},
-            "containers": {k: {"id": v.id, "name": v.name, "image": v.image.full_name, "command": v.command, "status": v.status, "ports": [{"host_port": p.host_port, "container_port": p.container_port, "protocol": p.protocol} for p in v.ports], "volumes": [{"source": vm.source, "target": vm.target, "read_only": vm.read_only, "type": vm.type} for vm in v.volumes], "networks": v.networks, "env": v.env, "labels": v.labels, "logs": v.logs, "exit_code": v.exit_code} for k, v in self.containers.items()},
+            "containers": {k: {"id": v.id, "name": v.name, "image": v.image.full_name, "command": v.command, "status": v.status, "ports": [{"host_port": p.host_port, "container_port": p.container_port, "protocol": p.protocol} for p in v.ports], "volumes": [{"source": vm.source, "target": vm.target, "read_only": vm.read_only, "type": vm.type} for vm in v.volumes], "networks": v.networks, "env": v.env, "labels": v.labels, "logs": v.logs, "exit_code": v.exit_code, "restart": v.restart, "memory": v.memory} for k, v in self.containers.items()},
             "networks": {k: {"name": v.name, "driver": v.driver, "containers": v.containers, "subnet": v.subnet, "gateway": v.gateway} for k, v in self.networks.items()},
             "volumes": {k: {"name": v.name, "driver": v.driver, "mountpoint": v.mountpoint, "labels": v.labels} for k, v in self.volumes.items()},
             "used_host_ports": list(self._used_host_ports),
@@ -745,6 +1124,8 @@ class DockerSimulator:
                 labels=v["labels"],
                 logs=v["logs"],
                 exit_code=v["exit_code"],
+                restart=v.get("restart", "no"),
+                memory=v.get("memory", ""),
             )
             sim.containers[k] = c
 
@@ -774,6 +1155,10 @@ class _RunParser:
         self.labels: dict[str, str] = {}
         self.command: list[str] = []
         self.image: str = ""
+        self.network = ""
+        self.restart = "no"
+        self.memory = ""
+        self.rm = False
 
     def parse(self, args: list[str]) -> "_RunParser":
         i = 0
@@ -809,6 +1194,29 @@ class _RunParser:
                     k, _, v = args[i].partition("=")
                     self.labels[k] = v
                 i += 1
+            elif arg == "--rm":
+                self.rm = True
+                i += 1
+            elif arg.partition("=")[0] in ("--network", "--net", "--restart", "--memory", "-m"):
+                key, eq, val = arg.partition("=")
+                if not eq:
+                    i += 1
+                    val = args[i] if i < len(args) else ""
+                field = {"--network": "network", "--net": "network", "--restart": "restart"}.get(key, "memory")
+                setattr(self, field, val)
+                i += 1
+            elif arg in ("--mount", "--env-file", "--entrypoint", "-u", "--user", "-w", "--workdir", "--health-cmd",
+                         "--cpus", "--hostname", "-h"):
+                val = args[i + 1] if i + 1 < len(args) else ""
+                if arg == "--mount":
+                    opts = dict(x.partition("=")[::2] for x in val.split(","))
+                    self.volumes.append(VolumeMount(source=opts.get("src", opts.get("source", "")),
+                                                    target=opts.get("dst", opts.get("target", "")),
+                                                    type=opts.get("type", "volume")))
+                i += 2
+            elif re.fullmatch(r"-[ditP]{2,}", arg):
+                self.detach = self.detach or "d" in arg
+                i += 1
             elif arg.startswith("-"):
                 # Skip unknown flags
                 i += 1
@@ -818,6 +1226,8 @@ class _RunParser:
                 i += 1
                 self.command = args[i:]
                 break
+        if not self.image:
+            raise DockerError('"docker run" requires at least 1 argument (не указан образ)')
         return self
 
     def _parse_port(self, spec: str) -> PortBinding:

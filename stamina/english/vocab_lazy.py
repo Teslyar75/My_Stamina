@@ -10,6 +10,7 @@ import gzip
 import json
 import os
 import tempfile
+import zlib
 from pathlib import Path
 
 CACHE_VERSION = 1
@@ -56,15 +57,24 @@ def chunk_letter(slug: str) -> str:
     return ch if ch.isascii() and ch.isalpha() else "_"
 
 
+def _crc(path: Path) -> int:
+    crc = 0
+    with open(path, "rb") as f:
+        while chunk := f.read(1 << 20):
+            crc = zlib.crc32(chunk, crc)
+    return crc
+
+
 def source_stamp(vocab_path: Path, extra_paths: list[Path] | None = None) -> dict:
     paths = [vocab_path] + list(extra_paths or [])
     parts = []
     for p in paths:
+        # По содержимому, а не по папке и дате: кэш общий у пилота, а копий программы бывает
+        # несколько — раньше каждая считала кэш чужим и собирала его заново при каждом входе.
         if p.exists():
-            st = p.stat()
-            parts.append({"path": str(p.resolve()), "mtime_ns": st.st_mtime_ns, "size": st.st_size})
+            parts.append({"name": p.name, "size": p.stat().st_size, "crc": _crc(p)})
         else:
-            parts.append({"path": str(p), "mtime_ns": 0, "size": 0})
+            parts.append({"name": p.name, "size": 0, "crc": 0})
     return {"version": CACHE_VERSION, "sources": parts}
 
 

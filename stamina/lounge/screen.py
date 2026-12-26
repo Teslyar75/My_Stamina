@@ -4,6 +4,7 @@ from __future__ import annotations
 from stamina.i18n import t as _t
 
 import tkinter as tk
+from pathlib import Path
 import tkinter.font as tkfont
 
 from stamina import theme
@@ -19,6 +20,11 @@ from .vim_trainer import LESSONS as VIM_LESSONS, VimTrainerGame
 from .docker_trainer import DockerTrainerGame
 from .linux_trainer import LinuxTrainerGame
 from .powershell_trainer import PowerShellTrainerGame
+from .course_game import (
+    AlgorithmsCourse, ArchitectureCourse, CssCourse, DataScienceCourse, GolangCourse, HtmlCourse, JavascriptCourse,
+    MlCourse, MongoCourse, NeuralCourse, PatternsCourse, PythonCourse, PytorchCourse, SqlCourse,
+)
+from .courses import loader as course_loader
 
 
 def _draw_terminal_preview(
@@ -107,6 +113,24 @@ def _draw_game_frame(
     return ox + 1, oy + 1, box_w - 2, box_h - 2
 
 
+EMBLEMS = Path(__file__).resolve().parents[1] / "assets" / "lounge_emblems"
+
+
+def emblem_file(game_id: str) -> Path | None:
+    """Знак технологии: «course_python», «docker_trainer» → PNG. У аркад своего знака нет."""
+    path = EMBLEMS / f"{game_id.removeprefix('course_').removesuffix('_trainer')}.png"
+    return path if path.is_file() else None
+
+
+def _load_emblem(path: Path, size: int, master) -> tk.PhotoImage:
+    try:
+        from PIL import Image, ImageTk
+        return ImageTk.PhotoImage(Image.open(path).convert("RGBA").resize((size, size), Image.LANCZOS), master=master)
+    except ImportError:                 # без Pillow — ближайшее целое уменьшение
+        img = tk.PhotoImage(file=str(path), master=master)
+        return img.subsample(max(1, round(img.width() / size)))
+
+
 def _mission_count(cls) -> int:
     """Сколько настоящих миссий в игре: песочница — режим, а не задание."""
     return len([m for m in cls.missions if m.get("id") != "sandbox"])
@@ -186,6 +210,82 @@ GAMES = [
 ]
 
 
+def _course_card(cls, title: str, topic: str, blurb: str, color: str, preview: list[tuple[str, str]]) -> dict:
+    """Карточка курса: число уроков берётся из самого курса."""
+    return {
+        "id": cls.game_id,
+        "title": title,
+        "subtitle": _t("{0} · уроков: {1}").format(topic, len(course_loader.lessons(cls.course))),
+        "blurb": blurb,
+        "color": color,
+        "cls": cls,
+        "preview": preview,
+    }
+
+
+GAMES += [
+    _course_card(SqlCourse, _t("SQL"), _t("РЕЛЯЦИОННЫЕ БАЗЫ"),
+                 _t("SELECT, JOIN, группировка, транзакции, индексы, окна. Запросы идут в настоящую базу SQLite."),
+                 CYAN, [("SELECT s.name, COUNT(c.id) AS people", AMBER), ("FROM ships s", AMBER),
+                        ("LEFT JOIN crew c ON c.ship_id = s.id", AMBER), ("GROUP BY s.id;", AMBER),
+                        ("Orion │ 4", TEXT), ("Vega  │ 2", TEXT)]),
+    _course_card(MongoCourse, _t("MONGODB"), _t("NOSQL · ДОКУМЕНТЫ"),
+                 _t("Документы, фильтры, массивы, агрегации, индексы и проектирование. Команды mongosh."),
+                 GREEN, [("db.crew.aggregate([", AMBER), ("  { $match: { active: true } },", AMBER),
+                         ("  { $group: { _id: \"$ship\" } }", AMBER), ("])", AMBER),
+                         ("{ _id: \"Orion\", n: 3 }", CYAN)]),
+    _course_card(PythonCourse, _t("PYTHON"), _t("ЯЗЫК ПРОГРАММИРОВАНИЯ"),
+                 _t("От переменных до классов, генераторов и декораторов. Код выполняется по-настоящему."),
+                 AMBER, [("def fib():", AMBER), ("    a, b = 0, 1", TEXT), ("    while True:", TEXT),
+                         ("        yield a", TEXT), ("        a, b = b, a + b", TEXT), ("0 1 1 2 3 5 8", CYAN)]),
+    _course_card(GolangCourse, _t("GOLANG"), _t("ЯЗЫК ПРОГРАММИРОВАНИЯ"),
+                 _t("Типы, срезы, интерфейсы, ошибки, горутины и каналы. Компилятор ставить не нужно."),
+                 CYAN, [("func main() {", AMBER), ("\tch := make(chan int)", TEXT), ("\tgo send(ch)", TEXT),
+                        ("\tfmt.Println(<-ch)", TEXT), ("}", AMBER), ("42", CYAN)]),
+    _course_card(DataScienceCourse, _t("DATA SCIENCE"), _t("NUMPY · PANDAS · MATPLOTLIB"),
+                 _t("Массивы, таблицы, очистка данных, графики и статистика."),
+                 GREEN, [("df.groupby(\"ship\").agg(", AMBER), ("    n=(\"ms\", \"size\"))", AMBER),
+                         ("ship    n", TEXT), ("Orion   3", TEXT), ("Vega    2", TEXT)]),
+    _course_card(MlCourse, _t("MACHINE LEARNING"), _t("ТЕОРИЯ И ПРАКТИКА"),
+                 _t("Регрессия, классификация, метрики, деревья, кластеры. Алгоритмы пишешь сам на NumPy."),
+                 PURPLE, [("err = X @ w + b - y", AMBER), ("w -= lr * X.T @ err / n", AMBER),
+                          ("loss 4.81", TEXT), ("loss 0.37", TEXT), ("loss 0.01", CYAN)]),
+    _course_card(NeuralCourse, _t("НЕЙРОННЫЕ СЕТИ"), _t("С НУЛЯ ДО ТРАНСФОРМЕРА"),
+                 _t("Нейрон, backprop, оптимизаторы, свёртки, внимание и свой autograd."),
+                 PURPLE, [("h = relu(X @ W1 + b1)", AMBER), ("p = softmax(h @ W2 + b2)", AMBER),
+                          ("dz2 = (p - Y) / n", TEXT), ("dW2 = h.T @ dz2", TEXT), ("XOR: 0.01 0.99 0.99 0.01", CYAN)]),
+    _course_card(PytorchCourse, _t("PYTORCH"), _t("ГЛУБОКОЕ ОБУЧЕНИЕ"),
+                 _t("Тензоры, autograd, nn.Module, цикл обучения, данные и отладка."),
+                 AMBER, [("opt.zero_grad()", AMBER), ("loss = loss_fn(model(xb), yb)", AMBER),
+                         ("loss.backward()", AMBER), ("opt.step()", AMBER), ("acc 0.981", CYAN)]),
+    _course_card(AlgorithmsCourse, _t("АЛГОРИТМЫ"), _t("СТРУКТУРЫ ДАННЫХ"),
+                 _t("Сложность, поиск, сортировки, деревья, графы, динамика. Проверка замечает медленные решения."),
+                 CYAN, [("while lo < hi:", AMBER), ("    mid = (lo + hi) // 2", TEXT), ("    if a[mid] < x:", TEXT),
+                        ("        lo = mid + 1", TEXT), ("O(log n)", CYAN)]),
+    _course_card(PatternsCourse, _t("ПАТТЕРНЫ И SOLID"), _t("ПРОЕКТИРОВАНИЕ КЛАССОВ"),
+                 _t("SOLID, все 23 паттерна GoF и современные: репозиторий, предохранитель, шина событий, Result."),
+                 PURPLE, [("class Logistics(ABC):", AMBER), ("    @abstractmethod", TEXT),
+                          ("    def create_transport(self): ...", TEXT), ("class SeaLogistics(Logistics):", AMBER),
+                          ("S · O · L · I · D", CYAN)]),
+    _course_card(ArchitectureCourse, _t("АРХИТЕКТУРА ПО"), _t("ОТ СЛОЁВ ДО СИСТЕМ"),
+                 _t("Слои, порты и адаптеры, события, DDD, API, данные, кеш, надёжность, безопасность и выпуск."),
+                 GREEN, [("HTTP → порт → ПРАВИЛА", AMBER), ("ПРАВИЛА → порт → база", AMBER), ("R + W > N", TEXT),
+                         ("p95 ≤ 300 мс", TEXT), ("SLO 99,9%", CYAN)]),
+    _course_card(HtmlCourse, _t("HTML"), _t("СТРУКТУРА СТРАНИЦЫ"),
+                 _t("Разметка, формы, таблицы, доступность и готовые элементы. Страница видна сразу после запуска."),
+                 AMBER, [("<main>", AMBER), ("  <h1>Станция Орион</h1>", TEXT), ("  <form action=\"/crew\">", TEXT),
+                         ("    <button>Старт</button>", TEXT), ("</main>", AMBER)]),
+    _course_card(CssCourse, _t("CSS"), _t("ВНЕШНИЙ ВИД И РАСКЛАДКА"),
+                 _t("Каскад, Flexbox, Grid, адаптивность, состояния, анимация и новые возможности CSS."),
+                 CYAN, [(".cards {", AMBER), ("  display: grid;", TEXT), ("  gap: 16px;", TEXT), ("}", AMBER),
+                        ("▢ ▢ ▢", CYAN)]),
+    _course_card(JavascriptCourse, _t("JAVASCRIPT"), _t("ЯЗЫК ВЕБ-СТРАНИЦ"),
+                 _t("Язык, замыкания, промисы, запросы, DOM, события и формы. В конце — своё приложение."),
+                 AMBER, [("const res = await fetch(url);", AMBER), ("list.addEventListener(", TEXT),
+                         ("  \"click\", (e) => {", TEXT), ("    toggle(e.target);", TEXT), ("});", AMBER)]),
+]
+
+
 class LoungeScreen(tk.Frame):
     def page_help_key(self) -> str:
         return "lounge"
@@ -213,7 +313,9 @@ class LoungeScreen(tk.Frame):
         scroll_frame = tk.Frame(self.lobby, bg=BG)
         scroll_frame.pack(fill=tk.BOTH, expand=True, padx=px(14), pady=px(8))
 
-        canvas = tk.Canvas(scroll_frame, bg=BG, highlightthickness=0, bd=0)
+        # Колесо крутит общий wheel_router. Свой bind_all здесь нельзя: он стирал роутер,
+        # и после «Отдыха» колесо не работало ни в одном другом отсеке.
+        canvas = tk.Canvas(scroll_frame, bg=BG, highlightthickness=0, bd=0, yscrollincrement=px(40))
         vbar = tk.Scrollbar(scroll_frame, orient=tk.VERTICAL, command=canvas.yview)
         canvas.configure(yscrollcommand=vbar.set)
         canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
@@ -231,21 +333,6 @@ class LoungeScreen(tk.Frame):
             canvas.itemconfigure(grid_id, width=_e.width)
         canvas.bind("<Configure>", _on_canvas_configure)
 
-        def _scroll(step: int) -> None:
-            # Колесо привязано глобально: после выхода из лобби холст уже мёртв.
-            try:
-                if canvas.winfo_exists():
-                    canvas.yview_scroll(step, "units")
-            except tk.TclError:
-                pass
-
-        def _on_mousewheel(e):
-            _scroll(int(-1 * (e.delta / 120)))
-
-        canvas.bind_all("<MouseWheel>", _on_mousewheel)
-        canvas.bind_all("<Button-4>", lambda e: _scroll(-1))
-        canvas.bind_all("<Button-5>", lambda e: _scroll(1))
-
         # 3 columns
         for i in range(3):
             grid.grid_columnconfigure(i, weight=1, uniform="g")
@@ -261,7 +348,8 @@ class LoungeScreen(tk.Frame):
             card.grid(row=row, column=col, sticky="nsew", padx=px(6), pady=px(6))
             body = card.body
             tk.Label(body, text=g["title"], bg=PANEL, fg=g["color"],
-                     font=theme.font(20, True)).pack(anchor="w", pady=(px(8), px(4)))
+                     font=theme.font(26, True), wraplength=px(340), justify="left").pack(
+                anchor="w", pady=(px(6), px(4)))
             tk.Label(body, text=g["blurb"], bg=PANEL, fg=TEXT, wraplength=px(260),
                      justify="left", font=theme.font(13)).pack(anchor="w", pady=(0, px(12)))
             rec = tk.Label(body, text="", bg=PANEL, fg=MUTED, font=theme.font(12, True, mono=True))
@@ -271,7 +359,7 @@ class LoungeScreen(tk.Frame):
                 side=tk.BOTTOM, fill=tk.X, pady=(px(12), px(8)))
             # мини-превью на canvas (без Living Space — иначе превью тоже «дрожит»)
             prev = tk.Canvas(body, bg=blend(PANEL, g["color"], 0.12), highlightthickness=0,
-                             height=px(80))
+                             height=px(100))
             prev.living_skip = True
             prev.pack(fill=tk.X, pady=(px(8), px(10)))
             # Фокус карточки = выбранная. Обводку рисуем сами: у HudPanel
@@ -293,10 +381,22 @@ class LoungeScreen(tk.Frame):
         c.delete("all")
         w, h = px(240), px(90)
         c.configure(width=w)
+        preview = next((g.get("preview") for g in GAMES if g["id"] == gid), None)
+
+        path = emblem_file(gid)
+        size, gap = px(72), px(14)
+        left = gap + size if path else 0        # место под знак слева, рисунок — правее
+        c.emblem = _load_emblem(path, size, c) if path else None
 
         def draw(_e=None):
+            paint()
+            if c.emblem is not None:
+                c.move("all", left, 0)
+                c.create_image(gap, max(c.winfo_height(), 40) // 2, image=c.emblem, anchor="w", tags="emblem")
+
+        def paint():
             c.delete("all")
-            ww = max(c.winfo_width(), 40)
+            ww = max(c.winfo_width() - left, 40)
             hh = max(c.winfo_height(), 40)
             if gid == "tetris":
                 ox, oy, box_w, box_h = _draw_game_frame(c, ww, hh, color)
@@ -670,6 +770,10 @@ class LoungeScreen(tk.Frame):
                     lx = ox + box_w - 18 - i * 14
                     ly = oy + 8
                     c.create_oval(lx - 3, ly - 3, lx + 3, ly + 3, fill=RED, outline="")
+            elif preview:
+                box_w, box_h = int(ww * 0.85), int(hh * 0.7)
+                _draw_terminal_preview(c, ww, hh, (ww - box_w) // 2, (hh - box_h) // 2, box_w, box_h,
+                                       "#0D1117", color, preview, theme.font(7, mono=True))
             else:
                 for r in range(3):
                     for col in range(8):
@@ -693,6 +797,7 @@ class LoungeScreen(tk.Frame):
         if not meta:
             return
         self._clear_game()
+        self.game_id = game_id
         self.lobby.pack_forget()
         self.game_host.pack(fill=tk.BOTH, expand=True)
         self.game = meta["cls"](self.game_host, on_back=self.show_lobby, app=self.app)
@@ -716,6 +821,7 @@ class LoungeScreen(tk.Frame):
         self.app.set_status(_t("КОМНАТА ОТДЫХА ЭКИПАЖА"), CYAN)
 
     def _clear_game(self) -> None:
+        self.game_id = None            # какая игра открыта: точка в ленте «Опытного пилота»
         if self.game is not None:
             from stamina import zen_mode
             zen_mode.exit_zen(self.game)

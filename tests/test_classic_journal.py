@@ -57,6 +57,35 @@ class ClassicJournalTest(unittest.TestCase):
         bottom = cv.winfo_rooty() + cv.bbox("hm")[3]
         self.assertLessEqual(bottom, log.scroll.winfo_rooty() + log.scroll.winfo_height())
 
+    def test_wheel_and_keys_scroll_after_lounge(self):
+        """«Отдых» стирал общий обработчик колеса: в журнале работал только ползунок."""
+        from stamina import wheel_router
+        a = self.app
+        a.geometry("1280x720+0+0")
+        self.pump(1.0)
+        before = a.tk.call("bind", "all", "<MouseWheel>")
+        a.show("lounge")
+        self.pump(0.5)
+        a.show("log")
+        self.pump(1.0)
+        log = a.screens["log"]
+        self.assertTrue(log._bar_on)
+        # event_generate здесь не годится: Tk 8.6 отдаёт колесо окну с фокусом, Tk 9 — виджету
+        self.assertIn(before, a.tk.call("bind", "all", "<MouseWheel>"))
+        wheel_router.route(types.SimpleNamespace(widget=log.weak_canvas, num=0, delta=-120))
+        wheel = log.scroll.yview()[0]
+        self.assertGreater(wheel, 0.0)
+
+        def key(name, state=0, widget=a):
+            return log.on_key(types.SimpleNamespace(keysym=name, state=state, widget=widget))
+        key("Down")
+        self.assertGreater(log.scroll.yview()[0], wheel)
+        key("End")
+        self.assertGreaterEqual(log.scroll.yview()[1], 0.999)
+        key("Home", 4)
+        self.assertEqual(log.scroll.yview()[0], 0.0)
+        self.assertFalse(key("Next"))                    # PgDn без Ctrl — «ЭКРАН»
+
     def test_manual_refresh_bypasses_interval_not_backoff(self):
         from stamina import monkeytype
         calls = []

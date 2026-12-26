@@ -300,6 +300,12 @@ def run_app(argv: list[str] | None = None) -> None:
 
         cockpit.after(250, _pulse)
 
+        def _pulse_again() -> None:       # смена облика снимает все таймеры окна
+            _beat["last"] = time.time()
+            cockpit.after(250, _pulse)
+
+        cockpit.on_rebuild(_pulse_again)
+
         # Диагностика: пишем в журнал обратные вызовы, которые держат главный поток долго.
         # Нужно, чтобы найти виновника вечной перерисовки — по имени функции, а не догадками.
         def _install_slow_log(limit: float = 0.20) -> None:
@@ -330,50 +336,30 @@ def run_app(argv: list[str] | None = None) -> None:
             pass
 
         # Сторож петель раскладки: шапка умеет уходить в петлю «Configure → рисовать →
-        # Configure» — тысячи перерисовок в секунду, окно встаёт. Считаем события по
-        # виджетам и, если виджет зашкалил, снимаем с него обработчик и пишем в журнал.
+        # Configure» — тысячи перерисовок в секунду, окно встаёт. Считаем события каждого
+        # виджета и, если за секунду их больше 300, снимаем с него обработчик и пишем в журнал.
+        # Счёт ведёт сам Tcl одной общей привязкой: прежний вариант вешал обработчик Python на
+        # каждый виджет и раз в секунду обходил всё окно — отсеки из-за него открывались дольше.
         def _install_layout_guard(root) -> None:
-            per_widget: dict[str, int] = {}
-            hooked: set[str] = set()
-
-            def on_cfg(_e, key: str, widget) -> None:
-                n = per_widget.get(key, 0) + 1
-                per_widget[key] = n
-                if n == 300:
-                    _journal("ПЕТЛЯ РАСКЛАДКИ: {0} {1} — {2} событий, снимаю обработчик".format(widget.winfo_class(), key, n))
-                    try:
-                        widget.unbind("<Configure>")
-                    except Exception:  # noqa: BLE001
-                        pass
-
-            def hook(widget) -> None:
-                key = str(widget)
-                if key in hooked:
-                    return
-                try:
-                    hooked.add(key)
-                    widget.bind("<Configure>", lambda e, k=key, w=widget: on_cfg(e, k, w), add="+")
-                except Exception:  # noqa: BLE001
-                    pass
-
-            def walk(widget) -> None:
-                hook(widget)
-                try:
-                    children = widget.winfo_children()
-                except Exception:  # noqa: BLE001
-                    return
-                for ch in children:
-                    walk(ch)
+            def arm() -> None:
+                root.tk.eval('array unset ::st_cfg; array set ::st_cfg {}; bind all <Configure> {+incr ::st_cfg(%W)}')
+                root.after(1000, sweep)
 
             def sweep() -> None:
-                per_widget.clear()
                 try:
-                    walk(root)
+                    flat = root.tk.splitlist(root.tk.eval("array get ::st_cfg"))
+                    root.tk.eval("array unset ::st_cfg; array set ::st_cfg {}")
+                    for path, n in zip(flat[::2], flat[1::2]):
+                        if int(n) >= 300 and int(root.tk.call("winfo", "exists", path)):
+                            _journal("ПЕТЛЯ РАСКЛАДКИ: {0} {1} — {2} событий, снимаю обработчик".format(
+                                root.tk.call("winfo", "class", path), path, n))
+                            root.tk.call("bind", path, "<Configure>", "")
                     root.after(1000, sweep)
                 except Exception:  # noqa: BLE001
                     pass
 
-            root.after(1000, sweep)
+            arm()
+            root.on_rebuild(arm)
 
         try:
             _install_layout_guard(cockpit)
@@ -461,7 +447,7 @@ def run_app(argv: list[str] | None = None) -> None:
 
 
 def relaunch(extra_env: dict | None = None) -> bool:
-    """Запустить программу заново тем же Python и с теми же аргументами (смена языка, скина)."""
+    """Запустить программу заново тем же Python и с теми же аргументами (смена языка, обновление)."""
     import subprocess
     try:
         from stamina import pilots

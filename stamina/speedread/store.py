@@ -160,8 +160,15 @@ class SpeedStore:
         self.save()
         return xp, better and len(rec["runs"]) > 1
 
+    def exercise_last(self) -> dict[str, float]:
+        """Когда последний раз занимались каждым тренажёром."""
+        return {code: max((r["ts"] for rec in ex.values() for r in rec.get("runs") or ()), default=0)
+                for code, ex in self.data["exercises"].items()}
+
     def exercise_best(self, code: str) -> tuple[str, dict] | None:
         ex = self.data["exercises"].get(code) or {}
+        if code not in ("E-SHL", "E-GRB"):       # прежний счёт («default») с новым не сравниваем
+            ex = {k: v for k, v in ex.items() if k == "v2"}
         if not ex:
             return None
         variant = max(ex, key=lambda v: len(ex[v]["runs"]))

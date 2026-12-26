@@ -8,6 +8,7 @@ from tkinter import simpledialog
 
 from stamina import theme
 from stamina.hud import HudButton
+import threading
 import time
 from tkinter import font as tkfont
 
@@ -22,7 +23,8 @@ def subpages_for(lang_code: str) -> list[tuple[str, str]]:
 
     Для неанглийских языков вкладка 'phrasal' исключается.
     """
-    base = [("overview", t("ОБЗОР")), ("path", t("ПУТЬ")), ("drills", t("ТРЕНАЖЁРЫ")), ("sets", t("НАБОРЫ")),
+    base = [("overview", t("ОБЗОР")), ("lessons", t("УРОКИ")), ("path", t("ПУТЬ")), ("drills", t("ТРЕНАЖЁРЫ")),
+            ("sets", t("НАБОРЫ")),
             ("practice", t("МИССИИ")), ("review", t("ПРОВЕРКА СИСТЕМ")), ("warehouse", t("СКЛАД КАРТОЧЕК")),
             ("book", t("ИЗ КНИГИ")),
             ("grammar", t("ГРАММАТИКА")),
@@ -41,7 +43,7 @@ SUBPAGES = subpages_for("en")
 
 #: Строка вкладок: шесть групп, рядом — страницы открытой группы. «НАСТРОЙКИ» — значок ⚙ справа.
 GROUPS = [
-    ("today", t("СЕГОДНЯ"), ("overview", "practice", "review")),
+    ("today", t("СЕГОДНЯ"), ("overview", "lessons", "practice", "review")),
     ("path", t("ПУТЬ"), ("path",)),
     ("drills", t("ТРЕНАЖЁРЫ"), ("drills",)),
     ("words", t("СЛОВА"), ("sets", "warehouse", "lists", "book")),
@@ -76,17 +78,30 @@ class EnglishScreen(tk.Frame):
         self.asr = self.lang.make_asr()
         self.current = None
         self._built = False
+        self._want = ""              # страница, которую попросили до конца загрузки
         self._search_pop = None
         self._loading = L(self, t("ЗАГРУЗКА СЛОВАРЯ…"), fg=CYAN, size=14, bold=True, bg=BG)
         self._loading.place(relx=0.5, rely=0.4, anchor="center")
         self.vocab.load_async()
+        # наборы A1–C2 нужны «Обзору» сразу: читаем их в фоне, а не в момент рисования карточки
+        self._warm = threading.Thread(target=self._warm_cefr, name="cefr-warm", daemon=True)
+        self._warm.start()
         self.after(150, self._wait_vocab)
 
+    def _warm_cefr(self) -> None:
+        try:
+            for level in self.cefr.available():
+                self.cefr.prepared_view(level)
+        except Exception:  # noqa: BLE001 — не прочитали заранее: прочитает сама карточка
+            pass
+
     def _wait_vocab(self) -> None:  # опрос из главного потока (Tk не любит вызовы из других потоков)
-        if self.vocab.ready:
+        if self.vocab.ready and not self._warm.is_alive():
             self._on_loaded()
         else:
-            self.after(150, self._wait_vocab)
+            # фон с анимацией делит процессор с разбором словаря: на время загрузки он ждёт
+            self.winfo_toplevel()._living_hold = time.monotonic() + 1.0
+            self.after(60, self._wait_vocab)
 
     # -- сборка после загрузки словаря --------------------------------------------
     def _on_loaded(self) -> None:
@@ -192,7 +207,7 @@ class EnglishScreen(tk.Frame):
         self.tts.warm_up()
         if self.progress.settings.get("asr", True):
             self.asr.load_async()
-        self.show("overview")
+        self.show(self._want or "overview")
 
     def _flow_tabs(self, width: int) -> None:
         """Классика: разложить кнопки вкладок по рядам под текущую ширину (перенос, а не обрезка)."""
@@ -212,6 +227,16 @@ class EnglishScreen(tk.Frame):
             x += bw + gap
             rowh = max(rowh, bh)
         self._tabs.configure(height=y + rowh, width=1)
+
+    def _ensure_lessons(self) -> None:
+        """«Уроки» — та же разбивка, что в «Мобильном модуле»; собирается при первом входе."""
+        if "lessons" in self.pages:
+            return
+        from .pages_lessons import LessonsPage
+        page = LessonsPage(self.body, self)
+        page.grid(row=0, column=0, sticky="nsew")
+        page.grid_remove()
+        self.pages["lessons"] = page
 
     def _subs(self) -> list[HudButton]:
         """Кнопки страниц открытой группы; единственную страницу открывает сама группа."""
@@ -299,10 +324,13 @@ class EnglishScreen(tk.Frame):
     # -- навигация ------------------------------------------------------------------
     def show(self, name: str) -> None:
         if not self._built:
+            self._want = name           # словарь ещё грузится: откроем, как только соберёмся
             return
         if name == "scanner":           # отдельной вкладки больше нет: сканер живёт внутри «Наборов»
             self.open_scanner()
             return
+        if name == "lessons":
+            self._ensure_lessons()
         if name == "path":
             self._ensure_path()
         if name == "drills":
@@ -438,6 +466,36 @@ class EnglishScreen(tk.Frame):
             hub = self.pages.get("sets")
             if getattr(hub, "current", "") == "cefr":
                 self.after_idle(hub.cefr.refresh)
+
+    def open_lesson(self, target: str) -> None:
+        """Переход из вкладки «УРОКИ» в раздел «Стандартного варианта» (как экраны мобильного)."""
+        hub = self.pages.get("sets")
+        if target == "search":
+            self.open_scanner()
+        elif target == "warehouse":
+            self.show("warehouse")
+        elif target == "books":
+            self.show("book")
+        elif target == "grammar":
+            self.show("grammar")
+        elif target == "verbs":
+            self.show("sets")
+            if hub is not None:
+                hub.show_tab("verbs")
+        elif target == "phrasal":
+            self.show("phrasal")
+        elif target == "word_formation":
+            self.show("word_formation")
+        elif target == "cefr":
+            self.show("sets")
+            if hub is not None:
+                hub.show_tab("cefr")
+        elif target == "frequency":
+            self.show("sets")
+            if hub is not None:
+                hub.show_tab("std")
+        elif target == "path":
+            self.show("path")
 
     def open_scanner(self, slug: str | None = None) -> None:
         """Сканер слова — на экране «Наборы» (слева список, справа сканер)."""

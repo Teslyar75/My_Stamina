@@ -2,6 +2,8 @@
 
 Найдите нужный раздел в таблице ниже — ссылка вести на `docs/graphify/sections/<id>.md`. Откройте страницу узла и сверьте с исходными файлами в `stamina/` для деталей реализации.
 
+Общий граф source построен по desktop commit `084520a` (3.9.32). Разделы Lounge ниже и их web-сверка обновлены 2026-12-16; прочие разделы не считаются полностью перепроверенными этим обновлением.
+
 ---
 
 ## Общие узлы
@@ -94,17 +96,19 @@
 | [media-backgrounds](sections/media-backgrounds.md) | Фоновые сцены | stamina/backgrounds/scenes.py<br>stamina/backgrounds/image_backdrop.py | frontend/, backend/ (сцены дня/ночи, фильтры) | tests/test_backgrounds.py<br>tests/test_skins.py<br>tests/test_scene_transitions.py |
 | [media-reading](sections/media-reading.md) | Библиотека | stamina/library.py<br>stamina/book_shelf.py<br>stamina/book_catalog.py<br>stamina/pdf_import.py<br>stamina/living_space.py | frontend/, backend/ (чтение текста, PDF импорт) | tests/test_library.py<br>tests/test_book_shelf.py<br>tests/test_book_catalog.py<br>tests/test_pdf_import.py<br>tests/test_living_space.py |
 | [media-speedread](sections/media-speedread.md) | Скорочтение | stamina/speedread/screen.py<br>stamina/speedread/rsvp.py<br>stamina/speedread/paper_tex.py<br>stamina/speedread/quiz.py<br>stamina/speedread/book_reader.py<br>stamina/speedread/text_norm.py<br>stamina/speedread/exercises.py<br>stamina/speedread/store.py | frontend/, backend/ (RSVP, WPM, экспорт) | tests/test_speedread.py<br>tests/test_rsvp.py<br>tests/test_paper_tex.py<br>tests/test_quiz.py<br>tests/test_speedread_store.py |
+| [media-speedread-drills](sections/media-speedread-drills.md) | Тренажёры скорочтения | stamina/speedread/drill_core.py<br>stamina/speedread/drills.py<br>stamina/speedread/exercises.py | backend/app/drill_core.py, backend/app/api_speedread.py, frontend/src/speedread/DrillView.tsx | tests/test_speed_drills.py |
 
 ## Лобби и тренажёры
 
 | id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
 |---|--------|---------------|------------|-------|
-| [ship-lounge-vim](sections/ship_lounge-vim.md) | VIM тренажёр | stamina/lounge/vim_reference.py<br>stamina/lounge/vim_ref_panel.py<br>stamina/lounge/vim_engine.py<br>stamina/lounge/vim_trainer.py<br>stamina/lounge/vim_course.py<br>stamina/lounge/vim_cheatsheet.py<br>stamina/lounge/base.py<br>stamina/lounge/ref_list.py | stamina/english/ (панели F2, те же ключи i18n) | tests/test_vim_reference.py<br>tests/test_vim_trainer.py<br>tests/test_vim_course_integration.py |
-| [ship-lounge-terminal](sections/ship-lounge-terminal.md) | Терминальные тренажёры | stamina/lounge/terminal_sim.py<br>stamina/lounge/linux_trainer.py<br>stamina/lounge/linux_reference.py<br>stamina/lounge/powershell_trainer.py<br>stamina/lounge/powershell_reference.py | frontend/, backend/ (linux_trainer, powershell_trainer экраны) | tests/test_terminal_trainers.py |
-| [ship-lounge-docker](sections/ship-lounge-docker.md) | Docker тренажёр | stamina/lounge/docker_sim.py<br>stamina/lounge/docker_trainer.py<br>stamina/lounge/docker_ref_panel.py<br>stamina/lounge/docker_reference.py | frontend/, backend/ (Docker screen, миссии 1-8) | tests/test_docker_sim.py<br>tests/test_docker_trainer_input.py |
-| [ship-lounge-games](sections/ship-lounge-games.md) | Классические игры | stamina/lounge/tetris.py<br>stamina/lounge/breakout.py<br>stamina/lounge/snake.py | frontend/, backend/ (TetrisScreen, BreakoutScreen, SnakeScreen) | tests/test_tetris.py<br>tests/test_breakout.py |
-| [ship-lounge-terraformer](sections/ship-lounge-terraformer.md) | Терраформер | stamina/lounge/trainer.py<br>stamina/lounge/iso.py | frontend/, backend/ (TerraformerScreen, изо-вид, миникарта) | tests/test_terraformer_trainer.py<br>tests/test_terraformer_iso.py |
-| [ship-lounge-infra](sections/ship-lounge-infra.md) | Инфраструктура | stamina/lounge/store.py<br>stamina/lounge/base.py<br>stamina/lounge/help_overlay.py<br>stamina/lounge/ref_list.py<br>stamina/lounge/screen.py | frontend/, backend/ (LoungeScreen, HelpOverlay) | tests/test_lounge_store.py |
+| [ship-lounge-vim](sections/ship_lounge-vim.md) | VIM тренажёр | stamina/lounge/vim_reference.py<br>stamina/lounge/vim_ref_panel.py<br>stamina/lounge/vim_engine.py<br>stamina/lounge/vim_trainer.py<br>stamina/lounge/vim_course.py<br>stamina/lounge/vim_cheatsheet.py<br>stamina/lounge/base.py<br>stamina/lounge/ref_list.py | frontend/src/lounge/vim/; content через `/api/lounge/trainers/vim/*` | tests/test_vim_reference.py<br>tests/test_vim_trainer.py<br>tests/test_vim_course_integration.py |
+| [ship-lounge-terminal](sections/ship-lounge-terminal.md) | Linux и PowerShell | stamina/lounge/terminal_sim.py<br>stamina/lounge/linux_trainer.py<br>stamina/lounge/linux_reference.py<br>stamina/lounge/powershell_trainer.py<br>stamina/lounge/powershell_reference.py | frontend/src/lounge/TerminalTrainer.tsx; backend/app/lounge_sim/ | tests/test_terminal_trainers.py |
+| [ship-lounge-docker](sections/ship-lounge-docker.md) | Docker тренажёр | stamina/lounge/docker_sim.py<br>stamina/lounge/docker_trainer.py<br>stamina/lounge/docker_ref_panel.py<br>stamina/lounge/docker_reference.py | TerminalTrainer kind=docker; backend/app/lounge_sim/ | tests/test_docker_sim.py<br>tests/test_docker_trainer_input.py |
+| [ship-lounge-courses](sections/ship-lounge-courses.md) | Курсы: SQL, MongoDB, Python, Go, Data Science, ML, нейросети, PyTorch, алгоритмы, паттерны и SOLID, архитектура ПО, HTML, CSS, JavaScript; ядро терминальных тренажёров | stamina/lounge/course_game.py<br>stamina/lounge/courses/<br>stamina/lounge/terminal_game.py<br>stamina/lounge/terminal_missions.py<br>stamina/lounge/linux_sim.py<br>stamina/lounge/ps_sim.py | frontend/src/lounge/courses/, backend/app/api_courses.py, backend/app/lounge_courses/ | tests/test_courses.py<br>tests/test_course_limits.py<br>tests/test_terminal_trainers.py |
+| [ship-lounge-games](sections/ship-lounge-games.md) | Аркадные игры | stamina/lounge/tetris.py<br>stamina/lounge/breakout.py<br>stamina/lounge/snake.py | frontend/src/lounge/{TetrisGame,SnakeGame,BreakoutGame}.tsx | tests/test_tetris.py<br>tests/test_breakout.py |
+| [ship-lounge-terraformer](sections/ship-lounge-terraformer.md) | Терраформер | stamina/lounge/trainer.py<br>stamina/terraformer_strategy.py<br>stamina/terraformer_trainer.py<br>stamina/lounge/iso.py | frontend/src/terraformer/ (отдельно от Lounge; состояние localStorage) | tests/test_terraformer_trainer.py<br>tests/test_terraformer_iso.py |
+| [ship-lounge-infra](sections/ship-lounge-infra.md) | Лобби и общая оболочка | stamina/lounge/store.py<br>stamina/lounge/base.py<br>stamina/lounge/help_overlay.py<br>stamina/lounge/ref_list.py<br>stamina/lounge/screen.py | frontend/src/lounge/LoungePanel.tsx, GameShell.tsx; backend/app/api_lounge.py | tests/test_lounge_store.py<br>tests/test_lounge_preview.py |
 
 ## Орион и агенты
 
@@ -118,7 +122,7 @@
 | [ship-agent-connect](sections/ship-agent-connect.md) | Подключение агента | stamina/agent_connect.py | нет (приём/отправка приглашений) | tests/test_agent_connect.py |
 | [bridge-own-text](sections/bridge-own-text.md) | Свой текст, предложения из карточек, перевод на язык интерфейса | stamina/screens.py<br>stamina/english/typing_cards.py<br>stamina/english/typing_cards_dialog.py<br>stamina/english/glossing.py | frontend/src/cargo, backend/app/api_typing_cards.py, backend/app/localize.py | tests/test_typing_cards.py<br>tests/test_glossing.py |
 | [ship-bridge](sections/ship-bridge.md) | Мостик | stamina/bridge.py<br>stamina/bridge_settings.py | нет (контекст и запросы к агентам) | tests/test_bridge.py<br>tests/test_bridge_settings.py |
-| [ship-comm-screen](sections/ship-comm-screen.md) | Экран связи | stamina/comm_screen.py | нет (каналы сообщений) | tests/test_comm_screen.py |
+| [ship-comm-screen](sections/ship-comm-screen.md) | «Эфир»: общий чат, комнаты, личные, окно переписки «✉» | stamina/comm_screen.py, comm_online.py, comm_mini.py, comm_net.py, comm_local.py | backend/app/api_comm.py, frontend/src/comm/ | tests/test_comm_net.py, tests/test_comm.py |
 | [ship-voice](sections/ship-voice.md) | Голос | stamina/voice/ | нет (STT/TTS, микрофон) | tests/test_voice_engine.py<br>tests/test_stt.py<br>tests/test_tts.py<br>tests/test_mic.py |
 | [ship-task-progress](sections/ship-task-progress.md) | Отслеживание задач | stamina/task_progress.py | нет (долгие операции с прогрессом) | tests/test_task_progress.py |
 | [ship-roles](sections/ship-roles.md) | Роли пилота | stamina/roles.py | нет (RBAC, COMMANDER/OBSERVER/GUEST) | tests/test_roles.py |
@@ -135,26 +139,27 @@
 
 | id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
 |---|--------|---------------|------------|-------|
-| [trainer-cli-overview](sections/trainer-cli-overview.md) | Обзор CLI тренажёров | stamina/lounge/base.py<br>stamina/lounge/store.py | frontend/, backend/ (аналогичные экраны) | tests/test_docker_sim.py<br>tests/test_docker_trainer_input.py<br>tests/test_terminal_trainers.py<br>tests/test_vim_trainer.py |
-| [trainer-docker](sections/trainer_docker.md) | Docker тренажёр | stamina/lounge/docker_sim.py<br>stamina/lounge/docker_trainer.py<br>stamina/lounge/docker_ref_panel.py<br>stamina/lounge/docker_reference.py | frontend/, backend/ (Docker screen, миссии) | tests/test_docker_sim.py<br>tests/test_docker_trainer_input.py |
-| [trainer-linux](sections/trainer_linux.md) | Linux тренажёр | stamina/lounge/terminal_sim.py<br>stamina/lounge/linux_trainer.py<br>stamina/lounge/linux_reference.py | frontend/, backend/ (логин, powershell_trainer аналогично) | tests/test_terminal_trainers.py |
-| [trainer-powershell](sections/trainer_powershell.md) | PowerShell тренажёр | stamina/lounge/powershell_trainer.py<br>stamina/lounge/powershell_reference.py | frontend/, backend/ (системный интерфейс) | tests/test_terminal_trainers.py |
-| [trainer-vim](sections/trainer_vim.md) | VIM тренажёр | stamina/lounge/vim_trainer.py<br>stamina/lounge/vim_engine.py<br>stamina/lounge/vim_reference.py<br>stamina/lounge/vim_ref_panel.py<br>stamina/lounge/vim_cheatsheet.py<br>stamina/lounge/vim_course.py | frontend/, backend/ (текстовый редактор, 55 уроков, арена, песочница) | tests/test_vim_trainer.py<br>tests/test_vim_course_integration.py |
+| [trainer-cli-overview](sections/trainer-cli-overview.md) | Обзор CLI тренажёров | stamina/lounge/base.py<br>stamina/lounge/store.py<br>stamina/lounge/screen.py | frontend/src/lounge/, backend/app/api_lounge.py | tests/test_docker_sim.py<br>tests/test_docker_trainer_input.py<br>tests/test_terminal_trainers.py<br>tests/test_vim_trainer.py |
+| [trainer-docker](sections/trainer_docker.md) | Docker тренажёр | stamina/lounge/docker_sim.py<br>stamina/lounge/docker_trainer.py<br>stamina/lounge/docker_ref_panel.py<br>stamina/lounge/docker_reference.py | frontend/src/lounge/TerminalTrainer.tsx; backend/app/lounge_sim/ | tests/test_docker_sim.py<br>tests/test_docker_trainer_input.py |
+| [trainer-linux](sections/trainer_linux.md) | Linux тренажёр | stamina/lounge/terminal_sim.py<br>stamina/lounge/linux_trainer.py<br>stamina/lounge/linux_reference.py | frontend/src/lounge/TerminalTrainer.tsx; backend/app/lounge_sim/ | tests/test_terminal_trainers.py |
+| [trainer-powershell](sections/trainer_powershell.md) | PowerShell тренажёр | stamina/lounge/powershell_trainer.py<br>stamina/lounge/powershell_reference.py | frontend/src/lounge/TerminalTrainer.tsx; backend/app/lounge_sim/ | tests/test_terminal_trainers.py |
+| [trainer-vim](sections/trainer_vim.md) | VIM тренажёр | stamina/lounge/vim_trainer.py<br>stamina/lounge/vim_engine.py<br>stamina/lounge/vim_reference.py<br>stamina/lounge/vim_ref_panel.py<br>stamina/lounge/vim_cheatsheet.py<br>stamina/lounge/vim_course.py | frontend/src/lounge/vim/; `/api/lounge/trainers/vim/*` (содержание из общей БД) | tests/test_vim_trainer.py<br>tests/test_vim_course_integration.py |
 
 ## Терраформер
 
 | id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
 |---|--------|---------------|------------|-------|
-| [trainer-terra-strategy](sections/trainer-terra-strategy.md) | Стратегический слой | stamina/terraformer_strategy.py<br>stamina/terraformer_trainer.py | frontend/, backend/ (базовые константы уровней) | tests/test_terraformer_strategy.py |
-| [trainer-terra-trainer](sections/trainer-terra-trainer.md) | Игровой цикл | stamina/lounge/trainer.py<br>stamina/terraformer_trainer.py | frontend/, backend/ (основной цикл, камера) | tests/test_terraformer_trainer.py |
-| [trainer-terra-models](sections/trainer-terra-models.md) | Модели роботов | stamina/terraformer_models.py | frontend/, backend/ (модели роботов) | tests/test_terraformer_models.py |
-| [trainer-terra-iso](sections/trainer-terra-iso.md) | Изометрический вид | stamina/lounge/iso.py | frontend/, backend/ (математика изометрии) | tests/test_terraformer_iso.py |
+| [trainer-terra-strategy](sections/trainer-terra-strategy.md) | Стратегический слой | stamina/terraformer_strategy.py<br>stamina/terraformer_trainer.py | frontend/src/terraformer/isoEngine.ts (отдельная реализация) | tests/test_terraformer_strategy.py |
+| [trainer-terra-trainer](sections/trainer-terra-trainer.md) | Игровой цикл | stamina/lounge/trainer.py<br>stamina/terraformer_trainer.py | frontend/src/terraformer/TerraformerStrategy.tsx | tests/test_terraformer_trainer.py |
+| [trainer-terra-models](sections/trainer-terra-models.md) | Модели роботов | stamina/terraformer_models.py | frontend/src/terraformer/robots.ts<br>TerraformerBay.tsx | tests/test_terraformer_models.py |
+| [trainer-terra-iso](sections/trainer-terra-iso.md) | Изометрический вид | stamina/lounge/iso.py<br>stamina/lounge/trainer.py | Canvas в frontend/src/terraformer/TerraformerStrategy.tsx | tests/test_terraformer_iso.py |
 
 ## Документация
 
 | id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
 |---|--------|---------------|------------|-------|
-| [docs-system](sections/docs-system.md) | Система документов | stamina/docs*.py (13 файлов) | frontend/, backend/ (модуль документов) | tests/test_docs*.py |
+| [docs-system](sections/docs-system.md) | Отсек «Документы» | stamina/docs*.py<br>stamina/mdlite.py | backend/app/api_docs.py<br>docs_files.py, docs_io.py, docs_shared/<br>frontend/src/docs/ | tests/test_docs*.py |
+| [docs-schemes](sections/docs-schemes.md) | Блок-схемы и макеты сайтов | stamina/scheme_*.py<br>stamina/docs_scheme.py | backend/app/docs_shared/<br>frontend/src/docs/scheme/ | tests/test_scheme_*.py<br>tests/test_docs_scheme.py |
 | [monkeytype](sections/monkeytype.md) | Интеграция Monkeytype | stamina/monkeytype.py | frontend/, backend/ (профиль, статистика) | tests/test_monkeytype.py |
 | [zen-mode](sections/zen-mode.md) | Дзен-режим | stamina/zen.py<br>stamina/zen_engine.py | frontend/, backend/ (режим набора) | tests/test_zen.py |
 | [text-processing](sections/text-processing.md) | Обработка текста | stamina/text_processing.py | frontend/, backend/ (нормализация, разбиение) | tests/test_text_processing.py |
@@ -168,6 +173,7 @@
 
 - **Vim** → `trainer-vim`, `ship-lounge-vim`
 - **Linux** → `trainer-linux`, `ship-lounge-terminal`
+- **SQL, MongoDB, Python, Go, Pandas, ML, PyTorch, нейросети, алгоритмы, паттерны, SOLID, архитектура, HTML, CSS, JavaScript, курсы** → `ship-lounge-courses`
 - **Docker** → `trainer-docker`, `ship-lounge-docker`
 - **PowerShell** → `trainer-powershell`, `ship-lounge-terminal`
 - **терраформер** → `trainer-terra-*`, `ship-lounge-terraformer`
@@ -179,6 +185,7 @@
 - **радио** → `media-radio`
 - **библиотека** → `media-reading`
 - **скорочтение** → `media-speedread`
+- **тренажёры скорочтения**, **указка**, **вспышка**, **Шульте** → `media-speedread-drills`
 - **лобби** → `ship-lounge-*`
 - **Орион** → `ship-orion-*`
 - **свой текст**, **из карточек слов**, **язык перевода** → `bridge-own-text`
@@ -194,7 +201,8 @@
 - **i18n** → все секции
 - **справка** → `help_texts/`
 - **скины** → `core-themes`
-- **документация** → `docs-system`
+- **документы**, **документация**, **Word**, **PDF** → `docs-system`
+- **блок-схема**, **диаграмма**, **макет сайта** → `docs-schemes`
 - **monkeytype** → `monkeytype`
 - **монак** → `zen-mode`
 - **suggest** → `text-processing`, `suggest`

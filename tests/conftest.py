@@ -20,6 +20,8 @@ os.environ.setdefault("STAR_TYPING_NO_LINUX_TTS", "1")
 os.environ.setdefault("STAR_TYPING_SILENT", "1")
 # Перевод карточек на язык интерфейса в тестах не ходит в сеть.
 os.environ.setdefault("STAR_TYPING_NO_GLOSS_NET", "1")
+# «Эфир» в тестах не ходит на сервер, который может работать на этом компьютере.
+os.environ.setdefault("STAR_TYPING_NO_COMM_NET", "1")
 
 # DPI awareness must be set before the first Tk window of the process, exactly like
 # stamina/app.py does. Set later (inside one test) Windows ignores it once another
@@ -108,12 +110,44 @@ def _isolate_agent_store(monkeypatch, tmp_path_factory):
     monkeypatch.setattr(agent_connect, "_backend", lambda: ("keyring", store))
 
 
+#: Tk не дочитал собственные файлы: на Windows в GitHub Actions это бывает при четырёх
+#: параллельных процессах. К отсутствию дисплея и к коду программы отношения не имеет.
+_TCL_FILES = ("tcl_findLibrary", "usable tk.tcl", "usable init.tcl")
+
+
+def _retry_tk_start() -> None:
+    """Повторить запуск Tk после такого сбоя. Любая другая ошибка проходит сразу и без изменений."""
+    import time
+    try:
+        import tkinter as tk
+    except ImportError:
+        return
+    start = tk.Tk.__init__
+
+    def init(self, *args, **kw):
+        for pause in (0.3, 1.0, None):
+            try:
+                return start(self, *args, **kw)
+            except tk.TclError as exc:
+                if pause is None or not any(x in str(exc) for x in _TCL_FILES):
+                    raise
+                time.sleep(pause)
+    tk.Tk.__init__ = init
+
+
+_retry_tk_start()
+
+
 @pytest.fixture(autouse=True)
 def _gc_on_main_thread():
     """Мусор прошлых окон Tk собираем здесь, в главном потоке, — иначе его подберёт
-    фоновый поток следующего теста и Tcl на Linux упадёт (Illegal instruction)."""
+    фоновый поток следующего теста и Tcl упадёт (Linux — Illegal instruction,
+    Windows — 0x80000003). Одной сборки в конце мало: объект теста отпускают уже после
+    неё, поэтому автоматический сборщик, который срабатывает в любом потоке, выключен."""
     import gc
+    gc.disable()
     yield
+    gc.disable()                     # stamina.tk_gc при закрытии окна включает его обратно
     gc.collect()
 
 

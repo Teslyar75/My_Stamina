@@ -15,6 +15,9 @@ import tkinter as tk
 _INSTALLED: set[str] = set()
 SELF_SCROLL = ("Text", "Listbox", "Treeview")
 WHEEL = ("<MouseWheel>", "<Button-4>", "<Button-5>")
+PRECISE = "<TouchpadScroll>"
+NOTCH = 120
+_rest = 0                       # недокрученная часть щелчка
 
 
 def _top(widget: tk.Misc) -> tk.Misc:
@@ -44,6 +47,10 @@ def install(root: tk.Misc) -> None:
         return
     for seq in WHEEL:
         top.bind_all(seq, route, add="+")
+    try:
+        top.bind_all(PRECISE, precise, add="+")
+    except tk.TclError:
+        pass                      # Tk 8.6: такого события нет, всё приходит как <MouseWheel>
     top._wheel_router_bound = True
     _INSTALLED.add(str(top))
 
@@ -181,6 +188,34 @@ def route(e):
             t.yview_scroll(d * 3, "units")
     except tk.TclError:
         pass
+    return None
+
+
+def precise(e):
+    """Tk 9 шлёт <TouchpadScroll> вместо <MouseWheel>, если сдвиг не равен одному щелчку: тачпад,
+    плавное колесо и обычное колесо, когда его крутят быстро. Переводим в щелчки <MouseWheel>:
+    дальше работают все прежние привязки."""
+    global _rest
+    w = e.widget
+    if not isinstance(w, tk.Misc):
+        return None
+    try:
+        if w.bind_class(w.winfo_class(), PRECISE):
+            return None           # Text, Listbox и другие прокручивают себя сами
+        dy = int(w.tk.call("tk::PreciseScrollDeltas", e.delta)[1])
+    except (tk.TclError, TypeError, ValueError, IndexError):
+        return None
+    if _rest * dy < 0:
+        _rest = 0                 # повернули обратно
+    _rest += dy
+    steps = min(10, abs(_rest) // NOTCH)
+    sign = 1 if _rest > 0 else -1
+    _rest -= sign * (abs(_rest) // NOTCH) * NOTCH
+    for _ in range(steps):
+        try:
+            w.event_generate("<MouseWheel>", delta=sign * NOTCH)
+        except tk.TclError:
+            break
     return None
 
 

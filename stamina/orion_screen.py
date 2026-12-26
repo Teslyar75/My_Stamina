@@ -900,7 +900,7 @@ class OrionScreen(tk.Frame):
         self._crew_win = self.crew_canvas.create_window(0, 0, window=self.crew_box, anchor="nw")
         self.crew_box.bind("<Configure>", lambda _e: self._crew_sync())
         self.crew_canvas.bind("<Configure>", lambda e: (
-            self.crew_canvas.itemconfigure(self._crew_win, width=e.width), self._crew_sync()))
+            e.width > 1 and self.crew_canvas.itemconfigure(self._crew_win, width=e.width), self._crew_sync()))
         for seq, step in (("<Up>", (-1, "units")), ("<Down>", (1, "units")),
                           ("<Prior>", (-1, "pages")), ("<Next>", (1, "pages"))):
             self.crew_canvas.bind(seq, lambda _e, st=step: self._crew_scroll(*st))
@@ -1161,6 +1161,8 @@ class OrionScreen(tk.Frame):
             pass
 
     def _on_agents_top_canvas(self, e) -> None:
+        if e.width <= 1:                 # событие ещё не разложенного холста
+            return
         try:
             self._agents_top_cv.itemconfigure(self._agents_top_win, width=e.width)
         except tk.TclError:

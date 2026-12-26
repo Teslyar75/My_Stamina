@@ -112,3 +112,41 @@ def test_put_many_needs_no_network():
 def test_saved_file_is_json(data):
     tc.remember("de", [{"en": "Hallo.", "ru": "Привет."}])
     assert json.loads(tc._path().read_text(encoding="utf-8"))["items"] == {"Hallo.": ["de", "Привет."]}
+
+
+def _lesson(index, *words):
+    items = [{"key": f"w:{w}", "kind": "word", "slug": w, "label": w, "n": 2,
+              "examples": [{"en": f"The {w} is here.", "ru": "Вот"}, {"en": f"My {w}", "ru": "Мой"}]} for w in words]
+    grammar = [{"key": "g:1", "kind": "grammar", "source_id": "1", "label": "Be", "examples": [], "n": 0}]
+    return {"id": f"L{index}", "index": index, "topic": "Дом", "part": 0, "style": "num", "blocks": [{"kind": "words", "items": items},
+                                                       {"kind": "frequency", "items": items},
+                                                       {"kind": "grammar", "items": grammar}]}
+
+
+def test_rows_of_the_current_lesson(data):
+    prog, vocab = data
+    words = tc.lesson_words(_lesson(1, "cup", "table"))
+    assert [w["word"] for w in words] == ["cup", "table"]           # без повторов и без грамматики
+    items, total = tc.rows(prog, vocab, tc.LESSON, per_word=1, lesson=words)
+    assert total == 2 and [i["en"] for i in items] == ["The cup is here.", "The table is here."]
+
+
+def test_current_lesson_follows_the_path(data, monkeypatch):
+    from types import SimpleNamespace
+
+    from stamina.languages import path_data
+    prog, _vocab = data
+    lessons = [_lesson(1, "cup"), _lesson(2, "road"), _lesson(3, "tree")]
+    monkeypatch.setattr(path_data, "lessons_of", lambda _p, _lv: lessons)
+    pack = SimpleNamespace(code="de", is_english=False, cefr=SimpleNamespace(available=lambda: ["A1", "A2"]))
+
+    def words():
+        level, lesson = path_data.current_lesson(pack, prog)
+        return level, [w["word"] for w in tc.lesson_words(lesson)]
+    assert words() == ("A1", ["cup"])                               # в «Путь» ещё не заходили
+    prog.data["path_place"] = {"level": "A2", "n": 2}
+    assert words() == ("A2", ["road"])
+    prog.data["path_place"]["n"] = 3                                 # перешёл на следующий урок
+    assert words() == ("A2", ["tree"])
+    prog.data["path_place"] = {"level": "C9", "n": "?"}
+    assert words() == ("A1", ["cup"])

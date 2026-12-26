@@ -56,6 +56,14 @@ class LoungePreviewTest(unittest.TestCase):
             pass
         self.root.update()
 
+    def test_every_technology_has_its_emblem(self) -> None:
+        from stamina.lounge.screen import GAMES, emblem_file
+        plain = {g["id"] for g in GAMES if emblem_file(g["id"]) is None}
+        self.assertEqual(plain, {"tetris", "snake", "breakout", "trainer"})
+        for card in self.lounge.cards:
+            shown = card["prev"].find_withtag("emblem")
+            self.assertEqual(len(shown), 0 if card["id"] in plain else 1, card["id"])
+
     def _get_card_canvas(self, game_id: str) -> tk.Canvas | None:
         for card in self.lounge.cards:
             if card["id"] == game_id:

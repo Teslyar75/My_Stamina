@@ -48,7 +48,11 @@ def is_ready(progress, vocab, slug: str) -> bool:
     if not (progress.is_known(slug) or progress.is_learned(slug)):
         return False
     w = vocab.get(slug)
-    return bool(w and card_sentences(vocab, w))
+    if not w:
+        return False
+    # число примеров есть в лёгком индексе: ради счётчика на «Обзоре» словарь с диска не читаем
+    count = getattr(vocab, "sentence_count", None)
+    return bool(count(w) if callable(count) else card_sentences(vocab, w))
 
 
 def make_card(progress, vocab, word: dict) -> dict:

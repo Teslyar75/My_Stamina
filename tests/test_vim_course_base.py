@@ -17,5 +17,5 @@ def test_trainer_and_seed_see_same_lessons():
     from stamina.lounge.vim_course_base import BASE_LESSONS
 
     assert vim_trainer.LESSONS == BASE_LESSONS + COURSE_LESSONS
-    assert len(vim_trainer.LESSONS) == 55
-    assert len({lesson["id"] for lesson in vim_trainer.LESSONS}) == 55
+    assert len(vim_trainer.LESSONS) == 60
+    assert len({lesson["id"] for lesson in vim_trainer.LESSONS}) == 60

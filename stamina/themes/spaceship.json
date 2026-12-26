@@ -6,6 +6,12 @@
     "en": "Starship",
     "de": "Raumschiff"
   },
+  "idea": {
+    "ru": "Рубка корабля: все приборы на виду вокруг клавиатуры.",
+    "uk": "Рубка корабля: усі прилади на видноті навколо клавіатури.",
+    "en": "A ship's bridge: every instrument in view around the keyboard.",
+    "de": "Schiffsbrücke: alle Instrumente rund um die Tastatur im Blick."
+  },
   "alt_ui": {
     "profile": "starship"
   },
@@ -50,6 +56,18 @@
       "Cascadia Mono",
       "Consolas"
     ]
+  },
+  "kit": {
+    "corner": "cut",
+    "button": "bevel",
+    "panel": "bevel",
+    "key": "bevel",
+    "gauge": "dial",
+    "channel": "bevel",
+    "bridge": "console",
+    "nav": "top",
+    "dash": "line",
+    "stars": true
   },
   "frame": {
     "style": "neon",

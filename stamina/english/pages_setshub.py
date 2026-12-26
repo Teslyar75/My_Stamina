@@ -48,7 +48,7 @@ class SetsHubPage(tk.Frame):
         self.pages: dict[str, tk.Frame] = {}
         self.standard = self._page("std", SetsScannerSplit)
         self._cefr = None           # второй сканер строится лениво, при первом входе в CEFR
-        self.verbs = self._page("verbs", VerbsTab) if "verbs" in self.lang.hub_tabs else None
+        self._verbs = None          # «Глаголы» — сотни виджетов: тоже при первом входе
         self.book = self._page("book", BookTab)
         self.show_tab("std")
 
@@ -58,11 +58,19 @@ class SetsHubPage(tk.Frame):
             self._cefr = self._page("cefr", CefrPage)
         return self._cefr
 
+    @property
+    def verbs(self):
+        if self._verbs is None and "verbs" in self.lang.hub_tabs:
+            self._verbs = self._page("verbs", VerbsTab)
+        return self._verbs
+
     def _tab_page(self, key: str):
-        """Страница вкладки; CEFR не создаётся, пока в неё не зашли."""
+        """Страница вкладки; CEFR и «Глаголы» не создаются, пока в них не зашли."""
         if key == "cefr":
             return self.cefr
-        return {"std": self.standard, "verbs": self.verbs, "book": self.book}.get(key)
+        if key == "verbs":
+            return self.verbs
+        return {"std": self.standard, "book": self.book}.get(key)
 
     def _page(self, key: str, cls) -> tk.Frame:
         """Кадр-держатель + сама страница, растянутая на весь кадр.
@@ -90,8 +98,10 @@ class SetsHubPage(tk.Frame):
             return
         if key == "cefr":
             self.cefr           # создать при первом входе
-        if key != "verbs" and hasattr(self.verbs, "portal_open") and self.verbs.portal_open():
-            self.verbs.portal.close()   # портал на весь экран не переживает смену вкладки
+        if key == "verbs":
+            self.verbs
+        elif hasattr(self._verbs, "portal_open") and self._verbs.portal_open():
+            self._verbs.portal.close()   # портал на весь экран не переживает смену вкладки
         self.current = key
         # Раньше вкладки лежали стопкой в одной ячейке и просто поднимались (tkraise): нижние оставались
         # на экране, у них шли свои подгонки и перерисовки, а при сужении окна из-под верхней
@@ -175,8 +185,8 @@ class SetsHubPage(tk.Frame):
 
     def close_portal(self) -> None:
         """Свернуть портал спряжения, если он открыт (смена вкладки или раздела)."""
-        if hasattr(self.verbs, "portal_open") and self.verbs.portal_open():
-            self.verbs.portal.close()
+        if hasattr(self._verbs, "portal_open") and self._verbs.portal_open():
+            self._verbs.portal.close()
 
     def refresh(self) -> None:
         page = self._tab_page(self.current)

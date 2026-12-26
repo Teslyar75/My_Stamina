@@ -15,6 +15,8 @@ from typing import Iterable
 LANGS = ("en", "de", "fr", "es", "it")
 #: встроенные источники; отсеки пилота добавляются как "list:<id>"
 SOURCES = ("study", "unknown", "review", "warehouse", "known")
+#: слова урока, на котором пилот стоит в «Пути», — с него окно открывается
+LESSON = "lesson"
 PER_WORD = (1, 2, 3, 5)
 TOTALS = (10, 20, 50, 100)
 KEEP = 3000                      # столько последних предложений помним
@@ -58,6 +60,27 @@ def sources(progress, vocab) -> list[tuple[str, str, int]]:
     return [(sid, name, len(with_sentences(vocab, slugs_of(progress, sid)))) for sid, name in ids]
 
 
+def lesson_words(lesson: dict | None) -> list[dict]:
+    """Слова урока «Пути» с примерами: слова, глаголы, фразовые глаголы, словообразование."""
+    out, seen = [], set()
+    for block in (lesson or {}).get("blocks", ()):
+        for it in block["items"]:
+            if it["key"] in seen or it["kind"] == "grammar":
+                continue
+            seen.add(it["key"])
+            examples = _verb_examples(it["source_id"]) if it["kind"] == "verb" else it["examples"]
+            if examples:
+                out.append({"slug": it.get("slug") or it["key"], "word": it["label"], "sentences": examples})
+    return out
+
+
+def _verb_examples(lemma: str) -> list[dict]:
+    from . import verbs
+    v = verbs.pack_verb(lemma) or {"lemma": lemma}
+    found = (verbs.example_for(v, key) or {} for key, *_ in verbs.TENSES)
+    return [{"en": x["en"], "ru": x.get("ru") or ""} for x in found if x.get("en")]
+
+
 def sort_words(words: list[dict], source: str) -> list[dict]:
     """«Знаю», «Не знаю» и склад — по частоте; проверка и отсеки — в своём порядке."""
     if source in ("unknown", "known", "warehouse"):
@@ -65,12 +88,20 @@ def sort_words(words: list[dict], source: str) -> list[dict]:
     return words
 
 
-def rows(progress, vocab, source: str, *, per_word: int = 1, limit: int = 20, offset: int = 0) -> tuple[list[dict], int]:
-    """Предложения источника: ([{slug, word, en, ru}], всего). Повторы одного предложения убраны."""
+def rows(progress, vocab, source: str, *, per_word: int = 1, limit: int = 20, offset: int = 0,
+         lesson: list[dict] = ()) -> tuple[list[dict], int]:
+    """Предложения источника: ([{slug, word, en, ru}], всего). Повторы одного предложения убраны.
+
+    source="lesson" — слова текущего урока, их даёт lesson_words()."""
+    if source == LESSON:
+        pairs = [(w, w["sentences"]) for w in lesson]
+    else:
+        words = sort_words(with_sentences(vocab, slugs_of(progress, source)), source)
+        pairs = [(w, vocab.sentences(w)) for w in words]
     out, seen = [], set()
-    for w in sort_words(with_sentences(vocab, slugs_of(progress, source)), source):
+    for w, sentences in pairs:
         taken = 0
-        for s in vocab.sentences(w):
+        for s in sentences:
             en = clean(s.get("en") or "")
             if not en:
                 continue
@@ -137,6 +168,18 @@ def lookup(text: str) -> tuple[str, dict[str, str]]:
         return "", {}
     lang = Counter(v[0] for v in found.values()).most_common(1)[0][0]
     return lang, {l: v[1] for l, v in found.items()}
+
+
+def is_cards(text: str) -> bool:
+    """Текст — практика по карточкам: его место на мостике не запоминается.
+
+    Считаем и по знакам: книга одной длинной строкой, к которой дописали десяток
+    предложений из карточек, остаётся книгой, и её прогресс терять нельзя."""
+    known = lookup(text)[1]
+    if not known:
+        return False
+    lines = [" ".join(l.split()) for l in text.split("\n")]
+    return sum(len(l) for l in lines if l in known) * 2 >= sum(map(len, lines))
 
 
 def keep_glue(text: str, glue: bool) -> bool:

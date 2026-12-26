@@ -739,6 +739,9 @@ class ShelfPanel(tk.Frame):
               fg=MUTED, size=10, bg=PANEL, wraplength=px(720), justify="left").pack(
                 anchor="w", padx=px(12), pady=px(16))
             return
+        from stamina.session_storage import load_session
+        saved = load_session()
+        aboard = libmod.sha(saved.text) if saved else ""
         if self.sel not in [m["id"] for m in metas]:
             self.sel = metas[0]["id"]
         for m in metas:
@@ -767,6 +770,12 @@ class ShelfPanel(tk.Frame):
                 m.get("author") or "—", (m.get("lang") or "?").upper(),
                 m["original"].get("words") or "?"),
               fg=MUTED, size=8, bg=mid["bg"]).pack(anchor="w")
+            char = saved.index if saved and m["prepared"].get("sha256") == aboard else (
+                m["positions"]["typing"].get("char", 0))
+            if char and m["prepared"].get("chars"):
+                L(mid, _t("Набрано {0:.0f}% · продолжится с этого места").format(
+                    char / m["prepared"]["chars"] * 100),
+                  fg=GREEN, size=8, bg=mid["bg"]).pack(anchor="w")
             for w in (row, mid, *mid.winfo_children()):
                 w.bind("<Button-1>", lambda _e, i=m["id"]: self._pick(i))
 
@@ -884,12 +893,8 @@ def start_typing_from_library(app, lib: libmod.Library, tid: str, parent=None) -
             app.screens["bridge"].leave_current()
         except Exception:  # noqa: BLE001
             pass
-        saved = load_session()
-        cur = lib.find_by_prepared(saved.text) if saved else None
-        if cur is None and saved is not None:
-            cur = lib.upsert_from_cargo(saved.text, "", app.store.settings.get("cargo_opts"))
-        if cur and saved is not None:
-            lib.set_position(cur, "typing", saved.index)
+        lib.keep_typing_place(app.store.settings.get("cargo_opts"))
+        m = lib.meta(tid) or m
     lib.set_active("typing", tid)
     pos = int(m["positions"]["typing"].get("char", 0))
     good_orig = orig if orig and libmod.processor(m["prepared"]["opts"])(orig) == prep else ""

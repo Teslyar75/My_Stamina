@@ -30,7 +30,29 @@ from stamina.text_processing import process_text
 from stamina.theme import AMBER, BG, CYAN, CYAN_DIM, GREEN, LINE, MUTED, PANEL, TEXT, blend, px
 
 
+class NavColumn(tk.Frame):
+    """Меню отсеков столбцом. Контракт HScrollStrip, который ждёт кабина: inner, wire, _sync."""
+
+    WIDTH = 164
+
+    def __init__(self, master) -> None:
+        super().__init__(master, bg=BG)
+        self.inner = tk.Frame(self, bg=BG)
+        self.inner.pack(side=tk.TOP, fill=tk.X)
+
+    def wire(self, _w) -> None:
+        return None
+
+    def _sync(self, _e=None) -> None:
+        return None
+
+
 class Cockpit(tk.Tk):
+
+    comm_dm_unread = 0            # из него личного: горит кнопка «✉»
+    mini_chat = None              # окно личной переписки поверх отсеков
+    btn_chat = None
+    comm_online_unread = 0        # непрочитанное общего чата на сервере: ведут экран «ЭФИР» и _ask_comm
     SCREENS = [("bridge", tr_("МОСТИК")), ("missions", tr_("МИССИИ")), ("cargo", tr_("СВОЙ ТЕКСТ")),
                ("log", tr_("БОРТЖУРНАЛ")), ("settings", tr_("НАСТРОЙКИ"))]
 
@@ -40,25 +62,35 @@ class Cockpit(tk.Tk):
         # иначе оно рисуется сначала обычным, потом шире, потом развёрнутым.
         self.withdraw()
         theme.init(self)
-        self.store = Store()
+        from stamina import reskin
+        reskin.remember(self)
+        self._assemble()
+
+    def _assemble(self, again: bool = False) -> None:
+        """Собрать кабину по настройкам пилота. ``again`` — пересборка в том же окне при
+        смене облика (stamina/reskin.py): окно, геометрию и загруженные данные не трогаем."""
+        if not again:
+            self.store = Store()
         st = self.store.settings
         theme.set_ui_scale(st.get("ui_scale", "M"))
         theme.load_theme(st.get("skin", "spaceship"), apply_ui=False, root=self)
         self.sound = SoundBoard(False if safe_mode.enabled() else bool(st["sound"]), int(st.get("volume", 3)))
-        self.translator = None
+        if not again:
+            self.translator = None
         self.current: str | None = None
         self._prev_screen: str | None = None
         from stamina.nav_back import BackStack
         self.back_stack = BackStack()
         self._back_restoring = False
-        self._last_action = None      # для F5: функция перезапуска
+        if not again:
+            self._last_action = None      # для F5: функция перезапуска
         self.pilot = pilots.active()  # None — режим без экипажа (миграция не удалась)
         self._update_title()
         self._set_icon()
         self.configure(bg=BG)
         from stamina import wheel_router
         wheel_router.install(self)  # колесо под курсором и в classic (Linux: Button-4/5)
-        self._apply_geometry()
+        self._apply_geometry(keep=again)
         from stamina import monitors as _mon
         _mon.follow_toplevels(self)   # диалоги едут за окном на другой монитор
         ontop.apply(self, bool(st.get(ontop.KEY, True)))   # «Поверх всех окон»
@@ -110,9 +142,10 @@ class Cockpit(tk.Tk):
         # зоны в шапке (как в веб-версии); Миссии/Свой текст/Бортжурнал — подменю Мостика
         loaded = {s[0] for s in self.SCREENS}
         self.SCREENS = [(z, tr_(nav.ZONE_TITLES[z])) for z in nav.zones(loaded)]
-        self._last_bridge = "bridge"
-        self._fullscreen = False
-        self._fs_restore: dict | None = None   # геометрия перед «ЭКРАНОМ» (чтобы вернуться на свой монитор)
+        if not again:
+            self._last_bridge = "bridge"
+            self._fullscreen = False
+            self._fs_restore: dict | None = None   # геометрия перед «ЭКРАНОМ» (чтобы вернуться на свой монитор)
         from stamina import alt_ui
         self._layout = alt_ui.layout_of(st)  # вид интерфейса: classic | alt (docs/ALT_UI.md)
         self._build()
@@ -164,6 +197,7 @@ class Cockpit(tk.Tk):
             self.bind(seq, lambda _e: self.toggle_topmost() or "break")
         self.bind("<F5>", lambda _e: self.restart_current())
         self.bind("<F9>", self._on_f9)
+        self.bind("<F10>", lambda _e: self.toggle_shell() or "break")
         self.bind("<F1>", lambda _e: self.open_help())
         self.bind("<Shift-F1>", lambda _e: self._guide_help())  # гид читает справку окна вслух
         self.bind("<Button-3>", self._mark_point, add="+")
@@ -187,7 +221,11 @@ class Cockpit(tk.Tk):
         from stamina import homework
         self.homework = homework.Watcher(self, self._new_homework)
         self.after(200, self.zen.apply)  # бортовой гид: шутки/факты и голосовая справка (офлайн)
-        self.after(60, self._bootstrap)
+        if again:
+            self._bootstrapped = True
+            self.after(6 * 60 * 60 * 1000, self._check_updates_bg)
+        else:
+            self.after(60, self._bootstrap)
         self.after(100, self._tick)
         # Кабина создаётся уже после окна входа: Windows не отдаёт ей клавиатуру
         # сама, и «клавиши не работают». Забираем фокус дважды — сразу и чуть позже.
@@ -296,8 +334,8 @@ class Cockpit(tk.Tk):
         Иначе при крупном интерфейсе шапка и клавиатура не влезают и выглядят
         «сломанными»: текст обрезан, кнопки наезжают.
         """
-        if getattr(self, "_layout", "classic") == "alt":
-            return
+        if getattr(self, "_layout", "classic") in ("alt", "experienced"):
+            return              # оба прокручиваются; «Опытный пилот» здесь сжимался до 1000×600
         try:
             if self.state() == "zoomed":
                 return                      # развёрнутое окно уже во весь экран
@@ -319,7 +357,7 @@ class Cockpit(tk.Tk):
             pass
 
     # ------------------------------------------------------------------
-    def _apply_geometry(self) -> None:
+    def _apply_geometry(self, keep: bool = False) -> None:
         sw, sh = self.winfo_screenwidth(), self.winfo_screenheight()
         from stamina import alt_ui
         if alt_ui.is_alt_like(self.store.settings):
@@ -327,6 +365,8 @@ class Cockpit(tk.Tk):
             self.minsize(min(1000, sw - 40), min(600, sh - 80))
         else:
             self.minsize(min(px(1000), sw - 40), min(px(660), sh - 80))
+        if keep:
+            return
         geo = self.store.settings.get("geometry") or ""
         if self.pilot is not None:
             geo = pilots.load_app().get("geometry") or geo  # окно — общее для экипажа
@@ -366,88 +406,176 @@ class Cockpit(tk.Tk):
             host = alt_ui.build_chrome(self)
             self._content_host = getattr(self, "_alt_body", None)
         else:
-            self._build_classic_chrome()
-            host = self
             self._content_host = None
+            host = self._build_classic_chrome()
         self._build_body(host)
 
-    def _build_classic_chrome(self) -> None:
-        """Классическая шапка — как до ALT UI, поведение не менять."""
-        top = tk.Frame(self, bg=BG)
-        top.pack(fill=tk.X, padx=px(10), pady=(px(8), 0))
-        self._compact = len(self.SCREENS) >= 6  # много разделов — шапка поуже
-        logo = tk.Canvas(top, bg=BG, highlightthickness=0, width=px(160 if self._compact else 220),
-                         height=px(44))
+    def _build_classic_chrome(self):
+        """Классическая рама. Меню отсеков — отдельной полосой там, где его держит мир скина:
+        сверху, столбцом слева или снизу (``kit.nav``). В общей строке с приборами шапки
+        из десяти отсеков было видно два. Возвращает рамку для области экранов."""
+        from stamina import alt_ui, skinkit, tips
+        side = self._nav_side = skinkit.get("nav")
+        top = self._head = tk.Frame(self, bg=BG)
+        top.pack(fill=tk.X, padx=px(10), pady=(px(6), 0))
+        self._compact = True
+        logo = tk.Canvas(top, bg=BG, highlightthickness=0, width=px(44), height=px(40))
         logo.pack(side=tk.LEFT)
-        self._draw_logo(logo)
-        # справа сначала — чтобы середина (навигация) могла сжиматься и скроллиться
+        self._draw_logo(logo, text=False)
+        self.btn_nav = HudButton(top, "☰", self.toggle_nav, height=30, font_size=10, width=36)
+        self.btn_nav.pack(side=tk.LEFT, padx=(px(2), px(6)))
+        tips.attach(self.btn_nav, lambda: tr_("Меню отсеков: развернуть или свернуть · F8"))
         right = tk.Frame(top, bg=BG)
         right.pack(side=tk.RIGHT)
         self.clock = tk.Label(right, text="", bg=BG, fg=CYAN, font=theme.font(14, True, mono=True))
         self.clock.pack(side=tk.RIGHT, padx=(px(10), 0))
-        self.btn_sound = HudButton(right, tr_("♪ ЗВУК ВЫКЛ"), self.toggle_sound, height=36, font_size=9,
-                                   width=116 if len(self.SCREENS) < 6 else 38)
-        self.btn_sound.pack(side=tk.RIGHT, padx=px(4))
-        self.btn_screen = HudButton(right, tr_("⛶ ЭКРАН"), self.toggle_fullscreen, height=36, font_size=9,
-                                    width=104, color=CYAN)
-        self.btn_screen.pack(side=tk.RIGHT, padx=px(4))
-        self.btn_slides = HudButton(right, tr_("СЛАЙДЫ"), lambda: self.idle.open(), height=36, font_size=9,
-                                    width=90, color=CYAN)
-        self.btn_slides.pack(side=tk.RIGHT, padx=px(4))
-        # Орион на десктопе: кнопка открывает зону «ОРИОН» и включает микрофон, хоткей Home
-        self.btn_orion = HudButton(right, tr_("ОРИОН"), self._call_orion, height=36, font_size=9,
-                                   width=90, color=GREEN)
-        self.btn_orion.pack(side=tk.RIGHT, padx=px(4))
-        self.btn_help = HudButton(right, "?" if self._compact else "? F1", self.open_help, height=36,
-                                  font_size=9, width=36 if self._compact else 60, color=AMBER)
-        self.btn_help.pack(side=tk.RIGHT, padx=px(4))
-        self.rank_label = tk.Canvas(right, bg=BG, highlightthickness=0, height=px(44),
-                                    width=px(180 if self._compact else 220), cursor="hand2")
+        if self.pilot is not None:
+            from stamina import comm_mini
+            comm_mini.add_button(self, right, height=30)
+        self.rank_label = tk.Canvas(right, bg=BG, highlightthickness=0, height=px(42), width=px(156), cursor="hand2")
         self.rank_label.pack(side=tk.RIGHT, padx=px(6))
         self.rank_label.bind("<Button-1>", lambda _e: self.pilot_menu())
-        # мини-приёмник — отдельной строкой под шапкой: в самой шапке ему не хватало места
-        self._radio_mini = None
-        self._mini_row = tk.Frame(self, bg=BG)
-        self._mini_row.pack(fill=tk.X, padx=px(10))
-        # подменю Мостика живёт в этой же строке: кнопки слева, приёмник справа
-        self.subnav = tk.Frame(self._mini_row, bg=BG)
-        self.subnav.pack(side=tk.LEFT)
+        # Редкие команды — под одной кнопкой; сами кнопки живут скрытыми: их состояние
+        # (звук, полный экран) показывает список, а клавиши у них те же.
+        self.btn_more = HudButton(right, "⋯", self._more_menu, height=30, font_size=11, width=38, color=AMBER)
+        self.btn_more.pack(side=tk.RIGHT, padx=px(3))
+        tips.attach(self.btn_more, lambda: tr_("Справка, слайды, полный экран, звук"))
+        tools = self._tools = tk.Frame(right, bg=BG)
+        self.btn_help = HudButton(tools, "?", self.open_help, width=36)
+        self.btn_slides = HudButton(tools, tr_("СЛАЙДЫ"), lambda: self.idle.open(), width=86)
+        self.btn_screen = HudButton(tools, tr_("⛶ ЭКРАН"), self.toggle_fullscreen, width=96)
+        self.btn_sound = HudButton(tools, "♪", self.toggle_sound, width=38)
+        # Орион на десктопе: кнопка открывает зону «ОРИОН» и включает микрофон, хоткей Home
+        self.btn_orion = HudButton(right, tr_("ОРИОН"), self._call_orion, height=30, font_size=9,
+                                   width=78, color=GREEN)
+        self.btn_orion.pack(side=tk.RIGHT, padx=px(3))
+        # строка пути «МОСТИК › БОРТЖУРНАЛ» и список экранов Мостика — тоже в шапке
+        self.crumbs = tk.Frame(top, bg=BG)
+        self.crumbs.pack(side=tk.LEFT)
+        self.crumb_path = tk.Frame(self.crumbs, bg=BG)
+        self.crumb_path.pack(side=tk.LEFT)
+        self.subnav = tk.Frame(self.crumbs, bg=BG)
+        self.subnav.pack(side=tk.LEFT, padx=(px(8), 0))
+        self.btn_leaf = HudButton(self.subnav, alt_ui.overview_label(), self._leaf_menu, height=28, font_size=8,
+                                  color=AMBER)
+        self.btn_leaf.pack(side=tk.LEFT)
+        self.btn_leaf.nav_menu = True
         self.subnav_buttons: dict[str, HudButton] = {}
         for i, (key, title) in enumerate(nav.BRIDGE_LEAVES, 1):
-            b = HudButton(self.subnav, f"{tr_(title)} · Ctrl+F{i}", lambda k=key: self.show(k), height=26, font_size=8)
-            b.pack(side=tk.LEFT, padx=px(2))
+            self.subnav_buttons[key] = HudButton(self.subnav, f"{tr_(title)} · Ctrl+F{i}",
+                                                 lambda k=key: self.show(k), height=26, font_size=8)
+
+        host = self
+        if side == "left":
+            host = tk.Frame(self, bg=BG)
+            host.pack(fill=tk.BOTH, expand=True, pady=(px(2), 0))
+            self.nav_strip = NavColumn(host)
+            self.nav_strip.pack(side=tk.LEFT, fill=tk.Y, padx=(px(10), 0), pady=(px(2), px(6)))
+            page = tk.Frame(host, bg=BG)
+            page.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+            self._content_host, host = host, page
+        else:
+            # ряд сам прокручивается колёсиком, если окно уже ряда кнопок
+            self.nav_strip = HScrollStrip(self, height=34, bg=BG)
+            self.nav_strip.bind("<Configure>", lambda e: self._fit_nav(int(e.width)), add="+")
+        self.nav_buttons: dict[str, HudButton] = {}
+        prof = alt_ui.profile_id(theme.theme_id())
+        zones = [n for n, _t in self.SCREENS]
+        for name, title in self.SCREENS:
+            b = HudButton(self.nav_strip.inner, f"{title}", lambda n=name: self.show_zone(n), height=32, font_size=8)
+            b.nav_title, b.nav_glyph = f"{title}", alt_ui.glyph(prof, name)
+            # подпись нужна только значку: у развёрнутого меню названия и так на кнопках
+            tips.attach(b, lambda n=name, t=title: tips.zone_caption(t, n, zones) if self._nav_collapsed else "",
+                        "right" if side == "left" else "below")
+            if name == "bridge":
+                b.bind("<Button-3>", lambda _e: self.bridge_menu())
+            if side == "left":
+                b.pack(side=tk.TOP, pady=px(1.5))
+            else:
+                b.pack(side=tk.LEFT, padx=px(1))
             b.nav_menu = True
-            self.subnav_buttons[key] = b
+            self.nav_buttons[name] = b
+            self.nav_strip.wire(b)
+
+        # мини-приёмник — в свободной середине шапки
+        self._radio_mini = None
+        self._mini_row = tk.Frame(top, bg=BG)
+        self._mini_row.pack(side=tk.RIGHT, padx=px(4))
         try:
             from stamina.radio.minibark import RadioMiniBar
             self._radio_mini = RadioMiniBar(self._mini_row, self)
         except Exception:  # noqa: BLE001
             self._radio_mini = None
-        # навигация зон — горизонтальный скролл колёсиком (кнопки не «пропадают» при крупном UI)
-        self.nav_strip = HScrollStrip(top, height=44, bg=BG)
-        self.nav_strip.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=px(4 if self._compact else 10))
-        navf = self.nav_strip.inner
-        self.nav_buttons: dict[str, HudButton] = {}
-        for i, (name, title) in enumerate(self.SCREENS, 1):
-            fs = 10 if len(self.SCREENS) <= 5 else 9 if len(self.SCREENS) <= 6 else 8
-            # ширина по тексту (без ручного /S — иначе при крупном UI кнопки раздуваются и вылезают)
-            b = HudButton(navf, f"{title}", lambda n=name: self.show_zone(n), height=36, font_size=fs)
-            if name == "bridge":
-                b.bind("<Button-3>", lambda _e: self.bridge_menu())
-            b.pack(side=tk.LEFT, padx=px(2))
-            b.nav_menu = True
-            self.nav_buttons[name] = b
-            self.nav_strip.wire(b)
+        self.bind("<F8>", lambda _e: self.toggle_nav() or "break")
+        self.toggle_nav(bool(self.store.settings.get("nav_collapsed", True)), save=False)
         self.after_idle(self.nav_strip._sync)
-        line = tk.Canvas(self, bg=BG, highlightthickness=0, height=px(6))
-        line.pack(fill=tk.X, padx=px(10), pady=(px(4), 0))
-        line.bind("<Configure>", lambda e: self._draw_line(line))
+        return host
 
-        # строка пути «МОСТИК › БОРТЖУРНАЛ» + подменю Мостика
-        self.crumbs = tk.Frame(self, bg=BG)
-        self.crumbs.pack(fill=tk.X, padx=px(14), pady=(px(2), 0))
-        self.crumb_path = tk.Frame(self.crumbs, bg=BG)
-        self.crumb_path.pack(side=tk.LEFT)
+    def toggle_nav(self, collapsed: bool | None = None, save: bool = True) -> None:
+        """F8: меню отсеков значками внутри шапки (место отдано работе) или полосой с подписями."""
+        if collapsed is None:
+            collapsed = not self._nav_collapsed
+        self._nav_collapsed = collapsed
+        self._nav_pad = None
+        left = self._nav_side == "left"
+        for b in self.nav_buttons.values():
+            b._font = theme.font(11 if collapsed else 8, True)
+            b.align = "w" if left and not collapsed else "center"
+            b.set_text(b.nav_glyph if collapsed else b.nav_title)
+            if collapsed or left:
+                b.configure(width=px(30 if collapsed else NavColumn.WIDTH))
+        if not left:
+            strip = self.nav_strip
+            strip.pack_forget()
+            if collapsed:                 # родитель ряда — окно, поэтому он ложится и в шапку
+                strip.pack(in_=self._head, side=tk.LEFT, fill=tk.X, expand=True, padx=(px(10), px(4)))
+            elif self._nav_side == "bottom":
+                strip.pack(side=tk.BOTTOM, fill=tk.X, padx=px(10), pady=(0, px(4)), before=self._head)
+            else:
+                strip.pack(fill=tk.X, padx=px(10), pady=(px(2), 0), after=self._head)
+            strip.lift()
+            strip.canvas.xview_moveto(0)
+        self.btn_nav.set_active(not collapsed)
+        self.store.settings["nav_collapsed"] = collapsed
+        if save:
+            self.store.save_settings()
+
+    def _drop(self, anchor, entries) -> None:
+        from stamina import alt_ui
+        alt_ui.DropList(anchor, entries, lambda b: b.invoke(), alt_ui.profile_id(theme.theme_id()))
+
+    def _leaf_menu(self) -> None:
+        self._drop(self.btn_leaf, [(b._text, b, key == self.current, True) for key, b in self.subnav_buttons.items()])
+
+    def _more_menu(self) -> None:
+        sound = bool(self.store.settings["sound"])
+        self._drop(self.btn_more, [
+            (tr_("? СПРАВКА") + " · F1", self.btn_help, False, True),
+            (tr_("СЛАЙДЫ") + " · PgUp", self.btn_slides, False, True),
+            (tr_("⛶ ЭКРАН") + " · PgDn", self.btn_screen, bool(self._fullscreen), True),
+            ((tr_("♪ ЗВУК ВКЛ") if sound else tr_("♪ ЗВУК ВЫКЛ")) + " · F9", self.btn_sound, sound, True)])
+
+    def _fit_nav(self, width: int) -> None:
+        """Все отсеки на виду: в узком окне поля кнопок меню сжимаются, а не уезжают за край."""
+        from stamina.hud import _measure_px
+        bs = list(self.nav_buttons.values())
+        if width < 10 or not bs or self._nav_collapsed:
+            return
+        for b in bs:
+            b._font = theme.font(8, True)
+        texts = [_measure_px(b._font, b._text) for b in bs]
+        pad = (width - sum(texts)) // len(bs) - 2 * px(2)
+        if pad < px(15):
+            small = theme.font(7, True)          # подписи целиком важнее крупного шрифта
+            for b in bs:
+                b._font = small
+            texts = [_measure_px(small, b._text) for b in bs]
+            pad = (width - sum(texts)) // len(bs) - 2 * px(2)
+        pad = max(px(15), min(px(30), pad))
+        if pad != getattr(self, "_nav_pad", None):
+            self._nav_pad = pad
+            for b, w in zip(bs, texts):
+                b.configure(width=w + pad)
 
     def _build_body(self, host) -> None:
         """Область экранов и статус-строка (общая часть обоих видов)."""
@@ -529,6 +657,8 @@ class Cockpit(tk.Tk):
         self.update_rank()
         self._update_sound_button()
         self.update_comm_badge()
+        self.after(20_000, self._ask_comm)
+        self.after(2500, self._restore_mini_chat)
 
     def _set_icon(self) -> None:
         """Иконка окна и панели задач: звезда в шестиграннике (stamina/assets)."""
@@ -545,7 +675,7 @@ class Cockpit(tk.Tk):
             except tk.TclError:
                 pass
 
-    def _draw_logo(self, c: tk.Canvas) -> None:
+    def _draw_logo(self, c: tk.Canvas, text: bool = True) -> None:
         cx, cy, r = px(22), px(22), px(17)
         import math
         pts = []
@@ -559,11 +689,18 @@ class Cockpit(tk.Tk):
             rr = r * (0.62 if i % 2 == 0 else 0.26)
             star += [cx + rr * math.cos(a), cy + px(1) + rr * math.sin(a)]
         c.create_polygon(star, fill=AMBER, outline="")
+        if not text:
+            return
         compact = getattr(self, "_compact", False)
+        from stamina.hud import _measure_px
+        need = px(52) + max(_measure_px(theme.font(14 if compact else 17, True), "STAR TYPING"),
+                            _measure_px(theme.font(7, True), tr_("ПУЛЬТ ПИЛОТА")))
+        if need > int(c.cget("width")):      # шрифт скина шире: название не обрезаем
+            c.configure(width=need)
         c.create_text(px(48), px(15), text="STAR TYPING", anchor="w", fill=TEXT,
                       font=theme.font(14 if compact else 17, True))
         c.create_text(px(49), px(35), text=tr_("ПУЛЬТ ПИЛОТА") if compact else tr_("ПУЛЬТ ПИЛОТА · ТРЕНАЖЁР ПЕЧАТИ"),
-                      anchor="w", fill=CYAN_DIM, font=theme.font(7, True))
+                      anchor="w", fill=MUTED, font=theme.font(7, True))
 
     def _draw_line(self, c: tk.Canvas) -> None:
         c.delete("all")
@@ -853,6 +990,7 @@ class Cockpit(tk.Tk):
             self.zen.apply()             # дзен-режим виден только на «Полёте»
         if name == "cargo":
             scr.text.focus_set()
+            scr.refresh_resume()
         elif name == comm_hook.KEY and hasattr(scr, "focus_input"):
             scr.focus_input()
         elif name == docs_hook.KEY and hasattr(scr, "focus_input"):
@@ -879,6 +1017,9 @@ class Cockpit(tk.Tk):
         """Запомнить текущий отсек в истории Backspace (не во время go_back)."""
         if getattr(self, "_back_restoring", False):
             return
+        if getattr(self, "_xp_side", None) is not None:
+            from stamina.ui import experienced
+            experienced.sync_leaf(self)
         stack = getattr(self, "back_stack", None)
         if stack is None:
             return
@@ -948,10 +1089,57 @@ class Cockpit(tk.Tk):
         if b is None:
             return
         try:
-            n = 0 if self.current == comm_hook.KEY else comm.unread((self.pilot or {}).get("id", ""))
+            n = 0 if self.current == comm_hook.KEY else (
+                comm.unread((self.pilot or {}).get("id", "")) + self.comm_online_unread)
         except Exception:  # noqa: BLE001
             n = 0
         b.set_color(AMBER if n else CYAN)
+
+    def comm_counts(self, unread: int, dm: int) -> None:
+        """Счётчики сервера: кнопка «ЭФИР» и кнопка окна личной переписки."""
+        self.comm_online_unread, self.comm_dm_unread = unread, dm
+        self.update_comm_badge()
+        if self.btn_chat is not None and self.btn_chat.winfo_exists():
+            self.btn_chat.set_color(AMBER if dm else CYAN)
+
+    def open_mini_chat(self, room: int = 0) -> None:
+        """Личная переписка в окне: не закрывается при переходе между отсеками."""
+        from stamina import comm_mini
+        if self.mini_chat is None or not self.mini_chat.winfo_exists():
+            self.mini_chat = comm_mini.MiniChat(self, room)
+        else:
+            if room:
+                self.mini_chat.chat.open_room(room)
+            self.mini_chat.lift()
+
+    def toggle_mini_chat(self) -> None:
+        if self.mini_chat is not None and self.mini_chat.winfo_exists():
+            self.mini_chat.close()
+        else:
+            self.open_mini_chat()
+            self.mini_chat.chat.focus_input()
+
+    def _restore_mini_chat(self) -> None:
+        saved = self.store.settings.get("comm_mini")
+        if self.pilot is not None and self.mini_chat is None and isinstance(saved, dict) and saved.get("open"):
+            self.open_mini_chat()
+
+    def _ask_comm(self) -> None:
+        """Раз в минуту: есть ли новое в общем чате. Кто его не открывал, в сеть не ходит."""
+        self.after(60_000, self._ask_comm)
+        from stamina import comm_net
+        from stamina.mobile_module import service
+        cur = service.SyncService.pilot()
+        if cur is None or self.current == comm_hook.KEY or not comm_net.used_before(cur[1]):
+            return
+        if getattr(self, "_comm_client", None) is None:
+            self._comm_client = comm_net.Client(self)
+
+        def done(got, exc) -> None:
+            if exc is None and self.current != comm_hook.KEY:
+                self.comm_counts(*got)
+
+        service.run(self, lambda: comm_net.unread_online(self._comm_client), done)
 
     def show_zone(self, zone: str) -> None:
         """Кнопка зоны в шапке / Ctrl+1…9. Мостик из другой зоны — туда, где были в нём последний раз."""
@@ -1016,12 +1204,17 @@ class Cockpit(tk.Tk):
         if lay == "classic":
             if in_bridge:
                 if not self.subnav.winfo_ismapped():
-                    self.subnav.pack(side=tk.LEFT)
+                    self.subnav.pack(side=tk.LEFT, padx=(px(8), 0))
                 for k, b in self.subnav_buttons.items():
                     b.set_active(k == self.current)
             else:
                 self.subnav.pack_forget()
         else:
+            if lay == "alt":              # подменю мостика — только на мостике, как в классике
+                if not in_bridge:
+                    self.subnav.pack_forget()
+                elif not self.subnav.winfo_manager():
+                    self.subnav.pack(side=tk.LEFT)
             for k, b in getattr(self, "subnav_buttons", {}).items():
                 try:
                     b.set_active(k == self.current)
@@ -1294,14 +1487,20 @@ class Cockpit(tk.Tk):
             self.set_status(tr_("МИССИЯ ЗАКРЫТА — сначала пройдите предыдущую"), AMBER)
             return
         text = missions.generate_mission_text(m)
-        keys = " ".join(m["new"].upper()) if m["new"] and not m["new"].isdigit() else (
-            tr_("цифры 0–9") if m["new"] else tr_("все буквы"))
-        self.screens["bridge"].start(
-            text, mode="mission", mission=m,
-            title=tr_("МИССИЯ {0}-{1:02d} · {2}").format(m['lang'].upper(), m['num'], m['title'].upper()),
-            subtitle=tr_("Сектор: {0} · новые клавиши: {1} · цель: {2} зн/мин при точности ≥ {3:.0f}%").format(m['sector'].lower(), keys, m['goal'], missions.PASS_ACCURACY))
+        title, subtitle = self.mission_labels(m)
+        self.screens["bridge"].start(text, mode="mission", mission=m, title=title, subtitle=subtitle)
         self._last_action = lambda: self.start_mission(m)
         self.show("bridge")
+
+    @staticmethod
+    def mission_labels(m: dict) -> tuple[str, str]:
+        """Заголовок и цель миссии словами текущего скина."""
+        keys = " ".join(m["new"].upper()) if m["new"] and not m["new"].isdigit() else (
+            tr_("цифры 0–9") if m["new"] else tr_("все буквы"))
+        return (
+            tr_("МИССИЯ {0}-{1:02d} · {2}").format(m['lang'].upper(), m['num'], m['title'].upper()),
+            tr_("Сектор: {0} · новые клавиши: {1} · цель: {2} зн/мин при точности ≥ {3:.0f}%").format(
+                m['sector'].lower(), keys, m['goal'], missions.PASS_ACCURACY))
 
     def start_repair(self, lang: str | None = None) -> None:
         lang = lang or self.store.settings.get("lang", "en")
@@ -1341,40 +1540,66 @@ class Cockpit(tk.Tk):
         return opts
 
     def start_cargo(self, adapted: str, original: str, switch: bool = True) -> None:
+        from stamina.english.typing_cards import is_cards
+        if is_cards(original):
+            # практика по карточкам: книга остаётся на борту со своим местом (session.json, cargo*.txt)
+            self._start_cargo_engine(adapted, original, None, switch=switch)
+            return
+        try:  # общая библиотека: место прежнего текста — на полку, новый текст доступен и для чтения
+            lib = self._typing_library()
+            self.screens["bridge"].persist(force=True)
+            old = load_session()
+            old_original = self._original_for(old.text, self.store.load_cargo()[1]) if old else ""
+            lib.keep_typing_place(self._cargo_opts(old_original), old_original)
+            lib.upsert_from_cargo(adapted, original, self._cargo_opts(original))
+        except Exception:  # noqa: BLE001
+            speedread_hook._log(__import__("traceback").format_exc())
         self.store.save_cargo(adapted, original)
-        spd = self.screens.get(speedread_hook.KEY)
-        if spd is not None:  # общая библиотека: текст сразу доступен и для чтения
-            try:
-                spd.lib.upsert_from_cargo(adapted, original, self._cargo_opts(original))
-            except Exception:  # noqa: BLE001
-                speedread_hook._log(__import__("traceback").format_exc())
         clear_session()
         self._start_cargo_engine(adapted, original, None, switch=switch)
 
+    def _typing_library(self):
+        from stamina.library import Library
+        spd = self.screens.get(speedread_hook.KEY)
+        return getattr(spd, "lib", None) or Library()
+
+    def forget_typing_place(self, prepared: str) -> None:
+        try:
+            self._typing_library().finish_typing(prepared)
+        except Exception:  # noqa: BLE001
+            speedread_hook._log(__import__("traceback").format_exc())
+
     def resume_cargo(self) -> None:
         saved = load_session()
+        bridge = self.screens["bridge"]
+        if saved is not None and getattr(bridge, "_full_text", "") == saved.text:
+            bridge.persist(force=True)      # последние секунды набора ещё не на диске
+            saved = load_session() or saved
         if saved is None:
             self.show("cargo")
             return
-        adapted, original = self.store.load_cargo()
-        if not original or self.cargo_process(original)(original) != saved.text:
-            original = ""
+        # оригинал нужен переводу под набором: если на борту его нет, берём из библиотеки
+        original = self._original_for(saved.text, self.store.load_cargo()[1])
         self._start_cargo_engine(saved.text, original, saved)
 
     def _start_cargo_engine(self, text: str, original: str, resume, switch: bool = True) -> None:
         preview = text[:40] + ("…" if len(text) > 40 else "")
         lower = bool((self.store.settings.get("cargo_opts") or {}).get("lower", True))
+        from stamina.english.typing_cards import is_cards
+        keep = not is_cards(original)
         case_sensitive = resume.case_sensitive if resume is not None else not lower
         self.screens["bridge"].start(
             text, mode="cargo", resume=resume, original=original,
-            case_sensitive=case_sensitive, process=self.cargo_process(original),
+            case_sensitive=case_sensitive, process=self.cargo_process(original), keep=keep,
             title=tr_("СВОЙ ТЕКСТ · ДОСТАВКА ГРУЗА"),
-            subtitle=tr_("«{0}» · прогресс сохраняется автоматически, можно закрыть программу").format(preview)
+            subtitle=(tr_("«{0}» · прогресс сохраняется автоматически, можно закрыть программу") if keep else
+                      tr_("«{0}» · предложения из карточек, место в книге не меняется")).format(preview)
                      + (tr_(" · с заглавными буквами") if case_sensitive else ""))
 
         def again():
             if messagebox.askyesno(tr_("Заново"), tr_("Начать этот текст с самого начала?"), parent=self):
-                clear_session()
+                if keep:
+                    clear_session()
                 self._start_cargo_engine(text, original, None)
         self._last_action = again
         if switch:
@@ -1436,16 +1661,31 @@ class Cockpit(tk.Tk):
     def current_screen_is(self, scr) -> bool:
         return self.screens.get(self.current) is scr
 
+    def restyle(self) -> None:
+        """Применить новый скин, вид, оболочку или масштаб без перезапуска и повторного входа."""
+        self.store.save_settings()
+        from stamina import reskin
+        reskin.request(self)
+
+    def toggle_shell(self, on: bool | None = None) -> None:
+        """F10: надеть или снять оболочку «Опытный пилот»; скин и вид под ней остаются."""
+        from stamina import alt_ui
+        st = self.store.settings
+        was = alt_ui.shell_on(st)
+        on = (not was) if on is None else bool(on)
+        if on != was:
+            alt_ui.set_shell(st, on)
+            self.restyle()
+
+    def on_rebuild(self, hook) -> None:
+        """``hook()`` после каждой пересборки: таймеры, заведённые снаружи кабины, она снимает."""
+        self._rebuild_hooks.append(hook)
+
     def apply_settings(self) -> None:
         st = self.store.settings
-        theme.set_ui_scale(st.get("ui_scale", "M"))
         skin = st.get("skin", "spaceship")
-        if theme.theme_id() != skin:
-            theme.load_theme(skin, apply_ui=True, root=self)
-            try:
-                self.configure(bg=theme.BG)
-            except tk.TclError:
-                pass
+        if theme.theme_id() != skin:      # скин выбран не в Настройках (мобильный модуль)
+            self.restyle()
         ontop.apply(self, bool(st.get(ontop.KEY, True)))
         self.sound.enabled = bool(st["sound"])
         self.sound.volume = int(st.get("volume", 3))
@@ -1562,6 +1802,12 @@ class Cockpit(tk.Tk):
     def _bootstrap_main(self) -> None:
         saved = load_session()
         adapted, original = self.store.load_cargo()
+        if saved is not None:
+            # прежние версии писали практику по карточкам поверх книги: такое место не продолжаем
+            from stamina.english.typing_cards import is_cards
+            if is_cards(self._original_for(saved.text, original)):
+                clear_session()
+                saved = None
         if not adapted and saved:
             adapted = saved.text
         self.screens["cargo"].load_initial(adapted, original)
@@ -1852,6 +2098,7 @@ class Cockpit(tk.Tk):
                 side = getattr(self, "_xp_side", None)
                 ks = e.keysym
                 if ks in ("Left", "Right") and top is not None:
+                    self._xp_key_ribbon = top
                     top._move_focus(-1 if ks == "Left" else 1)
                     if side is not None:
                         try:
@@ -1877,6 +2124,7 @@ class Cockpit(tk.Tk):
                             self._xp_side_preview_zone = zone
                     return "break"
                 if ks in ("Up", "Down") and side is not None:
+                    self._xp_key_ribbon = side
                     side._move_focus(-1 if ks == "Up" else 1)
                     if top is not None:
                         try:
@@ -1890,6 +2138,8 @@ class Cockpit(tk.Tk):
                         ribbon = top
                     elif side is not None and getattr(side, "_popup", None) is not None:
                         ribbon = side
+                    elif side is not None and getattr(self, "_xp_key_ribbon", None) is side:
+                        ribbon = side       # подпись гаснет через 2 с, а выбранная точка остаётся
                     elif top is not None:
                         ribbon = top
                     if ribbon is not None:
@@ -1936,7 +2186,7 @@ class Cockpit(tk.Tk):
             self.screens[docs_hook.KEY].on_key(e)
         elif self.current == orion_hook.KEY:
             self.screens[orion_hook.KEY].on_key(e)
-        elif self.current in ("honor", "achievements", "homework"):
+        elif self.current in ("honor", "achievements", "homework", "log"):
             self.screens[self.current].on_key(e)
 
     def _on_key_up(self, e: tk.Event) -> None:
@@ -1970,6 +2220,15 @@ class Cockpit(tk.Tk):
             return
         self.after(33 if smooth else 200, self._tick)
 
+    def destroy(self) -> None:
+        """Закрыть окно целиком: на снятом чужим виджетом таймере Tk обрывал разбор на середине."""
+        from stamina import reskin
+        try:
+            reskin._drop_dead_commands(self)
+        except tk.TclError:              # окно уже закрыто
+            pass
+        super().destroy()
+
     def _on_close(self) -> None:
         watcher = getattr(self, "orion_link_watcher", None)
         if watcher is not None:
@@ -1989,7 +2248,9 @@ class Cockpit(tk.Tk):
         except Exception:
             pass
 
-    def _save_all(self) -> None:
+    def _save_all(self, keep_radio: bool = False) -> None:
+        if self.mini_chat is not None and self.mini_chat.winfo_exists():
+            self.mini_chat.remember()
         try:
             self.screens["bridge"].leave_current()
         except Exception:
@@ -2000,11 +2261,12 @@ class Cockpit(tk.Tk):
                     self.screens[key].close()
                 except Exception:
                     pass
-        try:
-            from stamina.radio.engine import get_engine
-            get_engine().close()
-        except Exception:
-            pass
+        if not keep_radio:                # при смене облика музыка не прерывается
+            try:
+                from stamina.radio.engine import get_engine
+                get_engine().close()
+            except Exception:
+                pass
         st = self.store.settings
         st["geometry"] = "zoomed" if self.state() == "zoomed" else self.geometry()
         self.store.save_settings()
