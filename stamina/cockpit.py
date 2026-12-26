@@ -1017,6 +1017,9 @@ class Cockpit(tk.Tk):
         """Запомнить текущий отсек в истории Backspace (не во время go_back)."""
         if getattr(self, "_back_restoring", False):
             return
+        if getattr(self, "_xp_side", None) is not None:
+            from stamina.ui import experienced
+            experienced.sync_leaf(self)
         stack = getattr(self, "back_stack", None)
         if stack is None:
             return

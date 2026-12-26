@@ -143,12 +143,21 @@ class ScrollFrame(tk.Frame):
         self.bind("<Leave>", lambda _e: self._wheel_on(False))
 
     def _on_inner(self, _e=None) -> None:
+        self._fit_width()
         self.canvas.configure(scrollregion=self.canvas.bbox("all"))
         if self.autohide:
             self.after_idle(self.sync)
 
-    def _on_canvas(self, e) -> None:
-        self.canvas.itemconfigure(self._win, width=e.width)
+    def _fit_width(self) -> None:
+        """Содержимое — по ширине холста. Берём её у самого холста: Tk присылает и событие с
+        шириной 0, и если оно приходило последним, содержимое оставалось без ширины, а
+        карточки с переносом текста без конца подгоняли друг друга и мигали."""
+        w = self.canvas.winfo_width()
+        if w > 1 and int(float(self.canvas.itemcget(self._win, "width") or 0)) != w:
+            self.canvas.itemconfigure(self._win, width=w)
+
+    def _on_canvas(self, _e) -> None:
+        self._fit_width()
         if self.autohide:
             self.after_idle(self.sync)
 

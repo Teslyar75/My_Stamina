@@ -659,7 +659,8 @@ class LanguagesScreen(tk.Frame):
         # Сетка языков: стрелки водят по карточкам, Enter открывает — без мыши.
         if getattr(self, "current_page", None) == "grid" and self._grid_key(event):
             return
-        for child in self.page_container.winfo_children():
+        box = getattr(self, "page_container", None)
+        for child in box.winfo_children() if box is not None else ():
             handler = getattr(child, "on_key", None)
             if callable(handler):
                 handler(event)

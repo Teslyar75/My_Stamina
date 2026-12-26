@@ -1016,7 +1016,7 @@ class SiteEditor(_Editor):
         sb.config(command=cv.yview)
         f = tk.Frame(cv, bg=theme.PANEL)
         win = cv.create_window(0, 0, window=f, anchor="nw")
-        cv.bind("<Configure>", lambda e: cv.itemconfigure(win, width=e.width))
+        cv.bind("<Configure>", lambda e: e.width > 1 and cv.itemconfigure(win, width=e.width))
         f.bind("<Configure>", lambda _e: cv.configure(scrollregion=(0, 0, f.winfo_reqwidth(), f.winfo_reqheight())))
         kind = b["type"]
         tk.Label(f, text=scheme_templates.block_names()[kind].upper(), bg=theme.PANEL, fg=theme.CYAN,

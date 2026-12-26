@@ -797,6 +797,7 @@ class LoungeScreen(tk.Frame):
         if not meta:
             return
         self._clear_game()
+        self.game_id = game_id
         self.lobby.pack_forget()
         self.game_host.pack(fill=tk.BOTH, expand=True)
         self.game = meta["cls"](self.game_host, on_back=self.show_lobby, app=self.app)
@@ -820,6 +821,7 @@ class LoungeScreen(tk.Frame):
         self.app.set_status(_t("КОМНАТА ОТДЫХА ЭКИПАЖА"), CYAN)
 
     def _clear_game(self) -> None:
+        self.game_id = None            # какая игра открыта: точка в ленте «Опытного пилота»
         if self.game is not None:
             from stamina import zen_mode
             zen_mode.exit_zen(self.game)

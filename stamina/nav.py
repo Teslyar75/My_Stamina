@@ -43,6 +43,58 @@ ZONE_TITLES = {
 EXTRA_TITLES = {"help": t("СПРАВКА"), "honor": t("ДОСКА ПОЧЁТА"),
                 "achievements": t("ДОСТИЖЕНИЯ"), "homework": t("ЗАДАНИЯ")}
 
+# Пункты внутри разделов: (внутренний ключ, подпись). Список лежит здесь, чтобы лента «Опытного
+# пилота» знала их число до сборки отсека. Совпадение с самими отсеками проверяет
+# tests/test_zone_leaves.py. Раздел без списка — один пункт, он сам.
+INNER_LEAVES = {
+    "languages": (("en", t("Английский").upper()), ("de", t("Немецкий").upper()), ("es", t("Испанский").upper()),
+                  ("it", t("Итальянский").upper()), ("fr", t("Французский").upper())),
+    "speedread": (("overview", t("ОБЗОР")), ("reader", t("ГИПЕРДРАЙВ")), ("book", t("КНИГА")),
+                  ("exercises", t("ТРЕНАЖЁРЫ")), ("library", t("БИБЛИОТЕКА")), ("books", t("ВСЕ КНИГИ")),
+                  ("journal", t("ЖУРНАЛ")), ("settings", t("НАСТРОЙКИ"))),
+    "lounge": (("tetris", t("ТЕТРИС")), ("snake", t("ЗМЕЙКА")), ("breakout", t("АРКАНОИД")),
+               ("trainer", t("ТРЕНАЖЁР")), ("vim_trainer", t("VIM ТРЕНАЖЁР")),
+               ("docker_trainer", t("DOCKER ТРЕНАЖЁР")), ("linux_trainer", t("LINUX ТРЕНАЖЁР")),
+               ("powershell_trainer", t("POWERSHELL ТРЕНАЖЁР")), ("course_sql", "SQL"), ("course_mongo", "MONGODB"),
+               ("course_python", "PYTHON"), ("course_golang", "GOLANG"), ("course_datascience", "DATA SCIENCE"),
+               ("course_ml", "MACHINE LEARNING"), ("course_neural", t("НЕЙРОННЫЕ СЕТИ")), ("course_pytorch", "PYTORCH"),
+               ("course_algorithms", t("АЛГОРИТМЫ")), ("course_patterns", t("ПАТТЕРНЫ И SOLID")),
+               ("course_architecture", t("АРХИТЕКТУРА ПО")), ("course_html", "HTML"), ("course_css", "CSS"),
+               ("course_javascript", "JAVASCRIPT")),
+    "radio": (("air", t("ЭФИР")), ("receiver", t("ПРИЁМНИК"))),
+    "comm": (("general", t("Общий чат")), ("rooms", t("Комнаты")), ("dm", t("Личные")), ("local", t("Этот компьютер"))),
+    "orion": (("chat", t("ЧАТ")), ("agents", t("АГЕНТЫ")), ("archive", t("АРХИВ"))),
+    "settings": (("systems", t("СИСТЕМЫ")), ("more", t("ЕЩЁ")), ("skins", t("СКИНЫ")), ("crew", t("ЭКИПАЖ")),
+                 ("slides", t("СЛАЙДЫ"))),
+}
+
+
+def leaves(zone: str) -> list[tuple[str, str]]:
+    """Пункты раздела для лент: [(id, подпись)]. У Мостика id — экран, у прочих «раздел:ключ»."""
+    if zone == "bridge":
+        return [(key, t(title)) for key, title in BRIDGE_LEAVES]
+    inner = INNER_LEAVES.get(zone)
+    if inner:
+        return [(f"{zone}:{key}", t(title)) for key, title in inner]
+    return [(zone, t(ZONE_TITLES.get(zone, zone.upper())))]
+
+
+def current_leaf(screen: str | None, scr) -> str:
+    """Какой пункт раздела открыт сейчас (id из leaves)."""
+    zone = zone_of(screen) or "bridge"
+    if zone == "bridge":
+        return screen or "bridge"
+    if screen == "english":
+        return "languages:en"
+    if zone == "languages":
+        key = getattr(scr, "current_lang", None)
+    elif zone == "lounge":
+        key = getattr(scr, "game_id", None)
+    else:
+        key = getattr(scr, "current_tab", None) or getattr(scr, "current", None)
+    return f"{zone}:{key}" if zone in INNER_LEAVES and key else zone
+
+
 _BRIDGE_SCREENS = {k for k, _ in BRIDGE_LEAVES}
 
 

@@ -97,9 +97,10 @@ class ExperiencedUiTest(unittest.TestCase):
         experienced.build_chrome(self.app)
         self.app.current = "languages"
         experienced.on_screen(self.app)
-        self.assertEqual([i.id for i in self.app._xp_side.items()], ["languages"])
-        top = next(i for i in self.app._xp_top.items() if i.id == "languages")
-        self.assertEqual([c.id for c in top.children], [])
+        # сверху «Языки» — один раздел, справа — его пункты, языки
+        languages = [f"languages:{code}" for code in ("en", "de", "es", "it", "fr")]
+        self.assertEqual([i.id for i in self.app._xp_side.items()], languages)
+        self.assertNotIn("english", [i.id for i in self.app._xp_top.items()])
 
     def test_layout_of_accepts_experienced(self):
         self.assertEqual(alt_ui.layout_of({"ui_layout": "experienced"}), "experienced")

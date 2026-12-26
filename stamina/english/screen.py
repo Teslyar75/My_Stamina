@@ -8,6 +8,7 @@ from tkinter import simpledialog
 
 from stamina import theme
 from stamina.hud import HudButton
+import threading
 import time
 from tkinter import font as tkfont
 
@@ -77,17 +78,30 @@ class EnglishScreen(tk.Frame):
         self.asr = self.lang.make_asr()
         self.current = None
         self._built = False
+        self._want = ""              # страница, которую попросили до конца загрузки
         self._search_pop = None
         self._loading = L(self, t("ЗАГРУЗКА СЛОВАРЯ…"), fg=CYAN, size=14, bold=True, bg=BG)
         self._loading.place(relx=0.5, rely=0.4, anchor="center")
         self.vocab.load_async()
+        # наборы A1–C2 нужны «Обзору» сразу: читаем их в фоне, а не в момент рисования карточки
+        self._warm = threading.Thread(target=self._warm_cefr, name="cefr-warm", daemon=True)
+        self._warm.start()
         self.after(150, self._wait_vocab)
 
+    def _warm_cefr(self) -> None:
+        try:
+            for level in self.cefr.available():
+                self.cefr.prepared_view(level)
+        except Exception:  # noqa: BLE001 — не прочитали заранее: прочитает сама карточка
+            pass
+
     def _wait_vocab(self) -> None:  # опрос из главного потока (Tk не любит вызовы из других потоков)
-        if self.vocab.ready:
+        if self.vocab.ready and not self._warm.is_alive():
             self._on_loaded()
         else:
-            self.after(150, self._wait_vocab)
+            # фон с анимацией делит процессор с разбором словаря: на время загрузки он ждёт
+            self.winfo_toplevel()._living_hold = time.monotonic() + 1.0
+            self.after(60, self._wait_vocab)
 
     # -- сборка после загрузки словаря --------------------------------------------
     def _on_loaded(self) -> None:
@@ -193,7 +207,7 @@ class EnglishScreen(tk.Frame):
         self.tts.warm_up()
         if self.progress.settings.get("asr", True):
             self.asr.load_async()
-        self.show("overview")
+        self.show(self._want or "overview")
 
     def _flow_tabs(self, width: int) -> None:
         """Классика: разложить кнопки вкладок по рядам под текущую ширину (перенос, а не обрезка)."""
@@ -310,6 +324,7 @@ class EnglishScreen(tk.Frame):
     # -- навигация ------------------------------------------------------------------
     def show(self, name: str) -> None:
         if not self._built:
+            self._want = name           # словарь ещё грузится: откроем, как только соберёмся
             return
         if name == "scanner":           # отдельной вкладки больше нет: сканер живёт внутри «Наборов»
             self.open_scanner()

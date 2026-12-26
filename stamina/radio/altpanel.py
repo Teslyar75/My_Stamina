@@ -4,7 +4,8 @@
 пауза/пуск, громкость ±/ползунок, стоп, станции из избранного ◂◂ ▸▸, клик по названию —
 в РАДИОРУБКУ. Вид — по скину: рамка ``alt_ui.wrap`` (hud, латунь, иллюминатор, неон,
 гравюра, буквица, кисть), подпись, значок и акцент профиля, шрифты темы.
-Видна, пока играет станция; «›» сворачивает в ярлычок, наведение — раскрывает.
+Видна, пока играет станция (в «Опытном пилоте» — всегда, ``pinned``); «›» сворачивает в
+ярлычок, наведение — раскрывает.
 """
 from __future__ import annotations
 
@@ -40,10 +41,11 @@ def style_of(prof: str) -> tuple[str, str, str, float]:
 class AltRadioPanel:
     """Создаётся в ``alt_ui.build_chrome``: ``AltRadioPanel(app, app._alt_body, prof)``."""
 
-    def __init__(self, app, host, prof: str, right_inset: int = 0) -> None:
+    def __init__(self, app, host, prof: str, right_inset: int = 0, pinned: bool = False) -> None:
         from stamina import alt_ui
         self.app, self.host, self.prof = app, host, prof
         self.right_inset = max(0, int(right_inset))
+        self.pinned = pinned
         self.eng = get_engine()
         self.eng.bind_ui(app)
         title, self.glyph, acc_name, mix = style_of(prof)
@@ -77,7 +79,7 @@ class AltRadioPanel:
         row = tk.Frame(inner, bg=self.bg)
         row.pack(padx=px(6), pady=px(4))
         self.btn_prev = HudButton(row, "◂◂", self.eng.prev_favorite, height=26, width=34, font_size=8, color=self.acc)
-        self.btn_play = HudButton(row, "▮▮", self.eng.toggle, height=26, width=40, font_size=8, color=theme.AMBER)
+        self.btn_play = HudButton(row, "▮▮", self.toggle, height=26, width=40, font_size=8, color=theme.AMBER)
         self.btn_next = HudButton(row, "▸▸", self.eng.next_favorite, height=26, width=34, font_size=8, color=self.acc)
         self.btn_stop = HudButton(row, "✕", self.eng.stop, height=26, width=28, font_size=8, color=theme.RED)
         for b in (self.btn_prev, self.btn_play, self.btn_next, self.btn_stop):
@@ -123,6 +125,21 @@ class AltRadioPanel:
     def step(self, d: int) -> None:
         self.eng.set_volume(max(0, min(100, self.eng.volume + d)))
 
+    def _next_up(self) -> dict | None:
+        """Что заиграет по ▶, если станцию ещё не выбирали: прошлая или первая из избранного."""
+        data = getattr(self.eng, "data", None) or {}
+        return self.eng.station or data.get("last") or next(iter(data.get("favorites") or []), None)
+
+    def toggle(self) -> None:
+        if not self.pinned or self.eng.playing or self.eng.station:
+            self.eng.toggle()
+            return
+        station = self._next_up()
+        if station:
+            self.eng.play_station(station)
+        else:
+            self.open_radio()              # играть пока нечего: ведём выбирать станцию
+
     def _on_scale(self, _v=None) -> None:
         if self._syncing:
             return
@@ -132,11 +149,13 @@ class AltRadioPanel:
 
     def open_radio(self) -> None:
         from stamina import radio_hook
-        if radio_hook.KEY in getattr(self.app, "screens", {}):
-            self.app.show(radio_hook.KEY)
-            scr = self.app.screens[radio_hook.KEY]
-            if hasattr(scr, "show"):
-                scr.show("receiver")
+        self.app.show(radio_hook.KEY)          # отсек соберётся сам, если его ещё не открывали
+        scr = (getattr(self.app, "screens", None) or {}).get(radio_hook.KEY)
+        if hasattr(scr, "show"):
+            scr.show("receiver" if self.eng.station else "air")
+        if self.pinned:
+            from stamina.ui.experienced import open_work
+            open_work(self.app)
 
     def fold(self) -> None:
         self.collapsed, self._hover = True, False
@@ -144,7 +163,7 @@ class AltRadioPanel:
         self.refresh(force=True)
 
     def unfold(self) -> None:
-        self.collapsed, self._hover = False, False
+        self.collapsed, self._hover = False, self._hover
         self._save()
         self.refresh(force=True)
 
@@ -175,12 +194,12 @@ class AltRadioPanel:
         if self._leave_job:
             self.frame.after_cancel(self._leave_job)
             self._leave_job = None
-        if self.collapsed and not self._hover:
+        if self._shown == "tab" and not self._hover:
             self._hover = True
             self.refresh(force=True)
 
     def _leave(self, e=None) -> None:
-        if not (self.collapsed and self._hover):
+        if not self._hover:
             return
         # уход с панели (не на дочерний виджет): сворачиваем с небольшой задержкой
         try:
@@ -206,12 +225,14 @@ class AltRadioPanel:
             pass
 
     def mode(self) -> str | None:
-        if not self.eng.playing and not self.eng.station:
+        if not self.pinned and not self.eng.playing and not self.eng.station:
             return None
-        return "tab" if self.collapsed and not self._hover else "full"
+        # Пока станции нет, внутри раздела — ярлычок: плеер на виду, но карточек не закрывает.
+        quiet = self.pinned and not (self.eng.playing or self.eng.station) and getattr(self.app, "_xp_work_open", False)
+        return "tab" if (self.collapsed or quiet) and not self._hover else "full"
 
     def refresh(self, force: bool = False) -> None:
-        st = self.eng.station or {}
+        st = (self._next_up() if self.pinned else self.eng.station) or {}
         playing = self.eng.playing
         view = (self.mode(), st.get("name"), self.eng.track, playing, self.eng.volume)
         if view == self._last and not force:

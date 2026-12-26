@@ -43,7 +43,7 @@ class ScrollFrame(tk.Frame):
         self.canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         self.bar.pack(side=tk.RIGHT, fill=tk.Y)
         self.inner.bind("<Configure>", lambda _e: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
-        self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(self._win, width=e.width))
+        self.canvas.bind("<Configure>", lambda e: e.width > 1 and self.canvas.itemconfigure(self._win, width=e.width))
         self.bind("<Enter>", lambda _e: self._wheel_on(True))
         self.bind("<Leave>", lambda _e: self._wheel_on(False))
 

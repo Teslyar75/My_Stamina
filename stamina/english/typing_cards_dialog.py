@@ -100,7 +100,7 @@ class TypingCardsDialog(tk.Toplevel):
         self.inner = tk.Frame(self.cv, bg=PANEL)
         win = self.cv.create_window((0, 0), window=self.inner, anchor="nw")
         self.inner.bind("<Configure>", lambda _e: self.cv.configure(scrollregion=self.cv.bbox("all")))
-        self.cv.bind("<Configure>", lambda e: self.cv.itemconfigure(win, width=e.width))
+        self.cv.bind("<Configure>", lambda e: e.width > 1 and self.cv.itemconfigure(win, width=e.width))
         self.bind("<MouseWheel>", lambda e: self.cv.yview_scroll(-3 if e.delta > 0 else 3, "units"))
         self.bind("<Button-4>", lambda _e: self.cv.yview_scroll(-3, "units"))
         self.bind("<Button-5>", lambda _e: self.cv.yview_scroll(3, "units"))
