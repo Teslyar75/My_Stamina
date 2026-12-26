@@ -5493,5 +5493,16 @@
   "Услуга {0}": "Servizio {0}",
   "Статья {0}": "Articolo {0}",
   "Возможность {0}": "Funzionalità {0}",
-  "\n• СХЕМА ▾ — блок-схема или макет сайта прямо в тексте; «+ НОВЫЙ» ▾ — отдельным документом. Двойной щелчок по схеме — правка. Из списка шагов схема строится сама. КАРТИНКОЙ ▾ — PNG, SVG, а макет ещё и страницами HTML.": "\n• SCHEMA ▾: diagramma di flusso o bozza di sito nel testo; «+ NUOVO» ▾: come documento a parte. Doppio clic sullo schema: modifica. Da un elenco di passi lo schema si crea da solo. COME IMMAGINE ▾: PNG, SVG e, per la bozza, anche pagine HTML."
+  "\n• СХЕМА ▾ — блок-схема или макет сайта прямо в тексте; «+ НОВЫЙ» ▾ — отдельным документом. Двойной щелчок по схеме — правка. Из списка шагов схема строится сама. КАРТИНКОЙ ▾ — PNG, SVG, а макет ещё и страницами HTML.": "\n• SCHEMA ▾: diagramma di flusso o bozza di sito nel testo; «+ NUOVO» ▾: come documento a parte. Doppio clic sullo schema: modifica. Da un elenco di passi lo schema si crea da solo. COME IMMAGINE ▾: PNG, SVG e, per la bozza, anche pagine HTML.",
+  "ЗАПИСИ МАСТЕРА": "NOTE DEL MAESTRO",
+  "Облик сменится, как только Орион закончит ответ": "L'aspetto cambierà appena Orion avrà finito la risposta",
+  "Меняем облик, всё остаётся на своих местах": "Cambiamo aspetto, tutto resta al suo posto",
+  "КЛАССИЧЕСКИЙ — меню отсеков полосой, рабочее место на весь экран. ПУЛЬТ-КАБИНА — отсеки в доке слева, обои отсеков меняются слайдшоу, звук и экран на полке «ПРИБОРЫ» (F8), длинные ряды кнопок свёрнуты в «ещё». Работает с любым скином; функции и горячие клавиши те же.": "CLASSICO: il menu delle sezioni è una barra e l'area di lavoro riempie la finestra. CABINA: sezioni nel dock a sinistra, sfondi che cambiano, suono e schermo sul ripiano degli strumenti (F8), file lunghe di pulsanti raccolte in «altro». Funziona con ogni tema; funzioni e scorciatoie restano le stesse.",
+  "Оболочка «Опытный пилот»": "Guscio «Pilota esperto»",
+  "Ложится поверх любого скина и вида: на экране только фотографии его мира, отсеки спрятаны в чёрточки сверху и справа. Цвета, приборы и голос остаются от выбранного скина. F10 — надеть или снять в любой момент.": "Si posa sopra qualsiasi tema e vista: sullo schermo solo foto del suo mondo, le sezioni sono nascoste nei trattini in alto e a destra. Colori, strumenti e linguaggio restano quelli del tema scelto. F10 lo mette o lo toglie in ogni momento.",
+  "СЛЕДУЮЩИЙ СКИН": "TEMA SUCCESSIVO",
+  "СНЯТЬ ОБОЛОЧКУ · F10": "TOGLI IL GUSCIO · F10",
+  "Применить эту тему ко всей программе?": "Applicare questo tema a tutto il programma?",
+  "Меню отсеков: развернуть или свернуть · F8": "Menu delle sezioni: apri o chiudi · F8",
+  "Справка, слайды, полный экран, звук": "Guida, diapositive, schermo intero, suono"
 }

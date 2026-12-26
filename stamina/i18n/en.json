@@ -5493,5 +5493,16 @@
   "Услуга {0}": "Service {0}",
   "Статья {0}": "Article {0}",
   "Возможность {0}": "Feature {0}",
-  "\n• СХЕМА ▾ — блок-схема или макет сайта прямо в тексте; «+ НОВЫЙ» ▾ — отдельным документом. Двойной щелчок по схеме — правка. Из списка шагов схема строится сама. КАРТИНКОЙ ▾ — PNG, SVG, а макет ещё и страницами HTML.": "\n• DIAGRAM ▾ — a flowchart or website mockup right in the text; “+ NEW” ▾ — as a separate document. Double-click a diagram to edit it. A list of steps turns into a diagram by itself. AS PICTURE ▾ — PNG, SVG, and for a mockup also HTML pages."
+  "\n• СХЕМА ▾ — блок-схема или макет сайта прямо в тексте; «+ НОВЫЙ» ▾ — отдельным документом. Двойной щелчок по схеме — правка. Из списка шагов схема строится сама. КАРТИНКОЙ ▾ — PNG, SVG, а макет ещё и страницами HTML.": "\n• DIAGRAM ▾ — a flowchart or website mockup right in the text; “+ NEW” ▾ — as a separate document. Double-click a diagram to edit it. A list of steps turns into a diagram by itself. AS PICTURE ▾ — PNG, SVG, and for a mockup also HTML pages.",
+  "ЗАПИСИ МАСТЕРА": "MASTER'S NOTES",
+  "Облик сменится, как только Орион закончит ответ": "The look will change as soon as Orion finishes the answer",
+  "Меняем облик, всё остаётся на своих местах": "Changing the look, everything stays where it was",
+  "КЛАССИЧЕСКИЙ — меню отсеков полосой, рабочее место на весь экран. ПУЛЬТ-КАБИНА — отсеки в доке слева, обои отсеков меняются слайдшоу, звук и экран на полке «ПРИБОРЫ» (F8), длинные ряды кнопок свёрнуты в «ещё». Работает с любым скином; функции и горячие клавиши те же.": "CLASSIC: the section menu is a bar and the workspace fills the window. COCKPIT CONSOLE: sections sit in a dock on the left, section wallpapers rotate, sound and screen are on the INSTRUMENTS shelf (F8), long button rows fold into “more”. Works with any skin; features and hotkeys are the same.",
+  "Оболочка «Опытный пилот»": "“Experienced pilot” shell",
+  "Ложится поверх любого скина и вида: на экране только фотографии его мира, отсеки спрятаны в чёрточки сверху и справа. Цвета, приборы и голос остаются от выбранного скина. F10 — надеть или снять в любой момент.": "Goes over any skin and layout: only photos of its world on screen, sections tucked into ticks at the top and right. Colours, instruments and wording stay those of the chosen skin. F10 puts it on or takes it off at any time.",
+  "СЛЕДУЮЩИЙ СКИН": "NEXT SKIN",
+  "СНЯТЬ ОБОЛОЧКУ · F10": "TAKE THE SHELL OFF · F10",
+  "Применить эту тему ко всей программе?": "Apply this theme to the whole program?",
+  "Меню отсеков: развернуть или свернуть · F8": "Section menu: expand or collapse · F8",
+  "Справка, слайды, полный экран, звук": "Help, slides, full screen, sound"
 }

@@ -6,6 +6,12 @@
   "en": "Old England",
   "de": "Altes England"
  },
+ "idea": {
+  "ru": "Редакция на Флит-стрит: телеграфная лента, эмалевые клавиши, сводка газетной колонкой.",
+  "uk": "Редакція на Фліт-стріт: телеграфна стрічка, емалеві клавіші, зведення газетною колонкою.",
+  "en": "A Fleet Street newsroom: telegraph tape, enamel keys, figures in a newspaper column.",
+  "de": "Redaktion in der Fleet Street: Telegrafenband, Emailletasten, Zahlen als Zeitungsspalte."
+ },
  "colors": {
   "bg": "#14181c",
   "bg2": "#1c2228",
@@ -51,6 +57,18 @@
    "stamina/assets/fonts/old_england/PlayfairDisplaySC-Bold.ttf",
    "stamina/assets/fonts/old_england/PTMono-Regular.ttf"
   ]
+ },
+ "kit": {
+  "corner": "scallop",
+  "button": "label",
+  "panel": "column",
+  "key": "enamel",
+  "gauge": "clock",
+  "channel": "tape",
+  "bridge": "desk",
+  "nav": "top",
+  "dash": "rule",
+  "stars": false
  },
  "frame": {
   "style": "booth",

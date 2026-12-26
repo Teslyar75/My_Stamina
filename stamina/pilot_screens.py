@@ -795,10 +795,14 @@ class LoginScreen(tk.Frame):
         L(var_bar, tr_("ВАРИАНТ"), fg=MUTED, size=8, bold=True, bg=BG).pack(side=tk.LEFT, padx=(0, px(8)))
         self._layout_id = "classic"
         self._layout_btns: dict[str, HudButton] = {}
-        for lid, label in (("classic", tr_("КЛАССИКА")), ("alt", tr_("ПУЛЬТ-КАБИНА")), ("experienced", tr_("ОПЫТНЫЙ ПИЛОТ"))):
+        for lid, label in (("classic", tr_("КЛАССИКА")), ("alt", tr_("ПУЛЬТ-КАБИНА"))):
             b = HudButton(var_bar, label, lambda k=lid: self._pick_layout(k), height=28, font_size=8, color=AMBER)
             b.pack(side=tk.LEFT, padx=px(2))
             self._layout_btns[lid] = b
+        # Оболочка ложится поверх любой пары «скин + вариант»
+        self._shell = False
+        self._shell_btn = HudButton(var_bar, tr_("ОПЫТНЫЙ ПИЛОТ"), self._pick_shell, height=28, font_size=8, color=GREEN)
+        self._shell_btn.pack(side=tk.LEFT, padx=(px(14), px(2)))
         self._pair = L(var_bar, "", fg=TEXT, size=9, bold=True, bg=BG)   # «скин + вариант» рядом с выбором
         self._pair.pack(side=tk.LEFT, padx=(px(16), 0))
         L(self, tr_("← → по пилотам · скин подхватывается из профиля; смена иконки — живой предпросмотр"),
@@ -866,7 +870,8 @@ class LoginScreen(tk.Frame):
         if self.on_rebuild is None:
             return False
         theme.load_theme(self._skin_id, apply_ui=True, root=self.winfo_toplevel())
-        self.on_rebuild({"sel": self.sel, "skin": self._skin_id, "layout": self._layout_id})
+        self.on_rebuild({"sel": self.sel, "skin": self._skin_id, "layout": self._layout_id,
+                         "shell": self._shell})
         return True
 
     def _preview_skin(self, tid: str, *, save_sel: bool = True) -> None:
@@ -889,6 +894,9 @@ class LoginScreen(tk.Frame):
             b.set_active(k == self._skin_id)
         for k, b in getattr(self, "_layout_btns", {}).items():
             b.set_active(k == getattr(self, "_layout_id", "classic"))
+        if hasattr(self, "_shell_btn"):
+            self._shell_btn.set_text(("● " if self._shell else "○ ") + tr_("ОПЫТНЫЙ ПИЛОТ"))
+            self._shell_btn.set_active(self._shell)
         self._update_stage()
 
     def pair_text(self) -> str:
@@ -896,12 +904,9 @@ class LoginScreen(tk.Frame):
         name = next((theme.theme_display_name(m["data"]) for m in theme.list_themes()
                      if m["id"] == getattr(self, "_skin_id", None)), getattr(self, "_skin_id", ""))
         lid = getattr(self, "_layout_id", "classic")
-        if lid == "experienced":
-            var = tr_("ОПЫТНЫЙ ПИЛОТ")
-        elif lid == "alt":
-            var = tr_("ПУЛЬТ-КАБИНА")
-        else:
-            var = tr_("КЛАССИКА")
+        var = tr_("ПУЛЬТ-КАБИНА") if lid == "alt" else tr_("КЛАССИКА")
+        if getattr(self, "_shell", False):
+            var += " · " + tr_("ОПЫТНЫЙ ПИЛОТ")
         return f"{name} · {var}"
 
     def _update_stage(self) -> None:
@@ -925,7 +930,14 @@ class LoginScreen(tk.Frame):
 
     def _load_layout(self, pid) -> None:
         from stamina import alt_ui
-        self._layout_id = alt_ui.layout_of(self._pilot_settings(pid) if pid else {})
+        st = self._pilot_settings(pid) if pid else {}
+        self._layout_id = alt_ui.base_layout(st)
+        self._shell = alt_ui.shell_on(st)
+
+    def _pick_shell(self) -> None:
+        """Надеть или снять оболочку; окно входа она не меняет."""
+        self._shell = not self._shell
+        self._sync_skin_buttons()
 
     def _pick_layout(self, lid: str) -> None:
         changed = lid != self._layout_id
@@ -938,6 +950,8 @@ class LoginScreen(tk.Frame):
         path = pilots.pilot_dir(pid) / "settings.json"
         data = pilots.read_json(path) or {}
         data["ui_layout"] = lid
+        if getattr(self, "_shell", False) or "pilot_shell" in data:
+            data["pilot_shell"] = bool(self._shell)
         pilots.write_json(path, data)
 
     def _tick(self) -> None:
@@ -966,6 +980,7 @@ class LoginScreen(tk.Frame):
         st, self._state = getattr(self, "_state", {}), {}
         self._skin_id = st.get("skin") or self._skin_id
         self._layout_id = st.get("layout") or self._layout_id
+        self._shell = st.get("shell", self._shell)
         self._layout()
         self._preview_skin(self._skin_id, save_sel=False)
 

@@ -14,6 +14,8 @@ import os
 import sys
 from pathlib import Path
 
+from stamina import live
+
 DIR = Path(__file__).resolve().parent
 LANGS = {"ru": "Русский", "uk": "Українська", "en": "English", "de": "Deutsch",
          "es": "Español", "fr": "Français", "it": "Italiano"}
@@ -83,13 +85,32 @@ def voice_lookup(key: str, lang: str | None = None) -> str | None:
     return v if isinstance(v, str) and v else None
 
 
-def t(key: str) -> str:
-    """Перевод фразы интерфейса; сначала voice pack скина, нет перевода → исходная (русская) фраза."""
+def _lookup(key: str) -> str:
     if _voice:
         v = voice_lookup(key)
         if v is not None:
             return v
     return _table.get(key, key)
+
+
+_CO_OPTIMIZED = 0x1       # есть у функций, нет у кода модуля и тела класса
+
+
+def t(key: str) -> str:
+    """Перевод фразы интерфейса; сначала voice pack скина, нет перевода → исходная (русская) фраза.
+
+    На уровне модуля и класса возвращает «живую» строку: при смене скина на лету
+    ``live.refresh()`` переведёт такую константу заново.
+    """
+    if isinstance(key, live.Live) and key.kind == "t":
+        key = key.key
+    value = _lookup(key)
+    if not sys._getframe(1).f_code.co_flags & _CO_OPTIMIZED:  # noqa: SLF001
+        return live.Live(value, "t", str(key))
+    return value
+
+
+live.register("t", _lookup)
 
 
 def _initial() -> str:

@@ -300,6 +300,12 @@ def run_app(argv: list[str] | None = None) -> None:
 
         cockpit.after(250, _pulse)
 
+        def _pulse_again() -> None:       # смена облика снимает все таймеры окна
+            _beat["last"] = time.time()
+            cockpit.after(250, _pulse)
+
+        cockpit.on_rebuild(_pulse_again)
+
         # Диагностика: пишем в журнал обратные вызовы, которые держат главный поток долго.
         # Нужно, чтобы найти виновника вечной перерисовки — по имени функции, а не догадками.
         def _install_slow_log(limit: float = 0.20) -> None:
@@ -374,6 +380,12 @@ def run_app(argv: list[str] | None = None) -> None:
                     pass
 
             root.after(1000, sweep)
+
+            def again() -> None:          # имена новых виджетов совпадают с прежними
+                hooked.clear()
+                root.after(1000, sweep)
+
+            root.on_rebuild(again)
 
         try:
             _install_layout_guard(cockpit)
@@ -461,7 +473,7 @@ def run_app(argv: list[str] | None = None) -> None:
 
 
 def relaunch(extra_env: dict | None = None) -> bool:
-    """Запустить программу заново тем же Python и с теми же аргументами (смена языка, скина)."""
+    """Запустить программу заново тем же Python и с теми же аргументами (смена языка, обновление)."""
     import subprocess
     try:
         from stamina import pilots

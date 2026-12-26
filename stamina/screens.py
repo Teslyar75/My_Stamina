@@ -829,7 +829,8 @@ class LogScreen(tk.Frame):
         self._relaying = True
         try:
             need = self._need()
-            alt = (self.app.store.settings.get("ui_layout") in ("alt", "experienced"))
+            from stamina import alt_ui
+            alt = alt_ui.is_alt_like(self.app.store.settings)
             if alt and self.scroll.winfo_pixels(self.scroll.cget("height")) != need:
                 self.scroll.configure(height=need)      # внешний вьюпорт видит всю высоту
             h = max(1, self.scroll.winfo_height())
@@ -1039,14 +1040,22 @@ class SettingsScreen(tk.Frame):
             label = theme.theme_display_name(tmeta["data"])
             b = HudButton(sk, label, lambda k=tid: self._set_skin(k), height=30, font_size=8)
             b.pack(side=tk.LEFT, padx=px(2), pady=px(1))
+            b.bind("<Enter>", lambda _e, d=tmeta["data"]: self._show_idea(d), add="+")
+            b.bind("<Leave>", lambda _e: self._show_idea(None), add="+")
             self.skin_btns[tid] = b
         sk.grid_configure(row=1, column=0, sticky="w", padx=0, pady=(px(4), 0))  # кнопки под описанием — без обрезки
-        lay = self._row(_t("Вид интерфейса"), _t("КЛАССИЧЕСКИЙ — все отсеки и кнопки в шапке. АЛЬТЕРНАТИВНЫЙ — «Пульт-кабина»: отсеки в доке слева, кнопка «СЛАЙДЫ» в шапке, звук и экран на полке «ПРИБОРЫ» (F8), обои отсеков меняются слайдшоу, длинные ряды кнопок свёрнуты в «ещё», экран прокручивается. Работает с любым скином; функции и горячие клавиши те же. Применяется сразу: кабина мягко перезапускается, прогресс сохраняется.") + "\n" + _t("ОПЫТНЫЙ ПИЛОТ — ленты сверху и справа поверх слайдшоу Земли из космоса. Набор фото докачивается при первом запуске."))
+        self.skin_idea = _label(self.body, "", fg=AMBER, size=9, justify="left", wraplength=px(900))
+        self.skin_idea.pack(anchor="w", pady=(0, px(6)))
+        self._show_idea(None)
+        lay = self._row(_t("Вид интерфейса"), _t("КЛАССИЧЕСКИЙ — меню отсеков полосой, рабочее место на весь экран. ПУЛЬТ-КАБИНА — отсеки в доке слева, обои отсеков меняются слайдшоу, звук и экран на полке «ПРИБОРЫ» (F8), длинные ряды кнопок свёрнуты в «ещё». Работает с любым скином; функции и горячие клавиши те же."))
         self.layout_btns = {}
-        for key, name in (("classic", _t("КЛАССИЧЕСКИЙ")), ("alt", _t("АЛЬТЕРНАТИВНЫЙ")), ("experienced", _t("ОПЫТНЫЙ ПИЛОТ"))):
+        for key, name in (("classic", _t("КЛАССИЧЕСКИЙ")), ("alt", _t("ПУЛЬТ-КАБИНА"))):
             b = HudButton(lay, name, lambda k=key: self._set_layout(k), height=30, font_size=8)
             b.pack(side=tk.LEFT, padx=px(2))
             self.layout_btns[key] = b
+        shl = self._row(_t("Оболочка «Опытный пилот»"), _t("Ложится поверх любого скина и вида: на экране только фотографии его мира, отсеки спрятаны в чёрточки сверху и справа. Цвета, приборы и голос остаются от выбранного скина. F10 — надеть или снять в любой момент."))
+        self.shell_btn = HudButton(shl, _t("○ ВЫКЛ"), lambda: self._set_shell(None), width=90, height=30, font_size=8)
+        self.shell_btn.pack(side=tk.LEFT, padx=px(2))
         from stamina import alt_ui as _alt
         self.wall_btns = {}
         # Слайдшоу обоев есть только во вселенной «Пульт-кабина»: в классике строки нет
@@ -1268,37 +1277,29 @@ class SettingsScreen(tk.Frame):
             b.set_active(k == key)
 
     def _set_layout(self, key: str) -> None:
-        """Вид интерфейса: классический / альтернативный (stamina/alt_ui.py)."""
+        """Вид интерфейса: классический или «Пульт-кабина» (stamina/alt_ui.py)."""
         from stamina import alt_ui
-        key = key if key in alt_ui.LAYOUTS else alt_ui.DEFAULT_LAYOUT
-        prev = alt_ui.layout_of(self.app.store.settings)
-        self.app.store.settings["ui_layout"] = key
-        self.app.store.save_settings()
+        st = self.app.store.settings
+        prev = alt_ui.base_layout(st)
+        alt_ui.set_base(st, key)
         self.refresh()
-        if prev == key:
-            return
-        # Рама собирается при старте кабины — перезапускаем мягко, как при смене скина.
-        from stamina.app import relaunch
-        self.app._save_all()
-        if relaunch({"STAMINA_START": "settings:skins"}):
-            self.app.destroy()
+        if alt_ui.base_layout(st) != prev:
+            self.app.restyle()
+
+    def _show_idea(self, data: dict | None) -> None:
+        """Фраза о скине под курсором (или о текущем): чем он отличается, видно до щелчка."""
+        from stamina import i18n
+        self.skin_idea.configure(text=theme.theme_idea(data, i18n.language()))
+
+    def _set_shell(self, on: bool | None) -> None:
+        """Оболочка «Опытный пилот» поверх выбранных скина и вида."""
+        self.app.toggle_shell(on)
 
     def _set_skin(self, key: str) -> None:
-        from stamina import theme as th
-        changed = th.theme_id() != key
         self.app.store.settings["skin"] = key
-        self.app.apply_settings()
-        if changed:
-            # Скин красит и переименовывает весь пульт: чтобы не осталось кусков старого скина,
-            # пересобираем интерфейс заново (прогресс сохраняется) и возвращаемся на эту вкладку.
-            from stamina.app import relaunch
-            self.app._save_all()
-            if relaunch({"STAMINA_START": "settings:skins"}):
-                self.app.destroy()
-                return
         self.refresh()
-        for k, b in getattr(self, "skin_btns", {}).items():
-            b.set_active(k == key)
+        if theme.theme_id() != key:
+            self.app.restyle()
 
     def _set_wall(self, sec: int) -> None:
         self.app.store.settings["alt_wall_interval"] = int(sec)
@@ -1346,19 +1347,13 @@ class SettingsScreen(tk.Frame):
             self.app.destroy()
 
     def _set_ui_scale(self, key: str) -> None:
-        from stamina import theme as th
-        from stamina.app import relaunch
-        key = th.set_ui_scale(key)
+        key = key if key in theme.UI_PRESETS else "M"
         prev = self.app.store.settings.get("ui_scale")
         self.app.store.settings["ui_scale"] = key
         self.app.store.save_settings()
         self.refresh()
-        if prev == key:
-            return
-        # Сразу применяем весь UI (шрифты/отступы завязаны на старте) — как смена скина.
-        self.app._save_all()
-        if relaunch({"STAMINA_START": "settings:more"}):
-            self.app.destroy()
+        if prev != key:
+            self.app.restyle()
 
     def _test_sound(self) -> None:
         snd = self.app.sound
@@ -1531,8 +1526,12 @@ class SettingsScreen(tk.Frame):
             b.set_active(k == st.get("living_space", "light"))
         for k, b in getattr(self, "skin_btns", {}).items():
             b.set_active(k == st.get("skin", "spaceship"))
-        for k, b in getattr(self, "layout_btns", {}).items():
-            b.set_active(k == (st.get("ui_layout") or "classic"))
+        from stamina import alt_ui as _alt
+        for k, b in self.layout_btns.items():
+            b.set_active(k == _alt.base_layout(st))
+        on = _alt.shell_on(st)
+        self.shell_btn.set_text(_t("● ВКЛ") if on else _t("○ ВЫКЛ"))
+        self.shell_btn.set_active(on)
         if getattr(self, "wall_btns", None):
             from stamina import alt_ui as _alt
             for k, b in self.wall_btns.items():

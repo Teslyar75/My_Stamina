@@ -5493,5 +5493,16 @@
   "Услуга {0}": "Leistung {0}",
   "Статья {0}": "Beitrag {0}",
   "Возможность {0}": "Funktion {0}",
-  "\n• СХЕМА ▾ — блок-схема или макет сайта прямо в тексте; «+ НОВЫЙ» ▾ — отдельным документом. Двойной щелчок по схеме — правка. Из списка шагов схема строится сама. КАРТИНКОЙ ▾ — PNG, SVG, а макет ещё и страницами HTML.": "\n• SCHEMA ▾ — Flussdiagramm oder Website-Entwurf direkt im Text; „+ NEU“ ▾ — als eigenes Dokument. Doppelklick auf das Schema — bearbeiten. Aus einer Schrittliste entsteht das Schema von selbst. ALS BILD ▾ — PNG, SVG, ein Entwurf auch als HTML-Seiten."
+  "\n• СХЕМА ▾ — блок-схема или макет сайта прямо в тексте; «+ НОВЫЙ» ▾ — отдельным документом. Двойной щелчок по схеме — правка. Из списка шагов схема строится сама. КАРТИНКОЙ ▾ — PNG, SVG, а макет ещё и страницами HTML.": "\n• SCHEMA ▾ — Flussdiagramm oder Website-Entwurf direkt im Text; „+ NEU“ ▾ — als eigenes Dokument. Doppelklick auf das Schema — bearbeiten. Aus einer Schrittliste entsteht das Schema von selbst. ALS BILD ▾ — PNG, SVG, ein Entwurf auch als HTML-Seiten.",
+  "ЗАПИСИ МАСТЕРА": "NOTIZEN DES MEISTERS",
+  "Облик сменится, как только Орион закончит ответ": "Das Aussehen wechselt, sobald Orion fertig geantwortet hat",
+  "Меняем облик, всё остаётся на своих местах": "Neues Aussehen, alles bleibt an seinem Platz",
+  "КЛАССИЧЕСКИЙ — меню отсеков полосой, рабочее место на весь экран. ПУЛЬТ-КАБИНА — отсеки в доке слева, обои отсеков меняются слайдшоу, звук и экран на полке «ПРИБОРЫ» (F8), длинные ряды кнопок свёрнуты в «ещё». Работает с любым скином; функции и горячие клавиши те же.": "KLASSISCH: Das Abteilungsmenü ist eine Leiste, der Arbeitsplatz füllt das Fenster. COCKPIT-PULT: Abteilungen im Dock links, wechselnde Hintergrundbilder, Ton und Bildschirm auf der Ablage „INSTRUMENTE“ (F8), lange Tastenreihen unter „mehr“. Funktioniert mit jedem Skin; Funktionen und Tastenkürzel bleiben gleich.",
+  "Оболочка «Опытный пилот»": "Hülle „Erfahrener Pilot“",
+  "Ложится поверх любого скина и вида: на экране только фотографии его мира, отсеки спрятаны в чёрточки сверху и справа. Цвета, приборы и голос остаются от выбранного скина. F10 — надеть или снять в любой момент.": "Legt sich über jeden Skin und jede Ansicht: nur Fotos seiner Welt, die Abteilungen stecken in den Strichen oben und rechts. Farben, Instrumente und Wortwahl bleiben die des gewählten Skins. F10 setzt sie jederzeit auf oder nimmt sie ab.",
+  "СЛЕДУЮЩИЙ СКИН": "NÄCHSTER SKIN",
+  "СНЯТЬ ОБОЛОЧКУ · F10": "HÜLLE ABNEHMEN · F10",
+  "Применить эту тему ко всей программе?": "Dieses Design auf das ganze Programm anwenden?",
+  "Меню отсеков: развернуть или свернуть · F8": "Abteilungsmenü: aus- oder einklappen · F8",
+  "Справка, слайды, полный экран, звук": "Hilfe, Diashow, Vollbild, Ton"
 }

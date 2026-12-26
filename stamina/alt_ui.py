@@ -117,14 +117,37 @@ SKIN_PROFILE = {"spaceship": "starship", "steampunk": "steampunk", "bathyscaphe"
 RAIL_WIDE, RAIL_NARROW = 178, 50
 
 
+def base_layout(settings: dict | None) -> str:
+    """Вид под оболочкой: classic | alt. Всё незнакомое — классический."""
+    return "alt" if (settings or {}).get("ui_layout") == "alt" else DEFAULT_LAYOUT
+
+
+def shell_on(settings: dict | None) -> bool:
+    """Надета ли оболочка «Опытный пилот». До 12.2026 она была третьим видом
+    (``ui_layout = "experienced"``) — такие профили читаем как «классика + оболочка»."""
+    st = settings or {}
+    return bool(st.get("pilot_shell")) or st.get("ui_layout") == "experienced"
+
+
+def set_base(settings: dict, key: str) -> None:
+    """Выбрать вид; оболочка остаётся как была."""
+    settings["pilot_shell"] = shell_on(settings)
+    settings["ui_layout"] = key if key == "alt" else DEFAULT_LAYOUT
+
+
+def set_shell(settings: dict, on: bool) -> None:
+    """Надеть или снять оболочку; скин и вид под ней не меняются."""
+    settings["ui_layout"] = base_layout(settings)
+    settings["pilot_shell"] = bool(on)
+
+
 def layout_of(settings: dict | None) -> str:
-    """Вид интерфейса из настроек; всё незнакомое — классический."""
-    v = (settings or {}).get("ui_layout", DEFAULT_LAYOUT)
-    return v if v in LAYOUTS else DEFAULT_LAYOUT
+    """Какую раму собирать: оболочка пилота ложится поверх любого вида."""
+    return "experienced" if shell_on(settings) else base_layout(settings)
 
 
 def is_alt_like(settings: dict | None) -> bool:
-    """Альтернативные рабочие виды (пульт/опытный пилот) — общая рамка/контент."""
+    """Виды с прокруткой содержимого (пульт-кабина, оболочка пилота)."""
     return layout_of(settings) in ("alt", "experienced")
 
 
@@ -2594,6 +2617,7 @@ def make_content(app, host) -> tk.Frame:
 def build_chrome(app) -> tk.Frame:
     """Собрать раму альтернативного вида на ``app`` (Cockpit). Возвращает рамку,
     в которую кабина кладёт ``content`` (справа от дока)."""
+    from stamina import tips
     from stamina.hud import HudButton as HB
     prof = profile_id()
     pdata = PROFILES[prof]
@@ -2659,7 +2683,7 @@ def build_chrome(app) -> tk.Frame:
     srow = tk.Frame(mid, bg=head_bg)
     srow.pack(side=tk.TOP, anchor="w", fill=tk.X)
     # подзаголовок переносится по словам, а не обрезается (узкая шапка, шрифт с засечками)
-    sub = tk.Label(srow, text=tr_(pdata["subtitle"]), bg=head_bg, fg=theme.CYAN_DIM, font=theme.font(7, True),
+    sub = tk.Label(srow, text=tr_(pdata["subtitle"]), bg=head_bg, fg=theme.MUTED, font=theme.font(7, True),
                    anchor="w", justify="left", wraplength=px(260))
     sub.pack(side=tk.LEFT, anchor="w", fill=tk.X, expand=True, padx=(px(8), 0))
     app._alt_subtitle = sub
@@ -2707,7 +2731,7 @@ def build_chrome(app) -> tk.Frame:
     # поля: широкие на большом экране (видны обои), узкие на маленьком — экран важнее
     _mw, _mh = monitors.area_size(app)
     small = _mw <= 1366 or _mh <= 800
-    gap = px(10 if small else 22)   # щедрые поля: обои видны вокруг панелей
+    gap = px(8 if small else 14)    # обои видны вокруг панелей, но рабочее место важнее
     rail_bg = blend(BG, theme.AMBER, 0.05) if prof == "steampunk" else blend(BG, theme.CYAN, 0.03)
     rail_box = wrap(body, prof, bg=rail_bg, title=tr_(pdata["rail"]) if prof != "generic" else "", edge=10)
     rail_box.pack(side=tk.LEFT, fill=tk.Y, padx=(gap, 0), pady=gap)
@@ -2731,6 +2755,8 @@ def build_chrome(app) -> tk.Frame:
             b.bind("<Button-3>", lambda _e: app.bridge_menu())
         b.pack(side=tk.TOP, padx=px(6), pady=px(2), anchor="w")
         b.nav_menu = True
+        tips.attach(b, lambda n=name, t=title, b=b: tips.zone_caption(t, n, [z for z, _t in app.SCREENS]) if b.narrow else "",
+                    "right")
         app.nav_buttons[name] = b
     app._alt_rail_hint = tk.Label(rail.inner, text=tr_("Ctrl+1…{0} — отсеки").format(len(app.SCREENS)), bg=rail_bg,
                                   fg=theme.FAINT, font=theme.font(7))
@@ -2750,14 +2776,13 @@ def build_chrome(app) -> tk.Frame:
     app.crumbs = tk.Frame(col, bg=BG)
     app.crumbs.pack(fill=tk.X, padx=px(14), pady=(px(4), 0))
     app.crumb_path = tk.Frame(app.crumbs, bg=BG)
-    app.crumb_path.pack(side=tk.LEFT)
-    tk.Frame(app.crumbs, bg=BG, width=px(16)).pack(side=tk.LEFT)
+    # путь уже написан в шапке крупно; здесь его не показываем — строка отдана работе
     app.subnav = tk.Frame(app.crumbs, bg=BG)
     app.subnav.pack(side=tk.LEFT)
     app.subnav_buttons = {}
     app._alt_banner = None
     if prof in COMPARTMENTS:
-        app._alt_banner = CompartmentBanner(col, prof, height=96, transition=bool(st.get("alt_transition", True)))
+        app._alt_banner = CompartmentBanner(col, prof, height=72, transition=bool(st.get("alt_transition", True)))
         app._alt_banner.pack(fill=tk.X, padx=px(14), pady=(px(4), 0))
     for i, (key, title) in enumerate(nav.BRIDGE_LEAVES, 1):
         b = HB(app.subnav, tr_(title), lambda k=key: app.show(k), height=26, font_size=8)
@@ -2775,6 +2800,7 @@ def build_chrome(app) -> tk.Frame:
     except Exception:  # noqa: BLE001
         app._alt_radio = None
     app.bind("<F8>", lambda _e: toggle_drawer(app) or "break")
+    rail.bind("<Configure>", lambda e: _fit_rail(app, int(e.height)), add="+")
     if st.get("alt_rail_narrow", True):
         toggle_rail(app, narrow=True, save=False)
     return col
@@ -2828,6 +2854,25 @@ def _fit_head(app, e) -> None:
                 hint.pack(side=tk.RIGHT, padx=px(10))
     except tk.TclError:
         pass
+
+
+RAIL_BTN, RAIL_BTN_MIN = 38, 20
+
+
+def _fit_rail(app, height: int) -> None:
+    """Все отсеки в доке видны сразу: в низком окне кнопки становятся ниже, а не уходят за край."""
+    bs = [b for b in app.nav_buttons.values() if isinstance(b, AltNavButton)]
+    if not bs or height < 10:
+        return
+    gap = max(1, min(px(2), height // (len(bs) * 14)))
+    free = height - px(34) - len(bs) * 2 * gap      # 34 — строка со стрелкой дока
+    h = max(px(RAIL_BTN_MIN), min(px(RAIL_BTN), free // len(bs)))
+    if (h, gap) == getattr(app, "_alt_rail_fit", None):
+        return
+    app._alt_rail_fit = (h, gap)
+    for b in bs:
+        b.configure(height=h)
+        b.pack_configure(pady=gap)
 
 
 def toggle_drawer(app, open_: bool | None = None) -> None:

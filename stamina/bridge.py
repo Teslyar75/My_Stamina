@@ -11,8 +11,7 @@ from typing import TYPE_CHECKING
 from stamina import layouts, missions, theme
 from stamina.engine import DONE, ERROR, TypingEngine
 from stamina.hud import (
-    HudButton, HudKeyboard, HudPanel, Readouts, RingGauge, SegmentBar, SpeedGauge,
-    TranslatorPanel, Viewport,
+    HudButton, HudPanel, TranslatorPanel, Viewport, fit_text,
 )
 from stamina.session_storage import SessionState, clear_session, load_session, save_session
 from stamina.theme import (
@@ -65,11 +64,11 @@ class MissionStrip(tk.Canvas):
             return
         self.create_polygon(px(2), px(8), px(10), px(8), px(10), h - px(8), px(2), h - px(8),
                             fill=AMBER, outline="")
-        self.create_text(px(20), px(16), text=self.title, anchor="w", fill=TEXT,
-                         font=theme.font(14, True))
-        self.create_text(px(20), px(38), text=self.subtitle, anchor="w", fill=MUTED,
-                         font=theme.font(9))
         bw = min(px(380), w * 0.34)
+        room = int(w - bw - px(44))       # заголовок и цель не заезжают под полосу прогресса
+        for y, text, col, f in ((px(16), self.title, TEXT, theme.font(14, True)),
+                                (px(38), self.subtitle, MUTED, theme.font(9))):
+            self.create_text(px(20), y, text=fit_text(f, text, room), anchor="w", fill=col, font=f)
         x2 = w - px(4)
         x1 = x2 - bw
         y1, y2 = px(26), px(40)
@@ -81,10 +80,12 @@ class MissionStrip(tk.Canvas):
         for i in range(1, 10):
             x = x1 + bw * i / 10
             self.create_line(x, y1 + px(2), x, y2 - px(2), fill=blend(BG, LINE, 0.5))
-        self.create_text(x1, px(14), text=t("ПРОГРЕСС МАРШРУТА"), anchor="w", fill=MUTED,
-                         font=theme.font(8, True))
-        self.create_text(x2, px(14), text=self.progress_text, anchor="e", fill=CYAN,
-                         font=theme.font(9, True, mono=True))
+        num = self.create_text(x2, px(14), text=self.progress_text, anchor="e", fill=CYAN,
+                               font=theme.font(9, True, mono=True))
+        left = (self.bbox(num) or (x2,))[0] - px(8)
+        f = theme.font(8, True)
+        self.create_text(x1, px(14), text=fit_text(f, t("ПРОГРЕСС МАРШРУТА"), int(left - x1)), anchor="w",
+                         fill=MUTED, font=f)
 
 
 #: Окно двойного Esc: второе нажатие быстрее — выход из отсека.
@@ -125,64 +126,37 @@ class Bridge(tk.Frame):
 
     # ------------------------------------------------------------------
     def _build(self) -> None:
-        self.grid_columnconfigure(0, weight=0, minsize=px(220))
-        self.grid_columnconfigure(1, weight=1)
-        self.grid_columnconfigure(2, weight=0, minsize=px(220))
-        self.grid_rowconfigure(3, weight=1)
-
+        self._alt_responsive = True       # раскладку выбирает скин, а не уплотнитель «Пульта-кабины»
         self.strip = MissionStrip(self)
-        self.strip.grid(row=0, column=0, columnspan=3, sticky="ew", padx=px(10), pady=(px(6), 0))
-
         st = self.app.store.settings
         self.viewport = Viewport(self, FONT_SIZES.get(st["font"], 26))
-        self.viewport.grid(row=1, column=0, columnspan=3, sticky="ew", padx=px(10), pady=px(6))
-
         self.uplink = TranslatorPanel(self)
         self.viewport.set_style(st)
         self.uplink.set_style(st)
-        self.uplink.grid(row=2, column=0, columnspan=3, sticky="ew", padx=px(10), pady=(0, px(6)))
+        from stamina import bridge_layouts
+        bridge_layouts.build(self)
         self.uplink.grid_remove()
 
-        left = HudPanel(self, t("ДВИГАТЕЛЬ"))
-        left.grid(row=3, column=0, sticky="nsew", padx=(px(10), px(5)), pady=(0, px(8)))
-        self.speed = SpeedGauge(left.body)
-        self.speed.pack(fill=tk.BOTH, expand=True)
-        self.rhythm = SegmentBar(left.body, t("РИТМ ПЕЧАТИ"), color="auto")
-        self.rhythm.pack(fill=tk.X, pady=(px(4), 0))
-
-        center = HudPanel(self, t("НАВИГАЦИЯ ПАЛЬЦЕВ"), accent=AMBER)
-        center.grid(row=3, column=1, sticky="nsew", padx=px(5), pady=(0, px(8)))
-        self.center = center
-        self.keyboard = HudKeyboard(center.body)
+        center = self.center
         self.keyboard.pack(fill=tk.BOTH, expand=True)
         self.keyboard.set_zones(st["zones"])
         bar = tk.Canvas(center.body, bg=PANEL, highlightthickness=0, bd=0, height=px(28))
         bar.pack(fill=tk.X, pady=(px(4), 0))
-        self.btn_pause = HudButton(bar, t("❚❚ ПАУЗА  Esc/Del"), self.toggle_pause, height=28, font_size=9,
-                                   width=200)
+        self.btn_pause = HudButton(bar, t("❚❚ ПАУЗА  Esc/Del"), self.toggle_pause, height=28, font_size=8)
         self.btn_pause.pack(side=tk.LEFT)
-        HudButton(bar, "?", lambda: self.app.open_help(), height=28, font_size=10,
-                  width=32, color=AMBER).pack(side=tk.RIGHT)
         HudButton(bar, t("↻ ЗАНОВО  F5"), self.app.restart_current, height=28,
-                  font_size=9).pack(side=tk.LEFT, padx=px(6))
+                  font_size=8).pack(side=tk.LEFT, padx=px(6))
         self.btn_zen = HudButton(bar, t("◯ ДЗЕН  Ctrl+M"), lambda: self.app.zen.toggle(), height=28,
-                                 font_size=9)
+                                 font_size=8)
         self.btn_zen.pack(side=tk.LEFT, padx=(0, px(6)))
         self.btn_heat = HudButton(bar, t("ТЕПЛОВАЯ КАРТА"), self.toggle_heat, height=28,
-                                  font_size=9, color=AMBER)
+                                  font_size=8, color=AMBER)
         self.btn_heat.pack(side=tk.RIGHT)
+        self.bind("<Configure>", lambda e: self.after(1, self._stack_if_narrow, e.width, bar), add="+")
         self.legend = tk.Label(bar, text="", bg=PANEL, fg=MUTED, font=theme.font(8))
         self.legend.pack(side=tk.RIGHT, padx=px(8))
         if not st["keyboard"]:
             self.keyboard.pack_forget()
-
-        right = HudPanel(self, t("ТЕЛЕМЕТРИЯ"))
-        right.grid(row=3, column=2, sticky="nsew", padx=(px(5), px(10)), pady=(0, px(8)))
-        self.ring = RingGauge(right.body)
-        self.ring.pack(fill=tk.BOTH, expand=True)
-        self.readouts = Readouts(right.body, rows=4)
-        self.readouts.pack(fill=tk.X)
-        self.panels = [left, center, right]
 
         self.show_idle()
         self.refresh_stats()
@@ -196,6 +170,17 @@ class Bridge(tk.Frame):
         self.viewport.set_state(mode="idle", message=message, sub_message=sub,
                                 status=t("ОЖИДАНИЕ"), status_color=MUTED, finger="")
         self.keyboard.highlight(None)
+
+    def _stack_if_narrow(self, width: int, bar) -> None:
+        """Узкое окно «Пульта-кабины»: кнопки полёта не влезли рядом с приборами — всё в один
+        столбец с прокруткой. В классике прокрутки нет, там раскладка остаётся."""
+        if width < px(200) or getattr(self.app, "_alt_view", None) is None or getattr(self, "_alt_stacked", False):
+            return
+        if self.center.winfo_width() < bar.winfo_reqwidth() + px(20):
+            from stamina import alt_ui
+            self._alt_responsive = False
+            if alt_ui._stack_grid(self):
+                self.keyboard.configure(height=px(200))
 
     def _window(self, full: str, index: int) -> tuple[int, str, int]:
         """Окно текста вокруг курсора → (смещение, кусок текста, индекс внутри куска).

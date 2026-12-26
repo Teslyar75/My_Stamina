@@ -19,22 +19,31 @@ GAP = 4
 HOME_ID = "xp_home"
 
 
-#: Только космос: виды корабля и станции. Растения на станции (Veggie с салатом),
-#: люди без скафандров и зал экипажа (lounge_*) в слайдер «Опытного пилота» не берём —
-#: они ломали атмосферу. Не возвращать без просьбы пилота.
-def _core_wallpapers() -> list:
-    base = Path(__file__).resolve().parents[1] / "assets" / "alt_wallpapers" / "starship"
-    names = ["bridge.jpg", "bridge_2.jpg", "bridge_3.jpg", "bridge_4.jpg"]
-    out = []
-    for n in names:
-        p = base / n
-        if p.is_file():
-            out.append(p)
-    return out
+ASSETS = Path(__file__).resolve().parents[1] / "assets"
+SKIN_ID, OFF_ID = "xp_skin", "xp_off"
+
+
+def _core_wallpapers(skin: str | None = None, cabin: bool = False) -> list[Path]:
+    """Фотографии пустого вида — из мира того скина, на который надета оболочка.
+
+    Звездолёт — только космос: виды корабля и станции. Растения на станции, люди без
+    скафандров и зал экипажа (lounge_*) ломали атмосферу — не возвращать без просьбы пилота.
+    Остальные миры: поверх «Пульта-кабины» — обои их отсеков, поверх классики — виды места.
+    """
+    skin = skin or theme.DEFAULT_THEME_ID
+    walls = ASSETS / "alt_wallpapers" / alt_ui.profile_id(skin)
+    if skin == theme.DEFAULT_THEME_ID:
+        return sorted(walls.glob("bridge*.jpg"))
+    rooms, views = sorted(walls.glob("*.jpg")), sorted((ASSETS / "idle_photos" / skin).glob("*.jpg"))
+    return (rooms or views) if cabin else (views or rooms)
 
 
 def build_chrome(app) -> tk.Frame:
-    """Build experienced-pilot chrome. Returns the hidden work-area host.
+    """Оболочка «Опытный пилот»: ложится поверх любого скина и вида.
+
+    Палитра, формы кнопок и приборов, компоновка мостика, голос и фотографии — от скина под
+    ней; рама рабочего окна — от вида (классика — чистый лист, «Пульт-кабина» — рама мира).
+    Оболочка добавляет только своё: пустой вид, две ленты чёрточек и радио.
 
     The home screen is only a full-window slideshow canvas. Ribbon dashes are
     drawn on that same canvas; the work window is a separate frame which stays
@@ -70,10 +79,14 @@ def build_chrome(app) -> tk.Frame:
     slides = Slideshow(canvas, interval_ms=25000, fade_ms=900, scrim_alpha=0.0,
                        on_frame=_raise_ribbons)
     app._xp_slideshow = slides
-    slides.set_frames(_core_wallpapers())
+    skin, cabin = theme.theme_id(), alt_ui.base_layout(st) == "alt"
+    frames = _core_wallpapers(skin, cabin)
+    slides.set_frames(frames)
     slides.start()
+    # Земля из космоса — картина «Звездолёта»; остальным мирам она чужая
+    space = skin == theme.DEFAULT_THEME_ID
 
-    manifest = Path(__file__).resolve().parents[1] / "assets" / "backgrounds" / "earth" / "manifest.json"
+    manifest = ASSETS / "backgrounds" / "earth" / "manifest.json"
 
     def _on_earth(path):
         try:
@@ -84,12 +97,13 @@ def build_chrome(app) -> tk.Frame:
     app._xp_earth = EarthDownloader(manifest, on_ready=_on_earth)
     try:
         cached = app._xp_earth.cached_files()
-        if cached:
-            slides.set_frames(_core_wallpapers() + cached)
+        if cached and space:
+            slides.set_frames(frames + cached)
     except Exception:
         pass
     try:
-        app._xp_earth.start()
+        if space:
+            app._xp_earth.start()
     except Exception:
         pass
 
@@ -207,11 +221,14 @@ def build_chrome(app) -> tk.Frame:
             _place_overlays()
             # FocusMode спрятал кнопку ЭКРАН как «соседа» рабочего окна — вернём её.
             screen_btn = getattr(app, "_xp_screen_button", None)
-            if screen_btn is not None and not screen_btn.winfo_ismapped():
-                screen_btn.place(x=px(12), rely=1, y=-px(12), anchor="sw")
+            if screen_btn is not None:      # в верхней полосе: внизу слева она закрывала отсек
+                screen_btn.place(relx=1, rely=0, x=-px(SIDE_W) - px(12), y=px(6), anchor="ne")
             _use_ribbon_surface(top_overlay, side_overlay)
         else:
             app._xp_work_open = False
+            screen_btn = getattr(app, "_xp_screen_button", None)
+            if screen_btn is not None:
+                screen_btn.place(relx=0, rely=1, x=px(12), y=-px(12), anchor="sw")
             _use_ribbon_surface(canvas, canvas)
             work.place_forget()
             top_overlay.place_forget()
@@ -234,12 +251,16 @@ def build_chrome(app) -> tk.Frame:
     # zen_mode ищет хук на самом виджете: он сработает и для Ctrl+O, и для Esc Esc.
     work.after_zen_toggle = _on_zen
 
-    inner = tk.Frame(work, bg=BG)
+    if cabin:                        # под оболочкой «Пульт-кабина»: окно в раме своего мира
+        framed = alt_ui.wrap(work, prof, bg=BG, edge=12)
+        holder, inner = framed, framed.inner
+    else:
+        holder = inner = tk.Frame(work, bg=BG)
     # Верхняя и правая полосы заняты чёрточками — контент под них не заезжает.
-    inner.pack(fill=tk.BOTH, expand=True,
+    holder.pack(fill=tk.BOTH, expand=True,
                padx=(px(8), px(SIDE_W) + px(16)),
                pady=(px(TOP_H) + px(10), px(8)))
-    app._alt_frames = []
+    app._alt_frames = [holder] if cabin else []
 
     # Всё, что ждёт кабина от шапки, живёт внутри скрытого рабочего окна.
     tools = tk.Frame(work, bg=BG)
@@ -319,11 +340,25 @@ def _top_action_factory(app):
         if iid == HOME_ID:
             close_work(app)
             return
+        if iid == SKIN_ID:
+            next_skin(app)
+            return
+        if iid == OFF_ID:
+            app.toggle_shell(False)
+            return
         if not from_popup:
             return
         app.show_zone(iid)
         open_work(app)
     return action
+
+
+def next_skin(app) -> None:
+    """Сменить мир, не выходя из оболочки."""
+    ids = [m["id"] for m in theme.list_themes()]
+    cur = theme.theme_id()
+    app.store.settings["skin"] = ids[(ids.index(cur) + 1) % len(ids)] if cur in ids else ids[0]
+    app.restyle()
 
 
 def _side_action_factory(app):
@@ -338,15 +373,12 @@ def _side_action_factory(app):
 def _lift_chrome(app) -> None:
     """Порядок слоёв: фото → рабочее окно → чёрточки → радио."""
     def lift(widget) -> None:
-        # HudButton и наладки — Canvas: их `raise` означает tag_raise, а не подъём
-        # виджета. Не даём этому сбою оборвать восстановление хрома.
+        # У Canvas (накладки, HudButton) ``lift`` поднимает фигуры, а не сам виджет: рабочее
+        # окно вставало выше лент, и чёрточки пропадали. Зовём ``raise`` окна напрямую.
         try:
-            widget.lift()
+            tk.Misc.tkraise(widget)
         except tk.TclError:
-            try:
-                widget.tag_raise("all")
-            except tk.TclError:
-                pass
+            pass
 
     work = getattr(app, "_xp_work", None)
     if work is not None and work.winfo_exists() and work.winfo_ismapped():
@@ -424,7 +456,10 @@ def _bottom_activate(app, item_id: str) -> None:
 
 
 def _rebuild_top(app) -> None:
-    items = [{"id": HOME_ID, "label": "⌂ " + tr_("ДОМОЙ")}]
+    home = "⌂ " + tr_("ДОМОЙ")
+    items = [{"id": HOME_ID, "label": home, "children": [
+        {"id": HOME_ID, "label": home}, {"id": SKIN_ID, "label": "◐ " + tr_("СЛЕДУЮЩИЙ СКИН")},
+        {"id": OFF_ID, "label": "▣ " + tr_("СНЯТЬ ОБОЛОЧКУ · F10")}]}]
     for name, title in getattr(app, "SCREENS", []):
         children = []
         if name == "bridge":
