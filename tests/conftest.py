@@ -74,6 +74,34 @@ def _isolate_stamina_globals():
             c.clear()
 
 
+def _retry_tk_startup() -> None:
+    """Windows: под нагрузкой tk.Tk() изредка не может прочитать свой же auto.tcl / tk.tcl
+    («couldn't read file ... no such file or directory»), хотя файл на месте. Одна повторная
+    попытка - только для этой ошибки, остальные видны как прежде."""
+    import time
+    import tkinter
+
+    start = tkinter.Tk.__init__
+
+    def init(self, *args, **kwargs):
+        try:
+            start(self, *args, **kwargs)
+        except tkinter.TclError as e:
+            if "couldn't read file" not in str(e):
+                raise
+            time.sleep(0.5)
+            start(self, *args, **kwargs)
+
+    tkinter.Tk.__init__ = init
+
+
+if sys.platform == "win32":
+    try:
+        _retry_tk_startup()
+    except ImportError:
+        pass
+
+
 # Эти тесты сами просят настоящий фокус клавиатуры.
 _REAL_FOCUS = {"test_docs_tools", "test_english_scanner_compact", "test_keynav"}
 
