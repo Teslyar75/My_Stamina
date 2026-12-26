@@ -211,6 +211,12 @@ def _rgb(color: str) -> tuple[int, int, int]:
     return int(color[0:2], 16), int(color[2:4], 16), int(color[4:6], 16)
 
 
+def is_light() -> bool:
+    """Светлый скин: тёмный текст на светлом фоне."""
+    r, g, b = (int(BG[i:i + 2], 16) for i in (1, 3, 5))
+    return 0.299 * r + 0.587 * g + 0.114 * b > 140
+
+
 def blend(c1: str, c2: str, t: float) -> str:
     t = max(0.0, min(1.0, t))
     r1, g1, b1 = _rgb(c1)
