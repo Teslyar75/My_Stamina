@@ -345,6 +345,7 @@ class Cabinet(Desk):
         self.basics = self._basics(f, "", in_days(7), "")
         self.works = self._switch(f, WORKS, "homework", self._set_work)
         self.work_note = L(f, _t("На каждый пункт один ответ, без подсказок. Итог — в процентах."), fg=MUTED, size=9)
+        self.work_note.configure(anchor="w")
         row = self.goal_row = Flow(f, gap=4, bg=PANEL)
         row.pack(fill=tk.X, pady=px(4))
         row.add(L(row, _t("Сколько раз выполнить каждый пункт"), fg=MUTED))
