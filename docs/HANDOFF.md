@@ -2,7 +2,7 @@
 
 ## «Мобильный модуль»: сборка с новинками (26.12.2026, ветка `agent/claude/module-update` в программе и на сайте)
 
-Done: `stamina/mobile_module/bundle` — сборка New_MyLingoStar `091df48`, та же, что в `frontend/public/mobile-module` сайта. Код программы не менялся.
+Done: `stamina/mobile_module/bundle` — сборка New_MyLingoStar `d18b0c2`, та же, что в `frontend/public/mobile-module` сайта. Код программы не менялся.
 
 Decisions: на старом сервере модуль работает: город хранится на устройстве, партнёров нет, про речь на DE/ES/FR/IT сообщает, что модели нет.
 
