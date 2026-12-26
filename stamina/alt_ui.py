@@ -340,9 +340,9 @@ class AltNavButton(HudButton):
         return ("white" if self._active else gold if lit else blend(theme.TEXT, gold, 0.4)), px(24)
 
     def _nav_scriptorium(self, w, h, col, lit):
-        """Скрипторий: строка рукописи — пергаментная плашка, красная рубрика-буквица слева;
+        """Скрипторий: строка рукописи — пергаментная плашка, охристая рубрика-буквица слева;
         активная — с золотой рамкой."""
-        parch, ink, red, gold = "#d9c69a", "#3a2a1a", "#9b2226", "#c8a040"
+        parch, ink, red, gold = "#d9c69a", "#3a2a1a", "#875240", "#b89b62"
         fill = blend(theme.BG, parch, 0.28 if self._active else 0.16 if lit else 0.08)
         self.create_rectangle(px(3), px(3), w - px(4), h - px(4), fill=fill,
                               outline=gold if self._active else blend(theme.BG, ink if not lit else gold, 0.6))
@@ -352,14 +352,14 @@ class AltNavButton(HudButton):
         return (theme.TEXT if lit else blend(theme.TEXT, parch, 0.3)), px(10) + s
 
     def _nav_zen_garden(self, w, h, col, lit):
-        """Сад дзен: скруглённая плашка рисовой бумаги; слева круг-энсо, активная — с красной печатью."""
+        """Сад дзен: скруглённая плашка рисовой бумаги; слева круг-энсо, активная — с глиняной печатью."""
         paper = blend(theme.BG, "#e8e0cc", 0.25 if self._active else 0.14 if lit else 0.07)
         rrect(self, px(3), px(3), w - px(4), h - px(4), px(8), fill=paper,
               outline=blend(theme.BG, "#1c1c1a" if not lit else theme.TEXT, 0.5))
         r = min(px(7), h / 3)
         cx, cy = px(14), h / 2
         if self._active:
-            self.create_rectangle(cx - r, cy - r, cx + r, cy + r, fill="#b5302a", outline="")
+            self.create_rectangle(cx - r, cy - r, cx + r, cy + r, fill="#94664c", outline="")
         else:
             self.create_arc(cx - r, cy - r, cx + r, cy + r, start=100, extent=310, style="arc",
                             outline=theme.TEXT if lit else blend(theme.BG, theme.TEXT, 0.5), width=2)
@@ -498,7 +498,7 @@ class OrnamentBand(tk.Canvas):
 
     def _draw_scriptorium(self, w: int, h: int) -> None:
         """Скрипторий: виноградная лоза — волнистый стебель с листьями и золотыми ягодами."""
-        ink, red, gold, leaf = "#3a2a1a", "#9b2226", "#c8a040", "#5a7a3a"
+        ink, red, gold, leaf = "#3a2a1a", "#875240", "#b89b62", "#7a8560"
         self.create_rectangle(0, 0, w, h, fill=blend(theme.BG, "#d9c69a", 0.12), outline="")
         pts = []
         for x in range(0, w + px(8), px(8)):
@@ -845,7 +845,7 @@ class SkinFrame(tk.Frame):
         """Скрипторий: пергаментная кайма, двойная чернильная линейка, красно-золотая
         ромбовая плетёнка и иллюминированные квадраты по углам."""
         e = self.edge
-        parch, ink, red, gold = "#d9c69a", "#3a2a1a", "#9b2226", "#c8a040"
+        parch, ink, red, gold = "#d9c69a", "#3a2a1a", "#875240", "#b89b62"
         cv.create_rectangle(0, 0, w, h, fill=blend(theme.BG, parch, 0.22), outline="")
         horiz = side in ("top", "bottom")
         L = w if horiz else h
@@ -876,7 +876,7 @@ class SkinFrame(tk.Frame):
         """Сад дзен: мазок туши переменной толщины, бамбуковые узлы на боковинах,
         красная печать-ханко в углах верхней кромки."""
         e = self.edge
-        ink, seal, bamboo = "#1c1c1a", "#b5302a", "#7a8f4a"
+        ink, seal, bamboo = "#3a3a36", "#94664c", "#8a9a78"
         cv.create_rectangle(0, 0, w, h, fill=blend(theme.BG, "#e8e0cc", 0.18), outline="")
         horiz = side in ("top", "bottom")
         L = w if horiz else h
