@@ -247,6 +247,15 @@ class ScreenTest(Base):
         self.assertAlmostEqual(n["x"], was + 100, delta=10)
         self.assertEqual(self.scr.doc.schemes["images/1.png"]["nodes"][1]["x"], n["x"])
 
+    def test_site_answers_before_first_draw(self):
+        """До первой раскладки рисунка ещё нет, но блоки уже можно выбирать (на CI это падало)."""
+        self.scr.new_scheme(BUILD["shop"](), "Магазин")
+        v = self.scr._scheme["view"]
+        block = v.model.here["blocks"][2]
+        v.select(block["id"])
+        self.assertEqual(v.model.current["id"], block["id"])
+        self.assertEqual(v.place_of(block["id"])["id"], block["id"])
+
     def test_site_fields_and_play(self):
         self.scr.new_scheme(BUILD["shop"](), "Магазин")
         self.root.update()

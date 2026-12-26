@@ -754,7 +754,9 @@ class SiteEditor(_Editor):
         c.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         sb.config(command=c.yview)
         self.p = Painter(c)
-        self.scene: dict = {}
+        # страница известна сразу, рисунок появится после первой раскладки (_on_size): щелчок или
+        # клавиша до неё не должны падать на пустой сцене
+        self.scene: dict = core.page_scene(self.model.data, self.model.here, self.phone)
         self.drag: dict | None = None
         self._size_job = self._field_job = None
         self._fields: dict = {}
