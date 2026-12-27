@@ -322,6 +322,8 @@ def test_changed_copy_is_not_overwritten(monkeypatch, tmp_path):
     monkeypatch.setattr(updater, "stage_release", lambda *a, **k: staged.append(1))
     monkeypatch.setattr(updater, "write_update_notice", lambda *a: None)
     monkeypatch.setattr(orion, "PROJECT_DIR", tmp_path)
+    # отметка — в своей папке данных: общую видят тесты обновления
+    monkeypatch.setattr(orion, "_root", lambda: tmp_path / "data")
     (tmp_path / "stamina").mkdir()
     (tmp_path / "stamina" / "a.py").write_text("old", "utf-8")
     os.utime(tmp_path / "stamina" / "a.py", (1, 1))
