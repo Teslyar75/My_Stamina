@@ -737,6 +737,7 @@ class PageHelpDialog(tk.Toplevel):
             pass
         style.configure("Hud.Vertical.TScrollbar", background=PANEL_HI, troughcolor=BG2,
                         bordercolor=PANEL, arrowcolor=CYAN, lightcolor=PANEL_HI, darkcolor=PANEL_HI)
+        style.map("Hud.Vertical.TScrollbar", background=[("disabled", BG2)], arrowcolor=[("disabled", PANEL_HI)])
         sb = ttk.Scrollbar(box, orient=tk.VERTICAL, style="Hud.Vertical.TScrollbar")
         sb.pack(side=tk.RIGHT, fill=tk.Y)
         t = tk.Text(box, wrap=tk.WORD, bg=BG2, fg=TEXT, relief=tk.FLAT, padx=px(14), pady=px(12),

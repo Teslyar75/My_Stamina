@@ -620,7 +620,7 @@ class Cockpit(tk.Tk):
             status,
             text=(alt_ui.status_hint(_n_zones) if self._layout in ("alt", "experienced")
                   else tr_("F1 справка · F5 заново · Esc/Del пауза · Home Орион · PgUp слайды · PgDn экран · Ctrl+1…{0}").format(_n_zones)),
-            bg=status["bg"], fg=MUTED, font=theme.font(8))
+            bg=status["bg"], fg=MUTED, font=theme.font(8), anchor="w")
         self._status_hint.pack(side=tk.RIGHT, padx=px(10))
         if self._layout == "experienced":
             status.pack_forget()       # пустой вид: только фото, чёрточки и радио

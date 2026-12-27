@@ -308,10 +308,11 @@ class OrionScreen(tk.Frame):
 
     # -- вкладка ЧАТ -------------------------------------------------------
     def _build_chat(self, page: tk.Frame) -> None:
+        # кто на связи — своей строкой: рядом с кнопками часть кнопок в обычном окне пропадала
+        self.who = _label(page, "", fg=CYAN, size=10, bold=True, bg=BG, anchor="w")
+        self.who.pack(fill=tk.X, pady=(0, px(2)))
         bar = tk.Frame(page, bg=BG)
         bar.pack(fill=tk.X, pady=(0, px(4)))
-        self.who = _label(bar, "", fg=CYAN, size=10, bold=True, bg=BG)
-        self.who.pack(side=tk.LEFT)
         HudButton(bar, _t("СМЕНИТЬ"), self._cycle_agent, height=30, font_size=9,
                   color=CYAN).pack(side=tk.RIGHT, padx=(px(4), 0))
         HudButton(bar, _t("🔌 ПОДКЛЮЧИТЬ АГЕНТА"), self._connect_agent, height=30, font_size=9,
