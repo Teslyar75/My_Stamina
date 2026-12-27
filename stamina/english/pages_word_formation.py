@@ -1,4 +1,4 @@
-﻿"""Экран «Словообразование»: аффиксация, конверсия, словосложение, семейства слов.
+"""Экран «Словообразование»: аффиксация, конверсия, словосложение, семейства слов.
 
 Данные — stamina/english/data/word_formation.json.
 Паттерн UI как у фразовых глаголов: слева категории/фильтры, справа карточки.
@@ -604,7 +604,8 @@ class WordFormationPage(tk.Frame):
             L(head, f"{best}%", fg=col, size=9, bold=True, mono=True, bg=BG2).pack(side=tk.LEFT, padx=(px(8), 0))
 
         if self.ctx is not None and hasattr(self.ctx, "audio_button"):
-            self.ctx.audio_button(head, "▶", lambda p=self._target_text(e): p,
+            target_text = self._target_text(e)
+            self.ctx.audio_button(head, "▶", lambda p=target_text: p,
                                   height=22, font_size=8, width=36).pack(side=tk.RIGHT, padx=(px(2), 0))
 
         btn_hint = HudButton(head, "👁", None, height=22, font_size=8, width=36, active=False, color=AMBER)
