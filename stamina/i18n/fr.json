@@ -3085,7 +3085,6 @@
   "неправильный глагол": "verbe irrégulier",
   "нет\nобложки": "non\ncouvre",
   "нет PowerShell": "pas de PowerShell",
-  "нет mpv/ffplay — установите mpv для эфира": "pas de mpv/ffplay - définir le mpv pour la diffusion",
   "нет · ": "Non ·",
   "нет библиотек vosk / sounddevice (pip install vosk sounddevice)": "pas de bibliothèques vosk/sounddevice (pip install vosk sounddevice)",
   "нет данных": "aucune donnée",
@@ -5511,5 +5510,12 @@
   "На каждый пункт один ответ, без подсказок. Итог — в процентах.": "Une réponse par point, sans indice. Le résultat est en pourcentage.",
   "Результат {0}%": "Résultat {0}%",
   "не отвечал": "pas de réponse",
-  "Ответ принят. Результат увидите в конце.": "Réponse enregistrée. Vous verrez le résultat à la fin."
+  "Ответ принят. Результат увидите в конце.": "Réponse enregistrée. Vous verrez le résultat à la fin.",
+  "Ставлю недостающее: {0}. Система спросит пароль…": "Installation des éléments manquants : {0}. Le système demandera le mot de passe…",
+  "Ставлю недостающее: {0}…": "Installation des éléments manquants : {0}…",
+  "Не удалось поставить: {0}. Команда для терминала: {1}": "Échec de l’installation : {0}. Commande pour le terminal : {1}",
+  "Установлено: {0}": "Installé : {0}",
+  "Ставлю mpv — станция включится сама": "Installation de mpv — la station démarrera toute seule",
+  "нет mpv — поставлю сам, когда включите станцию": "pas de mpv — il sera installé au lancement d’une station",
+  "Ставлю голос — это займёт около минуты": "Installation de la voix — environ une minute"
 }

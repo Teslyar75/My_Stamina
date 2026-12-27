@@ -65,6 +65,9 @@ class Cockpit(tk.Tk):
         from stamina import reskin
         reskin.remember(self)
         self._assemble()
+        from stamina import auto_install
+        auto_install.bind(self, lambda text, tone: self.set_status(
+            text, {"ok": theme.GREEN, "bad": theme.RED}.get(tone, theme.AMBER)))
 
     def _assemble(self, again: bool = False) -> None:
         """Собрать кабину по настройкам пилота. ``again`` — пересборка в том же окне при

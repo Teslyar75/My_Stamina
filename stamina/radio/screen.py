@@ -188,7 +188,7 @@ class RadioScreen(tk.Frame):
             self.lbl_backend.configure(text=_t("приёмник: {0}").format(be.upper()), fg=MUTED)
         else:
             self.lbl_backend.configure(
-                text=_t("нет mpv/ffplay — установите mpv для эфира"), fg=AMBER)
+                text=_t("нет mpv — поставлю сам, когда включите станцию"), fg=AMBER)
 
     # ------------------------------------------------------------------ air
     def _build_air(self, parent) -> tk.Frame:
@@ -565,6 +565,10 @@ class RadioScreen(tk.Frame):
 
     def _play(self, st: dict) -> None:
         if not backend_ok():
+            from stamina import auto_install
+            if auto_install.start("mpv", lambda ok: self._safe_after(lambda: self._installed(ok, st)), again=True):
+                self.lbl_status.configure(text=_t("Ставлю mpv — станция включится сама"), fg=AMBER)
+                return
             self.app.set_status(_t("Установите mpv (или ffplay) для приёма эфира"), AMBER)
             self.lbl_status.configure(
                 text=_t("Нужен mpv: winget install shinchiro.mpv / sudo apt install mpv"), fg=AMBER)
@@ -575,6 +579,15 @@ class RadioScreen(tk.Frame):
             self.show("receiver")
         else:
             self.app.set_status(_t("Не удалось открыть поток"), RED)
+
+    def _installed(self, ok: bool, st: dict) -> None:
+        self._update_backend_label()
+        if ok:
+            self.lbl_status.configure(text="")
+            self._play(st)
+        elif not backend_ok():
+            self.lbl_status.configure(
+                text=_t("Нужен mpv: winget install shinchiro.mpv / sudo apt install mpv"), fg=AMBER)
 
     # ------------------------------------------------------------------ receiver
     def _build_receiver(self, parent) -> tk.Frame:

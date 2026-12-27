@@ -128,6 +128,33 @@ def init(root: tk.Tk) -> None:
     except tk.TclError:
         S = 1.0
     _pick_fonts(root)
+    if sys.platform != "win32":
+        k = _font_scale(root)
+        if k:
+            S = max(1.0, k)
+            try:
+                # font actual / tkfont.Font(font=…) переводят кегль через tk scaling: без этого
+                # ширина текста меряется с ошибкой в k раз, и подписи обрезаются зря
+                root.tk.call("tk", "scaling", k * 96 / 72)
+            except (tk.TclError, AttributeError):
+                pass
+
+
+def _font_scale(root: tk.Misc) -> float:
+    """Во сколько раз шрифт в пунктах крупнее, чем на экране 96 dpi (0 — не измерить).
+
+    На Linux кегль в пунктах Xft считает по ресурсу Xft.dpi (его ставит масштаб экрана
+    или «Крупный текст» в GNOME), а ``winfo fpixels`` — по размеру экрана, где в XWayland
+    всегда 96 dpi. Масштаб отступов берём из самого шрифта: иначе буквы вдвое больше плашек.
+    """
+    try:
+        points = tkfont.Font(root=root, family=HUD_FAMILY, size=720).metrics("linespace")
+        pixels = tkfont.Font(root=root, family=HUD_FAMILY, size=-960).metrics("linespace")
+    except (tk.TclError, RuntimeError):
+        return 0.0
+    if points <= 0 or pixels <= 0:
+        return 0.0
+    return round(points / pixels, 3)
 
 
 def _forget_root(root: tk.Misc) -> None:
