@@ -4,7 +4,7 @@ import inspect
 import tkinter as tk
 from dataclasses import dataclass, field
 
-from stamina import monitors, theme
+from stamina import monitors, skinkit, theme
 from stamina.theme import blend, px
 
 
@@ -306,7 +306,7 @@ class Timeline(tk.Canvas):
             x, ya = self._xy(cx, base_y)
             _, ybb = self._xy(cx, base_y + tick_h)
             self._tick_boxes[item.id] = (cx, base_y, cx, base_y + tick_h)
-            self.canvas.create_line(x, ya, x, ybb, fill=bright, width=width, tags=tags)
+            self._draw_dash(x, ya, x, ybb, bright, width, tags)
             if active:
                 x3, y3 = self._xy(cx - px(3), base_y + tick_h)
                 x4, y4 = self._xy(cx + px(3), base_y + tick_h + px(6))
@@ -323,7 +323,7 @@ class Timeline(tk.Canvas):
             xa, ya = self._xy(base_x - tick_w, cy)
             xb, _ = self._xy(base_x, cy)
             self._tick_boxes[item.id] = (base_x - tick_w, cy, base_x, cy)
-            self.canvas.create_line(xa, ya, xb, ya, fill=bright, width=width, tags=tags)
+            self._draw_dash(xa, ya, xb, ya, bright, width, tags)
             if active:
                 x3, y3 = self._xy(base_x + px(1), cy - px(3))
                 x4, y4 = self._xy(base_x + px(7), cy + px(3))
@@ -332,6 +332,50 @@ class Timeline(tk.Canvas):
                 x3, y3 = self._xy(base_x - px(6), cy - px(8))
                 x4, y4 = self._xy(base_x - px(2), cy - px(4))
                 self.canvas.create_oval(x3, y3, x4, y4, fill=theme.AMBER, outline="", tags=tags)
+
+    def _draw_dash(self, x0: float, y0: float, x1: float, y1: float, color: str, width: int, tags) -> None:
+        """Чёрточка в форме мира скина. Подложка цвета фона держит её видимой на любом фото."""
+        cv, style = self.canvas, skinkit.get("dash")
+        halo = theme.BG
+        under = tags[:3] + tags[4:]      # подложка — часть ленты, но не сама чёрточка (tags[3] — её id)
+        vert = x0 == x1
+        n = abs(y1 - y0) if vert else abs(x1 - x0)
+
+        def capsule(half: float, col: str, tags=tags) -> None:
+            box = (x0 - half, y0, x0 + half, y1) if vert else (x0, y0 - half, x1, y0 + half)
+            cv.create_polygon(skinkit.rounded(*box, half), fill=col, outline="", tags=tags)
+
+        if style == "bubble":            # пузырьки воздуха
+            r = px(2) + (width - 1) * 0.7
+            k = max(1, round(n / (r * 2.6)))
+            for i in range(k):
+                d = r + i * (n - 2 * r) / max(1, k - 1)
+                x, y = (x0, y0 + d) if vert else (x1 - d, y0)
+                cv.create_oval(x - r - 1, y - r - 1, x + r + 1, y + r + 1, fill=halo, outline="", tags=under)
+                cv.create_oval(x - r, y - r, x + r, y + r, fill="", outline=color, width=max(1, width - 1), tags=tags)
+        elif style == "pebble":          # речные камешки
+            half = px(2) + width * 0.5
+            capsule(half + 1.5, halo, under)
+            capsule(half, color)
+        else:
+            cv.create_line(x0, y0, x1, y1, fill=halo, width=width + 3, tags=under)
+            if style == "bar":           # неоновая трубка из сегментов
+                cv.create_line(x0, y0, x1, y1, fill=color, width=width + 2, dash=(6, 2), tags=tags)
+            elif style == "rule":        # двойная типографская линейка
+                o = 2
+                a, b = ((o, 0) if vert else (0, o))
+                cv.create_line(x0 - a, y0 - b, x1 - a, y1 - b, fill=color, width=width, tags=tags)
+                cv.create_line(x0 + a, y0 + b, x1 + a, y1 + b, fill=color, width=1, tags=tags)
+            elif style == "quill":       # штрих пера: от нажима к волоску
+                o = 1.5 + width * 0.6
+                pts = (x0 - o, y0, x0 + o, y0, x1, y1) if vert else (x1, y0 - o, x1, y0 + o, x0, y0)
+                cv.create_polygon(*pts, fill=color, outline="", tags=tags)
+            else:
+                cv.create_line(x0, y0, x1, y1, fill=color, width=width, tags=tags)
+                if style == "rivet":     # рычаг с латунной головкой
+                    r = px(1.6) + width * 0.5
+                    x, y = (x0, y0) if vert else (x1, y1)
+                    cv.create_oval(x - r, y - r, x + r, y + r, fill=color, outline=halo, tags=tags)
 
     def _draw_scroll_hint(self) -> None:
         w, h = self._view_size()

@@ -1,12 +1,12 @@
 # DESKTOP_MAP.md — Star Typing Desktop Architecture Map
 
-> Based on commit 2fe2496 (My_Stamina 3.9.26)
+> Refreshed against desktop commit `084520a` (Star Typing 3.9.32); Lounge details are checked against the desktop source.
 > 
 > **Architecture type**: Tkinter / Python desktop application
-> **Version**: 3.9.26
-> **Total Python modules (root level)**: 148 files
-> **Documented modules**: 93 files (63% coverage)
-> **Undocumented modules**: 55 files (core-misc-files.md)
+> **Version**: 3.9.32
+> **Total Python modules (root level)**: 122 files
+> **Documented modules**: 122 files (100% coverage)
+> **Undocumented modules**: 0 files
 
 ## High-Level Architecture
 
@@ -30,6 +30,12 @@ stamina/
 └── ... (other modules)
 ```
 
+## Lounge Reference (Desktop)
+
+The desktop Lounge presents eight cards in this order: **Tetris, Snake, Breakout, Terraformer, VIM, Docker, Linux, PowerShell**. The map's `ship-lounge-*` sections describe their launch paths, controls, help, and content sources. The web Lounge was aligned to the same card count and order; Terraformer now opens from the Lounge.
+
+Web UI parity does not yet mean one shared content database for every trainer: VIM lessons/help use shared content data, terminal mission/help definitions remain in backend code, and Terraformer strategy state remains in browser storage.
+
 ## Core Modules (Top-Level stamina/*.py)
 
 | Category | Key Files | Role |
@@ -38,7 +44,7 @@ stamina/
 | **Screens & Navigation** | `screen.py`, `nav_back.py`, `page_help.py` | Screen stacking, navigation, help |
 | **Themes & UI** | `theme.py`, `alt_ui.py`, `alt2_ui.py` | Theme system, alternative UI modes |
 | **Zen Mode** | `zen_mode.py`, `zen.py` | Full-screen mode with double-Esc exit |
-| **Miscellaneous** | 55 files in core-misc-files.md | Adapt, avatars, backups, hooks, various utilities |
+| **Miscellaneous** | 57 files in core-misc-files.md | Access rules, zone greetings, adapt, avatars, hooks, and utilities |
 
 ## Language Modules
 
@@ -92,19 +98,19 @@ output: sound (tts_edge.py), images, etc.
 
 ## Web Version Parallel
 
-The web version (`D:\tmp\stw-graphify`) implements similar concepts:
+The web version (`D:\Star Typing Web`) implements similar concepts:
 - **Entry**: HTTP server + page routing instead of Tkinter
 - **Screens**: Dynamic imports + URL routing vs. screen stacking
 - **Themes**: CSS variables vs. Tk theme system
-- **Progress**: Session storage / Redux vs. `store.settings`
-- **Zen mode**: Not directly equivalent (different UI paradigm)
+- **Progress**: API-backed progress for several trainers; Terraformer still stores strategy state in browser storage
+- **Zen mode**: Shared Help and fullscreen controls are present in Lounge trainers
 
 ## How to Explore Further
 
-1. **Run graphify queries**: `graphify query "<question>" --graph D:\tmp\st-graphify-scratch\graphify-out\graph.json`
+1. **Run graphify queries**: `graphify query "<question>" --graph <separate-copy>\graphify-out\graph.json`
 2. **Read section docs**: `docs/graphify/sections/` for detailed module documentation
 3. **Check coverage**: `COVERAGE.md` for documented vs. undocumented files
-4. **Compare with web**: `D:\tmp\stw-graphify\` for web architecture parallels
+4. **Compare with web**: `D:\Star Typing Web\` for current web implementation
 5. **Test suite**: `tests/` directory for module-specific tests
 
 ---

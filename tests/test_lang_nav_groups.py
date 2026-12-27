@@ -46,7 +46,7 @@ def _seen(s):
 
 def test_group_shows_its_pages_and_remembers_the_last(scr):
     app, s = scr
-    assert _seen(s) == {"overview", "practice", "review", "settings"}
+    assert _seen(s) == {"overview", "lessons", "practice", "review", "settings"}
     s.show_group("words")
     _pump(app, 0.3)
     assert s.current == "sets" and _seen(s) == {"sets", "warehouse", "lists", "book", "settings"}

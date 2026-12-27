@@ -15,7 +15,7 @@ import tkinter as tk
 import tkinter.font as tkfont
 from typing import Callable
 
-from stamina import layouts, theme
+from stamina import layouts, skinkit, theme
 from stamina.theme import (
     AMBER, AMBER_DIM, BG, BG2, CYAN, CYAN_DEEP, CYAN_DIM, FAINT, GREEN, LINE,
     LINE_HI, MUTED, PANEL, RED, RED_DIM, TEXT, blend, chamfer, px,
@@ -166,6 +166,7 @@ class HudButton(_LazyDraw, tk.Canvas):
         self._font = theme.font(font_size, bold)
         self._base = (font_size, bold, width, height)
         self._text = text
+        self.align = "center"       # "w" — подпись у левого края (меню столбцом)
         self._auto_width = width is None      # ширину задали мы — значит, и растим её сами
         w = px(width) if width else _measure_px(self._font, text) + px(30)
         super().__init__(master, width=w, height=px(height), bg=_bg_of(master),
@@ -258,7 +259,7 @@ class HudButton(_LazyDraw, tk.Canvas):
         # Повторная перерисовка тем же составом не нужна: Configure приходит в шапку
         # сотнями раз, а каждый _draw — это delete + polygon + measure текста.
         state = (w, h, self._text, self._enabled, self._pressed, self._active,
-                 self._hover, self._focus, self.color, getattr(self, "glass", False))
+                 self._hover, self._focus, self.color, getattr(self, "glass", False), self.align)
         if state == getattr(self, "_last_draw", None) and self.find_all():
             return
         self.delete("all")
@@ -268,6 +269,13 @@ class HudButton(_LazyDraw, tk.Canvas):
         c = min(px(8), h // 3)
         col = self.color
         base = "" if getattr(self, "glass", False) else PANEL   # «Живой космос»: кнопка-стекло
+        if skinkit.get("button") != "bevel":
+            fg = skinkit.button(self, w, h, col, enabled=self._enabled, pressed=self._pressed,
+                                active=self._active, hover=self._hover, base=base,
+                                roomy=w > _measure_px(self._font, self._text) + px(24))
+            self._draw_caption(w, h, fg)
+            self._last_draw = state
+            return
         if not self._enabled:
             fill, outline, fg = base, FAINT, FAINT
         elif self._pressed:
@@ -282,13 +290,21 @@ class HudButton(_LazyDraw, tk.Canvas):
                             width=2 if self._active else 1)
         if self._enabled and (self._active or self._hover):
             self.create_line(1 + c, 1, 1 + c + px(14), 1, fill=col, width=3)
-        self.create_text(w / 2, h / 2, text=fit_text(self._font, self._text, w - px(14)),
-                         fill=fg, font=self._font)
+        self._draw_caption(w, h, fg)
+        self._last_draw = state
+
+    def _draw_caption(self, w: int, h: int, fg: str) -> None:
+        if self.align == "w":
+            self.create_text(px(16), h / 2, text=fit_text(self._font, self._text, w - px(24)), anchor="w",
+                             fill=fg, font=self._font)
+        else:
+            # значок не режем: у кнопки-иконки поля уже, чем у подписи
+            text = self._text if len(self._text) <= 2 else fit_text(self._font, self._text, w - px(14))
+            self.create_text(w / 2, h / 2, text=text, fill=fg, font=self._font)
         if self._focus:   # фокус клавиатуры: янтарные «скобки прицела» по углам
             k = min(px(10), h // 2)
             for (x0, y0, dx, dy) in ((2, 2, 1, 1), (w - 3, 2, -1, 1), (2, h - 3, 1, -1), (w - 3, h - 3, -1, -1)):
                 self.create_line(x0, y0 + dy * k, x0, y0, x0 + dx * k, y0, fill=AMBER, width=2)
-        self._last_draw = state
 
 
 # ---------------------------------------------------------------------------
@@ -416,6 +432,12 @@ class HudPanel(_LazyDraw, tk.Canvas):
             return
         c = px(12)
         glass = getattr(self, "glass", False)   # «Живой космос»: панель-стекло
+        if skinkit.get("panel") != "bevel":
+            hk = getattr(self, "_hk", 1.0)
+            skinkit.panel(self, w, h, self.accent, self.title, glass, theme.font(round(9 * hk), True),
+                          px(round(13 * hk)))
+            self.tag_lower("frame")
+            return
         self.create_polygon(chamfer(1, 1, w - 2, h - 2, c), fill="" if glass else PANEL, outline=LINE_HI,
                             tags="frame")
         if glass:
@@ -486,23 +508,30 @@ class SpeedGauge(tk.Canvas):
 
     def _geom(self):
         w, h = self.winfo_width(), self.winfo_height()
-        r = max(10, min(w / 2 - px(10), h / 2 - px(6)))
-        return w / 2, h / 2 + px(8), r
+        top = px(18)                     # строка подписи над циферблатом: раньше они накладывались
+        r = max(10, min(w / 2 - px(6), (h - top) / 2 - px(2)))
+        return w / 2, top + (h - top) / 2, r
 
     def _angle(self, v: float) -> float:
         return self.START - self.SWEEP * max(0.0, min(1.0, v / self.vmax))
 
     def _draw_all(self) -> None:
         self.delete("all")
+        if skinkit.get("gauge") in ("depth", "figure", "meter"):
+            self._draw_dyn()
+            return
         cx, cy, r = self._geom()
         if r < 20:
             return
-        self.create_oval(cx - r, cy - r, cx + r, cy + r, fill=BG2, outline=LINE)
+        look = skinkit.dial_face() or {}
+        ink = look.get("ink")
+        self.create_oval(cx - r, cy - r, cx + r, cy + r, fill=look.get("face", BG2),
+                         outline=look.get("rim", LINE), width=px(3) if look else 1)
         self.create_oval(cx - r * 0.93, cy - r * 0.93, cx + r * 0.93, cy + r * 0.93,
-                         outline=blend(LINE, BG, 0.4))
+                         outline=blend(ink, look["face"], 0.6) if look else blend(LINE, BG, 0.4))
         tr = r * 0.80
         self.create_arc(cx - tr, cy - tr, cx + tr, cy + tr, start=self.START - self.SWEEP,
-                        extent=self.SWEEP, style=tk.ARC, outline=CYAN_DEEP, width=px(9))
+                        extent=self.SWEEP, style=tk.ARC, outline=look.get("track", CYAN_DEEP), width=px(9))
         step = 20
         for v in range(0, self.vmax + 1, step):
             a = math.radians(self._angle(v))
@@ -511,20 +540,30 @@ class SpeedGauge(tk.Canvas):
             r2 = r * 0.95
             self.create_line(cx + r1 * math.cos(a), cy - r1 * math.sin(a),
                              cx + r2 * math.cos(a), cy - r2 * math.sin(a),
-                             fill=MUTED if major else FAINT, width=2 if major else 1)
-            if major:
+                             fill=ink or (MUTED if major else FAINT), width=2 if major else 1)
+            if major and (r > px(58) or v in (100, 200, 300, 500)):
                 rl = r * 0.64
                 self.create_text(cx + rl * math.cos(a), cy - rl * math.sin(a), text=str(v),
-                                 fill=MUTED, font=theme.font(8))
-        self.create_text(px(4), px(4), text=self.title, anchor="nw",
+                                 fill=ink or MUTED, font=theme.font(8 if r > px(58) else 6))
+        self.create_text(px(4), px(1), text=self.title, anchor="nw",
                          fill=blend(CYAN, TEXT, 0.3), font=theme.font(9, True))
         self._draw_dyn()
 
     def _draw_dyn(self) -> None:
+        if skinkit.get("gauge") in ("depth", "figure", "meter"):
+            self.delete("all")
+            w, h = self.winfo_width(), self.winfo_height()
+            if w > 40 and h > 30:
+                skinkit.speed(self, w, h, value=self.shown, vmax=self.vmax, goal=self.goal, unit=self.unit,
+                              title=self.title, sub=self.sub)
+            return
         self.delete("dyn")
         cx, cy, r = self._geom()
         if r < 20:
             return
+        look = skinkit.dial_face() or {}
+        hand = look.get("hand", AMBER)
+        face = look.get("face", BG)
         tr = r * 0.80
         frac = max(0.0, min(1.0, self.shown / self.vmax))
         reached = self.goal is not None and self.shown >= self.goal
@@ -544,19 +583,27 @@ class SpeedGauge(tk.Canvas):
         a = math.radians(self._angle(self.shown))
         nl = r * 0.74
         self.create_line(cx, cy, cx + nl * math.cos(a), cy - nl * math.sin(a),
-                         fill=blend(AMBER, BG, 0.5), width=px(6), tags="dyn")
+                         fill=blend(hand, face, 0.5), width=px(6), tags="dyn")
         self.create_line(cx, cy, cx + nl * math.cos(a), cy - nl * math.sin(a),
-                         fill=AMBER, width=px(2), tags="dyn")
+                         fill=hand, width=px(2), tags="dyn")
         hub = px(7)
-        self.create_oval(cx - hub, cy - hub, cx + hub, cy + hub, fill=AMBER_DIM,
-                         outline=AMBER, tags="dyn")
+        self.create_oval(cx - hub, cy - hub, cx + hub, cy + hub, fill=look.get("rim", AMBER_DIM),
+                         outline=hand, tags="dyn")
         self.create_text(cx, cy + r * 0.40, text=f"{int(round(self.shown))}",
-                         fill=TEXT, font=theme.font(22, True, mono=True), tags="dyn")
-        self.create_text(cx, cy + r * 0.66, text=self.unit, fill=MUTED,
+                         fill=look.get("ink", TEXT), font=theme.font(22 if r > px(70) else 14, True, mono=True), tags="dyn")
+        if r > px(58):                # на малом циферблате единицы наезжали на число
+            self._draw_unit(cx, cy, r, look)
+        self._draw_sub()
+
+    def _draw_unit(self, cx: float, cy: float, r: float, look: dict) -> None:
+        self.create_text(cx, cy + r * 0.70, text=self.unit, fill=look.get("ink", MUTED),
                          font=theme.font(8, True), tags="dyn")
+
+    def _draw_sub(self) -> None:
         if self.sub:
-            self.create_text(px(4), px(22), text=self.sub, anchor="nw",
-                             fill=MUTED, font=theme.font(8), tags="dyn")
+            room = self.winfo_width() - px(16) - _measure_px(theme.font(9, True), self.title)
+            self.create_text(self.winfo_width() - px(4), px(2), text=fit_text(theme.font(8), self.sub, room),
+                             anchor="ne", fill=MUTED, font=theme.font(8), tags="dyn")
 
 
 # ---------------------------------------------------------------------------
@@ -583,20 +630,31 @@ class RingGauge(_LazyDraw, tk.Canvas):
     def _draw(self) -> None:
         self.delete("all")
         w, h = self.winfo_width(), self.winfo_height()
-        r = min(w / 2 - px(12), h / 2 - px(12))
-        if r < 15:
+        if skinkit.get("gauge") in ("depth", "figure", "meter"):
+            if w > 40 and h > 30:
+                skinkit.accuracy(self, w, h, value=self.value, title=self.title, sub=self.sub)
             return
-        cx, cy = w / 2, h / 2 + px(6)
-        self.create_text(px(4), px(4), text=self.title, anchor="nw",
+        top = px(16)
+        r = min(w / 2 - px(12), (h - top) / 2 / 1.12 - px(1))
+        if r < px(36):
+            if w > 40 and h > 30:
+                skinkit.accuracy(self, w, h, value=self.value, title=self.title, sub=self.sub, small=True)
+            return
+        cx, cy = w / 2, top + (h - top) / 2
+        look = skinkit.dial_face() or {}
+        if look:
+            self.create_oval(cx - r * 1.1, cy - r * 1.1, cx + r * 1.1, cy + r * 1.1, fill=look["face"],
+                             outline=look["rim"], width=px(3))
+        self.create_text(px(4), px(1), text=self.title, anchor="nw",
                          fill=blend(CYAN, TEXT, 0.3), font=theme.font(9, True))
         # деления по кругу
         for i in range(40):
             a = math.radians(90 - i * 9)
             r1, r2 = r * 1.04, r * (1.12 if i % 5 == 0 else 1.08)
             self.create_line(cx + r1 * math.cos(a), cy - r1 * math.sin(a),
-                             cx + r2 * math.cos(a), cy - r2 * math.sin(a), fill=FAINT)
+                             cx + r2 * math.cos(a), cy - r2 * math.sin(a), fill=look.get("rim", FAINT))
         tr = r * 0.9
-        self.create_oval(cx - tr, cy - tr, cx + tr, cy + tr, outline=self.track or CYAN_DEEP, width=px(9))
+        self.create_oval(cx - tr, cy - tr, cx + tr, cy + tr, outline=look.get("track") or self.track or CYAN_DEEP, width=px(9))
         v = self.value
         if v is None:
             col, label = MUTED, "—"
@@ -610,10 +668,12 @@ class RingGauge(_LazyDraw, tk.Canvas):
                                 outline=blend(col, BG, 0.55), width=px(13))
                 self.create_arc(cx - tr, cy - tr, cx + tr, cy + tr, start=90,
                                 extent=-359.9 * frac, style=tk.ARC, outline=col, width=px(5))
-        self.create_text(cx, cy - px(4), text=label, fill=TEXT if v is not None else MUTED,
-                         font=theme.font(17, True, mono=True))
-        if self.sub:
-            self.create_text(cx, cy + r * 0.42, text=self.sub, fill=MUTED, font=theme.font(8, True))
+        self.create_text(cx, cy - px(4), text=label, fill=look.get("ink") or (TEXT if v is not None else MUTED),
+                         font=theme.font(17 if r > px(56) else 12, True, mono=True))
+        if self.sub and r <= px(60):     # в малое кольцо подпись не помещается — над ним
+            self.create_text(w - px(4), px(2), text=self.sub, anchor="ne", fill=MUTED, font=theme.font(8))
+        elif self.sub:
+            self.create_text(cx, cy + r * 0.42, text=self.sub, fill=look.get("ink", MUTED), font=theme.font(8, True))
 
 
 # ---------------------------------------------------------------------------
@@ -668,7 +728,7 @@ class Readouts(_LazyDraw, tk.Canvas):
 
     def __init__(self, master: tk.Misc, rows: int = 4) -> None:
         super().__init__(master, bg=_bg_of(master), highlightthickness=0, bd=0,
-                         width=px(200), height=px(rows * 46))
+                         width=px(200), height=px(rows * 24))
         self.rows: list[tuple[str, str, str]] = []
         self.stack = False          # alt: подпись над значением, если в строку не влезает
         self._draw_job = None
@@ -686,7 +746,17 @@ class Readouts(_LazyDraw, tk.Canvas):
         if not self.rows or w < 20:
             return
         rh = h / len(self.rows)
+        dense = rh < px(34)         # в одну строку: подпись слева, число справа
         for i, (title, value, color) in enumerate(self.rows):
+            if dense:
+                y = (i + 0.5) * rh
+                vf = theme.font(12, True, mono=True)
+                self.create_line(px(4), (i + 1) * rh - 1, w - px(4), (i + 1) * rh - 1, fill=blend(LINE, PANEL, 0.6))
+                self.create_text(w - px(4), y, text=value, anchor="e", fill=color, font=vf)
+                room = w - px(14) - _measure_px(vf, value)
+                self.create_text(px(4), y, text=fit_text(theme.font(8, True), title, room), anchor="w", fill=MUTED,
+                                 font=theme.font(8, True))
+                continue
             y = i * rh
             self.create_line(px(4), y + rh - px(3), w - px(4), y + rh - px(3), fill=LINE)
             self.create_rectangle(px(4), y + rh * 0.30, px(7), y + rh * 0.78,
@@ -767,7 +837,8 @@ class Viewport(tk.Canvas):
         self.sight = bool(st.get("sight", True))
         self.col_typed = ts.color(st, "typed_color", CYAN_DIM)
         self.col_ahead = ts.color(st, "ahead_color", TEXT)
-        self.col_cursor = ts.color(st, "cursor_color", "#FFFFFF")
+        # на светлых скинах белая буква в прицеле не читалась
+        self.col_cursor = ts.color(st, "cursor_color", skinkit.readable(blend(AMBER, BG, 0.85)))
         f = tkfont.Font(font=self._font_b)
         self._cw = max(f.measure("m"), 1)
         self._lh = max(f.metrics("linespace"), tkfont.Font(font=self._font_typed).metrics("linespace"),
@@ -814,7 +885,7 @@ class Viewport(tk.Canvas):
         if w < 20 or h < 20:
             return
         self._stars = []
-        if getattr(self, "living", False):   # фон рисует «Живой космос»
+        if getattr(self, "living", False) or not skinkit.get("stars"):   # фон рисует «Живой космос»
             self.redraw()
             return
         bands = 8
@@ -891,11 +962,15 @@ class Viewport(tk.Canvas):
         T = ("txt",)
         # рамка-иллюминатор
         c = px(14)
-        self.create_polygon(chamfer(1, 1, w - 2, h - 2, c), fill="", outline=LINE_HI, tags=T)
-        self.create_line(1 + c, 1, 1 + c + px(60), 1, fill=CYAN, width=2, tags=T)
-        self.create_line(w - 2 - c, h - 2, w - 2 - c - px(60), h - 2, fill=CYAN, width=2, tags=T)
-        self.create_text(px(18), px(12), text=_t("◉ НАВИГАЦИОННЫЙ КАНАЛ"), anchor="w",
-                         fill=CYAN_DIM, font=theme.font(8, True), tags=T)
+        if skinkit.get("channel") == "bevel":
+            self.create_polygon(chamfer(1, 1, w - 2, h - 2, c), fill="", outline=LINE_HI, tags=T)
+            self.create_line(1 + c, 1, 1 + c + px(60), 1, fill=CYAN, width=2, tags=T)
+            self.create_line(w - 2 - c, h - 2, w - 2 - c - px(60), h - 2, fill=CYAN, width=2, tags=T)
+        else:
+            skinkit.channel(self, w, h, T)
+        if skinkit.get("channel") != "none" and w > px(560):
+            self.create_text(px(22), px(13), text=_t("◉ НАВИГАЦИОННЫЙ КАНАЛ"), anchor="w",
+                             fill=MUTED, font=theme.font(8, True), tags=T)
         if self.status:
             self.create_text(w - px(18), px(12), text=self.status, anchor="e",
                              fill=self.status_color, font=theme.font(9, True), tags=T)
@@ -966,14 +1041,16 @@ class Viewport(tk.Canvas):
                              font=self._font_b, tags=T)
         if self.finger and self.mode != "pause":
             name, color = self.finger
-            self.create_text(px(18), h - px(13), text=f"▸ {name}", anchor="w", fill=color,
+            self.create_text(px(18), h - px(13), text=f"▸ {name}", anchor="w", fill=skinkit.legible(color, BG2),
                              font=theme.font(9, True), tags=T)
         if self._err_shown:
             self.create_text(cx, px(12), text=self._err_text, fill=RED,
                              font=theme.font(9, True), tags=T)
         elif self.mode == "ready":
-            self.create_text(cx, px(12), text=_t("НАЧНИТЕ ПЕЧАТАТЬ — ТАЙМЕР СТАРТУЕТ С ПЕРВОЙ КЛАВИШИ"),
-                             fill=AMBER, font=theme.font(9, True), tags=T)
+            # внизу по центру: вверху подпись канала и статус, на узком окне они накладывались
+            f = theme.font(9, True)
+            self.create_text(w - px(22), h - px(13), anchor="e", fill=AMBER, font=f, tags=T,
+                             text=fit_text(f, _t("НАЧНИТЕ ПЕЧАТАТЬ — ТАЙМЕР СТАРТУЕТ С ПЕРВОЙ КЛАВИШИ"), int(w - px(210))))
         if self.mode == "pause":
             band = h * 0.62
             self.create_rectangle(px(4), cy - band / 2, w - px(4), cy + band / 2,
@@ -1080,7 +1157,6 @@ class HudKeyboard(tk.Canvas):
         heat = self._key_heat(kid)
         hl = kid == self.highlighted
         flashing = kid in self._flash
-        c = (y2 - y1) * 0.18
         main, second = layouts.label(kid, self.lang)
         fg = TEXT
         if flashing:
@@ -1102,10 +1178,8 @@ class HudKeyboard(tk.Canvas):
                 fg = MUTED
         if hl and not flashing:
             g = px(4)
-            self.create_polygon(chamfer(x1 - g, y1 - g, x2 + g, y2 + g, c + g), fill="",
-                                outline=blend(AMBER, BG, 0.55), width=px(3), tags=tag)
-        self.create_polygon(chamfer(x1, y1, x2, y2, c), fill=fill, outline=outline,
-                            width=2 if (hl or flashing) else 1, tags=tag)
+            skinkit.key_shape(self, x1, y1, x2, y2, grow=g, fill="", outline=blend(AMBER, BG, 0.55), width=px(3), tags=tag)
+        skinkit.key_shape(self, x1, y1, x2, y2, fill=fill, outline=outline, width=2 if (hl or flashing) else 1, tags=tag)
         kh = y2 - y1
         size = max(7, int(kh / theme.S * 0.30)) if len(main) <= 2 else max(6, int(kh / theme.S * 0.20))
         if main:

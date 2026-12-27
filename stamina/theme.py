@@ -9,11 +9,14 @@ JSON-скины: ``stamina/themes/<id>.json`` (см. docs/skins/SKINS.md).
 from __future__ import annotations
 
 import json
+import math
 import sys
 import tkinter as tk
 import tkinter.font as tkfont
 from pathlib import Path
 from typing import Any, Callable
+
+from stamina import live
 
 # --- Фон и панели (значения по умолчанию = скин «Звездолёт») ------------
 BG = "#03060C"
@@ -96,6 +99,11 @@ _TOKEN_ORDER = (
     "ZONE_PINKY", "ZONE_RING", "ZONE_MIDDLE", "ZONE_L_INDEX",
     "ZONE_R_INDEX", "ZONE_THUMB", "ZONE_MOD",
 )
+
+# Цвета — «живые» строки: константы модулей обновляются при смене скина (stamina/live.py)
+for _n in _TOKEN_ORDER:
+    globals()[_n] = live.Live(globals()[_n], "c", _n)
+live.register("c", lambda name: str(globals()[name]))
 
 _current: dict[str, Any] = {"id": DEFAULT_THEME_ID}
 _listeners: list[Callable[[dict], None]] = []
@@ -215,6 +223,28 @@ def blend(c1: str, c2: str, t: float) -> str:
 
 
 def chamfer(x1: float, y1: float, x2: float, y2: float, c: float) -> list[float]:
+    """Контур панели, карточки или плитки с углами текущего скина (``kit.corner``)."""
+    return corner_points(x1, y1, x2, y2, c, (_current.get("kit") or {}).get("corner", "cut"))
+
+
+def corner_points(x1: float, y1: float, x2: float, y2: float, c: float, style: str) -> list[float]:
+    if style == "square":
+        return [x1, y1, x2, y1, x2, y2, x1, y2]
+    if style in ("round", "scallop"):
+        r = max(0.0, min(c, (x2 - x1) / 2, (y2 - y1) / 2))
+        out: list[float] = []
+        steps = 6
+        # угол квадрата, центр скругления, начальный угол дуги (по часовой стрелке)
+        for qx, qy, cx, cy, a0 in ((x1, y1, x1 + r, y1 + r, 180), (x2, y1, x2 - r, y1 + r, 270),
+                                   (x2, y2, x2 - r, y2 - r, 0), (x1, y2, x1 + r, y2 - r, 90)):
+            for i in range(steps + 1):
+                a = math.radians(a0 + 90 * i / steps)
+                if style == "round":
+                    out += [cx + r * math.cos(a), cy + r * math.sin(a)]
+                else:                      # вогнутый угол гравированной рамки
+                    b = math.radians(a0 - 90 - 90 * i / steps)
+                    out += [qx + r * math.cos(b), qy + r * math.sin(b)]
+        return out
     return [x1 + c, y1, x2, y1, x2, y2 - c, x2 - c, y2, x1, y2, x1, y1 + c]
 
 
@@ -300,6 +330,12 @@ def _apply_colors(colors: dict[str, str]) -> None:
         val = colors.get(key)
         if isinstance(val, str) and val.startswith("#"):
             g[attr] = val.upper() if len(val) == 7 else val
+    _apply_missing(colors, g)
+    for attr in _TOKEN_ORDER:
+        g[attr] = live.Live(g[attr], "c", attr)
+
+
+def _apply_missing(colors: dict[str, str], g: dict) -> None:
     # недостающие dim — затемнение базовых
     if "accent_dim" not in colors:
         g["AMBER_DIM"] = blend(g["AMBER"], "#000000", 0.55)
@@ -454,6 +490,12 @@ def theme_display_name(data: dict | None = None, lang: str = "ru") -> str:
     if isinstance(names, dict):
         return str(names.get(lang) or names.get("en") or data.get("id") or "")
     return str(names)
+
+
+def theme_idea(data: dict | None = None, lang: str = "ru") -> str:
+    """Одна фраза о том, чем этот скин отличается в работе."""
+    idea = (data or _current).get("idea") or {}
+    return str(idea.get(lang) or idea.get("en") or "")
 
 
 def remap_widgets(root: tk.Misc, old: dict[str, str], new: dict[str, str]) -> None:

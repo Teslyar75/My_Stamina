@@ -123,7 +123,7 @@ class Bridge:
         if same and self.sync is not None:
             self.sync.request(300)
 
-    # -- тема и язык всей программы (нужен перезапуск, поэтому только с согласия)
+    # -- тема и язык всей программы (язык — с перезапуском, поэтому только с согласия)
     def _offer(self, what: str, value: str) -> None:
         cur = self._context()["skin" if what == "skin" else "uiLang"]
         if value == cur or (what, value) in self._declined:
@@ -132,7 +132,7 @@ class Bridge:
         self.app.after(50, lambda: self._ask(what, value))
 
     def _ask(self, what: str, value: str) -> None:
-        text = _t("Применить эту тему ко всей программе? Она перезапустится, прогресс сохранится.") \
+        text = _t("Применить эту тему ко всей программе?") \
             if what == "skin" else \
             _t("Применить этот язык ко всей программе? Она перезапустится, прогресс сохранится.")
         if not messagebox.askyesno(_t("Мобильный модуль"), text, parent=self.app):
@@ -140,14 +140,14 @@ class Bridge:
             return
         if what == "skin":
             self.app.store.settings["skin"] = value
-            self.app.apply_settings()
-        else:
-            from stamina import i18n
-            try:
-                i18n.save_language(value)
-            except OSError as exc:
-                messagebox.showerror(_t("Язык интерфейса"), str(exc), parent=self.app)
-                return
+            self.app.restyle()            # на лету, без перезапуска и повторного входа
+            return
+        from stamina import i18n
+        try:
+            i18n.save_language(value)
+        except OSError as exc:
+            messagebox.showerror(_t("Язык интерфейса"), str(exc), parent=self.app)
+            return
         from stamina.app import relaunch
         self.app._save_all()
         if relaunch():

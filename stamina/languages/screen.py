@@ -28,6 +28,7 @@ SUBPAGES = [
     ("log", _t("ЖУРНАЛ")),
     ("settings", _t("НАСТРОЙКИ")),
     ("grammar", _t("ГРАММАТИКА")),
+    ("lessons", _t("УРОКИ")),
 ]
 
 
@@ -335,6 +336,8 @@ class LanguagesScreen(tk.Frame):
                     self.after_idle(page.apply_session_focus)
                 except tk.TclError:
                     page.apply_session_focus()
+        elif page_name == "lessons":
+            self._build_lessons(plugin, progress, vocab)
         from stamina.nav_back import notify
         notify(self.app)
 
@@ -1268,3 +1271,9 @@ class LanguagesScreen(tk.Frame):
         page = build_grammar_page(self.page_container, plugin, progress, self.app, vocab)
         self._grammar_page = page
         # Страница сама упаковывается в build_grammar_page
+
+    def _build_lessons(self, plugin, progress, vocab) -> None:
+        """Построить страницу уроков."""
+        from stamina.languages.lessons_page import build_lessons_page
+        page = build_lessons_page(self.page_container, plugin, progress, self.app, vocab)
+        self._lessons_page = page
