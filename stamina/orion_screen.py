@@ -17,7 +17,6 @@
 from __future__ import annotations
 
 from stamina.i18n import t as _t
-from stamina.i18n import t as tr_          # окно доступа к GitHub исторически зовёт так
 from stamina import archive_view
 from stamina import marks
 
