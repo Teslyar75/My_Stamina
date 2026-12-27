@@ -621,6 +621,9 @@ def apply_pending_update(
     if not marker.is_file() or not tree.is_dir():
         return AutoUpdateResult("current", reason=_t("нет застадированного обновления"))
     version = marker.read_text(encoding="utf-8").strip()
+    from stamina import own_copy
+    if own_copy.changed() and not is_git_checkout(base):
+        return AutoUpdateResult("skipped", version, _t("своя копия изменена: автообновление её не трогает"))
     log = progress or (lambda _m: None)
     log("applying staged update…")
     try:
@@ -661,6 +664,10 @@ def run_auto_update(
         if is_git_checkout(base):
             result = try_git_fast_forward(base, info.tag or info.version, progress=progress)
             return result
+        from stamina import own_copy
+        if own_copy.changed():
+            _log("skip: own copy changed")
+            return AutoUpdateResult("skipped", info.version, _t("своя копия изменена: автообновление её не трогает"))
 
         try:
             stage_release(info, pending_dir(), progress=progress)

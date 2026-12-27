@@ -650,7 +650,7 @@ class OrionCharacterTest(unittest.TestCase):
         self.assertTrue(orion.character_path(rec["id"]).exists())
         text = orion.read_character(rec["id"])
         self.assertIn("Сова", text)                       # заготовка знает имя агента
-        self.assertIn("Манеры", text)
+        self.assertIn("ХАРАКТЕР:", text)
         self.assertTrue(orion.character_block(rec["id"]).startswith("[МАНЕРЫ АГЕНТА]"))
 
     def test_pilot_edits_manners(self):
@@ -858,33 +858,16 @@ class OrionScreenTest(unittest.TestCase):
             else:
                 os.environ["STAR_TYPING_TASKS_DIR"] = old
 
-    def _grant_commander(self, scr, allow=True, github=True):
-        """Выдать (или не выдать) права Командира: два шага — код владельца, доступ к GitHub."""
+    def _grant_commander(self, scr, allow=True, code=True):
+        """Выбрать права Командира; code — задан ли на компьютере код владельца."""
+        from unittest import mock
+
         from stamina import orion_screen
-
-        class _Stub:
-            def __init__(self, *_a, **_kw):
-                pass
-
-            def run(self):
-                return allow
-
-        class _GitHubStub:
-            def __init__(self, *_a, **_kw):
-                pass
-
-            def run(self):
-                return github
-
-        real = orion_screen._OwnerCodeDialog
-        real_gh = orion_screen._GitHubAccessDialog
-        orion_screen._OwnerCodeDialog = _Stub
-        orion_screen._GitHubAccessDialog = _GitHubStub
-        try:
+        with mock.patch.object(orion_screen, "_OwnerCodeDialog") as dialog, \
+                mock.patch.object(orion_screen.owner_key, "is_set", return_value=code):
+            dialog.return_value.run.return_value = allow
             scr._pick_access("commander")
-        finally:
-            orion_screen._OwnerCodeDialog = real
-            orion_screen._GitHubAccessDialog = real_gh
+            return dialog.called
 
     def test_boarding_new_agent(self):
         self.app.show("orion")
@@ -905,16 +888,16 @@ class OrionScreenTest(unittest.TestCase):
         # в списке пассажиров на каждого: кнопка имени + подпись уровня
         self.assertEqual(len(scr.crew_box.winfo_children()), 2)   # по карточке на агента
 
-    def test_commander_needs_github_access(self):
-        """Отказ в доступе к GitHub — прав Командира нет, это второй шаг заселения."""
+    def test_own_copy_needs_no_code(self):
+        """Кода владельца на компьютере нет — пилот хозяин своей копии, ничего не спрашиваем."""
         scr = self._screen()
         scr._new_agent()
         scr.name_var.set("Сова")
-        self._grant_commander(scr, github=False)
-        self.assertEqual(scr._access, "crew")
+        self.assertFalse(self._grant_commander(scr, code=False))
+        self.assertEqual(scr._access, "commander")
 
     def test_commander_needs_owner_code(self):
-        """Отказ по коду владельца — дальше GitHub уже не спрашивают."""
+        """Код владельца задан, но не введён — прав Командира нет."""
         scr = self._screen()
         scr._new_agent()
         scr.name_var.set("Сова")
@@ -968,7 +951,7 @@ class OrionScreenTest(unittest.TestCase):
 
         scr = self._screen()
         scr._edit_agent("orion")
-        self.assertIn("Манеры", scr.char_text.get("1.0", tk.END))
+        self.assertIn("ХАРАКТЕР:", scr.char_text.get("1.0", tk.END))
         scr.char_text.delete("1.0", tk.END)
         scr.char_text.insert("1.0", "Держись сухо и коротко.")
         scr._save_character()

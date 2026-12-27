@@ -65,6 +65,7 @@ def reason_text(reason: str) -> str:
         "agent_off": _t("Агент выключен"),
         "no_cli": _t("Нет OpenCode CLI"),
         "bridge_down": _t("Мост OpenCode не запущен"),
+        "cli_missing": _t("Программа сервиса не установлена"),
         "no_key": _t("Нет ключа API"),
         "no_url": _t("Нет адреса API"),
         "bad_key": _t("Ключ не принят"),
@@ -86,6 +87,7 @@ def tip_text(reason: str, *, tone: str = "") -> str:
         "agent_off": _t("Включите «На борту: ДА» и сохраните"),
         "no_cli": _t("Установите OpenCode CLI на этом компьютере"),
         "bridge_down": _t("Проверьте установку OpenCode и перезапустите корабль"),
+        "cli_missing": _t("Откройте «Заселить ИИ-агента» — мастер поставит программу"),
         "no_key": _t("Вставьте API-ключ в привязке агента и сохраните"),
         "no_url": _t("Укажите адрес API (https://…/v1) в карточке"),
         "bad_key": _t("Проверьте ключ API в привязке агента"),
@@ -268,6 +270,12 @@ def probe(agent: dict | None, *, refresh: bool = False) -> Health:
                       model=model, name=name)
         return _cache_put(key, data)
 
+    if kind == "cli":
+        from stamina import orion
+        ok = orion.can_answer(agent)
+        return _cache_put(key, Health(ok, "" if ok else "cli_missing", "ok" if ok else "down",
+                                      kind=kind, agent_id=aid, model=model, name=name))
+
     if kind == "github_bridge":
         data = Health(False, "github_bridge_later", "down", kind=kind,
                       agent_id=aid, model=model, name=name)
@@ -297,7 +305,7 @@ def list_view(agent: dict) -> LinkView:
     aid = str(agent.get("id") or "")
     name = str(agent.get("name") or "")
     model = str(agent.get("model") or "")
-    if kind == "opencode":
+    if kind in ("opencode", "cli"):
         # Дешёвая проверка CLI — сразу в кэш, чтобы HUD не висел на «Подключение».
         return derive_view(agent, probe(agent, refresh=False))
     if kind == "github_bridge":

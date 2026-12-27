@@ -5,6 +5,8 @@
 - ``opencode``      — OpenCode CLI (прежнее поведение, ``orion._run_opencode``);
 - ``openai_compat`` — любой OpenAI-совместимый API: OpenAI, DeepSeek, OpenRouter,
   Groq, локальная Ollama (без ключа). Чистый HTTP через urllib;
+- ``cli``           — программа сервиса на этом компьютере, по подписке ChatGPT или Claude
+  (``agent_cli``): Codex CLI, Claude Code;
 - ``github_bridge`` — мост через GitHub Discussions: сообщение + геолокация +
   скриншоты уходят в обсуждение (или webhook), ответы забираются опросом GraphQL.
 
@@ -22,17 +24,37 @@ import time
 import urllib.error
 import urllib.request
 
-KINDS = ("opencode", "openai_compat", "github_bridge")
+KINDS = ("opencode", "openai_compat", "github_bridge", "cli")
 CRED_PREFIX = "StarTyping/agent/"
 
 #: Готовые адреса — пилот выбирает и правит модель.
 PRESETS = {
     "openai": ("https://api.openai.com/v1", "gpt-4o-mini"),
     "deepseek": ("https://api.deepseek.com/v1", "deepseek-chat"),
-    "openrouter": ("https://openrouter.ai/api/v1", "openrouter/auto"),
-    "groq": ("https://api.groq.com/openai/v1", "llama-3.1-8b-instant"),
+    "openrouter": ("https://openrouter.ai/api/v1", "openrouter/free"),
+    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai", "gemini-3.8-flash"),
+    "groq": ("https://api.groq.com/openai/v1", "openai/gpt-oss-20b"),
+    "freellmapi": ("http://localhost:31415/v1", "auto"),
     "ollama": ("http://localhost:11434/v1", "llama3.1"),
 }
+
+
+#: FreeLLMAPI: приложение для Windows слушает первый порт, сборка из исходников — второй.
+FREELLMAPI_PORTS = (31415, 3001)
+
+
+def freellmapi_url() -> str:
+    """Адрес запущенного на этом компьютере FreeLLMAPI. Пусто — не запущен."""
+    for port in FREELLMAPI_PORTS:
+        url = f"http://localhost:{port}/v1"
+        try:
+            with _opener()(urllib.request.Request(url + "/models"), timeout=3):
+                return url
+        except urllib.error.HTTPError:      # «нужен ключ» — значит, сервис на месте
+            return url
+        except OSError:
+            continue
+    return ""
 
 
 # ----------------------------------------------------------------- учётные данные
@@ -313,6 +335,10 @@ def check(record: dict, *, key: str = "") -> tuple[bool | None, str]:
         from stamina import orion
         ok, exe = orion.available()
         return ok, exe or "no_cli"
+    if kind == "cli":
+        from stamina import agent_cli
+        res = agent_cli.check(record)
+        return (not res.error), (res.reply[:80] if not res.error else f"{res.error} {res.detail}".strip())
     if kind == "openai_compat":
         rec = dict(record)
         res = _run_with_key(rec, key) if key else run_openai_compat(rec, "ping: ответь одним словом OK", timeout=30)

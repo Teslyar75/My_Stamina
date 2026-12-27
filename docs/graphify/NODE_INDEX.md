@@ -115,6 +115,7 @@
 | id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
 |---|--------|---------------|------------|-------|
 | [ship-orion-core](sections/ship-orion-core.md) | Ядро Орион | stamina/orion.py | backend/app/api_orion.py, frontend/src/orion/ | tests/test_orion.py, tests/test_orion_auto_switch.py |
+| [ship-agent-wizard](sections/ship-agent-wizard.md) | Мастер «Заселить ИИ-агента», модели на замену, характер, инструкция | stamina/agent_wizard.py<br>stamina/agent_cli.py<br>stamina/openrouter_login.py<br>stamina/model_backup.py<br>stamina/character_dialog.py<br>stamina/orion_guide.py | frontend/src/orion/AgentWizard.tsx, OrionGuide.tsx, backend/app/api_orion.py | tests/test_agent_wizard.py<br>tests/test_model_backup.py |
 | [ship-orion-screen](sections/ship-orion-screen.md) | UI экрана Орион | stamina/orion_screen.py | нет (чат с агентами) | tests/test_orion_screen.py |
 | [ship-orion-link](sections/ship-orion-link.md) | Deep link Орион | stamina/orion_link.py | нет (ссылки на агентов) | tests/test_orion_link.py |
 | [ship-ship-chat](sections/ship-ship-chat.md) | Чат | stamina/ship_chat.py | нет (история диалогов) | tests/test_ship_chat.py |
@@ -188,6 +189,7 @@
 - **тренажёры скорочтения**, **указка**, **вспышка**, **Шульте** → `media-speedread-drills`
 - **лобби** → `ship-lounge-*`
 - **Орион** → `ship-orion-*`
+- **заселить ИИ-агента**, **подписка ChatGPT / Claude**, **запасная модель**, **характер агента** → `ship-agent-wizard`
 - **свой текст**, **из карточек слов**, **язык перевода** → `bridge-own-text`
 - **мостик** → `ship-bridge`
 - **мобильный модуль**, **обмен прогрессом** → `lang-mobile-module`
