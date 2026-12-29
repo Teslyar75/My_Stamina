@@ -324,6 +324,9 @@ class CargoScreen(tk.Frame):
         self.btn_orion_check = HudButton(sb_body, _t("✦ ПРОВЕРИТЬ У ОРИОНА"), self._check_orion,
                                          color=AMBER, height=32, font_size=9)
         self.btn_orion_check.pack(fill=tk.X, pady=(0, px(6)))
+        self.btn_trim = HudButton(sb_body, _t("✦ УБРАТЬ ЛИШНЕЕ (ОРИОН)"), self._trim_book, color=AMBER,
+                                  height=32, font_size=9)
+        self.btn_trim.pack(fill=tk.X, pady=(0, px(6)))
         self.btn_ai_check = HudButton(sb_body, _t("✦ ПРОВЕРИТЬ ИИ (КНИГА НА БОРТУ)"), self._check_ai,
                                       color=GREEN, height=32, font_size=9)
         self.btn_ai_check.pack(fill=tk.X, pady=(0, px(10)))
@@ -484,6 +487,42 @@ class CargoScreen(tk.Frame):
             on_progress=lambda i, n: self.preview_info.configure(
                 text=_t("Проверяю кусок {0} из {1}").format(i, n), fg=CYAN),
         )
+
+    def _trim_book(self) -> None:
+        """Предисловия, оглавление, примечания — из поля; что убрать, пилот отмечает галочками."""
+        from stamina import book_trim, book_trim_dialog
+        if getattr(self, "_trimming", None):         # второе нажатие — не ждать ИИ
+            self._trimming.skip()
+            return
+        raw = self._get()
+        if len(book_trim.split_blocks(raw)) < 6:
+            self.preview_info.configure(
+                text=_t("Нужна книга с абзацами: откройте файл, а не подготовленный текст"), fg=AMBER)
+            return
+        self.preview_info.configure(
+            text=_t("Орион просматривает книгу… Нажмите кнопку ещё раз, чтобы не ждать ИИ."), fg=CYAN)
+
+        def apply(ranges) -> None:
+            if self._get() != raw:                   # пока окно было открыто, текст в поле сменили
+                self.preview_info.configure(text=_t("Текст в поле изменился. Повторите поиск."), fg=AMBER)
+                return
+            text = book_trim.cut(raw, ranges)
+            self._original = text
+            self._set(text)
+            self.preview_info.configure(text=_t("Лишнее убрано. Сохраните текст на борт."), fg=GREEN)
+
+        def done(plan) -> None:
+            self._trimming = None
+            if not self.winfo_exists():
+                return
+            if not plan["items"]:
+                self.preview_info.configure(
+                    text=_t("Лишнего не найдено — в книге только текст автора"), fg=GREEN)
+                return
+            self.preview_info.configure(text=_t("Найдено лишнее. Отметьте, что убрать."), fg=AMBER)
+            self._trim_window = book_trim_dialog.TrimWindow(self.app, plan, apply, shelf=False)
+
+        self._trimming = book_trim_dialog.Search(self.app, raw, "", done)
 
     def _orion_fixes(self, raw: str, fixes) -> None:
         """Ответ Ориона: пусто — так и скажем, иначе окно с галочками."""

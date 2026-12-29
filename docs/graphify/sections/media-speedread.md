@@ -176,3 +176,21 @@
 - **Quiz интеграция:** `QuizEngine` использует вопросы, сгенерированные на основе текста; на вебе может потребоваться серверная часть для генерации вопросов.
 
 ---
+
+---
+
+## Очистка книги и мобильная читалка (29.12.2026, ветка `agent/claude/radio-modules`)
+
+| Файл десктопа | Роль | Веб-аналог |
+|---|---|---|
+| `stamina/book_trim.py`, `book_trim.json` | что в книге не от автора: ответы ИИ и признаки, вырезание, перенос места чтения | `backend/app/book_trim.py`, `.json` — байт в байт (`tools/sync_lounge.py`); GO — `internal/booktrim`; читалка — `reader/src/trim.ts` |
+| `stamina/book_trim_dialog.py` | поиск в фоне (`Search`), окно с галочками (`TrimWindow`) | `backend/app/api_trim.py`, `frontend/src/library/TrimModal.tsx` |
+| `stamina/library.py` `add_trimmed` | очищенная книга — новая запись, полная не меняется | `POST /api/texts/trim` |
+| `stamina/mobile_module/reader_api.py` | полка, каталог, PDF и DOCX для читалки | адреса сайта `/api/library`, `/api/texts`, `/api/catalog` |
+
+- Кнопки: «Библиотека» → «✦ УБРАТЬ ЛИШНЕЕ»; «Свой текст» → «✦ УБРАТЬ ЛИШНЕЕ (ОРИОН)».
+- ИИ получает начало и конец книги списком абзацев и отвечает номерами. Текст он не переписывает.
+- Агента ждём не дольше двух минут; второе нажатие кнопки — не ждать. Тогда ищем по признакам.
+- Общие примеры для всех четырёх версий — `tests/data_book_trim.json`: меняешь правила — обнови файл всюду.
+- «Мобильная читалка» и «На телефон» — первой строкой «Обзора» и в «Библиотеке»; окно — `mobile_module/panel.py`.
+- Тесты: `tests/test_book_trim.py`, `tests/test_reader_module.py`; веб — `test_book_trim.py`, `trimModal.test.tsx`.

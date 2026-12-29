@@ -32,11 +32,11 @@ SUBPAGES = [
 ]
 
 
-def open_mobile_module(app) -> None:
-    """Плавающее окно MyLingoStar; ошибка — в журнал, отсек не падает."""
+def open_mobile_module(app, module: str = "languages") -> None:
+    """Плавающее окно модуля (языки, радио, проигрыватель); ошибка — в журнал, отсек не падает."""
     try:
         from stamina.mobile_module.panel import open_module
-        open_module(app)
+        open_module(app, module)
     except Exception:  # noqa: BLE001
         import traceback
         try:
@@ -72,6 +72,10 @@ class LanguagesScreen(tk.Frame):
 
     def _choose_mobile(self) -> None:
         open_mobile_module(self.app)
+
+    def _to_phone(self) -> None:
+        from stamina.mobile_module import phone
+        phone.open_dialog(self.app, "languages")
 
     def _run_migration(self) -> None:
         try:
@@ -117,6 +121,8 @@ class LanguagesScreen(tk.Frame):
         self.lang_cards = []
         HudButton(row_top := tk.Frame(host, bg=BG), _t("📱 МОБИЛЬНЫЙ МОДУЛЬ"), self._choose_mobile,
                   color=AMBER, height=26, font_size=8).pack(side=tk.RIGHT)
+        HudButton(row_top, _t("📲 НА ТЕЛЕФОН"), self._to_phone, height=26, font_size=8).pack(
+            side=tk.RIGHT, padx=(0, px(6)))
         row_top.pack(fill=tk.X, before=row)
 
         self._card_index = 0          # выбранная карточка языка (клавиши без мыши)
