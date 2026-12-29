@@ -1,0 +1,156 @@
+{
+ "ru": [
+  {
+   "title": "С чего начать",
+   "text": "Орион — собеседник на борту. Пока агент не заселён, отвечает гид: у него готовые подсказки, шутки и факты.\n\nЧтобы заселить ИИ-агента:\n1. Нажмите «ЗАСЕЛИТЬ ИИ-АГЕНТА».\n2. Выберите один из трёх вариантов.\n3. Нажимайте главную зелёную кнопку: мастер сам ставит программу, открывает вход и проверяет ответ.\n\nПотом просто пишите в строке внизу или нажмите «ГОЛОС»."
+  },
+  {
+   "title": "Какой вариант выбрать",
+   "text": "ПОДПИСКА — если вы уже платите за ChatGPT или Claude. Самые сильные ответы, отдельно платить не нужно. Только в программе для компьютера.\n\nБЕСПЛАТНО — OpenCode. Без регистрации, есть лимит сообщений. Только в программе для компьютера.\n\nОНЛАЙН-СЕРВИС — OpenRouter, Gemini или Groq. Ничего не нужно устанавливать, но менять программу такой агент не может.\n\nБесплатные сервисы могут сохранять сообщения: не пишите туда личное."
+  },
+  {
+   "title": "Что агенту можно",
+   "text": "Агент по подписке и OpenCode читают вашу копию программы, отвечают на вопросы о ней и меняют её, когда вы просите: это ваша копия, и делать с ней можно что угодно.\n\nНе хотите, чтобы агент что-то менял, — нажмите «ЗАПРЕТИТЬ МЕНЯТЬ ПРОГРАММУ» в конце мастера.\n\nСайт и программы других людей не изменятся. После первой правки автообновление вашу копию не трогает. Перед большими переменами сохраните копию папки программы."
+  },
+  {
+   "title": "Характер агента",
+   "text": "Откройте «АГЕНТЫ» → «ГОТОВЫЕ ХАРАКТЕРЫ». Выберите дворецкого, наставника или друга и поправьте текст обычными словами, например «отвечай одним предложением».\n\nАгент читает этот текст перед каждым ответом, поэтому правка действует сразу. Права текстом не поменять."
+  },
+  {
+   "title": "Если агент не отвечает",
+   "text": "Сначала Орион сам спросит другую бесплатную модель, затем запасного агента. В чате видно, кто ответил.\n\n«Лимит исчерпан» — подождите или заселите второго агента другим способом.\n«Сервис не узнал вас» — откройте мастер и войдите ещё раз.\n«Нет связи» — проверьте интернет.\n\nНесколько агентов на борту — самый надёжный вариант: они подменяют друг друга."
+  }
+ ],
+ "uk": [
+  {
+   "title": "З чого почати",
+   "text": "Оріон — співрозмовник на борту. Поки агента не заселено, відповідає гід: у нього готові підказки, жарти й факти.\n\nЩоб заселити ШІ-агента:\n1. Натисніть «ЗАСЕЛИТИ ШІ-АГЕНТА».\n2. Виберіть один із трьох варіантів.\n3. Натискайте головну зелену кнопку: майстер сам ставить програму, відкриває вхід і перевіряє відповідь.\n\nПотім просто пишіть у рядку внизу або натисніть «ГОЛОС»."
+  },
+  {
+   "title": "Який варіант вибрати",
+   "text": "ПІДПИСКА — якщо ви вже платите за ChatGPT або Claude. Найсильніші відповіді, окремо платити не треба. Лише в програмі для комп'ютера.\n\nБЕЗКОШТОВНО — OpenCode. Без реєстрації, є ліміт повідомлень. Лише в програмі для комп'ютера.\n\nОНЛАЙН-СЕРВІС — OpenRouter, Gemini або Groq. Нічого не треба встановлювати, але змінювати програму такий агент не може.\n\nБезкоштовні сервіси можуть зберігати повідомлення: не пишіть туди особисте."
+  },
+  {
+   "title": "Що агенту можна",
+   "text": "Агент за підпискою та OpenCode читають вашу копію програми, відповідають на запитання про неї і змінюють її, коли ви просите: це ваша копія, і робити з нею можна що завгодно.\n\nНе хочете, щоб агент щось змінював, — натисніть «ЗАБОРОНИТИ ЗМІНЮВАТИ ПРОГРАМУ» наприкінці майстра.\n\nСайт і програми інших людей не зміняться. Після першої правки автооновлення вашу копію не чіпає. Перед великими змінами збережіть копію папки програми."
+  },
+  {
+   "title": "Характер агента",
+   "text": "Відкрийте «АГЕНТИ» → «ГОТОВІ ХАРАКТЕРИ». Виберіть дворецького, наставника або друга і підправте текст звичайними словами, наприклад «відповідай одним реченням».\n\nАгент читає цей текст перед кожною відповіддю, тож правка діє одразу. Права текстом не змінити."
+  },
+  {
+   "title": "Якщо агент не відповідає",
+   "text": "Спершу Оріон сам спитає іншу безкоштовну модель, потім запасного агента. У чаті видно, хто відповів.\n\n«Ліміт вичерпано» — зачекайте або заселіть другого агента іншим способом.\n«Сервіс вас не впізнав» — відкрийте майстер і увійдіть ще раз.\n«Немає зв'язку» — перевірте інтернет.\n\nКілька агентів на борту — найнадійніший варіант: вони підміняють одне одного."
+  }
+ ],
+ "en": [
+  {
+   "title": "Getting started",
+   "text": "Orion is your companion on board. Until an agent is boarded, a guide answers with ready-made tips, jokes and facts.\n\nTo board an AI agent:\n1. Press “BOARD AN AI AGENT”.\n2. Choose one of the three options.\n3. Keep pressing the main green button: the wizard installs the program, opens the sign-in and checks the answer.\n\nThen just write in the line below or press the voice button."
+  },
+  {
+   "title": "Which option to choose",
+   "text": "SUBSCRIPTION: if you already pay for ChatGPT or Claude. The strongest answers, nothing extra to pay. Computer program only.\n\nFREE: OpenCode. No sign-up, a limited number of messages. Computer program only.\n\nONLINE SERVICE: OpenRouter, Gemini or Groq. Nothing to install, but such an agent cannot change the program.\n\nFree services may keep messages: do not send them anything personal."
+  },
+  {
+   "title": "What the agent may do",
+   "text": "Subscription agents and OpenCode read your copy of the program, answer questions about it and change it when you ask: it is your copy, and you can do anything with it.\n\nIf you do not want any changes, press “DO NOT LET IT CHANGE THE PROGRAM” at the end of the wizard.\n\nThe website and other people's programs will not change. After the first edit, auto-update leaves your copy alone. Before big changes, save a copy of the program folder."
+  },
+  {
+   "title": "The agent's character",
+   "text": "Open “AGENTS” → “READY-MADE CHARACTERS”. Pick the butler, the mentor or the friend and edit the text in plain words, for example “answer in one sentence”.\n\nThe agent reads this text before every answer, so an edit works at once. The text cannot change access rights."
+  },
+  {
+   "title": "If the agent does not answer",
+   "text": "First Orion asks another free model, then a backup agent. The chat shows who answered.\n\n“Limit used up”: wait, or board a second agent another way.\n“The service did not recognise you”: open the wizard and sign in again.\n“No connection”: check the internet.\n\nSeveral agents on board is the most reliable setup: they stand in for each other."
+  }
+ ],
+ "de": [
+  {
+   "title": "Erste Schritte",
+   "text": "Orion ist Ihr Gesprächspartner an Bord. Solange kein Agent da ist, antwortet ein Guide mit fertigen Tipps, Witzen und Fakten.\n\nSo holen Sie einen KI-Agenten an Bord:\n1. Drücken Sie „KI-AGENTEN AN BORD HOLEN“.\n2. Wählen Sie eine der drei Möglichkeiten.\n3. Drücken Sie jeweils die große grüne Taste: Der Assistent installiert das Programm, öffnet die Anmeldung und prüft die Antwort.\n\nDanach schreiben Sie einfach unten in die Zeile oder nutzen die Sprachtaste."
+  },
+  {
+   "title": "Welche Möglichkeit passt",
+   "text": "ABO: wenn Sie schon für ChatGPT oder Claude zahlen. Die stärksten Antworten ohne Zusatzkosten. Nur im Computerprogramm.\n\nKOSTENLOS: OpenCode. Ohne Registrierung, mit begrenzter Zahl von Nachrichten. Nur im Computerprogramm.\n\nONLINE-DIENST: OpenRouter, Gemini oder Groq. Keine Installation, aber ein solcher Agent kann das Programm nicht ändern.\n\nKostenlose Dienste können Nachrichten speichern: Schreiben Sie dort nichts Persönliches."
+  },
+  {
+   "title": "Was der Agent darf",
+   "text": "Agenten über Abo und OpenCode lesen Ihre Kopie des Programms, beantworten Fragen dazu und ändern sie auf Wunsch: Es ist Ihre Kopie, Sie können damit alles machen.\n\nWenn der Agent nichts ändern soll, drücken Sie am Ende des Assistenten „ÄNDERUNGEN AM PROGRAMM VERBIETEN“.\n\nDie Website und die Programme anderer ändern sich nicht. Nach der ersten Änderung lässt das automatische Update Ihre Kopie in Ruhe. Sichern Sie vor großen Änderungen den Programmordner."
+  },
+  {
+   "title": "Der Charakter",
+   "text": "Öffnen Sie „AGENTEN“ → „FERTIGE CHARAKTERE“. Wählen Sie Butler, Mentor oder Freund und ändern Sie den Text in einfachen Worten, zum Beispiel „antworte in einem Satz“.\n\nDer Agent liest diesen Text vor jeder Antwort, die Änderung wirkt also sofort. Zugriffsrechte ändert der Text nicht."
+  },
+  {
+   "title": "Wenn der Agent schweigt",
+   "text": "Zuerst fragt Orion ein anderes kostenloses Modell, dann einen Ersatzagenten. Im Chat sehen Sie, wer geantwortet hat.\n\n„Limit aufgebraucht“: Warten Sie oder holen Sie einen zweiten Agenten auf anderem Weg an Bord.\n„Der Dienst hat Sie nicht erkannt“: Öffnen Sie den Assistenten und melden Sie sich neu an.\n„Keine Verbindung“: Prüfen Sie das Internet.\n\nMehrere Agenten an Bord sind am zuverlässigsten: Sie vertreten einander."
+  }
+ ],
+ "es": [
+  {
+   "title": "Primeros pasos",
+   "text": "Orión es su interlocutor a bordo. Mientras no haya agente, responde un guía con consejos, chistes y datos ya preparados.\n\nPara alojar un agente de IA:\n1. Pulse «ALOJAR UN AGENTE DE IA».\n2. Elija una de las tres opciones.\n3. Vaya pulsando el botón verde principal: el asistente instala el programa, abre la entrada y comprueba la respuesta.\n\nDespués escriba en la línea de abajo o use el botón de voz."
+  },
+  {
+   "title": "Qué opción elegir",
+   "text": "SUSCRIPCIÓN: si ya paga ChatGPT o Claude. Las mejores respuestas, sin pagar más. Solo en el programa para ordenador.\n\nGRATIS: OpenCode. Sin registro, con límite de mensajes. Solo en el programa para ordenador.\n\nSERVICIO EN LÍNEA: OpenRouter, Gemini o Groq. Sin instalar nada, pero ese agente no puede cambiar el programa.\n\nLos servicios gratuitos pueden guardar los mensajes: no escriba nada personal."
+  },
+  {
+   "title": "Qué puede hacer el agente",
+   "text": "Los agentes por suscripción y OpenCode leen su copia del programa, responden preguntas sobre ella y la cambian cuando se lo pide: es su copia y puede hacer con ella lo que quiera.\n\nSi no quiere cambios, pulse «PROHIBIR CAMBIAR EL PROGRAMA» al final del asistente.\n\nEl sitio y los programas de otras personas no cambian. Tras el primer cambio, la actualización automática no toca su copia. Antes de cambios grandes, guarde una copia de la carpeta del programa."
+  },
+  {
+   "title": "El carácter del agente",
+   "text": "Abra «AGENTES» → «CARACTERES LISTOS». Elija el mayordomo, el mentor o el amigo y cambie el texto con palabras sencillas, por ejemplo «responde con una frase».\n\nEl agente lee este texto antes de cada respuesta, así que el cambio vale enseguida. El texto no cambia los permisos."
+  },
+  {
+   "title": "Si el agente no responde",
+   "text": "Primero Orión pregunta a otro modelo gratuito y luego a un agente de reserva. En el chat se ve quién respondió.\n\n«Límite agotado»: espere o aloje un segundo agente de otra forma.\n«El servicio no le reconoció»: abra el asistente y entre otra vez.\n«Sin conexión»: compruebe internet.\n\nTener varios agentes a bordo es lo más fiable: se sustituyen entre sí."
+  }
+ ],
+ "fr": [
+  {
+   "title": "Pour commencer",
+   "text": "Orion est votre interlocuteur à bord. Tant qu'aucun agent n'est là, un guide répond avec des conseils, des blagues et des faits tout prêts.\n\nPour accueillir un agent IA :\n1. Appuyez sur « ACCUEILLIR UN AGENT IA ».\n2. Choisissez l'une des trois options.\n3. Appuyez à chaque fois sur le grand bouton vert : l'assistant installe le programme, ouvre la connexion et vérifie la réponse.\n\nEnsuite, écrivez dans la ligne du bas ou utilisez le bouton vocal."
+  },
+  {
+   "title": "Quelle option choisir",
+   "text": "ABONNEMENT : si vous payez déjà ChatGPT ou Claude. Les meilleures réponses, sans supplément. Seulement dans le programme pour ordinateur.\n\nGRATUIT : OpenCode. Sans inscription, nombre de messages limité. Seulement dans le programme pour ordinateur.\n\nSERVICE EN LIGNE : OpenRouter, Gemini ou Groq. Rien à installer, mais cet agent ne peut pas modifier le programme.\n\nLes services gratuits peuvent garder les messages : n'y écrivez rien de personnel."
+  },
+  {
+   "title": "Ce que l'agent peut faire",
+   "text": "Les agents par abonnement et OpenCode lisent votre copie du programme, répondent aux questions et la modifient quand vous le demandez : c'est votre copie, vous en faites ce que vous voulez.\n\nSi vous ne voulez aucun changement, appuyez sur « INTERDIRE DE MODIFIER LE PROGRAMME » à la fin de l'assistant.\n\nLe site et les programmes des autres ne changent pas. Après la première modification, la mise à jour automatique ne touche plus votre copie. Avant de gros changements, gardez une copie du dossier du programme."
+  },
+  {
+   "title": "Le caractère de l'agent",
+   "text": "Ouvrez « AGENTS » → « CARACTÈRES TOUT PRÊTS ». Choisissez le majordome, le mentor ou l'ami et modifiez le texte avec des mots simples, par exemple « réponds en une phrase ».\n\nL'agent lit ce texte avant chaque réponse : le changement agit aussitôt. Le texte ne change pas les droits."
+  },
+  {
+   "title": "Si l'agent ne répond pas",
+   "text": "Orion interroge d'abord un autre modèle gratuit, puis un agent de secours. Le chat montre qui a répondu.\n\n« Limite épuisée » : attendez ou accueillez un deuxième agent d'une autre façon.\n« Le service ne vous a pas reconnu » : ouvrez l'assistant et reconnectez-vous.\n« Pas de connexion » : vérifiez internet.\n\nPlusieurs agents à bord, c'est le plus sûr : ils se remplacent."
+  }
+ ],
+ "it": [
+  {
+   "title": "Per iniziare",
+   "text": "Orion è il suo interlocutore a bordo. Finché non c'è un agente, risponde una guida con consigli, battute e curiosità già pronti.\n\nPer ospitare un agente IA:\n1. Prema «OSPITA UN AGENTE IA».\n2. Scelga una delle tre opzioni.\n3. Prema ogni volta il pulsante verde principale: la procedura installa il programma, apre l'accesso e verifica la risposta.\n\nPoi scriva nella riga in basso o usi il pulsante vocale."
+  },
+  {
+   "title": "Quale opzione scegliere",
+   "text": "ABBONAMENTO: se paga già ChatGPT o Claude. Le risposte migliori, senza costi extra. Solo nel programma per computer.\n\nGRATIS: OpenCode. Senza registrazione, con un limite di messaggi. Solo nel programma per computer.\n\nSERVIZIO ONLINE: OpenRouter, Gemini o Groq. Niente da installare, ma questo agente non può modificare il programma.\n\nI servizi gratuiti possono conservare i messaggi: non scriva nulla di personale."
+  },
+  {
+   "title": "Che cosa può fare l'agente",
+   "text": "Gli agenti con abbonamento e OpenCode leggono la sua copia del programma, rispondono alle domande e la modificano quando lo chiede: è la sua copia e può farne ciò che vuole.\n\nSe non vuole modifiche, prema «VIETA DI MODIFICARE IL PROGRAMMA» alla fine della procedura.\n\nIl sito e i programmi degli altri non cambiano. Dopo la prima modifica l'aggiornamento automatico non tocca più la sua copia. Prima di grandi modifiche, salvi una copia della cartella del programma."
+  },
+  {
+   "title": "Il carattere dell'agente",
+   "text": "Apra «AGENTI» → «CARATTERI PRONTI». Scelga il maggiordomo, il mentore o l'amico e modifichi il testo con parole semplici, per esempio «rispondi con una frase».\n\nL'agente legge questo testo prima di ogni risposta, quindi la modifica vale subito. Il testo non cambia i permessi."
+  },
+  {
+   "title": "Se l'agente non risponde",
+   "text": "Prima Orion chiede a un altro modello gratuito, poi a un agente di riserva. In chat si vede chi ha risposto.\n\n«Limite esaurito»: attenda o ospiti un secondo agente in un altro modo.\n«Il servizio non l'ha riconosciuta»: apra la procedura e acceda di nuovo.\n«Nessuna connessione»: controlli internet.\n\nPiù agenti a bordo sono la scelta più affidabile: si sostituiscono a vicenda."
+  }
+ ]
+}

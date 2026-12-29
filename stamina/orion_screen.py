@@ -17,7 +17,6 @@
 from __future__ import annotations
 
 from stamina.i18n import t as _t
-from stamina.i18n import t as tr_          # окно доступа к GitHub исторически зовёт так
 from stamina import archive_view
 from stamina import marks
 
@@ -152,77 +151,6 @@ class _OwnerCodeDialog(Modal):
         self.pad.clear(RED)
 
 
-class _GitHubAccessDialog(Modal):
-    """Проверка GitHub-доступа для прав Командира.
-
-    Агент спрашивает у локального агента (OpenCode CLI), есть ли доступ к
-    аккаунту разработчика на GitHub. Если да — проверяем токен через API.
-    """
-
-    def __init__(self, master) -> None:
-        super().__init__(master, tr_(_t("ДОСТУП К GITHUB")), GREEN)
-        _label(self.body, tr_(_t("Есть ли у тебя доступ к аккаунту разработчика на GitHub?\nМожешь ли ты отправлять обновления и изменять состояние проекта?")),
-          fg=MUTED, size=10).pack(anchor="w", pady=(px(4), px(8)))
-        self.token_entry = tk.Entry(self.body, bg=BG2, fg=TEXT, insertbackground=CYAN,
-                                    relief=tk.FLAT, font=theme.font(10),
-                                    highlightthickness=1, highlightbackground=LINE,
-                                    highlightcolor=CYAN, show="*")
-        self.token_entry.pack(fill=tk.X, ipady=px(4))
-        _label(self.body, tr_(_t("Токен GitHub (ghp_... или github_pat_...)")),
-          fg=MUTED, size=8).pack(anchor="w", pady=(px(4), px(8)))
-        self.msg = _label(self.body, "", fg=RED, size=9, bold=True)
-        self.msg.pack(anchor="w")
-        btns = tk.Frame(self.body, bg=PANEL)
-        btns.pack(fill=tk.X, pady=(px(8), 0))
-        HudButton(btns, tr_(_t("ПРОВЕРИТЬ")), self.check, color=GREEN, height=36,
-                  font_size=10).pack(side=tk.LEFT)
-        HudButton(btns, tr_(_t("ПРОПУСТИТЬ")), self.skip, height=36, font_size=9).pack(side=tk.LEFT, padx=px(6))
-        HudButton(btns, tr_(_t("КАК ПОЛУЧИТЬ ТОКЕН")), self.toggle_help, height=36, font_size=9,
-                  color=AMBER).pack(side=tk.LEFT, padx=px(6))
-        HudButton(btns, tr_(_t("ОТКРЫТЬ GITHUB")), self.open_tokens_page, height=36, font_size=9,
-                  color=CYAN).pack(side=tk.LEFT, padx=px(6))
-        # справка для тех, кто не каждый день в GitHub: показывается по кнопке
-        self.help_label = _label(self.body, github_token_help(), fg=MUTED, size=9, justify="left",
-                                 anchor="w", wraplength=px(620))
-        self.help_shown = False
-        self.result = False
-
-    def toggle_help(self) -> None:
-        """Справка «где взять токен» — по шагам, для не-знатока GitHub."""
-        if self.help_shown:
-            self.help_label.pack_forget()
-        else:
-            self.help_label.pack(anchor="w", pady=(px(8), 0))
-        self.help_shown = not self.help_shown
-
-    def open_tokens_page(self) -> None:
-        """Открыть в браузере страницу создания токена — искать её глазами не надо."""
-        try:
-            webbrowser.open(GITHUB_TOKENS_URL)
-        except Exception:  # noqa: BLE001
-            self.msg.configure(text=tr_(_t("Откройте вручную: {0}")).format(GITHUB_TOKENS_URL),
-                               fg=AMBER)
-
-    def check(self) -> None:
-        from stamina import orion
-        token = self.token_entry.get().strip()
-        if not token:
-            self.msg.configure(text=tr_(_t("Введите токен GitHub")))
-            return
-        self.msg.configure(text=tr_(_t("Проверяю токен…")), fg=AMBER)
-        self.update_idletasks()
-        ok, err = orion.check_github_access(token)
-        if ok:
-            self.result = True
-            self.destroy()
-        else:
-            self.msg.configure(text=tr_(_t("Ошибка: {0}")).format(err), fg=RED)
-
-    def skip(self) -> None:
-        self.result = False
-        self.destroy()
-
-
 class OrionScreen(tk.Frame):
     """Чат с бортовым разумом и интерфейс заселения агентов."""
 
@@ -314,7 +242,9 @@ class OrionScreen(tk.Frame):
         self.who.pack(side=tk.LEFT)
         HudButton(bar, _t("СМЕНИТЬ"), self._cycle_agent, height=30, font_size=9,
                   color=CYAN).pack(side=tk.RIGHT, padx=(px(4), 0))
-        HudButton(bar, _t("🔌 ПОДКЛЮЧИТЬ АГЕНТА"), self._connect_agent, height=30, font_size=9,
+        HudButton(bar, _t("КАК ЭТО РАБОТАЕТ"), self._show_guide, height=30, font_size=9,
+                  color=CYAN).pack(side=tk.RIGHT, padx=(px(4), 0))
+        HudButton(bar, _t("🤖 ЗАСЕЛИТЬ ИИ-АГЕНТА"), self._connect_agent, height=30, font_size=9,
                   color=GREEN).pack(side=tk.RIGHT, padx=(px(4), 0))
         self.voice_btn = HudButton(bar, _t("ОЗВУЧКА: ВКЛ"), self._toggle_voice, height=30,
                                    font_size=9, color=GREEN)
@@ -1103,8 +1033,12 @@ class OrionScreen(tk.Frame):
                                 wraplength=px(620))
         self.char_hint.pack(fill=tk.X, pady=(px(2), px(4)))
         self._agents_wrap.append(self.char_hint)
-        HudButton(mp.body, _t("СОХРАНИТЬ МАНЕРЫ"), self._save_character, height=28,
-                  font_size=9, color=CYAN).pack(anchor="w")
+        mrow = tk.Frame(mp.body, bg=PANEL)
+        mrow.pack(fill=tk.X)
+        HudButton(mrow, _t("СОХРАНИТЬ МАНЕРЫ"), self._save_character, height=28,
+                  font_size=9, color=CYAN).pack(side=tk.LEFT)
+        HudButton(mrow, _t("ГОТОВЫЕ ХАРАКТЕРЫ"), self._pick_character, height=28,
+                  font_size=9, color=CYAN).pack(side=tk.LEFT, padx=(px(6), 0))
 
         right.bind("<Configure>", self._on_agents_resize, add="+")
         self._layout_agents("wide")
@@ -2453,7 +2387,7 @@ class OrionScreen(tk.Frame):
         # набранный текст исчезал впустую (жалоба «куда делся текст из окна»)
         ok, _exe = orion.ready(rec)
         if not ok and not orion.spares(rec):
-            self._hint(_t("OpenCode не найден: установите opencode и перезапустите корабль.")
+            self._hint(_t("ИИ-агент ещё не заселён: нажмите «ЗАСЕЛИТЬ ИИ-АГЕНТА» — мастер всё сделает.")
                        + " " + _t("Текст остался в поле."), RED)
             return
         self._clear_input()
@@ -2872,14 +2806,18 @@ class OrionScreen(tk.Frame):
         self._hint(_t("Канал очищен — разговор начинается заново"), MUTED)
         self.refresh()
 
+    def _show_guide(self) -> None:
+        """Инструкция для пилота: варианты агентов, права, характер, что делать при сбое."""
+        from stamina.orion_guide import OrionGuide
+        if OrionGuide(self).run() == "board":
+            self._connect_agent()
+
     def _connect_agent(self) -> None:
-        """Общее окно «Подключить агента» (то же, что на экране входа)."""
+        """Мастер «Заселить ИИ-агента» (тот же, что на экране входа)."""
         from stamina import pilots
-        from stamina.agent_dialog import ConnectAgentDialog
+        from stamina.agent_wizard import AgentWizard
         cur = pilots.active() or {}
-        rec = self._rec()
-        mine = rec if rec.get("kind") != "opencode" and rec.get("pilot") == cur.get("id") else None
-        saved = ConnectAgentDialog(self, pilot=str(cur.get("id") or ""), record=mine).run()
+        saved = AgentWizard(self, pilot=str(cur.get("id") or "")).run()
         if saved:
             tts.stop()
             self.refresh()
@@ -2970,7 +2908,10 @@ class OrionScreen(tk.Frame):
             orion.remember(rec["id"], "system",
                            _t("{0} снова на связи").format(rec.get("name") or "—"))
         self._on_spare = getattr(res, "agent_id", "") if spare else ""
-        orion.remember(rec["id"], "orion", res.reply, session=res.session, by=spare)
+        by = spare
+        if getattr(res, "model", ""):          # видно, что ответила не выбранная модель
+            by = "{0} · {1}".format(spare or rec.get("name") or "", res.model)
+        orion.remember(rec["id"], "orion", res.reply, session=res.session, by=by)
         self._render_feed()
         # Разбор служебных команд радио и книг
         radio_cmd = orion.parse_radio_command(res.reply)
@@ -3024,6 +2965,10 @@ class OrionScreen(tk.Frame):
             self._stream = ""             # начатый ответ основного уже не нужен
             self._hint(_t("{0} не отвечает — спрашиваю запасного: {1}").format(
                 self._rec().get("name") or "—", val), AMBER)
+            self._render_feed()
+        elif kind == "model":
+            self._stream = ""
+            self._hint(_t("Модель не ответила — спрашиваю другую: {0}").format(val), AMBER)
             self._render_feed()
         elif kind == "text" and val:
             self._stream += val
@@ -3104,7 +3049,15 @@ class OrionScreen(tk.Frame):
     def _own_error_text(self, res) -> str:
         detail = f": {res.detail}" if res.detail else ""
         if res.error == "no_cli":
-            return _t("OpenCode не найден: установите opencode и перезапустите корабль.")
+            return _t("ИИ-агент ещё не заселён: нажмите «ЗАСЕЛИТЬ ИИ-АГЕНТА» — мастер всё сделает.")
+        if res.error == "cli_missing":
+            return _t("Программа сервиса не найдена: откройте «Заселить ИИ-агента».") + detail
+        if res.error == "cli_login":
+            return _t("Сервис просит войти заново: откройте «Заселить ИИ-агента».") + detail
+        if res.error == "cli_old":
+            return _t("Программа сервиса устарела: откройте «Заселить ИИ-агента» и обновите её.") + detail
+        if res.error == "cli_model":
+            return _t("Подписка не даёт эту модель: впишите другую в карточке агента") + detail
         if res.error == "timeout":
             return _t("Орион не ответил вовремя — попробуйте короче или повторите.") + detail
         if res.error == "spawn":
@@ -3156,7 +3109,7 @@ class OrionScreen(tk.Frame):
         self._pending = None
 
     # -- заселение ---------------------------------------------------------
-    KIND_LABELS = {"openai_compat": _t("OpenAI-совместимый"), "opencode": "OpenCode",
+    KIND_LABELS = {"cli": _t("По подписке"), "openai_compat": _t("OpenAI-совместимый"), "opencode": "OpenCode",
                    "github_bridge": _t("Мост GitHub")}
 
     @classmethod
@@ -3438,7 +3391,7 @@ class OrionScreen(tk.Frame):
             hint = _t("Права выдаёт владелец корабля на входе. Здесь их не меняют — "
                       "только новое заселение.")
         elif self._access == "commander":
-            hint = _t("🔒 Права Командира — только по коду владельца")
+            hint = _t("Агент сможет менять вашу копию программы")
         else:
             hint = self._access_hint(self._access)
         self.access_hint.configure(text=hint)
@@ -3449,7 +3402,7 @@ class OrionScreen(tk.Frame):
         self.enabled_btn.set_color(GREEN if self._enabled else MUTED)
 
     def _pick_access(self, access: str) -> None:
-        """Права выбираются на входе. Командир — по коду владельца + GitHub-доступ."""
+        """Права выбираются на входе. Командир меняет личную копию программы."""
         if not self._is_new:
             self._hint(_t("Права выдаёт владелец корабля на входе. Здесь их не меняют — "
                           "только новое заселение."), AMBER)
@@ -3457,14 +3410,9 @@ class OrionScreen(tk.Frame):
             return
         access = access if access in orion.ACCESSES else "crew"
         if access == "commander":
-            # Шаг 1: код владельца корабля
-            if not _OwnerCodeDialog(self, self.name_var.get()).run():
+            # На своём компьютере хозяин — пилот. Код спрашиваем, только если его здесь задали.
+            if owner_key.is_set() and not _OwnerCodeDialog(self, self.name_var.get()).run():
                 self._hint(_t("Права Командира не выданы"), MUTED)
-                self.show_tab("agents")
-                return
-            # Шаг 2: проверка GitHub-доступа (спрашиваем у локального агента)
-            if not _GitHubAccessDialog(self).run():
-                self._hint(_t("Права Командира не выданы: нужен доступ к GitHub"), MUTED)
                 self.show_tab("agents")
                 return
             self._hint(_t("Права Командира выданы"), GREEN)
@@ -3482,6 +3430,17 @@ class OrionScreen(tk.Frame):
             text=_t("Документ корабля: {0}").format(str(orion.character_path(self._draft_id))))
         self._hint(_t("Манеры агента сохранены"), GREEN)
         self.show_tab("agents")
+
+    def _pick_character(self) -> None:
+        """Простое окно характера: готовые варианты и свой текст."""
+        if orion.get(self._draft_id) is None:
+            self._hint(_t("Сначала заселите агента — документ манер создаётся при входе на борт"),
+                       AMBER)
+            return
+        from stamina.character_dialog import CharacterDialog
+        if CharacterDialog(self, self._draft_id).run():
+            self._load_character(self._draft_id)
+            self._hint(_t("Манеры агента сохранены"), GREEN)
 
     def _cycle_voice(self) -> None:
         order = list(orion.VOICE_MODES)

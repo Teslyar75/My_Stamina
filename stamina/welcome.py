@@ -230,6 +230,8 @@ def run_welcome(root: tk.Tk, *, app_version: str = "") -> str | None:
         finally:
             busy["on"] = False
         if pid:
+            from stamina.agent_wizard import AgentWizard
+            AgentWizard(root, pilot=pid).run()      # «ПОЗЖЕ» — просто продолжить без агента
             done(pid)
 
     def import_():

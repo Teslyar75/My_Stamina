@@ -13,6 +13,7 @@
 | ID узла | Файл документации | Исходные файлы | Краткое описание |
 |---------|-------------------|----------------|------------------|
 | `ship-orion-core` | `sections/ship-orion-core.md` | `stamina/orion.py` | Ядро: реестр агентов, сессии, вызов CLI `opencode`, контроль доступа (COMMANDER/OBSERVER/CREW). |
+| `ship-agent-wizard` | `sections/ship-agent-wizard.md` | `stamina/agent_wizard.py`, `stamina/agent_cli.py`, `stamina/openrouter_login.py`, `stamina/model_backup.py`, `stamina/character_dialog.py`, `stamina/orion_guide.py` | Мастер заселения, агенты по подписке, замена модели, характер, инструкция. |
 | `ship-orion-screen` | `sections/ship-orion-screen.md` | `stamina/orion_screen.py` | UI экрана Орион: вкладки «Чат» и «Агенты», история диалога, управление агентами. |
 | `ship-orion-link` | `sections/ship-orion-link.md` | `stamina/orion_link.py` | Генерация и парсинг deep-link приглашений (`stamina://orion/...`), QR-коды. |
 | `ship-ship-chat` | `sections/ship-ship-chat.md` | `stamina/ship_chat.py` | Модель чата: `ChatMessage`, `ChatHistory`, `ChatStore` (персистентность, экспорт, поиск). |

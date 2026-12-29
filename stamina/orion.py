@@ -57,11 +57,11 @@ MARKER = "⟦ТРЕБУЕТСЯ РАЗРЕШЕНИЕ⟧"
 
 ACCESSES = ("commander", "observer", "crew")
 VOICE_MODES = ("ship", "agent", "off")
-AGENT_KINDS = ("opencode", "openai_compat", "github_bridge")
+AGENT_KINDS = ("opencode", "openai_compat", "github_bridge", "cli")
 #: Что хранится в профиле подключённого агента. Сам ключ — только в хранилище ОС.
 CONNECT_FIELDS = ("base_url", "cred_ref", "fallback", "tts_voice", "pilot", "discussion_id",
                   "bridge_login", "webhook", "system", "bridge_repo", "discussion_number",
-                  "webhook_header", "webhook_scheme", "timeout")
+                  "webhook_header", "webhook_scheme", "timeout", "cli")
 
 # Уровень доступа → какие агенты OpenCode запускаются (первый проход, второй проход).
 PROFILES: dict[str, tuple[str, str | None]] = {
@@ -306,6 +306,9 @@ def can_answer(record: dict) -> bool:
     kind = str(record.get("kind") or "opencode")
     if kind == "opencode":
         return available()[0]
+    if kind == "cli":
+        from stamina import agent_cli
+        return record.get("cli") in agent_cli.TOOLS and bool(agent_cli.find(str(record["cli"])))
     if kind == "openai_compat":
         from stamina import agent_connect as ac
         url = str(record.get("base_url") or "")
@@ -804,17 +807,30 @@ def last_session(agent_id: str) -> str:
 
 
 # -- документ манер агента ------------------------------------------------------
-def default_character(name: str = "") -> str:
-    """Заготовка документа манер: корабль создаёт его, когда агент входит на борт."""
-    return (
-        "Ты — {0}, член экипажа звездолёта Star Typing.\n"
-        "\n"
-        "Манеры: вежливый дворецкий с сухой иронией. Обращение — по позывному пилота или «сэр».\n"
-        "Ответы короткие: 2–5 предложений, как реплика в чате, а не отчёт.\n"
-        "\n"
-        "Это документ корабля: пилот правит его сам (зона ОРИОН → АГЕНТЫ → МАНЕРЫ АГЕНТА).\n"
-        "Права доступа здесь не меняются — их выдают на входе."
-    ).format((name or "").strip() or "агент")
+def default_character(name: str = "", kind: str = "butler") -> str:
+    """Заготовка документа манер: корабль создаёт его, когда агент входит на борт.
+
+    Строки «СВОЙСТВО: слова» пилот правит как хочет; kind — готовый характер на выбор.
+    """
+    from stamina.i18n import t
+    who = {
+        "mentor": t("ХАРАКТЕР: строгий, но справедливый наставник. Хвалит за дело, ошибки называет прямо.\n"
+                    "ОБРАЩЕНИЕ: по позывному пилота.\n"
+                    "ЮМОР: редко."),
+        "friend": t("ХАРАКТЕР: весёлый и тёплый друг. Подбадривает и радуется успехам.\n"
+                    "ОБРАЩЕНИЕ: на «ты», по имени или позывному.\n"
+                    "ЮМОР: часто, но по-доброму."),
+    }.get(kind) or t("ХАРАКТЕР: вежливый дворецкий с сухой иронией.\n"
+                     "ОБРАЩЕНИЕ: по позывному пилота или «сэр».\n"
+                     "ЮМОР: немного, в серьёзных делах — без шуток.")
+    return "\n\n".join((
+        t("Ты — {0}, член экипажа звездолёта Star Typing.").format((name or "").strip() or t("агент")),
+        who,
+        t("ОТВЕТЫ: короткие, 2–5 предложений, как реплика в чате, а не отчёт.\n"
+          "ЯЗЫК: тот, на котором пишет пилот."),
+        t("Это документ корабля: пилот правит его сам.\n"
+          "Права доступа здесь не меняются — их выдают на входе."),
+    ))
 
 
 def read_character(agent_id: str) -> str:
@@ -994,6 +1010,9 @@ def is_no(text: str) -> bool:
 
 
 # -- вызов агента ---------------------------------------------------------------
+#: Лимит модели в журнале OpenCode: сам он ждёт и повторяет, пилот видел бы вечное «думает…»
+LIMIT_RE = re.compile(r"(?<=AI_APICallError: )[^\"]*usage limit reached", re.I)
+
 SHIMS = (".cmd", ".bat")
 
 
@@ -1044,6 +1063,8 @@ def ready(record: dict | None = None) -> tuple[bool, str]:
     kind = str((record or {}).get("kind") or "opencode")
     if kind == "opencode":
         return available()
+    if kind == "cli":
+        return can_answer(record or {}), kind
     return True, kind
 
 
@@ -1242,6 +1263,7 @@ class Result:
     fallback_from: str = ""   # ответил запасной агент вместо сбойного (код сбоя)
     agent_id: str = ""        # какой запасной ответил
     agent_name: str = ""
+    model: str = ""           # ответила другая модель того же сервиса (model_backup)
     tried: list[str] = field(default_factory=list)   # запасные, которые тоже не ответили
 
 
@@ -1350,13 +1372,39 @@ def run_profile(record: dict, text: str, *, profile: str, context: str = "",
     if not (text or "").strip():
         return Result(error="empty", profile=profile)
     res = (_known_down(record, auto=auto, profile=profile)
-           or _run_once(record, text, profile=profile, context=context, session=session,
-                        timeout=timeout, character=character, files=files, on_event=on_event))
+           or _run_models(record, text, profile=profile, context=context, session=session,
+                          timeout=timeout, character=character, files=files, on_event=on_event))
     return ask_spares(record, res, text, profile=profile, context=context, files=files,
                       on_event=on_event, auto=auto, talk=talk)
 
 
-def _run_once(record: dict, text: str, *, profile: str, context: str = "", session: str = "",
+def _run_models(record: dict, text: str, *, timeout: float | None = None, on_event=None, **kw) -> Result:
+    """Один агент: не ответила его модель — спросить другую у того же сервиса."""
+    from stamina import model_backup
+    full = agent_timeout(record) if timeout is None else timeout
+
+    def ask_model(rec: dict, patient: bool) -> Result:
+        kind = str(rec.get("kind") or "opencode")
+        if patient or kind == "cli":
+            return _run_once(rec, text, timeout=full, on_event=on_event, **kw)
+        if kind == "opencode":          # работающему агенту время даём, молчащему — нет
+            return _run_once(dict(rec, _patience=model_backup.PATIENCE), text, timeout=full,
+                             on_event=on_event, **kw)
+        return _run_once(rec, text, timeout=min(full, model_backup.PATIENCE), on_event=on_event, **kw)
+    return model_backup.run(record, ask_model, on_event=on_event)
+
+
+def _run_once(record: dict, text: str, **kw) -> Result:
+    """Один запрос одному агенту; правки личной копии защищаем от автообновления."""
+    started = time.time()
+    res = _call_agent(record, text, **kw)
+    if res.tools and record.get("access") == "commander":
+        from stamina import own_copy
+        own_copy.note(started)
+    return res
+
+
+def _call_agent(record: dict, text: str, *, profile: str, context: str = "", session: str = "",
               timeout: float | None = None, character: str | None = None, files=(),
               on_event=None) -> Result:
     """Один запрос одному агенту, без запасных."""
@@ -1371,9 +1419,16 @@ def _run_once(record: dict, text: str, *, profile: str, context: str = "", sessi
         character = character_block(str(record.get("id") or DEFAULT_AGENT["id"]))
     prompt = "\n\n".join(part for part in (character, context, text.strip()) if part)
     if kind == "openai_compat":
+        if not record.get("system"):        # OpenCode читает роль Ориона сам, онлайн-сервису её даём мы
+            from stamina import agent_cli
+            record = dict(record, system=agent_cli.role_text("orion-chat"))
         res = ac.run_openai_compat(record, prompt, timeout=timeout)
     elif kind == "github_bridge":
         res = ac.run_github_bridge(record, prompt, timeout=max(timeout, 60.0))
+    elif kind == "cli":
+        from stamina import agent_cli
+        res = agent_cli.run(record, prompt, profile=profile, session=session, timeout=timeout,
+                            files=files, on_event=on_event)
     else:
         res = Result(error="kind", detail=kind)
     res.profile = profile
@@ -1411,7 +1466,7 @@ def ask_spares(record: dict, res: Result, text: str, *, profile: str, context: s
         if on_event:
             on_event("switch", name)
         # _owner: «■ СТОП» гасит и запасного — пилот останавливает разговор, а не агента
-        alt = _run_once(dict(other, _owner=str(record.get("id") or "")), text,
+        alt = _run_models(dict(other, _owner=str(record.get("id") or "")), text,
                         profile=profile_for(other, profile),
                         context="\n\n".join(p for p in (context, past) if p),
                         files=files, on_event=on_event)
@@ -1441,8 +1496,8 @@ def recent_talk(agent_id: str, *, limit: int = 8) -> str:
 
 
 def profile_for(record: dict, profile: str) -> str:
-    """Профиль OpenCode для запасного агента: свой первый проход, если он opencode."""
-    if str(record.get("kind") or "opencode") == "opencode":
+    """Профиль для запасного агента: свой первый проход, если права задаёт профиль."""
+    if str(record.get("kind") or "opencode") in ("opencode", "cli"):
         return profiles(record)[0]
     return profile
 
@@ -1467,6 +1522,7 @@ def _run_opencode(record: dict, text: str, *, profile: str, context: str = "",
         prompt = flatten(prompt)
     cmd = build_command(exe, profile, prompt, session=session, model=str(record.get("model") or ""),
                         files=files)
+    cmd.insert(2, "--print-logs")   # без журнала OpenCode молча повторяет запрос при лимите
     started = time.time()
     try:
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -1478,6 +1534,7 @@ def _run_opencode(record: dict, text: str, *, profile: str, context: str = "",
     _remember_run(str(record.get("_owner") or record.get("id") or DEFAULT_AGENT["id"]), proc)
     out_lines: list[str] = []
     err_chunks: list[bytes] = []
+    limits: list[str] = []
 
     def read_out():
         for raw in iter(proc.stdout.readline, b""):
@@ -1496,6 +1553,12 @@ def _run_opencode(record: dict, text: str, *, profile: str, context: str = "",
 
     def read_err():
         for raw in iter(proc.stderr.readline, b""):
+            if raw.startswith(b"timestamp="):       # строка журнала, а не сообщение об ошибке
+                found = LIMIT_RE.search(raw.decode("utf-8", "replace"))
+                if found and not limits:
+                    limits.append(found.group(0))
+                    _kill(proc)
+                continue
             err_chunks.append(raw)
             del err_chunks[:-200]
 
@@ -1503,6 +1566,16 @@ def _run_opencode(record: dict, text: str, *, profile: str, context: str = "",
                threading.Thread(target=read_err, daemon=True)]
     for th in readers:
         th.start()
+    silent: list[bool] = []
+    if record.get("_patience"):
+
+        def give_up() -> None:
+            if not out_lines:
+                silent.append(True)
+                _kill(proc)
+        guard = threading.Timer(float(record["_patience"]), give_up)
+        guard.daemon = True
+        guard.start()
     try:
         proc.wait(timeout=timeout)
     except subprocess.TimeoutExpired:
@@ -1530,6 +1603,12 @@ def _run_opencode(record: dict, text: str, *, profile: str, context: str = "",
         return Result(reply=reply, session=parsed["session"], tools=parsed["tools"],
                       error="stopped", needs_permission=needs, request=request,
                       spoke=parsed["spoke"], profile=profile,
+                      seconds=time.time() - started)
+    if silent and not reply:
+        return Result(error="timeout", detail=f"{int(record['_patience'])} s", profile=profile,
+                      seconds=time.time() - started)
+    if limits and not reply:
+        return Result(error="rate", detail=limits[0], session=parsed["session"], profile=profile,
                       seconds=time.time() - started)
     errors = stream_errors(out)
     if not reply and (proc.returncode != 0 or errors):

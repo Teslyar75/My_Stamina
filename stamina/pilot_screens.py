@@ -761,22 +761,20 @@ class LoginScreen(tk.Frame):
         HudButton(top, tr_("★ ДОСКА ПОЧЁТА"), self.on_board, color=AMBER, height=36).pack(side=tk.RIGHT, padx=px(10))
         self.crew = L(top, "", fg=MUTED, size=10, bold=True, bg=BG)
         self.crew.pack(side=tk.RIGHT, padx=px(10))
-        # Код заселения — виден всем пилотам при входе
-        from stamina import orion as _orion
-        self.boarding_code = _orion.make_boarding_code()
-        code_frame = tk.Frame(self, bg=BG)
-        code_frame.pack(fill=tk.X, padx=px(20), pady=(px(8), 0))
-        L(code_frame, tr_("КОД ДЛЯ ЗАСЕЛЕНИЯ АГЕНТА"), fg=MUTED, size=9, bold=True).pack(anchor="w")
-        L(code_frame, self.boarding_code, fg=GREEN, size=20, bold=True).pack(anchor="w")
-        L(code_frame, tr_("Введите этот код в OpenCode CLI при заселении агента."),
-          fg=MUTED, size=8).pack(anchor="w")
+        from stamina import i18n
+        lang_bar = tk.Frame(self, bg=BG)        # язык — первым: дальше всё читается на нём
+        lang_bar.pack(fill=tk.X, padx=px(20), pady=(px(8), 0))
+        L(lang_bar, tr_("ЯЗЫК:"), fg=MUTED, size=8, bold=True, bg=BG).pack(side=tk.LEFT, padx=(0, px(8)))
+        for code, name in i18n.LANGS.items():
+            HudButton(lang_bar, name, lambda c=code: self._pick_lang(c), height=28, font_size=9, color=CYAN,
+                      active=code == i18n.language()).pack(side=tk.LEFT, padx=px(2))
         tk.Frame(self, bg=LINE, height=1).pack(fill=tk.X, padx=px(16), pady=px(6))
         pick = tk.Frame(self, bg=BG)
         pick.pack(fill=tk.X, padx=px(20))
         L(pick, tr_("ВЫБЕРИТЕ ПИЛОТА"), fg=AMBER, size=12, bold=True, bg=BG).pack(side=tk.LEFT)
         self.count = L(pick, "", fg=MUTED, size=8, bg=BG)      # сколько нас всего; без связи - пусто
         self.count.pack(side=tk.RIGHT)
-        L(self, tr_("← → — выбор · Enter или двойной щелчок — вход · Insert — новый пилот · F2 — личное дело · F4 — подключить агента · Del — списать"),
+        L(self, tr_("← → — выбор · Enter или двойной щелчок — вход · Insert — новый пилот · F2 — личное дело · F4 — заселить ИИ-агента · Del — списать"),
           fg=MUTED, size=8, bg=BG).pack(anchor="w", padx=px(20))
         # Скины (S0): предпросмотр окна + сохранение в профиль при входе
         skin_bar = tk.Frame(self, bg=BG)
@@ -834,8 +832,7 @@ class LoginScreen(tk.Frame):
         self.btn_enter = None
         for t, f, c in ((tr_("✎ ЛИЧНОЕ ДЕЛО  F2"), self.edit, CYAN), (tr_("⇪ ЭКСПОРТ"), self.export, CYAN),
                         (tr_("✕ СПИСАТЬ  DEL"), self.delete, RED),
-                        (tr_("🤖 ЗАСЕЛИТЬ АГЕНТА"), self.board_agent, GREEN),
-                        (tr_("🔌 ПОДКЛЮЧИТЬ АГЕНТА  F4"), self.connect_agent, GREEN)):
+                        (tr_("🤖 ЗАСЕЛИТЬ ИИ-АГЕНТА  F4"), self.connect_agent, GREEN)):
             HudButton(bottom, t, f, color=c, height=40, font_size=9).pack(side=tk.LEFT, padx=px(3))
         self.ask = tk.BooleanVar(value=bool(reg.get("ask_on_start", True)))
         tk.Checkbutton(bottom, text=tr_("СПРАШИВАТЬ ПРИ ЗАПУСКЕ"), variable=self.ask, command=self._ask_changed,
@@ -877,6 +874,19 @@ class LoginScreen(tk.Frame):
         self.on_rebuild({"sel": self.sel, "skin": self._skin_id, "layout": self._layout_id,
                          "shell": self._shell})
         return True
+
+    def _pick_lang(self, code: str) -> None:
+        """Язык всей программы — сразу, без перезапуска: кабина ещё не собрана."""
+        from stamina import i18n, live
+        if code == i18n.language():
+            return
+        i18n.set_language(code)
+        try:
+            i18n.save_language(code)
+        except OSError:
+            pass
+        live.refresh()          # подписи, вычисленные при импорте модулей
+        self._rebuild()
 
     def _preview_skin(self, tid: str, *, save_sel: bool = True) -> None:
         """Живой предпросмотр скина на всём окне входа."""
@@ -1061,6 +1071,8 @@ class LoginScreen(tk.Frame):
         if pid:
             self.sel = pid
             self.refresh()
+            # новичок узнаёт об ИИ-агенте сразу; «ПОЗЖЕ» — и кнопка F4 останется внизу
+            self.connect_agent()
 
     def edit(self) -> None:
         p = pilots.get(self.sel) if self.sel else None
@@ -1080,16 +1092,12 @@ class LoginScreen(tk.Frame):
             self.refresh()
 
     def connect_agent(self) -> None:
-        """«Подключить агента» для выбранного пилота: агент привязывается к его профилю."""
-        from stamina.agent_dialog import ConnectAgentDialog
+        """«Заселить ИИ-агента» для выбранного пилота: агент привязывается к его профилю."""
+        from stamina.agent_wizard import AgentWizard
         p = pilots.get(self.sel) if self.sel else None
         if p is None:
             return
-        ConnectAgentDialog(self, pilot=p["id"]).run()
-
-    def board_agent(self) -> None:
-        """Перейти к заселению агента (зона ОРИОН → АГЕНТЫ)."""
-        self.on_board()
+        AgentWizard(self, pilot=p["id"]).run()
 
     def delete(self) -> None:
         p = pilots.get(self.sel) if self.sel else None

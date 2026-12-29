@@ -109,7 +109,7 @@ def test_dispatch_by_kind(monkeypatch):
     for kind in ("opencode", "openai_compat", "github_bridge"):
         orion.run_profile({"id": "x", "kind": kind}, "hi", profile="p", character="")
     assert calls == ["oc", "oa", "gh"]
-    assert orion.run_profile({"id": "x", "kind": "weird"}, "hi", profile="p", character="").error == "kind"
+    assert orion.run_profile({"id": "x", "kind": "weird"}, "hi", profile="p", character="", auto=False).error == "kind"
 
 
 def test_fallback_to_other_profile(monkeypatch):
