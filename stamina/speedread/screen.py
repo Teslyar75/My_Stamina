@@ -695,6 +695,8 @@ class LibraryPage(tk.Frame):
             acts.add(HudButton(acts, _t("⌨ ПЕЧАТАТЬ"), lambda: self.type_text(tid), color=CYAN, height=40))
         if m["original"]["status"] == "missing" and allows_edit(m):
             acts.add(HudButton(acts, _t("ПРИВЯЗАТЬ ОРИГИНАЛ"), lambda: self.attach(tid), color=AMBER, height=40))
+        if m["original"]["status"] != "missing" and allows_edit(m):
+            acts.add(HudButton(acts, _t("✦ УБРАТЬ ЛИШНЕЕ"), lambda: self.trim(tid), color=AMBER, height=40))
         acts.add(HudButton(acts, _t("ПЕРЕИМЕНОВАТЬ"), lambda: self.rename(tid), height=40))
         acts.add(HudButton(acts, _t("✕ УДАЛИТЬ"), lambda: self.delete(tid), color=RED, height=40))
         about.pack(fill=tk.BOTH, expand=True)
@@ -841,6 +843,37 @@ class LibraryPage(tk.Frame):
         else:
             messagebox.showwarning(_t("Библиотека"), _t("Этот файл не совпадает с текстом для печати."), parent=self)
         self.refresh()
+
+    def trim(self, tid: str) -> None:
+        """Бортовой ИИ ищет предисловия, оглавление и прочее не от автора; что убрать, решает пилот."""
+        from stamina import book_trim_dialog as dlg
+        lib, app = self.ctx.lib, self.ctx.app
+        m = lib.meta(tid)
+        if not m or getattr(self, "_trimming", False):
+            return
+        self._trimming = True
+        app.set_status(_t("Орион просматривает книгу…"), CYAN)
+
+        def apply(ranges) -> None:
+            new = lib.add_trimmed(tid, ranges)
+            if new is None:
+                return
+            self.sel = new["id"]
+            self.ctx.changed()
+            self.refresh()
+            app.set_status(_t("Готово: «{0}». Полная книга осталась на полке.").format(new["title"]), GREEN)
+
+        def done(plan) -> None:
+            self._trimming = False
+            if not self.winfo_exists():
+                return
+            if not plan["items"]:
+                app.set_status(_t("Лишнего не найдено — в книге только текст автора"), GREEN)
+                return
+            app.set_status("")
+            self._trim_window = dlg.TrimWindow(app, plan, apply)
+
+        dlg.find(app, lib.original(tid), m["title"], done)
 
     def add_full(self, tid: str) -> None:
         lib = self.ctx.lib

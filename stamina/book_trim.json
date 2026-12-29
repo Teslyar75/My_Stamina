@@ -1,0 +1,18 @@
+{
+  "story": "^(глава|часть|книга|пролог|розділ|частина|chapter|part|book|prologue|kapitel|teil|buch|prolog|chapitre|partie|livre|cap[ií]tulo|parte|libro|pr[oó]logo|capitolo)(?:[^a-zа-яёіїєґà-ÿ]|$)",
+  "number": "^(?:[IVXLC]{1,7}|\\d{1,3})\\.?$",
+  "end": "^(конец|кінець|the end|finis|ende|fin|fine)[\\s.!*…»\"_]*$",
+  "kinds": [
+    ["contents", "^(содержание|оглавление|зміст|contents|table of contents|inhalt|inhaltsverzeichnis|sommaire|table des mati[eè]res|[ií]ndice|sommario)(?:[^a-zа-яёіїєґà-ÿ]|$)"],
+    ["preface", "^(предислови|вступлени|вступительн|от автора|от издател|от переводчик|от редакц|введение|передмова|вступ|від автора|від видав|від перекладач|foreword|preface|introduction|introductory|translator.s (?:note|preface)|editor.s note|publisher.s note|author.s note|note to the|vorwort|einleitung|pr[eé]face|avant-propos|prefacio|introducci[oó]n|prefazione|introduzione)"],
+    ["about", "^(об авторе|про автора|о переводчик|коротко об авторе|about the author|about the translator|[uü]ber den autor|[uü]ber die autorin|[aà] propos de l|sobre el autor|sobre la autora|sull.autore|sull.autrice)"],
+    ["notes", "^(примечани[а-я]*|комментари[а-я]*|сноски|примітки|коментар[а-яі]*|notes|footnotes|endnotes|anmerkungen|remarques|notas|note)(?:\\s+\\S+){0,3}[\\s.:*_]*$"],
+    ["after", "^(послеслови|післямова|приложени|додат[ок]|благодарност|подяк|afterword|appendix|acknowledg|nachwort|anhang|danksagung|postface|annexe|remerciements|ap[eé]ndice|agradecimientos|postfazione|appendice|ringraziamenti)"],
+    ["refs", "^(библиографи[а-я]*|список литературы|литература|указатель|именной указатель|бібліографі[а-яі]*|список літератури|bibliography|references|index|works cited|literaturverzeichnis|bibliographie|bibliograf[ií]a)(?:\\s+\\S+){0,3}[\\s.:*_]*$"],
+    ["ads", "^(другие книги|читайте также|реклама|інші книги|also by|other books|advertisement|by the same author|weitere b[uü]cher|du m[eê]me auteur|otros libros|altri libri)"]
+  ],
+  "unsure": "^(от автора|від автора|введение|вступление|вступ|author.s note|introduction|einleitung|introducci[oó]n|introduzione)[\\s.:*_]*$",
+  "publisher": "(isbn|©|\\(c\\)\\s*\\d{4}|copyright|all rights reserved|все права защищ|усі права захищ|(?:^|\\s)(?:удк|ббк)\\s|тираж|подписано в печать|издательств|видавництв|printed in|first published|alle rechte vorbehalten|tous droits r[eé]serv|todos los derechos|tutti i diritti|project gutenberg|produced by|transcriber|https?://|www\\.)",
+  "page": "^[-–—\\[(\\s]*(?:стр\\.?|page|seite|p[aá]g\\.?)?\\s*\\d{1,4}[-–—\\])\\s]*$",
+  "footnote": "^\\[(?:\\d{1,3}|footnote|illustration|иллюстрация|примечание|примеч)[^\\]]*\\]"
+}

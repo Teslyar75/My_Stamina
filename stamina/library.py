@@ -400,6 +400,22 @@ class Library:
         self.save_meta(m)
         return m
 
+    def add_trimmed(self, tid: str, ranges) -> dict | None:
+        """Книга без лишних абзацев — новой записью, с тем же местом чтения. Полная остаётся как была."""
+        from stamina import book_trim
+        m, full = self.meta(tid), self.original(tid)
+        if not m or not full or not allows_edit(m):
+            return None
+        text = book_trim.cut(full, ranges)
+        if not text.strip():
+            return None
+        new = self.add(text, title=_t("{0} — только текст").format(m["title"]), author=m.get("author", ""),
+                       opts=m["prepared"]["opts"], source={"kind": "trimmed", "of": tid})
+        word = int(m["positions"]["reading"].get("word", 0))
+        if word and not new["positions"]["reading"].get("word"):
+            self.set_position(new["id"], "reading", book_trim.move_word(full, ranges, word))
+        return self.meta(new["id"])
+
     def delete(self, tid: str) -> None:
         d = self._dir(tid)
         if d.exists():
