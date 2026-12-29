@@ -19,7 +19,7 @@ cd My_Stamina
 
 Что делает `run_linux.sh` при **первом** запуске:
 
-1. Проверяет, есть ли у `python3` модули `tkinter` и `venv`. Если нет, находит менеджер пакетов
+1. Проверяет, есть ли у `python3` модули `tkinter` и `venv`, голос (`espeak-ng`) и `mpv` для радио. Если чего-то нет, находит менеджер пакетов
    (`apt-get` / `dnf` / `pacman` / `zypper`), показывает список пакетов и **спрашивает**, ставить ли их через
    `sudo`. Ответили «нет» — системные пакеты не трогаются.
 2. Создаёт папку `.venv` рядом с программой и ставит в неё `requirements.txt` (Pillow, pypdf, fpdf2)
@@ -51,6 +51,7 @@ cd My_Stamina
 | Python, Tk, venv, pip | `python3 python3-tk python3-venv python3-pip` | `python3 python3-tkinter python3-pip` | `python tk python-pip` |
 | Шрифты с кириллицей | `fonts-dejavu` | `dejavu-sans-fonts` | `ttf-dejavu` |
 | Озвучка | `espeak-ng speech-dispatcher` (+ `alsa-utils` для `aplay`) | `espeak-ng speech-dispatcher` | `espeak-ng speech-dispatcher` |
+| Радио и сетевые голоса | `mpv` | `mpv` | `mpv` |
 | Микрофон (sounddevice) | `libportaudio2` | `portaudio` | `portaudio` |
 | Хранилище ключей агентов | `gnome-keyring libsecret-1-0` | `gnome-keyring libsecret` | `gnome-keyring libsecret` |
 | Буфер обмена (по желанию) | `xclip` | `xclip` | `xclip` |
@@ -135,7 +136,8 @@ xvfb-run -a -s "-screen 0 1280x720x24" .venv/bin/python -m pytest -q   # без 
 | `TclError: no display name and no $DISPLAY` | нет графического сеанса (SSH, cron). Запускайте из рабочего стола, `ssh -X` или `xvfb-run` |
 | Окно не открывается под Wayland | поставьте `xwayland` или войдите в сессию «Xorg» |
 | **Вместо русских букв пустые клетки** | Tk собран без Xft, или нет шрифтов с кириллицей. Поставьте `fonts-dejavu` и берите Python из пакетов дистрибутива (`python3-tk`). Сборки Python «standalone» (uv, pyenv без `libxft-dev`) видят только старые X-шрифты: проверка `python3 -c "import tkinter as t,tkinter.font as f;r=t.Tk();print(len(f.families()))"`. Если вывело меньше ~50 семейств, Xft нет |
-| Всё мелкое на 4K/HiDPI | НАСТРОЙКИ → размер интерфейса **L** или **XL**. Tk не смотрит на `GDK_SCALE`: масштаб шрифтов задаёт `Xft.dpi: 192` в `~/.Xresources` (`xrdb -merge ~/.Xresources`, затем перезапуск) |
+| Всё мелкое или крупное | НАСТРОЙКИ → размер интерфейса. Масштаб экрана GNOME (`Xft.dpi`) программа учитывает сама; после смены масштаба её нужно перезапустить |
+| Нет mpv или голоса | нажмите станцию или «ГОЛОС»: программа поставит их сама, система спросит пароль. Нет `pkexec` — команда появится в строке статуса |
 | Нет звука / озвучки | `espeak-ng "привет"`: если тишина, проблема в системе (PipeWire/PulseAudio). `sudo apt install espeak-ng alsa-utils`; проверьте `aplay -l` |
 | Микрофон не слышит | `sudo apt install libportaudio2`, `.venv/bin/python -m pip install sounddevice vosk`; выберите вход в настройках звука; `python -m sounddevice` покажет устройства |
 | «Нет защищённого хранилища ключей» | `sudo apt install gnome-keyring libsecret-1-0`, войдите в сеанс заново (связка ключей должна быть разблокирована). В KDE работает KWallet. Проверка: `.venv/bin/python -c "import keyring;print(keyring.get_keyring())"` |

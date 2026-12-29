@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import sys
 import threading
 import urllib.request
 import zipfile
@@ -161,6 +162,8 @@ def _no_voice_message(lang: str, why: str = "") -> str:
     Это пояснение, а не подпись интерфейса, поэтому по-русски и без _t().
     """
     why = (why or "").strip()
+    if sys.platform != "win32":
+        return why or f"нет голоса для языка {lang.upper()}: sudo apt install espeak-ng"
     edge_hint = "Без голоса Windows можно включить edge-tts: pip install edge-tts."
     if why:
         return f"{why}. {edge_hint}"
@@ -211,9 +214,12 @@ def _speak_edge(text: str, voice: str, slow: bool) -> None:
     """
     proc = tts_edge.play(tts_edge.synth(text, voice, slow=slow))
     try:
-        proc.wait(timeout=60)
+        code = proc.wait(timeout=60)
     except Exception:  # noqa: BLE001
         tts_edge.stop()
+        return
+    if code > 0 and sys.platform != "win32":     # проигрыватель не взял файл — пусть скажет espeak-ng
+        raise RuntimeError(f"{proc.args[0]}: {code}")
 
 
 def _speak_sapi(text: str, lang: str, slow: bool, fail, finish) -> None:

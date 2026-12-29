@@ -9,7 +9,9 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import os
+import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 from pathlib import Path
@@ -49,11 +51,23 @@ _player: subprocess.Popen | None = None
 _lock = threading.Lock()
 
 
+def linux_player() -> list[str] | None:
+    """Чем проиграть mp3 на Linux; None — нечем. Последние два есть в Ubuntu сразу."""
+    for exe, args in (("mpv", ["--no-video", "--really-quiet"]),
+                      ("ffplay", ["-nodisp", "-autoexit", "-loglevel", "quiet"]),
+                      ("mpg123", ["-q"]), ("pw-play", []), ("paplay", [])):
+        path = shutil.which(exe)
+        if path:
+            return [path, *args]
+    return None
+
+
 def ready() -> bool:
-    """Установлен ли пакет edge-tts (синтез идёт через сеть)."""
+    """Установлен ли пакет edge-tts (синтез идёт через сеть) и есть ли чем проиграть mp3."""
     global _ready
-    if _ready is None:
-        _ready = importlib.util.find_spec("edge_tts") is not None
+    if not _ready:                 # проигрыватель могли поставить только что
+        _ready = (importlib.util.find_spec("edge_tts") is not None
+                  and (sys.platform == "win32" or linux_player() is not None))
     return _ready
 
 
@@ -89,14 +103,21 @@ def synth(text: str, voice: str, *, rate: int = 0, slow: bool = False) -> Path:
 
 
 def play(path: Path) -> subprocess.Popen:
-    """Проиграть файл через MediaPlayer; процесс завершится, когда фраза отзвучит."""
+    """Проиграть файл (Windows — MediaPlayer, Linux — mpv и др.); процесс завершится вместе с фразой."""
     stop()
-    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-    proc = subprocess.Popen(
-        ["powershell", "-NoProfile", "-STA", "-Command", _PLAY],
-        env={**os.environ, "STAMINA_SAY": str(path)},
-        creationflags=flags,
-    )
+    if sys.platform != "win32":
+        player = linux_player()
+        if player is None:
+            raise RuntimeError("нет проигрывателя mp3 (mpv, ffplay, mpg123, pw-play)")
+        proc = subprocess.Popen([*player, str(path)], stdin=subprocess.DEVNULL,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    else:
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        proc = subprocess.Popen(
+            ["powershell", "-NoProfile", "-STA", "-Command", _PLAY],
+            env={**os.environ, "STAMINA_SAY": str(path)},
+            creationflags=flags,
+        )
     global _player
     with _lock:
         _player = proc

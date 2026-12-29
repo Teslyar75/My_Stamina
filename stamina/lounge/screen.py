@@ -350,7 +350,7 @@ class LoungeScreen(tk.Frame):
             card.grid(row=row, column=col, sticky="nsew", padx=px(6), pady=px(6))
             body = card.body
             tk.Label(body, text=g["title"], bg=PANEL, fg=g["color"],
-                     font=theme.font(26, True), wraplength=px(340), justify="left").pack(
+                     font=theme.font(26 if len(g["title"]) <= 12 else 20, True), wraplength=px(340), justify="left").pack(
                 anchor="w", pady=(px(6), px(4)))
             tk.Label(body, text=g["blurb"], bg=PANEL, fg=TEXT, wraplength=px(260),
                      justify="left", font=theme.font(13)).pack(anchor="w", pady=(0, px(12)))

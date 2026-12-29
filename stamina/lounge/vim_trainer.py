@@ -11,7 +11,7 @@ import time
 import tkinter as tk
 
 from stamina import theme
-from stamina.hud import HudButton
+from stamina.hud import HudButton, fit_text
 from stamina.theme import AMBER, BG, BG2, CYAN, GREEN, MUTED, PANEL, PURPLE, TEXT, blend, px
 
 from .base import GameShell
@@ -167,7 +167,7 @@ class VimTrainerGame(GameShell):
                                  font_size=9, width=250, color=AMBER)
         self.btn_iso.pack(side=tk.LEFT, padx=(0, px(8)))
         tk.Label(self.tools, text=_t("клавиши, примеры и теория по темам · F2 в игре"),
-                 bg=BG, fg=MUTED, font=theme.font(9)).pack(side=tk.LEFT)
+                 bg=BG, fg=MUTED, font=theme.font(9), anchor="w").pack(side=tk.LEFT, fill=tk.X, expand=True)
 
     # -- фокус: клавиши VIM не должны уходить в навигацию по HudButton --------
     def _restore_focus(self) -> None:
@@ -1225,9 +1225,10 @@ class VimTrainerGame(GameShell):
                         _t("Урок {0}/{1}").format(self.lesson_idx + 1, len(LESSONS)))
         c.create_text(px(150), status_y + px(10), text=lesson_label,
                       fill=CYAN, anchor="w", font=theme.font(10, True))
-        c.create_text(px(150), status_y + px(24), text=self._iso_text(),
-                      fill=GREEN if self.esc_isolated else AMBER,
-                      anchor="w", font=theme.font(9, True))
+        if not self.message:          # на этой же строке — сообщение; изоляция видна и на кнопке
+            c.create_text(px(150), status_y + px(24), text=self._iso_text(),
+                          fill=GREEN if self.esc_isolated else AMBER,
+                          anchor="w", font=theme.font(9, True))
         c.create_text(px(300), status_y + px(10),
                       text="@ {0},{1} · ".format(cursor_x, cursor_y) + _t("Клавиши: {0}").format(lesson["keys"]),
                       fill=TEXT, anchor="w", font=theme.font(10))
@@ -1248,11 +1249,11 @@ class VimTrainerGame(GameShell):
 
         # Message
         if self.message:
-            c.create_text(w // 2, h - px(18), text=self.message, fill=self.message_color,
-                          font=theme.font(11, True), anchor="center")
+            c.create_text(w // 2, h - px(24), text=fit_text(theme.font(10, True), self.message, w - px(20)),
+                          fill=self.message_color, font=theme.font(10, True), anchor="center")
 
         # Help line
-        c.create_text(w // 2, h - px(4), text=lesson_key(), fill=MUTED,
+        c.create_text(w // 2, h - px(8), text=fit_text(theme.font(8), lesson_key(), w - px(20)), fill=MUTED,
                       font=theme.font(8), anchor="center")
 
         # Next lesson hint
