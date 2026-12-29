@@ -849,10 +849,12 @@ class LibraryPage(tk.Frame):
         from stamina import book_trim_dialog as dlg
         lib, app = self.ctx.lib, self.ctx.app
         m = lib.meta(tid)
-        if not m or getattr(self, "_trimming", False):
+        if not m:
             return
-        self._trimming = True
-        app.set_status(_t("Орион просматривает книгу…"), CYAN)
+        if getattr(self, "_trimming", None):         # второе нажатие — не ждать ИИ
+            self._trimming.skip()
+            return
+        app.set_status(_t("Орион просматривает книгу… Нажмите кнопку ещё раз, чтобы не ждать ИИ."), CYAN)
 
         def apply(ranges) -> None:
             new = lib.add_trimmed(tid, ranges)
@@ -864,7 +866,7 @@ class LibraryPage(tk.Frame):
             app.set_status(_t("Готово: «{0}». Полная книга осталась на полке.").format(new["title"]), GREEN)
 
         def done(plan) -> None:
-            self._trimming = False
+            self._trimming = None
             if not self.winfo_exists():
                 return
             if not plan["items"]:
@@ -873,7 +875,7 @@ class LibraryPage(tk.Frame):
             app.set_status("")
             self._trim_window = dlg.TrimWindow(app, plan, apply)
 
-        dlg.find(app, lib.original(tid), m["title"], done)
+        self._trimming = dlg.Search(app, lib.original(tid), m["title"], done)
 
     def add_full(self, tid: str) -> None:
         lib = self.ctx.lib

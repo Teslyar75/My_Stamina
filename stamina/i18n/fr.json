@@ -5533,10 +5533,8 @@
   "УБРАТЬ ВЫБРАННОЕ": "RETIRER LA SÉLECTION",
   "НЕ ОТНОСИТСЯ К ТЕКСТУ АВТОРА": "HORS DU TEXTE DE L’AUTEUR",
   "Нашёл Орион": "Trouvé par Orion",
-  "Орион недоступен: найдено по признакам": "Orion est indisponible : trouvé d’après des indices",
   "{0} · {1} сл.": "{0} · {1} mots",
   "Будет убрано слов: {0}. Полная книга останется на полке.": "Mots à retirer : {0}. Le livre complet reste sur l’étagère.",
-  "Орион просматривает книгу…": "Orion parcourt le livre…",
   "Готово: «{0}». Полная книга осталась на полке.": "Prêt : « {0} ». Le livre complet reste sur l’étagère.",
   "Лишнего не найдено — в книге только текст автора": "Rien de superflu : le livre ne contient que le texte de l’auteur",
   "{0} — только текст": "{0} — texte seul",
@@ -5551,5 +5549,8 @@
   "Послесловие и приложения": "Postface et annexes",
   "Библиография и указатели": "Bibliographie et index",
   "Реклама": "Publicité",
-  "Номера страниц и сноски": "Numéros de page et notes"
+  "Номера страниц и сноски": "Numéros de page et notes",
+  "Орион просматривает книгу… Нажмите кнопку ещё раз, чтобы не ждать ИИ.": "Orion parcourt le livre… Appuyez encore pour ne pas attendre l’IA.",
+  "Без ИИ: найдено по признакам": "Sans IA : trouvé d’après des indices",
+  "Будет убрано слов: {0}.": "Mots à retirer : {0}."
 }

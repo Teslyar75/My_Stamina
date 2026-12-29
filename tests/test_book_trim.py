@@ -160,6 +160,36 @@ def test_window_returns_ticked_ranges() -> None:
         root.destroy()
 
 
+def test_search_does_not_wait_for_a_silent_agent(monkeypatch) -> None:
+    import threading
+
+    from stamina import book_trim_dialog as dlg
+    gate, jobs, got = threading.Event(), [], []
+    monkeypatch.setattr(dlg, "asker", lambda: lambda _q: gate.wait(5) and "")
+    app = type("App", (), {"after": lambda self, _ms, fn: jobs.append(fn)})()
+    s = dlg.Search(app, RU, "", got.append)
+    jobs.pop()()
+    assert got == [] and len(jobs) == 1
+    s.skip()
+    jobs.pop()()
+    gate.set()
+    assert got[0]["by"] == "rules" and len(got) == 1 and jobs == []
+
+
 def test_patterns_are_understood_by_go_and_browser() -> None:
     raw = (bt.Path(bt.__file__).parent / "book_trim.json").read_text(encoding="utf-8")
     assert "\\\\W" not in raw and "\\\\w" not in raw and "(?!" not in raw and "(?=" not in raw
+
+
+def test_shared_examples_with_site_go_and_reader() -> None:
+    """Те же примеры проверяют Go-ядро и мобильная читалка: правишь правила — обнови файл всюду."""
+    from pathlib import Path
+    data = json.loads((Path(__file__).parent / "data_book_trim.json").read_text(encoding="utf-8"))
+    for c in data["cases"]:
+        assert bt.plan(c["text"]) == c["plan"]
+        ranges = [r for x in c["plan"]["items"] for r in x["ranges"]]
+        assert bt.cut(c["text"], ranges) == c["cut"]
+        assert [[w, bt.move_word(c["text"], ranges, w)] for w, _n in c["moves"]] == c["moves"]
+    for a in data["ai"]:
+        got = bt.plan(data["cases"][0]["text"], lambda _q, r=a["reply"]: r)
+        assert (got["by"], got["items"]) == (a["by"], a["items"])

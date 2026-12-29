@@ -491,13 +491,16 @@ class CargoScreen(tk.Frame):
     def _trim_book(self) -> None:
         """Предисловия, оглавление, примечания — из поля; что убрать, пилот отмечает галочками."""
         from stamina import book_trim, book_trim_dialog
+        if getattr(self, "_trimming", None):         # второе нажатие — не ждать ИИ
+            self._trimming.skip()
+            return
         raw = self._get()
         if len(book_trim.split_blocks(raw)) < 6:
             self.preview_info.configure(
                 text=_t("Нужна книга с абзацами: откройте файл, а не подготовленный текст"), fg=AMBER)
             return
-        self.btn_trim.set_enabled(False)
-        self.preview_info.configure(text=_t("Орион просматривает книгу…"), fg=CYAN)
+        self.preview_info.configure(
+            text=_t("Орион просматривает книгу… Нажмите кнопку ещё раз, чтобы не ждать ИИ."), fg=CYAN)
 
         def apply(ranges) -> None:
             if self._get() != raw:                   # пока окно было открыто, текст в поле сменили
@@ -509,17 +512,17 @@ class CargoScreen(tk.Frame):
             self.preview_info.configure(text=_t("Лишнее убрано. Сохраните текст на борт."), fg=GREEN)
 
         def done(plan) -> None:
+            self._trimming = None
             if not self.winfo_exists():
                 return
-            self.btn_trim.set_enabled(True)
             if not plan["items"]:
                 self.preview_info.configure(
                     text=_t("Лишнего не найдено — в книге только текст автора"), fg=GREEN)
                 return
             self.preview_info.configure(text=_t("Найдено лишнее. Отметьте, что убрать."), fg=AMBER)
-            self._trim_window = book_trim_dialog.TrimWindow(self.app, plan, apply)
+            self._trim_window = book_trim_dialog.TrimWindow(self.app, plan, apply, shelf=False)
 
-        book_trim_dialog.find(self.app, raw, "", done)
+        self._trimming = book_trim_dialog.Search(self.app, raw, "", done)
 
     def _orion_fixes(self, raw: str, fixes) -> None:
         """Ответ Ориона: пусто — так и скажем, иначе окно с галочками."""

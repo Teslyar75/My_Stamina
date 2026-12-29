@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import threading
+import time
 import tkinter as tk
 
 from stamina import book_trim, monitors, theme
@@ -21,46 +22,58 @@ KIND_NAMES = {
 }
 
 
+WAIT_S = 120              # дольше агента не ждём: показываем найденное по признакам
+
+
 def asker():
     """Вопрос заселённому агенту; None — агента нет, тогда ищем по признакам."""
-    from stamina import book_check, orion
+    from stamina import orion
     ok, _exe = orion.available()
     if not ok:
         return None
     rec = orion.active()
-    return lambda prompt: book_check.ask_agent(rec, prompt)
+
+    def ask(prompt: str) -> str:
+        res = orion.run_profile(rec, prompt, profile="orion-recon", talk=False, timeout=WAIT_S * 0.7)
+        return "" if res.error else res.reply or ""
+    return ask
 
 
-def find(app, text: str, title: str, done) -> threading.Thread:
-    """Искать в фоне; ``done(plan)`` — в потоке Tk."""
-    box: list = []
+class Search:
+    """Поиск в фоне; ``done(plan)`` — один раз, в потоке Tk. ``skip()`` — не ждать агента."""
 
-    def work() -> None:
+    def __init__(self, app, text: str, title: str, done) -> None:
+        self.app, self.text, self.title, self.done = app, text, title, done
+        self.box: list = []
+        self.until = time.monotonic() + WAIT_S
+        threading.Thread(target=self._work, daemon=True, name="book-trim").start()
+        app.after(120, self._look)
+
+    def _work(self) -> None:
         try:
-            box.append(book_trim.plan(text, asker(), title))
+            self.box.append(book_trim.plan(self.text, asker(), self.title))
         except Exception:  # noqa: BLE001 — сбой агента не должен оставить кнопку серой
-            box.append(book_trim.plan(text, None, title))
+            self.until = 0
 
-    def look() -> None:
-        if box:
-            done(box[0])
-        elif thread.is_alive():
-            app.after(120, look)
+    def skip(self) -> None:
+        self.until = 0
+
+    def _look(self) -> None:
+        if self.box:
+            self.done(self.box[0])
+        elif time.monotonic() >= self.until:
+            self.done(book_trim.plan(self.text, None, self.title))
         else:
-            done({"items": [], "by": "rules", "blocks": 0, "words": 0})
-
-    thread = threading.Thread(target=work, daemon=True, name="book-trim")
-    thread.start()
-    app.after(120, look)
-    return thread
+            self.app.after(120, self._look)
 
 
 class TrimWindow(tk.Toplevel):
     """Находки с галочками: что это, сколько слов и как начинается."""
 
-    def __init__(self, app, plan: dict, on_apply) -> None:
+    def __init__(self, app, plan: dict, on_apply, *, shelf: bool = True) -> None:
         super().__init__(app)
         self.on_apply = on_apply
+        self.shelf = shelf                           # книга с полки: полная остаётся там же
         self.items = plan["items"]
         self.vars: list[tk.BooleanVar] = []
         self.title(_t("УБРАТЬ ЛИШНЕЕ"))
@@ -74,7 +87,7 @@ class TrimWindow(tk.Toplevel):
         head.pack(fill=tk.X, padx=px(12), pady=(px(10), 0))
         tk.Label(head, text=_t("УБРАТЬ ЛИШНЕЕ"), bg=BG, fg=CYAN, font=theme.font(12, True)).pack(side=tk.LEFT)
         by_ai = plan["by"] == "ai"
-        tk.Label(head, text=_t("Нашёл Орион") if by_ai else _t("Орион недоступен: найдено по признакам"),
+        tk.Label(head, text=_t("Нашёл Орион") if by_ai else _t("Без ИИ: найдено по признакам"),
                  bg=BG, fg=GREEN if by_ai else AMBER, font=theme.font(9)).pack(side=tk.RIGHT)
 
         foot = tk.Frame(self, bg=BG)
@@ -135,7 +148,8 @@ class TrimWindow(tk.Toplevel):
 
     def _sum(self) -> None:
         words = sum(x["words"] for x, v in zip(self.items, self.vars) if v.get())
-        self.total.configure(text=_t("Будет убрано слов: {0}. Полная книга останется на полке.").format(words))
+        text = _t("Будет убрано слов: {0}. Полная книга останется на полке.") if self.shelf else _t("Будет убрано слов: {0}.")
+        self.total.configure(text=text.format(words))
 
     def _apply(self) -> None:
         chosen = self.ranges()

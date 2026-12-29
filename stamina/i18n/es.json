@@ -5533,10 +5533,8 @@
   "УБРАТЬ ВЫБРАННОЕ": "QUITAR LO MARCADO",
   "НЕ ОТНОСИТСЯ К ТЕКСТУ АВТОРА": "NO ES TEXTO DEL AUTOR",
   "Нашёл Орион": "Encontrado por Orion",
-  "Орион недоступен: найдено по признакам": "Orion no está disponible: encontrado por indicios",
   "{0} · {1} сл.": "{0} · {1} palabras",
   "Будет убрано слов: {0}. Полная книга останется на полке.": "Palabras que se quitarán: {0}. El libro completo se queda en el estante.",
-  "Орион просматривает книгу…": "Orion revisa el libro…",
   "Готово: «{0}». Полная книга осталась на полке.": "Listo: «{0}». El libro completo sigue en el estante.",
   "Лишнего не найдено — в книге только текст автора": "No sobra nada: el libro solo tiene el texto del autor",
   "{0} — только текст": "{0} — solo el texto",
@@ -5551,5 +5549,8 @@
   "Послесловие и приложения": "Epílogo y apéndices",
   "Библиография и указатели": "Bibliografía e índices",
   "Реклама": "Publicidad",
-  "Номера страниц и сноски": "Números de página y notas"
+  "Номера страниц и сноски": "Números de página y notas",
+  "Орион просматривает книгу… Нажмите кнопку ещё раз, чтобы не ждать ИИ.": "Orion revisa el libro… Pulsa otra vez para no esperar a la IA.",
+  "Без ИИ: найдено по признакам": "Sin IA: encontrado por indicios",
+  "Будет убрано слов: {0}.": "Palabras que se quitarán: {0}."
 }
