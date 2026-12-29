@@ -5511,5 +5511,20 @@
   "На каждый пункт один ответ, без подсказок. Итог — в процентах.": "Une réponse par point, sans indice. Le résultat est en pourcentage.",
   "Результат {0}%": "Résultat {0}%",
   "не отвечал": "pas de réponse",
-  "Ответ принят. Результат увидите в конце.": "Réponse enregistrée. Vous verrez le résultat à la fin."
+  "Ответ принят. Результат увидите в конце.": "Réponse enregistrée. Vous verrez le résultat à la fin.",
+  "Мобильное радио": "Radio mobile",
+  "Проигрыватель": "Lecteur",
+  "Иностранные языки": "Langues étrangères",
+  "На телефон": "Sur le téléphone",
+  "📲 НА ТЕЛЕФОН": "📲 TÉLÉPHONE",
+  "🎵 ПРОИГРЫВАТЕЛЬ": "🎵 LECTEUR",
+  "📻 МОБИЛЬНОЕ РАДИО": "📻 RADIO MOBILE",
+  "Наведите камеру телефона на код.": "Pointez l’appareil photo du téléphone sur le code.",
+  "Откроется страница: нажмите «Установить».": "Une page s’ouvre : touchez « Installer ».",
+  "Android скачает приложение, iPhone добавит его на экран «Домой».": "Android télécharge l’application, l’iPhone l’ajoute à l’écran d’accueil.",
+  "Открыть страницу": "Ouvrir la page",
+  "Модуль не загрузился": "Le module ne s’est pas chargé",
+  "В программе нет файлов модуля. Обновите программу.": "Les fichiers du module sont absents. Mettez le programme à jour.",
+  "• «Мобильное радио» и «Проигрыватель» — плавающие окна поверх любого отсека; «На телефон» — QR-код для установки.": "• « Radio mobile » et « Lecteur » sont des fenêtres flottantes au-dessus de toute section ; « Téléphone » affiche un QR code d’installation.",
+  "Закрыть": "Fermer"
 }

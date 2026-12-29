@@ -5511,5 +5511,20 @@
   "На каждый пункт один ответ, без подсказок. Итог — в процентах.": "Eine Antwort pro Punkt, keine Hinweise. Das Ergebnis in Prozent.",
   "Результат {0}%": "Ergebnis {0}%",
   "не отвечал": "keine Antwort",
-  "Ответ принят. Результат увидите в конце.": "Antwort angenommen. Das Ergebnis sehen Sie am Ende."
+  "Ответ принят. Результат увидите в конце.": "Antwort angenommen. Das Ergebnis sehen Sie am Ende.",
+  "Мобильное радио": "Mobiles Radio",
+  "Проигрыватель": "Player",
+  "Иностранные языки": "Fremdsprachen",
+  "На телефон": "Aufs Handy",
+  "📲 НА ТЕЛЕФОН": "📲 AUFS HANDY",
+  "🎵 ПРОИГРЫВАТЕЛЬ": "🎵 PLAYER",
+  "📻 МОБИЛЬНОЕ РАДИО": "📻 MOBILES RADIO",
+  "Наведите камеру телефона на код.": "Handykamera auf den Code richten.",
+  "Откроется страница: нажмите «Установить».": "Eine Seite öffnet sich: auf „Installieren“ tippen.",
+  "Android скачает приложение, iPhone добавит его на экран «Домой».": "Android lädt die App, das iPhone legt sie auf den Home-Bildschirm.",
+  "Открыть страницу": "Seite öffnen",
+  "Модуль не загрузился": "Das Modul wurde nicht geladen",
+  "В программе нет файлов модуля. Обновите программу.": "Die Moduldateien fehlen. Aktualisiere das Programm.",
+  "• «Мобильное радио» и «Проигрыватель» — плавающие окна поверх любого отсека; «На телефон» — QR-код для установки.": "• „Mobiles Radio“ und „Player“ sind schwebende Fenster über jedem Bereich; „Aufs Handy“ zeigt einen QR-Code zur Installation.",
+  "Закрыть": "Schließen"
 }
