@@ -210,7 +210,7 @@ class RadioScreen(tk.Frame):
             self.lbl_backend.configure(text=_t("приёмник: {0}").format(be.upper()), fg=MUTED)
         else:
             self.lbl_backend.configure(
-                text=_t("нет mpv/ffplay — установите mpv для эфира"), fg=AMBER)
+                text=_t("нет mpv — поставлю сам, когда включите станцию"), fg=AMBER)
 
     # ------------------------------------------------------------------ air
     def _build_air(self, parent) -> tk.Frame:
@@ -575,11 +575,11 @@ class RadioScreen(tk.Frame):
             self.rx_name.configure(text=txt)
 
     def _draw_antenna(self, c: tk.Canvas) -> None:
-        w, h = px(44), px(44)
-        c.create_oval(8, 8, w - 8, h - 8, outline=CYAN, width=2)
-        c.create_line(w // 2, 12, w // 2, h - 10, fill=AMBER, width=2)
-        c.create_line(w // 2, 14, w // 2 + 10, 22, fill=AMBER, width=2)
-        c.create_line(w // 2, 14, w // 2 - 10, 22, fill=AMBER, width=2)
+        w = h = max(px(44), int(c.cget("width")))      # значок растёт вместе с рамкой
+        k = w / 44
+        c.create_oval(8 * k, 8 * k, w - 8 * k, h - 8 * k, outline=CYAN, width=max(2, round(1.4 * k)))
+        for x2, y1, y2 in ((22, 12, 34), (32, 14, 22), (12, 14, 22)):
+            c.create_line(w / 2, y1 * k, x2 * k, y2 * k, fill=AMBER, width=max(2, round(1.4 * k)))
 
     def _toggle_fav(self, st: dict) -> None:
         store.toggle_favorite(self.eng.data, st)
@@ -588,6 +588,10 @@ class RadioScreen(tk.Frame):
 
     def _play(self, st: dict) -> None:
         if not backend_ok():
+            from stamina import auto_install
+            if auto_install.start("mpv", lambda ok: self._safe_after(lambda: self._installed(ok, st)), again=True):
+                self.lbl_status.configure(text=_t("Ставлю mpv — станция включится сама"), fg=AMBER)
+                return
             self.app.set_status(_t("Установите mpv (или ffplay) для приёма эфира"), AMBER)
             self.lbl_status.configure(
                 text=_t("Нужен mpv: winget install shinchiro.mpv / sudo apt install mpv"), fg=AMBER)
@@ -598,6 +602,15 @@ class RadioScreen(tk.Frame):
             self.show("receiver")
         else:
             self.app.set_status(_t("Не удалось открыть поток"), RED)
+
+    def _installed(self, ok: bool, st: dict) -> None:
+        self._update_backend_label()
+        if ok:
+            self.lbl_status.configure(text="")
+            self._play(st)
+        elif not backend_ok():
+            self.lbl_status.configure(
+                text=_t("Нужен mpv: winget install shinchiro.mpv / sudo apt install mpv"), fg=AMBER)
 
     # ------------------------------------------------------------------ receiver
     def _build_receiver(self, parent) -> tk.Frame:

@@ -12,7 +12,7 @@ import tkinter.font as tkfont
 
 from stamina import missions, theme, zen_mode
 from stamina.adapt import bind_wraplength
-from stamina.hud import HudButton, HudPanel, Readouts, RingGauge, SegmentBar
+from stamina.hud import HudButton, HudPanel, Readouts, RingGauge, SegmentBar, fit_text
 from stamina import progress_mark
 from stamina.theme import (AMBER, BG, BG2, CYAN, CYAN_DIM, FAINT, GREEN, LINE, LINE_HI, MUTED, PANEL,
                            PANEL_HI, RED, TEXT, blend, chamfer, px)
@@ -79,15 +79,21 @@ class SectorCard(tk.Canvas):
         col = GREEN if frac >= 1 and total else (AMBER if known else (CYAN if self.hover else LINE_HI))
         self.create_polygon(chamfer(1, 1, w - 2, h - 2, px(12)), fill=PANEL_HI if self.hover else PANEL,
                             outline=col, width=2 if known else 1)
-        self.create_text(px(12), px(14), text=g["code"], anchor="w", fill=col if known else CYAN,
-                         font=theme.font(9, True, mono=True))
-        self.create_text(w - px(12), px(14), text=g["sub"], anchor="e", fill=MUTED, font=theme.font(8, True))
+        code = self.create_text(px(12), px(14), text=g["code"], anchor="w", fill=col if known else CYAN,
+                                font=theme.font(9, True, mono=True))
+        room = w - px(12) - (self.bbox(code) or (0, 0, 0, 0))[2] - px(6)      # подпись не заходит на код
+        self.create_text(w - px(12), px(14), text=fit_text(theme.font(8, True), g["sub"], room), anchor="e",
+                         fill=MUTED, font=theme.font(8, True))
         name_y = px(40) if h >= px(120) else px(32)
         note_y = px(62) if h >= px(120) else px(54)
         name = g["name"]() if callable(g["name"]) else g["name"]
-        self.create_text(px(12), name_y, text=name, anchor="w", fill=TEXT, font=theme.font(13, True))
+        room = w - px(24)
+        big = next((f for f in (theme.font(s, True) for s in (13, 12, 11)) if fit_text(f, name, room) == name),
+                   theme.font(11, True))
+        self.create_text(px(12), name_y, text=fit_text(big, name, room), anchor="w", fill=TEXT, font=big)
         note = g.get("note")() if callable(g.get("note")) else (g.get("note") or "")
-        self.create_text(px(12), note_y, text=note, anchor="w", fill=MUTED, font=theme.font(8))
+        self.create_text(px(12), note_y, text=fit_text(theme.font(8), note, room), anchor="w", fill=MUTED,
+                         font=theme.font(8))
         if not self.compact:
             rng = random.Random(g["code"])
             pts = [(px(14) + i * (w - px(28)) / 5, px(78) + rng.random() * px(30)) for i in range(6)]
@@ -127,11 +133,11 @@ class OverviewPage(tk.Frame):
         self.ro = Readouts(b, rows=3)
         self.ro.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=px(10))
         acts = tk.Frame(b, bg=PANEL)
-        acts.pack(side=tk.LEFT, padx=px(6))
+        acts.pack(side=tk.RIGHT, padx=px(6), before=self.ring)      # в тесном окне сжимаются табло, а не кнопки
         HudButton(acts, _t("▶ НАЧАТЬ ЗАНЯТИЕ"), lambda: self.ctx.start_review(), color=AMBER, height=42,
-                  font_size=11, width=230).pack(pady=px(4))
+                  font_size=11).pack(fill=tk.X, pady=px(4))        # ширина — по тексту
         HudButton(acts, _t("БЫСТРАЯ МИССИЯ · 10"), lambda: self.ctx.start_session("random", source="set"),
-                  height=42, font_size=11, width=230).pack(pady=px(4))
+                  height=42, font_size=11).pack(fill=tk.X, pady=px(4))
         # секторы + плашка книги
         left_col = tk.Frame(grid, bg=BG)
         left_col.grid(row=1, column=0, sticky="nsew", padx=(0, px(6)))

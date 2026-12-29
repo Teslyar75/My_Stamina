@@ -11,6 +11,7 @@ import traceback
 from tkinter import filedialog, messagebox
 
 from stamina import theme
+from stamina.adapt import bind_wraplength
 from stamina.hud import Readouts, RingGauge
 from stamina.progress_mark import ProgressMark
 from stamina.theme import (AMBER, BG, BG2, CYAN, GREEN, LINE_HI, MUTED, PANEL, RED,
@@ -78,8 +79,7 @@ class SpeedReadScreen(tk.Frame):
         hbox.pack(side=tk.RIGHT)
         HudButton(hbox, "?", lambda: self.app.open_help(), height=28, font_size=10,
                   width=32, color=AMBER).pack(side=tk.RIGHT)
-        self.lbl_info = L(self.bar, "", fg=MUTED, size=8, bold=True, bg=BG)
-        self.lbl_info.pack(side=tk.RIGHT, padx=px(8))
+        self.lbl_info = L(self.bar, "", fg=MUTED, size=8, bold=True, bg=BG, anchor="w")
         self.tab_btns: dict[str, HudButton] = {}
         for key, title in TABS:
             if key == "book":
@@ -89,6 +89,7 @@ class SpeedReadScreen(tk.Frame):
                 b = HudButton(self.bar, title, lambda k=key: self.show(k), height=30, font_size=9)
             b.pack(side=tk.LEFT, padx=px(2))
             self.tab_btns[key] = b
+        self.lbl_info.pack(side=tk.RIGHT, padx=px(8))      # после вкладок: в тесном окне место — им
         self.body = tk.Frame(self, bg=BG)
         self.body.pack(fill=tk.BOTH, expand=True)
         self.body.grid_rowconfigure(0, weight=1)
@@ -462,6 +463,7 @@ class ExerciseCard(tk.Frame):
         b.pack(anchor="w")
         c = L(inner, _t(desc), fg=MUTED, size=9, wraplength=px(260), justify="left")
         c.pack(anchor="w")
+        bind_wraplength(c, inner, margin=22)       # карточка бывает уже 260: текст резался с обеих сторон
         d = L(inner, _t("ЛУЧШЕЕ: ") + best, fg=GREEN, size=8, bold=True)
         d.pack(anchor="w", pady=(px(4), 0))
         for w in (self, inner, a, b, c, d):
@@ -1035,7 +1037,7 @@ class SettingsPage(tk.Frame):
         def stepper(parent, label, key, step, lo, hi, unit=""):
             r = tk.Frame(parent, bg=PANEL)
             r.pack(fill=tk.X, pady=px(3))
-            L(r, label, fg=MUTED, size=9, bold=True, width=26, anchor="w").pack(side=tk.LEFT)
+            L(r, label, fg=MUTED, size=9, bold=True, width=30, anchor="w").pack(side=tk.LEFT)
             val = L(r, f"{st[key]} {unit}", fg=CYAN, size=11, bold=True, mono=True, width=10)
 
             def ch(d):
@@ -1049,7 +1051,7 @@ class SettingsPage(tk.Frame):
         def choice(parent, label, key, options):
             r = tk.Frame(parent, bg=PANEL)
             r.pack(fill=tk.X, pady=px(3))
-            L(r, label, fg=MUTED, size=9, bold=True, width=26, anchor="w").pack(side=tk.LEFT)
+            L(r, label, fg=MUTED, size=9, bold=True, width=30, anchor="w").pack(side=tk.LEFT)
             btns = {}
 
             def pick(v):
@@ -1066,7 +1068,7 @@ class SettingsPage(tk.Frame):
         def toggle(parent, label, key):
             r = tk.Frame(parent, bg=PANEL)
             r.pack(fill=tk.X, pady=px(3))
-            L(r, label, fg=MUTED, size=9, bold=True, width=26, anchor="w").pack(side=tk.LEFT)
+            L(r, label, fg=MUTED, size=9, bold=True, width=30, anchor="w").pack(side=tk.LEFT)
 
             def cb(v):
                 st[key] = v

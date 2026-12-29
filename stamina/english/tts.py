@@ -97,6 +97,18 @@ def linux_engine() -> list[str] | None:
     return None
 
 
+#: Голос espeak по коду языка (spd-say берёт сам код).
+ESPEAK_VOICES = {"en": "en-us", "de": "de", "es": "es", "fr": "fr", "it": "it", "ru": "ru", "uk": "uk"}
+
+
+def linux_command(engine: list[str], text: str, rate: int, lang: str = "en") -> list[str]:
+    """Команда озвучки фразы голосом нужного языка."""
+    exe = engine[0]
+    if "spd-say" in exe:
+        return [exe, "-w", "-l", lang, "-r", str(max(-100, min(100, rate * 10))), "--", text]
+    return [exe, "-v", ESPEAK_VOICES.get(lang, lang), "-s", str(max(80, min(400, 160 + rate * 15))), "--", text]
+
+
 LINUX_HINT = "sudo apt install espeak-ng   (Fedora: sudo dnf install espeak-ng · Arch: sudo pacman -S espeak-ng)"
 
 
@@ -110,11 +122,13 @@ class TTS:
         self._lproc: subprocess.Popen | None = None
         self.events: queue.Queue = queue.Queue()   # (kind, id, extra)
         self._ids = itertools.count(1)
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()    # отмена ждущей фразы приходит из этого же потока
 
     def why_unavailable(self) -> str:
         if sys.platform != "win32":
-            return self.last_error or (t("нет программы озвучки. Установите: ") + LINUX_HINT)
+            if self.linux is None:
+                return t("нет программы озвучки. Установите: ") + LINUX_HINT
+            return self.last_error or t("процесс озвучки завершился")
         return self.last_error or t("голос Windows не запустился")
 
     def _reader(self, proc: subprocess.Popen) -> None:
@@ -142,7 +156,28 @@ class TTS:
             if self.proc is proc:
                 self.events.put(("dead", 0, self.last_error or t("процесс озвучки завершился")))
 
+    def _install(self, sid: int, text: str, rate: int, lang: str) -> bool:
+        """Нет программы озвучки: поставить её и сказать фразу. → False — поставить нельзя."""
+        if sys.platform == "win32" or self.linux is not None:
+            return False
+        from stamina import auto_install
+
+        def then(ok: bool) -> None:
+            with self._lock:
+                if ok and self._ensure():
+                    self.last_error = ""
+                    self._speak_linux(sid, text, rate, lang)
+                else:
+                    self.events.put(("cancel", sid, ""))      # причину показала строка статуса
+        if not auto_install.start("tts", then):
+            return False
+        self.last_error = t("Ставлю голос — это займёт около минуты")
+        return True
+
     def _ensure(self) -> bool:
+        if sys.platform != "win32" and self.linux is None:
+            self.linux = linux_engine()            # могли поставить, пока программа открыта
+            self.available = self.linux is not None
         if not self.available:
             return False
         if self.linux is not None:
@@ -163,12 +198,8 @@ class TTS:
             self.available = False
             return False
 
-    def _speak_linux(self, sid: int, text: str, rate: int) -> None:
-        cmd = list(self.linux)
-        if "spd-say" in cmd[0]:
-            cmd += ["-r", str(max(-100, min(100, rate * 10))), text]
-        else:
-            cmd += ["-s", str(max(80, min(400, 160 + rate * 15))), text]
+    def _speak_linux(self, sid: int, text: str, rate: int, lang: str = "en") -> None:
+        cmd = linux_command(self.linux, text, rate, lang)
         if self._lproc and self._lproc.poll() is None:
             self._lproc.terminate()
         try:
@@ -225,11 +256,14 @@ class TTS:
             return sid
         with self._lock:
             if not self._ensure():
+                sid = next(self._ids)
+                if self._install(sid, text, rate, culture[:2].lower() or lang):
+                    return sid
                 self.events.put(("error", 0, self.why_unavailable()))
                 return 0
             sid = next(self._ids)
             if self.linux is not None:
-                self._speak_linux(sid, text, rate)
+                self._speak_linux(sid, text, rate, culture[:2].lower() or lang)
                 return sid
             data = base64.b64encode(text.encode("utf-8")).decode("ascii")
             tail = f"|{culture}" if culture else ""
@@ -245,13 +279,22 @@ class TTS:
         try:
             voice = voice or tts_edge.voice_for(lang, culture)
             path = tts_edge.synth(text, voice, rate=rate)
-            self.events.put(("start", sid, ""))
             proc = tts_edge.play(path)
+            self.events.put(("start", sid, ""))
             code = proc.wait()
+            if code > 0 and sys.platform != "win32":     # остановка — код < 0, здесь файл не проигрался
+                raise RuntimeError(f"{proc.args[0]}: {code}")
             self.events.put(("done" if code == 0 else "cancel", sid, ""))
             return
         except Exception as exc:  # noqa: BLE001
             self.last_error = str(exc)
+        if sys.platform != "win32":          # PowerShell здесь нет: запасной голос — espeak-ng
+            with self._lock:
+                if self._ensure():
+                    self._speak_linux(sid, text, rate, culture[:2].lower() or lang)
+                elif not self._install(sid, text, rate, culture[:2].lower() or lang):
+                    self.events.put(("error", sid, self.why_unavailable()))
+            return
         with self._lock:
             retry = self._ensure()
             data = base64.b64encode(text.encode("utf-8")).decode("ascii")

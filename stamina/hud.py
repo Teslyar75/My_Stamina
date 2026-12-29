@@ -762,10 +762,11 @@ class Readouts(_LazyDraw, tk.Canvas):
             self.create_rectangle(px(4), y + rh * 0.30, px(7), y + rh * 0.78,
                                   fill=color, outline=color)
             if not self.stack:
-                self.create_text(px(13), y + rh * 0.30, text=title, anchor="nw", fill=MUTED,
-                                 font=theme.font(8, True))
-                self.create_text(w - px(4), y + rh * 0.55, text=value, anchor="e", fill=color,
-                                 font=theme.font(15, True, mono=True))
+                vf = theme.font(15, True, mono=True)
+                room = w - px(23) - _measure_px(vf, value)      # подпись не заходит на число
+                self.create_text(px(13), y + rh * 0.30, text=fit_text(theme.font(8, True), title, room),
+                                 anchor="nw", fill=MUTED, font=theme.font(8, True))
+                self.create_text(w - px(4), y + rh * 0.55, text=value, anchor="e", fill=color, font=vf)
                 continue
             v = self.create_text(w - px(4), y + rh - px(5), text=value, anchor="se", fill=color,
                                  font=theme.font(15, True, mono=True))

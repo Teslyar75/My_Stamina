@@ -80,6 +80,8 @@ def ensure_hud_scrollbar_style(widget: tk.Misc) -> str:
     style.configure(name, background=PANEL_HI, troughcolor=BG2, bordercolor=PANEL,
                     arrowcolor=CYAN, lightcolor=PANEL_HI, darkcolor=PANEL_HI,
                     arrowsize=px(12))
+    # листать нечего — полоса гаснет; без этого clam на Linux красит её белым
+    style.map(name, background=[("disabled", BG2)], arrowcolor=[("disabled", PANEL_HI)])
     return name
 
 

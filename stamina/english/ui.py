@@ -8,7 +8,7 @@ import tkinter as tk
 import tkinter.font as tkfont
 
 from stamina import theme
-from stamina.hud import HudButton, HudPanel  # noqa: F401  (реэкспорт для страниц)
+from stamina.hud import HudButton, HudPanel, fit_text  # noqa: F401  (реэкспорт для страниц)
 from stamina.theme import (AMBER, BG, BG2, CYAN, FAINT, GREEN, LINE, LINE_HI, MUTED, PANEL,
                            PANEL_HI, RED, TEXT, blend, chamfer, px)
 
@@ -375,7 +375,9 @@ class Strip(tk.Canvas):
         self.create_text(px(16), px(38), text=self.sub, anchor="w", fill=MUTED, font=theme.font(8))
         if self.prog is not None:
             x1, x2 = w - px(320), w - px(6)
-            self.create_text(x1, px(14), text=tr_("ПРОГРЕСС МАРШРУТА"), anchor="w", fill=MUTED, font=theme.font(8, True))
+            room = x2 - x1 - tkfont.Font(font=theme.font(9, True, mono=True)).measure(self.ptext) - px(10)
+            self.create_text(x1, px(14), text=fit_text(theme.font(8, True), tr_("ПРОГРЕСС МАРШРУТА"), room),
+                             anchor="w", fill=MUTED, font=theme.font(8, True))
             self.create_text(x2, px(14), text=self.ptext, anchor="e", fill=CYAN, font=theme.font(9, True, mono=True))
             self.create_rectangle(x1, px(26), x2, px(34), fill=BG2, outline=LINE)
             if self.prog > 0:
