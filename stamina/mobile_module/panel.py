@@ -17,8 +17,9 @@ http://127.0.0.1:8000/mobile-module/ (MyLingoStar Mobile, который отд�
 Связь с программой (bridge.py, service.py): модуль входит тем же пилотом, берёт
 тему и язык программы, а прогресс ходит в обе стороны через общий сервер :8000.
 
-Так же открываются модули «Радиорубки» — мобильное радио и проигрыватель
-(``MODULES``, media_bridge.py). Сервер им не нужен: сборки лежат в папке media/.
+Так же открываются мобильное радио и проигрыватель «Радиорубки» и читалка «Скорочтения»
+(``MODULES``, media_bridge.py). Веб-сервер им не нужен: сборки лежат в папке media/, полку,
+каталог и PDF читалке отдаёт reader_api.py.
 """
 from __future__ import annotations
 
@@ -65,13 +66,14 @@ MODULES = {m.id: m for m in (
     Module("languages", "📱", _t("Мобильный модуль"), GEOM_KEY, HERE / "bundle", "/mobile-module"),
     Module("radio", "📻", _t("Мобильное радио"), "radio_module_geom", HERE / "media" / "radio-module", "/radio-module"),
     Module("player", "🎵", _t("Проигрыватель"), "player_module_geom", HERE / "media" / "player-module", "/player-module"),
+    Module("reader", "📖", _t("Мобильная читалка"), "reader_module_geom", HERE / "media" / "reader-module", "/reader-module"),
 )}
 # Адрес сборок постоянный: по нему браузер хранит библиотеку проигрывателя и ключ Jamendo.
 BUNDLE_PORTS = (18760, 18761, 18762)
 
 _panels: dict[str, "MobileModulePanel"] = {}
 _hooked = None
-_open: set[str] = set()                     # радио и проигрыватель: вернуть после смены скина
+_open: set[str] = set()                     # радио, проигрыватель, читалка: вернуть после смены скина
 
 
 def _settings(app) -> dict:
@@ -148,6 +150,8 @@ def _bundle_handler_class():
     import functools
     from http.server import SimpleHTTPRequestHandler
 
+    from stamina.mobile_module import reader_api
+
     class _BundleHandler(SimpleHTTPRequestHandler):
         """Отдаёт встроенные сборки по адресам /mobile-module/..., /radio-module/..., /player-module/..."""
 
@@ -177,14 +181,28 @@ def _bundle_handler_class():
 
         def do_GET(self) -> None:  # noqa: N802
             url = urlsplit(self.path)
+            if reader_api.owns(url.path):
+                self._json(*reader_api.handle("GET", self.path, self.headers))
+                return
             if url.path != "/api/radio/nowplaying":
                 super().do_GET()
                 return
             # Название трека: как у веб-сервера, чтобы модулю было всё равно, где он открыт.
             from stamina.radio.icy import stream_title
             title = stream_title((parse_qs(url.query).get("url") or [""])[0])
-            body = json.dumps({"title": title or None, "ok": bool(title)}).encode()
-            self.send_response(200)
+            self._json(200, {"title": title or None, "ok": bool(title)})
+
+        def do_POST(self) -> None:  # noqa: N802
+            size = int(self.headers.get("Content-Length") or 0)
+            if not reader_api.owns(urlsplit(self.path).path) or not 0 < size <= reader_api.MAX_BODY:
+                self.close_connection = True
+                self._json(413 if size > reader_api.MAX_BODY else 404, {"detail": "not accepted"})
+                return
+            self._json(*reader_api.handle("POST", self.path, self.headers, self.rfile.read(size)))
+
+        def _json(self, status: int, data) -> None:
+            body = json.dumps(data, ensure_ascii=False).encode()
+            self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()

@@ -21,7 +21,7 @@ def _get(url: str):
         return resp.headers.get("Content-Type", ""), resp.read()
 
 
-@pytest.mark.parametrize("name", ["radio", "player"])
+@pytest.mark.parametrize("name", ["radio", "player", "reader"])
 def test_bundled_module_is_served_with_all_scripts(name) -> None:
     url = panel.media_url(panel.MODULES[name])
     assert url and url.endswith(f"/{name}-module/")
@@ -192,7 +192,7 @@ def test_open_modules_return_after_skin_change(monkeypatch) -> None:
     assert shown == ["radio", "languages", "radio", "radio"]
 
 
-@pytest.mark.parametrize("name", ["radio", "player"])
+@pytest.mark.parametrize("name", ["radio", "player", "reader"])
 def test_icon_font_is_not_ignored_by_git(name) -> None:
     fonts = list(panel.MODULES[name].folder.rglob("Ionicons*.ttf"))
     assert fonts

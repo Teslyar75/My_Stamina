@@ -12,7 +12,8 @@ from stamina.i18n import t as _t
 from stamina.theme import px
 
 APPS = json.loads((Path(__file__).resolve().parent / "phone_apps.json").read_text(encoding="utf-8"))
-TITLES = (("radio", _t("Мобильное радио")), ("player", _t("Проигрыватель")), ("languages", _t("Иностранные языки")))
+TITLES = (("radio", _t("Мобильное радио")), ("player", _t("Проигрыватель")),
+          ("reader", _t("Мобильная читалка")), ("languages", _t("Иностранные языки")))
 
 
 def qr_rows(app_id: str) -> list[str]:

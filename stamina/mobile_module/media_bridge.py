@@ -1,7 +1,8 @@
-"""Разговор с модулями «Радиорубки»: мобильное радио и проигрыватель (протокол v1).
+"""Разговор с мобильным радио, проигрывателем и читалкой (протокол v1).
 
 Модуль сообщает: ready, playing, favs. Программа отвечает: context (тема, язык, позывной,
-«Мои волны») и pause. Звук играет только в одном месте. Всё — в потоке Tk.
+«Мои волны») и pause. Звук играет только в одном месте. Читалка просит найти в книге лишнее
+(trim, trim-skip) — отвечаем trim-plan. Всё — в потоке Tk.
 """
 from __future__ import annotations
 
@@ -38,6 +39,7 @@ class MediaBridge:
         self._was_playing = False
         self._sent = ""
         self._job = None
+        self._search = None              # (номер просьбы, поиск лишнего)
 
     # -- жизнь окна
     def opened(self, url: str) -> None:
@@ -104,11 +106,26 @@ class MediaBridge:
                 p = panels.current_panel(other)
                 if p is not None and p is not self.panel:
                     p.bridge.send(type="pause")
+        elif kind == "trim" and self.module == "reader" and isinstance(msg.get("text"), str):
+            self._trim(msg.get("id"), msg["text"], str(msg.get("title") or ""))
+        elif kind == "trim-skip" and self._search and self._search[0] == msg.get("id"):
+            self._search[1].skip()
         elif kind == "favs" and self.module == "radio" and isinstance(msg.get("favs"), list):
             self.eng.data["favorites"] = [s for s in map(station, msg["favs"]) if s][:80]
             store.save(self.eng.data)
             self._sent = json.dumps(self.context(), sort_keys=True)     # модуль это уже знает
             self.eng._notify()
+
+    def _trim(self, num, text: str, title: str) -> None:
+        from stamina import book_trim_dialog
+
+        def done(plan: dict) -> None:
+            self._search = None
+            if self.url and self.panel.winfo_exists():
+                self.send(type="trim-plan", id=num, items=plan["items"], by=plan["by"], agent="")
+        if self._search:
+            self._search[1].skip()
+        self._search = (num, book_trim_dialog.Search(self.app, text, title, done))
 
     def _on_engine(self) -> None:
         if not self.panel.winfo_exists():            # окно снесла смена скина

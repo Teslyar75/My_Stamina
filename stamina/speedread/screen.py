@@ -108,6 +108,24 @@ class SpeedReadScreen(tk.Frame):
         self._start_migration()
         self.show("overview")
 
+    def module_row(self, parent) -> dict:
+        """«Мобильная читалка» и «На телефон» — справа в ряду; видны в любом скине и виде."""
+        def reader() -> None:
+            from stamina.languages.screen import open_mobile_module
+            open_mobile_module(self.app, "reader")
+
+        def to_phone() -> None:
+            from stamina.mobile_module import phone
+            phone.open_dialog(self.app, "reader")
+        box = tk.Frame(parent, bg=parent["bg"])
+        box.pack(side=tk.RIGHT, fill=tk.X, expand=True)
+        out = {}
+        for key, title, color, go in (("phone", _t("📲 НА ТЕЛЕФОН"), CYAN, to_phone),
+                                      ("reader", _t("📖 МОБИЛЬНАЯ ЧИТАЛКА"), AMBER, reader)):
+            out[key] = b = HudButton(box, title, go, height=26, font_size=8, color=color)
+            b.pack(side=tk.RIGHT, padx=(px(6), 0))
+        return out
+
     # -- миграция в фоне ---------------------------------------------------------------
     def _start_migration(self) -> None:
         if self.lib.index.get("migrated"):
@@ -312,6 +330,9 @@ class OverviewPage(tk.Frame):
         sf.pack(fill=tk.BOTH, expand=True, padx=px(14), pady=(0, px(10)))
         self.sf = sf                  # клавиши прокручивают обзор
         root = sf.inner
+        mods = tk.Frame(root, bg=BG)          # первой строкой: ниже панелей в alt-виде её не видно
+        mods.pack(fill=tk.X, pady=(0, px(6)))
+        self.module_btns = ctx.module_row(mods)
         top = tk.Frame(root, bg=BG)
         top.pack(fill=tk.X)
         top.grid_columnconfigure(1, weight=1)
@@ -554,6 +575,9 @@ class LibraryPage(tk.Frame):
             side=tk.LEFT, fill=tk.X, expand=True, padx=(px(4), 0))
         HudButton(acts, _t("＋ ВСТАВИТЬ"), self.paste_dialog, height=32, font_size=8).pack(
             side=tk.LEFT, fill=tk.X, expand=True, padx=(px(4), 0))
+        mob = tk.Frame(left.body, bg=PANEL)
+        mob.pack(fill=tk.X, side=tk.BOTTOM, pady=(px(4), 0))
+        self.module_btns = ctx.module_row(mob)
         legend = L(left.body,
                    _t("Значки: 2ЯЗ — готовый перевод · ⌀ред. — без правки · ⌀печ. — не в набор · PD/MT — источник"),
                    fg=MUTED, size=8, bg=PANEL, wraplength=px(400), justify="left", anchor="w")

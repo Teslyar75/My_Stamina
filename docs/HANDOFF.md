@@ -1,12 +1,12 @@
 # Handoff
 
-## Мобильные модули «Радиорубки» (29.12.2026, ветки `agent/claude/radio-modules` здесь, на сайте и в GO; `agent/claude/star-typing-modules` в My_Lab_Star_GO; `agent/claude/phone-apk` в New_MyLingoStar)
+## Мобильные модули и очистка книг (29.12.2026, ветки `agent/claude/radio-modules` здесь, на сайте и в GO; `agent/claude/star-typing-modules` в My_Lab_Star_GO; `agent/claude/phone-apk` в New_MyLingoStar)
 
-Done: радио и проигрыватель в плавающих окнах, «На телефон» с QR-кодом, обмен «Моими волнами», узел карты `media-radio`.
+Done: радио, проигрыватель и читалка в плавающих окнах, «На телефон» с QR-кодом, обмен «Моими волнами», очистка книги ИИ (`book_trim`), узлы карты `media-radio`, `media-speedread`.
 
 Decisions: проигрыватель — мобильный LobStars без сервера, а не `Web_My_Lab_Star_GO` (тот без Go-сервера не работает); приложения ставятся с одной страницы GitHub Pages репозитория My_Lab_Star_GO: APK для Android, веб-приложение для iPhone.
 
-Problems: страница и APK появятся после отправки My_Lab_Star_GO и включения Pages; сборка APK в GitHub Actions ещё не запускалась. В веб-приложении на iPhone названия треков нет: браузер не отдаёт метаданные потока.
+Problems: страница и APK появятся после отправки My_Lab_Star_GO и включения Pages; сборка APK в GitHub Actions ещё не запускалась. Живой ответ ИИ на вопрос об очистке не проверен: агент по умолчанию не ответил. В веб-приложении на iPhone названия треков нет: браузер не отдаёт метаданные потока.
 
 Next: решить, оставлять ли общий ключ Jamendo (`EXPO_PUBLIC_JAMENDO_CLIENT_ID`).
 
