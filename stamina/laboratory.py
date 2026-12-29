@@ -931,9 +931,10 @@ class LabScreen(tk.Frame):
 
     def _draw_empty(self, cx, cy, R) -> None:
         cv = self.cv
-        cv.create_text(cx, cy + px(30), text=_t("Лаборатория ждёт первых знаний"), fill=theme.TEXT,
-                       font=theme.font(14, True))
-        cv.create_text(cx, cy + px(70), width=max(200, int(R * 1.8)), justify="center", fill=theme.MUTED,
+        head = cv.create_text(cx, cy + px(30), text=_t("Лаборатория ждёт первых знаний"), fill=theme.TEXT,
+                              font=theme.font(14, True))
+        # пояснение — под заголовком: в низком окне оно растёт вниз, а не наезжает на него
+        cv.create_text(cx, cv.bbox(head)[3] + px(6), anchor="n", width=max(200, int(R * 1.8)), justify="center", fill=theme.MUTED,
                        font=theme.font(10),
                        text=_t("Звёзды появятся сами: отметьте слово «знаю» или повторяйте карточки в «Английском», "
                                "прочитайте текст в «Скорочтении», пройдите миссию на «Мостике»."))

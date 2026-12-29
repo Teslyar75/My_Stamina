@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import inspect
 import tkinter as tk
+import tkinter.font as tkfont
 from dataclasses import dataclass, field
 
 from stamina import monitors, skinkit, theme
@@ -30,7 +31,7 @@ class Timeline(tk.Canvas):
     def __init__(self, master, *, orientation: str = "horizontal", command=None,
                  on_hover=None, bg: str | None = None, scrim: str = "#0B0E14",
                  surface: tk.Canvas | None = None, region=None, tag: str | None = None,
-                 dash_width=None, **kw):
+                 dash_width=None, children_of=None, has_children=None, **kw):
         self.orientation = orientation
         self.command = command
         self.on_hover = on_hover
@@ -38,6 +39,11 @@ class Timeline(tk.Canvas):
         self.dash_width = int(dash_width) if dash_width is not None else px(30)
         self._region_fn = region
         self._tag = tag or f"timeline_{id(self):x}"
+        self._children_of, self._has_children = children_of, has_children
+        self._cols: list[_Column] = []      # списки: у чёрточки и дальше влево
+        self._depth = 0                     # в скольких списках стоит курсор клавиатуры
+        self._keys = False                  # списком ведут клавиши, а не мышь
+        self._caption = False
         self._items: list[TimelineItem] = []
         self._active_id: str | None = None
         self._hover_id: str | None = None
@@ -300,13 +306,14 @@ class Timeline(tk.Canvas):
                    hover: bool, glow: float = 0.0) -> None:
         tags = self._tags(item)
         glow = max(0.0, min(1.0, glow))
-        # Короткая чёрточка — приглушённая; у курсора — в 2–3 раза длиннее и ярче.
-        bright = blend(color, theme.TEXT, 0.12 + 0.60 * glow)
-        width = 3 if glow > 0.6 else 2 if active or hover or glow > 0.1 else 1
+        # Чёрточку должно быть видно на любом фото: даже в покое она толще волоска и светлее
+        # приглушённого цвета, а у курсора — длиннее и ярче.
+        bright = blend(color, theme.TEXT, 0.12 + 0.60 * glow if active else 0.55 + 0.35 * glow)
+        width = 4 if glow > 0.6 else 3 if active or hover or glow > 0.1 else 2
         if self.orientation == "horizontal":
             # Верхняя лента растёт вниз — к меню, а не вверх под край окна.
             cx, base_y = (x0 + x1) // 2, y0 + px(6)
-            base_h = px(14) if active else px(8)
+            base_h = px(14) if active else px(11)
             tick_h = base_h + (px(30) - base_h) * glow
             x, ya = self._xy(cx, base_y)
             _, ybb = self._xy(cx, base_y + tick_h)
@@ -323,7 +330,7 @@ class Timeline(tk.Canvas):
         else:
             # Правая лента растёт ВЛЕВО — навстречу меню, а не за край окна.
             cy, base_x = (y0 + y1) // 2, x1 - px(6)
-            base_w = px(14) if active else px(8)
+            base_w = px(14) if active else px(11)
             tick_w = base_w + (px(28) - base_w) * glow
             xa, ya = self._xy(base_x - tick_w, cy)
             xb, _ = self._xy(base_x, cy)
@@ -354,7 +361,7 @@ class Timeline(tk.Canvas):
             # Один пункт — один пузырёк: по их числу пилот видит, сколько пунктов в разделе.
             # Выбранный и тот, что под курсором, растут, но с общей оси не сходят.
             x, y = (x0, y0 + px(5)) if vert else (x1 - px(5), y0)
-            r = min(px(7), px(3.2) + (n - px(8)) * 0.2)
+            r = min(px(7), px(3.2) + (n - px(11)) * 0.2)
             cv.create_oval(x - r - 1.5, y - r - 1.5, x + r + 1.5, y + r + 1.5, fill=halo, outline="", tags=under)
             cv.create_oval(x - r, y - r, x + r, y + r, fill=color if active else halo,
                            outline=color if active else blend(color, theme.TEXT, 0.5), width=max(1.5, width - 1), tags=tags)
@@ -363,7 +370,7 @@ class Timeline(tk.Canvas):
             capsule(half + 1.5, halo, under)
             capsule(half, color)
         else:
-            cv.create_line(x0, y0, x1, y1, fill=halo, width=width + 3, tags=under)
+            cv.create_line(x0, y0, x1, y1, fill=halo, width=width + px(4), capstyle="round", tags=under)
             if style == "bar":           # неоновая трубка из сегментов
                 cv.create_line(x0, y0, x1, y1, fill=color, width=width + 2, dash=(6, 2), tags=tags)
             elif style == "rule":        # двойная типографская линейка
@@ -543,50 +550,135 @@ class Timeline(tk.Canvas):
         return "break"
 
     # --- popup ------------------------------------------------------------
-    def _show_popup(self, item: TimelineItem) -> None:
-        if self._popup_for == item.id and self._popup is not None:
+    def _rows_of(self, item: TimelineItem) -> list[TimelineItem]:
+        """Вложенный список пункта: свои children или то, что даст ``children_of``."""
+        if item.children:
+            return item.children
+        if self._children_of is None:
+            return []
+        return [TimelineItem(id=k, label=label) for k, label in self._children_of(item.id)]
+
+    def _show_popup(self, item: TimelineItem, *, keys: bool = False, caption: bool = False) -> None:
+        """Список у чёрточки. keys — ведут клавишами: список не гаснет сам. caption — только название."""
+        self._keys = keys
+        if self._popup_for == item.id and self._popup is not None and self._caption == caption:
+            self._arm_popup_auto_close()
             self._place_popup(item)   # чёрточка выросла — меню едет за её концом
             return
         # close_popup() сбрасывает _focus_idx; сохраняем выделение клавиатуры.
         _focus = self._focus_idx
         self.close_popup()
-        self._focus_idx = _focus
-        root = self.winfo_toplevel()
-        popup = tk.Frame(root, bg=theme.PANEL, bd=0, highlightthickness=1, highlightbackground=theme.LINE)
-        scrim = tk.Frame(popup, bg=self._scrim)
-        scrim.pack(fill=tk.BOTH, expand=True)
-        inner = tk.Frame(scrim, bg=theme.PANEL)
-        inner.pack(fill=tk.BOTH, expand=True, padx=1, pady=1)
-        title = tk.Label(inner, text=item.label, bg=theme.PANEL, fg=theme.CYAN,
-                         font=theme.font(9, True), anchor="w")
-        if item.children:                # у пункта без вложенных название уже на самой кнопке
-            title.pack(fill=tk.X, padx=px(10), pady=(px(8), px(4)))
-        btns: list[tk.Widget] = []
-        targets = item.children if item.children else [item]
-        for child in targets:
-            b = tk.Button(inner, text=child.label, anchor="w", relief="flat", bd=0,
-                          bg=theme.PANEL, fg=theme.TEXT, activebackground=theme.PANEL_HI,
-                          activeforeground=theme.CYAN, font=theme.font(9), cursor="hand2",
-                          command=lambda c=child, p=item: self._popup_activate(p, c))
-            b.pack(fill=tk.X, padx=px(6), pady=px(1))
-            b.bind("<Enter>", lambda _e, w=b: w.configure(bg=theme.PANEL_HI, fg=theme.CYAN))
-            b.bind("<Leave>", lambda _e, w=b: w.configure(bg=theme.PANEL, fg=theme.TEXT))
-            btns.append(b)
-        self._popup = popup
+        self._focus_idx, self._keys, self._caption = _focus, keys, caption
+        rows = [] if caption else self._rows_of(item)
+        # у пункта без вложенных название уже на самой кнопке; «ДОМОЙ» не пишем дважды
+        title = item.label if rows and rows[0].label != item.label else ""
+        col = _Column(self, title, rows or [item], leaf=not rows)
+        self._cols = [col]
+        self._popup = col.frame
         self._popup_for = item.id
         self._popup_item = item
-        self._popup_buttons = btns
+        self._popup_buttons = col.buttons
         self._place_popup(item)
-        popup.bind("<Leave>", lambda _e: self.after(120, self._maybe_close_popup))
-        popup.bind("<Enter>", lambda _e: self._arm_popup_auto_close())
-        popup.bind("<Motion>", lambda _e: self._arm_popup_auto_close())
-        for b in btns:
-            b.bind("<Escape>", lambda _e: self.close_popup())
-            b.bind("<Tab>", self._on_tab)
-            b.bind("<Enter>", lambda _e, w=b: (w.configure(bg=theme.PANEL_HI, fg=theme.CYAN),
-                                            self._arm_popup_auto_close()))
-            b.bind("<Leave>", lambda _e, w=b: w.configure(bg=theme.PANEL, fg=theme.TEXT))
         self._arm_popup_auto_close()
+
+    def _row_label(self, item: TimelineItem) -> str:
+        """Стрелка у строки, за которой есть ещё список (он откроется левее)."""
+        text = item.label if len(item.label) <= 46 else item.label[:45].rstrip() + "…"
+        return f"◂ {text}" if self._has_children is not None and self._has_children(item.id) else text
+
+    def _row_enter(self, col: "_Column", i: int) -> None:
+        """Мышь на строке. Список, возникший под неподвижным курсором, клавиши не сбивает."""
+        if self._keys:
+            return
+        self._arm_popup_auto_close()
+        self._row_pick(col, i)
+
+    def _row_motion(self, col: "_Column", i: int) -> None:
+        if self._keys:
+            self._keys = False
+            self._row_enter(col, i)
+        else:
+            self._arm_popup_auto_close()
+
+    def _row_pick(self, col: "_Column", i: int) -> None:
+        if col not in self._cols:
+            return
+        depth = self._cols.index(col) + 1
+        if col.sel == i and len(self._cols) >= depth:
+            return
+        for deeper in self._cols[depth:]:
+            deeper.frame.destroy()
+        del self._cols[depth:]
+        col.select(i)
+        if self.orientation == "vertical" and not col.leaf:
+            self._depth = depth
+            self._preview(depth)
+
+    def _preview(self, depth: int) -> None:
+        """Показать список выбранной строки левее неё, не входя в него."""
+        item = self._cols[depth - 1].item
+        rows = self._rows_of(item) if item is not None else []
+        if rows:
+            self._cols.append(_Column(self, item.label, rows))
+            self._place_cols()
+
+    # --- вход в списки стрелками -------------------------------------------
+    def list_in(self) -> bool:
+        """← — войти в список, который виден у чёрточки или у выбранной строки."""
+        if len(self._cols) <= self._depth or self._cols[self._depth].leaf:
+            return False
+        self._keys = True
+        self._cancel_popup_auto_close()
+        self._depth += 1
+        self._cols[self._depth - 1].select(0)
+        self._preview(self._depth)
+        return True
+
+    def list_out(self) -> bool:
+        """→ — выйти на уровень вправо; False — уже на самой чёрточке."""
+        if not self._depth:
+            return False
+        for col in self._cols[self._depth:]:
+            col.frame.destroy()
+        del self._cols[self._depth:]
+        self._depth -= 1
+        self._cols[self._depth].select(-1)
+        return True
+
+    def list_move(self, delta: int) -> None:
+        col = self._cols[self._depth - 1]
+        i = max(0, min(len(col.rows) - 1, col.sel + delta))
+        if i == col.sel:
+            return
+        for deeper in self._cols[self._depth:]:
+            deeper.frame.destroy()
+        del self._cols[self._depth:]
+        col.select(i)
+        self._preview(self._depth)
+
+    @property
+    def depth(self) -> int:
+        """0 — на чёрточке, 1 и дальше — внутри списков."""
+        return self._depth
+
+    def chosen(self) -> TimelineItem | None:
+        """Что откроет Enter: строка списка или сама чёрточка."""
+        return self._cols[self._depth - 1].item if self._depth else self._current_focus_item()
+
+    def _place_cols(self) -> None:
+        """Вложенные списки — ступенькой влево от родительской строки."""
+        root = self.winfo_toplevel()
+        for prev, col in zip(self._cols, self._cols[1:]):
+            info = prev.frame.place_info()
+            if not info:
+                return
+            col.frame.update_idletasks()
+            w, h = max(px(150), col.frame.winfo_reqwidth()), col.frame.winfo_reqheight()
+            x = max(px(4), int(info["x"]) - px(6) - w)
+            y = int(info["y"]) + prev.row_y() - px(6)
+            y = max(px(4), min(y, root.winfo_height() - h - px(4)))
+            col.frame.place(x=x, y=y, width=w)
+            tk.Misc.tkraise(col.frame)
 
     def _place_popup(self, item: TimelineItem) -> None:
         popup = self._popup
@@ -623,6 +715,7 @@ class Timeline(tk.Canvas):
         sx, sy = monitors.fit(rx + x, ry + y, pw, ph, area)
         popup.place(x=int(sx - rx), y=int(sy - ry), width=pw)
         popup.lift()
+        self._place_cols()
 
     def _in_popup_zone(self, x: int, y: int) -> bool:
         """Меню живёт, пока курсор идёт от чёрточки к кнопкам и по самому меню."""
@@ -638,6 +731,11 @@ class Timeline(tk.Canvas):
         if (dx0 - pad <= x <= dx1 + pad and dy0 - pad <= y <= dy1 + pad) or \
            (px0 - pad <= x <= px1 + pad and py0 - pad <= y <= py1 + pad):
             return True
+        for col in self._cols[1:]:
+            f = col.frame
+            cx, cy = f.winfo_rootx(), f.winfo_rooty()
+            if cx - pad <= x <= cx + f.winfo_width() + pad and cy - pad <= y <= cy + f.winfo_height() + pad:
+                return True
         # Коридор между выросшим штрихом и меню: при диагональном движении
         # курсор не должен покидать зону на полпути к кнопке.
         return min(dx0, px0) - pad <= x <= max(dx1, px1) + pad and \
@@ -645,11 +743,12 @@ class Timeline(tk.Canvas):
 
     def close_popup(self) -> None:
         self._cancel_popup_auto_close()
-        if self._popup is not None:
+        for col in self._cols:
             try:
-                self._popup.destroy()
+                col.frame.destroy()
             except tk.TclError:
                 pass
+        self._cols, self._depth, self._keys, self._caption = [], 0, False, False
         self._popup = None
         self._popup_for = None
         self._popup_item = None
@@ -659,6 +758,8 @@ class Timeline(tk.Canvas):
     def _arm_popup_auto_close(self) -> None:
         """Закрыть таблицу через 2 с, если выбор не сделан."""
         self._cancel_popup_auto_close()
+        if self._keys:
+            return
         try:
             self._popup_auto_close_job = self.after(2000, self._auto_close_popup)
         except tk.TclError:
@@ -679,6 +780,8 @@ class Timeline(tk.Canvas):
             self.close_popup()
 
     def _maybe_close_popup(self) -> None:
+        if self._keys:
+            return
         try:
             x, y = self.winfo_pointerxy()
             w = self.winfo_containing(x, y)
@@ -694,10 +797,12 @@ class Timeline(tk.Canvas):
             cur = getattr(cur, "master", None)
         self.close_popup()
 
-    def _popup_activate(self, parent: TimelineItem, child: TimelineItem) -> None:
+    def _popup_activate(self, child: TimelineItem) -> None:
         self.close_popup()
-        target = child if child is not parent else parent
-        self.activate(target, from_popup=True)
+        if any(i.id == child.id for i in self._items):
+            self.activate(child, from_popup=True)
+        else:                            # строка списка: чёрточка остаётся на своём пункте
+            self._emit(child, True)
 
     def focused(self) -> bool:
         try:
@@ -729,7 +834,7 @@ class Timeline(tk.Canvas):
         self._hover_id = item.id
         self._set_hover_targets({item.id: 1.0})
         self.redraw()
-        self._show_popup(item)
+        self._show_popup(item, keys=True, caption=self.orientation == "horizontal")
         if callable(self.on_hover):
             try:
                 self.on_hover(item)
@@ -806,6 +911,85 @@ class Timeline(tk.Canvas):
     def _on_tab(self, _e):
         self.close_popup()
         return None
+
+
+class _Column:
+    """Один список: заголовок и строки. Длинный листается, вокруг выбранной строки."""
+
+    def __init__(self, line: Timeline, title: str, rows: list[TimelineItem], leaf: bool = False) -> None:
+        self.line, self.rows, self.leaf = line, rows, leaf
+        self.sel, self.first = -1, 0
+        root = line.winfo_toplevel()
+        self.frame = tk.Frame(root, bg=theme.PANEL, bd=0, highlightthickness=1,
+                              highlightbackground=blend(theme.LINE, theme.CYAN, 0.45))
+        scrim = tk.Frame(self.frame, bg=line._scrim)
+        scrim.pack(fill=tk.BOTH, expand=True)
+        inner = tk.Frame(scrim, bg=theme.PANEL)
+        inner.pack(fill=tk.BOTH, expand=True, padx=1, pady=1)
+        if title:
+            tk.Label(inner, text=title, bg=theme.PANEL, fg=theme.CYAN, font=theme.font(9, True),
+                     anchor="w").pack(fill=tk.X, padx=px(10), pady=(px(8), px(4)))
+        # ширина — по самой длинной строке, а не по тем, что видны сейчас
+        font = tkfont.Font(root=root, font=theme.font(9))
+        longest = max(font.measure(line._row_label(r)) for r in rows)
+        tk.Frame(inner, bg=theme.PANEL, height=1, width=longest + px(24)).pack()
+        self.up = tk.Label(inner, text="▴", bg=theme.PANEL, fg=theme.MUTED, font=theme.font(7))
+        self.down = tk.Label(inner, text="▾", bg=theme.PANEL, fg=theme.MUTED, font=theme.font(7))
+        room = max(px(200), root.winfo_height() - px(110))
+        self.size = min(len(rows), max(4, int(room / px(26))))
+        self.buttons = [self._button(inner, n) for n in range(self.size)]
+        if self.size < len(rows):
+            self.up.pack(fill=tk.X, before=self.buttons[0])
+            self.down.pack(fill=tk.X)
+        self.frame.bind("<Leave>", lambda _e: line.after(120, line._maybe_close_popup))
+        self.frame.bind("<Enter>", lambda _e: line._arm_popup_auto_close())
+        self.paint()
+
+    def _button(self, inner: tk.Frame, n: int) -> tk.Button:
+        line = self.line
+        b = tk.Button(inner, anchor="w", relief="flat", bd=0, bg=theme.PANEL, fg=theme.TEXT, takefocus=0,
+                      activebackground=theme.PANEL_HI, activeforeground=theme.CYAN, font=theme.font(9),
+                      cursor="hand2", command=lambda: line._popup_activate(self.rows[self.first + n]))
+        b.pack(fill=tk.X, padx=px(6), pady=px(1))
+        b.bind("<Enter>", lambda _e: line._row_enter(self, self.first + n))
+        b.bind("<Motion>", lambda _e: line._row_motion(self, self.first + n))
+        b.bind("<MouseWheel>", lambda e: self.scroll(-1 if e.delta > 0 else 1))
+        b.bind("<Button-4>", lambda _e: self.scroll(-1))
+        b.bind("<Button-5>", lambda _e: self.scroll(1))
+        b.bind("<Escape>", lambda _e: line.close_popup())
+        b.bind("<Tab>", line._on_tab)
+        return b
+
+    @property
+    def item(self) -> TimelineItem | None:
+        return self.rows[self.sel] if 0 <= self.sel < len(self.rows) else None
+
+    def select(self, i: int) -> None:
+        self.sel = i
+        if i >= 0:                       # держим соседние строки на виду
+            low, high = i - self.size + 2, i - 1
+            self.first = max(0, min(max(low, min(self.first, high)), len(self.rows) - self.size))
+        self.paint()
+
+    def scroll(self, d: int) -> str:
+        self.first = max(0, min(self.first + d, len(self.rows) - self.size))
+        self.paint()
+        return "break"
+
+    def paint(self) -> None:
+        for n, b in enumerate(self.buttons):
+            i = self.first + n
+            on = i == self.sel
+            b.configure(text=self.line._row_label(self.rows[i]) if not self.leaf else self.rows[i].label,
+                        bg=theme.PANEL_HI if on else theme.PANEL, fg=theme.CYAN if on else theme.TEXT)
+        self.up.configure(fg=theme.CYAN if self.first else theme.PANEL)
+        self.down.configure(fg=theme.CYAN if self.first + self.size < len(self.rows) else theme.PANEL)
+
+    def row_y(self) -> int:
+        """Верх выбранной строки внутри списка."""
+        n = max(0, min(self.sel - self.first, self.size - 1))
+        self.frame.update_idletasks()
+        return self.buttons[n].winfo_y()
 
 
 class _Point:

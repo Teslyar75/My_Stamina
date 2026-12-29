@@ -718,7 +718,8 @@ class BookReaderPage(tk.Frame):
             c.bind("<MouseWheel>", self._on_wheel)
             self.spread = c
             try:
-                c.focus_set()
+                if getattr(self.ctx, "current", "book") == "book":     # скрытая книга фокус не берёт
+                    c.focus_set()
             except tk.TclError:
                 pass
 

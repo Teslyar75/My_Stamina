@@ -1692,6 +1692,12 @@ class ScrollViewport(tk.Frame):
             return
         if getattr(self.app, "_alt_pressing", False):
             return     # фокус от щелчка мышью: кнопка уже видна, прокрутка увела бы её из-под курсора
+        scr = self._current()
+        pages = getattr(scr, "pages", None)
+        if isinstance(pages, dict):
+            cur = getattr(scr, "current", None)
+            if any(k != cur and str(w).startswith(f"{p}.") for k, p in pages.items()):
+                return     # фокус взяла скрытая страница (читалка под «Обзором»): к ней не прокручиваем
         self.see(w)
 
     def see(self, w) -> None:

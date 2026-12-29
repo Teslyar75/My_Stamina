@@ -80,6 +80,9 @@ def ensure_hud_scrollbar_style(widget: tk.Misc) -> str:
     style.configure(name, background=PANEL_HI, troughcolor=BG2, bordercolor=PANEL,
                     arrowcolor=CYAN, lightcolor=PANEL_HI, darkcolor=PANEL_HI,
                     arrowsize=px(12))
+    # листать нечего — полоса «выключена»: без этих цветов clam красит её почти белым
+    style.map(name, background=[("disabled", PANEL)], arrowcolor=[("disabled", PANEL_HI)],
+              troughcolor=[("disabled", PANEL)])
     return name
 
 
@@ -124,3 +127,11 @@ class FlowFrame(tk.Frame):
     def add(self, widget: tk.Misc) -> tk.Misc:
         widget.pack(side=tk.LEFT, padx=(0, self._padx), pady=self._pady)
         return widget
+
+
+def fit_hint(label: tk.Label) -> tk.Label:
+    """Подсказка справа в строке: не помещается — обрезается с конца, начало фразы на виду."""
+    label.pack(side=tk.RIGHT, fill=tk.X, expand=True)
+    label.bind("<Configure>", lambda e: label.configure(
+        anchor="w" if label.winfo_reqwidth() > e.width else "e"), add="+")
+    return label

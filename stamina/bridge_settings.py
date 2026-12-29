@@ -11,6 +11,7 @@ from tkinter import colorchooser
 from typing import TYPE_CHECKING
 
 from stamina import theme, typing_style as ts
+from stamina.adapt import fit_hint
 from stamina.hud import HudButton, HudPanel, TranslatorPanel, Viewport
 from stamina.i18n import t as _t
 from stamina.theme import AMBER, BG, CYAN_DIM, GREEN, LINE, MUTED, PANEL, RED, TEXT, px
@@ -65,8 +66,8 @@ class BridgeSettingsScreen(tk.Frame):
         # без прокрутки (как в вебе): четыре блока — вкладки, превью всегда видно
         self.tabbar = tk.Frame(self, bg=BG)
         self.tabbar.pack(fill=tk.X, padx=px(14), pady=(px(6), 0))
-        _label(self.tabbar, _t("Ctrl+Tab — следующая вкладка · Tab, стрелки — по кнопкам · Enter/пробел — нажать"),
-               fg=MUTED, size=8, bg=BG).pack(side=tk.RIGHT)
+        fit_hint(_label(self.tabbar, _t("Ctrl+Tab — следующая вкладка · Tab, стрелки — по кнопкам · Enter/пробел — нажать"),
+                        fg=MUTED, size=8, bg=BG))
         self.tab_host = tk.Frame(self, bg=BG)
         self.tab_host.pack(fill=tk.BOTH, expand=True, padx=px(10), pady=px(6))
         self.tab_host.grid_rowconfigure(0, weight=1)

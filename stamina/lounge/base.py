@@ -7,6 +7,7 @@ import tkinter as tk
 from typing import Callable
 
 from stamina import theme
+from stamina.adapt import fit_hint
 from stamina.hud import HudButton, HudPanel
 from stamina.theme import AMBER, BG, CYAN, MUTED, PANEL, TEXT, px
 
@@ -81,7 +82,7 @@ class GameShell(tk.Frame):
             self.build_tools()
         self.lbl_hint = tk.Label(self.tools if self.tools is not None else bar,
                                  text="", bg=BG, fg=MUTED, font=theme.font(10))
-        self.lbl_hint.pack(side=tk.RIGHT)
+        fit_hint(self.lbl_hint)
 
         panel = HudPanel(self, _t("ИГРОВОЕ ПОЛЕ"), accent=CYAN)
         panel.pack(fill=tk.BOTH, expand=True, padx=px(12), pady=(0, px(10)))

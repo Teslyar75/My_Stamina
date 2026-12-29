@@ -59,7 +59,7 @@ class AltRadioPanel:
         self._last = None
 
         # полная панель
-        self.frame = alt_ui.wrap(host, prof, bg=self.bg, title=_t(title), edge=8)
+        self.frame = alt_ui.wrap(host, prof, bg=self.bg, edge=8)   # название — в строке заголовка ниже
         self.frame.living_skip = True
         inner = self.frame.inner
         head = tk.Frame(inner, bg=self.bg)
@@ -179,7 +179,7 @@ class AltRadioPanel:
 
     def _reposition(self) -> None:
         """Окно изменилось (сдвиг на другой монитор, размер): панель — в его пределах."""
-        if self._shown in ("full", "tab") and self.drag.pos is not None:
+        if self._shown in ("full", "tab") and (self.drag.pos is not None or self._shown != self.mode()):
             self._shown = "?"
             self._place(self.mode())
 
@@ -228,7 +228,10 @@ class AltRadioPanel:
         if not self.pinned and not self.eng.playing and not self.eng.station:
             return None
         # Пока станции нет, внутри раздела — ярлычок: плеер на виду, но карточек не закрывает.
-        quiet = self.pinned and not (self.eng.playing or self.eng.station) and getattr(self.app, "_xp_work_open", False)
+        # То же на пустом виде в небольшом окне: иначе молчащий плеер закрывает треть фотографии.
+        idle = self.pinned and not (self.eng.playing or self.eng.station)
+        quiet = idle and (getattr(self.app, "_xp_work_open", False)
+                          or 1 < self.host.winfo_width() < 4.5 * px(210))
         return "tab" if (self.collapsed or quiet) and not self._hover else "full"
 
     def refresh(self, force: bool = False) -> None:
