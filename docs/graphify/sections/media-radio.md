@@ -137,3 +137,25 @@
 - **Store ключ:** настройки радио хранятся под ключом `radio` в `store.settings`, при смене структуры store нужно убедиться обратной совместимости.
 
 ---
+
+---
+
+## Мобильные модули (29.12.2026, ветка `agent/claude/radio-modules`)
+
+Две плавающие панели поверх любого отсека, во всех скинах и видах. Кнопки — справа в строке «ЧАСТОТЫ»
+вкладки «ЭФИР» (`RadioScreen._module_row`), не в ряду вкладок: там alt-вид прятал бы их под «ЕЩЁ».
+
+| Файл десктопа | Роль | Веб-аналог |
+|---|---|---|
+| `stamina/mobile_module/panel.py` (`MODULES`, `media_url`, `_reopen`) | окно модуля, раздача сборок, возврат окна после смены скина | `frontend/src/mobileModule/mobileModuleStore.ts`, `MobileModuleWidget.tsx` |
+| `stamina/mobile_module/media_bridge.py` | протокол: `ready`, `playing`, `favs` ↔ `context`, `pause` | `useMediaBridge.ts` |
+| `stamina/mobile_module/phone.py`, `phone_apps.json` | «На телефон»: QR-код страницы установки | `PhoneDialog.tsx`, `phoneApps.json` |
+| `stamina/mobile_module/media/{radio,player}-module/` | готовые сборки | `frontend/public/{radio,player}-module/` |
+| `stamina/radio/icy.py` | название трека для модуля | `backend/app/icy.py`, `/api/radio/nowplaying` |
+
+- Радио берёт скин, язык, позывной и «Мои волны» программы; звёздочка в модуле сохраняется пилоту.
+- Название трека — ссылка на поиск YouTube, как в «ПРИЁМНИКЕ».
+- Звук играет в одном месте: запуск в модуле останавливает приёмник, и наоборот.
+- Проигрыватель работает без сервера; данные хранит браузер окна, поэтому адрес постоянный (порт 18760).
+- Исходники: `radio/` и `mobile/` репозитория My_Lab_Star_GO, сборка — `build-modules.sh`.
+- Тесты: `tests/test_radio_modules.py`; веб — `src/mobileModule/mediaModules.test.tsx`.

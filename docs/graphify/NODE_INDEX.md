@@ -91,7 +91,7 @@
 
 | id | Раздел | Файлы десктопа | Веб-аналог | Тесты |
 |---|--------|---------------|------------|-------|
-| [media-radio](sections/media-radio.md) | Радио | stamina/radio/screen.py<br>stamina/radio/engine.py<br>stamina/radio/store.py<br>stamina/radio/browser.py<br>stamina/radio/player.py<br>stamina/radio/drag.py<br>stamina/radio/minibark.py<br>stamina/radio/altpanel.py | frontend/, backend/ (радиоплеер, каналы) | tests/test_radio_cards.py<br>tests/test_alt_radio_panel.py |
+| [media-radio](sections/media-radio.md) | Радио | stamina/radio/screen.py<br>stamina/radio/engine.py<br>stamina/radio/store.py<br>stamina/radio/browser.py<br>stamina/radio/player.py<br>stamina/radio/drag.py<br>stamina/radio/minibark.py<br>stamina/radio/altpanel.py<br>stamina/mobile_module/media_bridge.py<br>stamina/mobile_module/phone.py | frontend/src/radio/, frontend/src/mobileModule/, backend/app/api_radio.py | tests/test_radio_cards.py<br>tests/test_alt_radio_panel.py<br>tests/test_radio_modules.py |
 | [media-idle](sections/media-idle.md) | Режим ожидания | stamina/idle/overlay.py<br>stamina/idle/__init__.py<br>stamina/idle/images.py<br>stamina/idle/guide_idle.py | frontend/, backend/ (idle overlay, подсказки) | tests/test_idle_overlay.py<br>tests/test_guide_idle.py |
 | [media-backgrounds](sections/media-backgrounds.md) | Фоновые сцены | stamina/backgrounds/scenes.py<br>stamina/backgrounds/image_backdrop.py | frontend/, backend/ (сцены дня/ночи, фильтры) | tests/test_backgrounds.py<br>tests/test_skins.py<br>tests/test_scene_transitions.py |
 | [media-reading](sections/media-reading.md) | Библиотека | stamina/library.py<br>stamina/book_shelf.py<br>stamina/book_catalog.py<br>stamina/pdf_import.py<br>stamina/living_space.py | frontend/, backend/ (чтение текста, PDF импорт) | tests/test_library.py<br>tests/test_book_shelf.py<br>tests/test_book_catalog.py<br>tests/test_pdf_import.py<br>tests/test_living_space.py |
@@ -183,7 +183,7 @@
 - **английский** → `lang-en-*`, `lang-en-windows`
 - **обзор / наборы / сканер / миссии / проверка систем / склад карточек / из книги / отсеки / журнал** → `lang-en-windows`
 - **иностранные языки** → `lang-hub-windows`, `lang-hub-main`; окна английского — `lang-en-windows`
-- **радио** → `media-radio`
+- **радио**, **мобильное радио**, **проигрыватель**, **на телефон**, **QR-код** → `media-radio`
 - **библиотека** → `media-reading`
 - **скорочтение** → `media-speedread`
 - **тренажёры скорочтения**, **указка**, **вспышка**, **Шульте** → `media-speedread-drills`

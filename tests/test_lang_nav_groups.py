@@ -101,7 +101,7 @@ def test_mobile_module_button_is_visible_inside_a_language(scr, monkeypatch):
     from stamina.mobile_module import panel
     app, s = scr
     opened = []
-    monkeypatch.setattr(panel, "open_module", opened.append)
+    monkeypatch.setattr(panel, "open_module", lambda app, _module: opened.append(app))
     for size in ("1280x800", "1000x700"):
         app.geometry(size)
         _pump(app, 0.4)

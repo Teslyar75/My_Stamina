@@ -18,7 +18,7 @@ STATE_TEXT = {"run": _t("⇅ обмен…"), "ok": _t("✓ прогресс о�
 PERIOD_MS = 5 * 60 * 1000                 # пока окно открыто
 
 
-def parse(origin: str, source: str, text: str) -> dict | None:
+def parse(origin: str, source: str, text: str, sender: str = "mylingo-module") -> dict | None:
     """Сообщение модуля или None. Чужие страницы (и чужой адрес) не слушаем."""
     a, b = urlsplit(origin), urlsplit(source)
     if (a.scheme, a.netloc) != (b.scheme, b.netloc) or not (b.hostname == "127.0.0.1" or b.scheme == "https"):
@@ -27,7 +27,7 @@ def parse(origin: str, source: str, text: str) -> dict | None:
         msg = json.loads(text)
     except ValueError:
         return None
-    if not isinstance(msg, dict) or msg.get("source") != "mylingo-module" or msg.get("v") != PROTOCOL:
+    if not isinstance(msg, dict) or msg.get("source") != sender or msg.get("v") != PROTOCOL:
         return None
     return msg if isinstance(msg.get("type"), str) else None
 

@@ -16,9 +16,14 @@ http://127.0.0.1:8000/mobile-module/ (MyLingoStar Mobile, который отд�
 
 Связь с программой (bridge.py, service.py): модуль входит тем же пилотом, берёт
 тему и язык программы, а прогресс ходит в обе стороны через общий сервер :8000.
+
+Так же открываются мобильное радио и проигрыватель «Радиорубки» и читалка «Скорочтения»
+(``MODULES``, media_bridge.py). Веб-сервер им не нужен: сборки лежат в папке media/, полку,
+каталог и PDF читалке отдаёт reader_api.py.
 """
 from __future__ import annotations
 
+import json
 import os
 import socket
 import subprocess
@@ -28,7 +33,9 @@ import tkinter as tk
 import urllib.error
 import urllib.request
 import webbrowser
+from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from stamina import theme
 from stamina.hud import HudButton
@@ -44,7 +51,29 @@ DEFAULT_W, DEFAULT_H = 400, 740
 MIN_W, MIN_H = 320, 480
 EDGE = 6                                    # толщина зоны захвата края
 
-_panel = None
+@dataclass(frozen=True)
+class Module:
+    id: str
+    icon: str
+    title: str
+    geom_key: str
+    folder: Path            # встроенная сборка
+    prefix: str             # адрес, для которого она собрана
+
+
+HERE = Path(__file__).resolve().parent
+MODULES = {m.id: m for m in (
+    Module("languages", "📱", _t("Мобильный модуль"), GEOM_KEY, HERE / "bundle", "/mobile-module"),
+    Module("radio", "📻", _t("Мобильное радио"), "radio_module_geom", HERE / "media" / "radio-module", "/radio-module"),
+    Module("player", "🎵", _t("Проигрыватель"), "player_module_geom", HERE / "media" / "player-module", "/player-module"),
+    Module("reader", "📖", _t("Мобильная читалка"), "reader_module_geom", HERE / "media" / "reader-module", "/reader-module"),
+)}
+# Адрес сборок постоянный: по нему браузер хранит библиотеку проигрывателя и ключ Jamendo.
+BUNDLE_PORTS = (18760, 18761, 18762)
+
+_panels: dict[str, "MobileModulePanel"] = {}
+_hooked = None
+_open: set[str] = set()                     # радио, проигрыватель, читалка: вернуть после смены скина
 
 
 def _settings(app) -> dict:
@@ -107,7 +136,7 @@ def probe() -> tuple[str, str]:
     return "missing", _t("Сервер ответил кодом {0} на {1}.").format(st, MODULE_URL)
 
 
-BUNDLE_DIR = Path(__file__).resolve().parent / "bundle"   # встроенная копия веб-сборки MyLingoStar Mobile
+BUNDLE_DIR = MODULES["languages"].folder   # встроенная копия веб-сборки MyLingoStar Mobile
 BUNDLE_PREFIX = "/mobile-module"
 _bundle_lock = threading.Lock()
 _bundle_server: dict = {"url": None}
@@ -121,8 +150,10 @@ def _bundle_handler_class():
     import functools
     from http.server import SimpleHTTPRequestHandler
 
+    from stamina.mobile_module import reader_api
+
     class _BundleHandler(SimpleHTTPRequestHandler):
-        """Отдаёт stamina/mobile_module/bundle по адресам /mobile-module/... (как бэкенд Star Typing Web)."""
+        """Отдаёт встроенные сборки по адресам /mobile-module/..., /radio-module/..., /player-module/..."""
 
         extensions_map = {
             **SimpleHTTPRequestHandler.extensions_map,
@@ -138,19 +169,44 @@ def _bundle_handler_class():
         }
 
         def translate_path(self, path: str) -> str:
-            from urllib.parse import unquote, urlsplit
             rel = unquote(urlsplit(path).path)
-            if rel == BUNDLE_PREFIX:
-                rel = "/"
-            elif rel.startswith(BUNDLE_PREFIX + "/"):
-                rel = rel[len(BUNDLE_PREFIX):]
-            else:
+            mod = next((m for m in MODULES.values() if rel == m.prefix or rel.startswith(m.prefix + "/")), None)
+            if mod is None:
                 return str(BUNDLE_DIR / "__not_found__")
-            parts = [x for x in rel.split("/") if x and x not in (".", "..")]
-            target = BUNDLE_DIR.joinpath(*parts)
+            parts = [x for x in rel[len(mod.prefix):].split("/") if x and x not in (".", "..")]
+            target = mod.folder.joinpath(*parts)
             if target.is_dir() and (target / "index.html").is_file():
                 target = target / "index.html"
             return str(target)
+
+        def do_GET(self) -> None:  # noqa: N802
+            url = urlsplit(self.path)
+            if reader_api.owns(url.path):
+                self._json(*reader_api.handle("GET", self.path, self.headers))
+                return
+            if url.path != "/api/radio/nowplaying":
+                super().do_GET()
+                return
+            # Название трека: как у веб-сервера, чтобы модулю было всё равно, где он открыт.
+            from stamina.radio.icy import stream_title
+            title = stream_title((parse_qs(url.query).get("url") or [""])[0])
+            self._json(200, {"title": title or None, "ok": bool(title)})
+
+        def do_POST(self) -> None:  # noqa: N802
+            size = int(self.headers.get("Content-Length") or 0)
+            if not reader_api.owns(urlsplit(self.path).path) or not 0 < size <= reader_api.MAX_BODY:
+                self.close_connection = True
+                self._json(413 if size > reader_api.MAX_BODY else 404, {"detail": "not accepted"})
+                return
+            self._json(*reader_api.handle("POST", self.path, self.headers, self.rfile.read(size)))
+
+        def _json(self, status: int, data) -> None:
+            body = json.dumps(data, ensure_ascii=False).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
 
         def log_message(self, format: str, *args) -> None:  # noqa: A002
             pass
@@ -168,7 +224,18 @@ def start_bundle_server() -> str | None:
             return url
         try:
             from http.server import ThreadingHTTPServer
-            srv = ThreadingHTTPServer(("127.0.0.1", 0), _bundle_handler_class())
+            srv = None
+            for port in (*BUNDLE_PORTS, 0):          # заняты все — любой свободный
+                # allow_reuse_address в Windows пустил бы на занятый порт вторую программу
+                if port and _port_open(port):
+                    continue
+                try:
+                    srv = ThreadingHTTPServer(("127.0.0.1", port), _bundle_handler_class())
+                    break
+                except OSError:
+                    continue
+            if srv is None:
+                return None
             srv.daemon_threads = True
             threading.Thread(target=srv.serve_forever, name="mobile-module-bundle", daemon=True).start()
             url = f"http://127.0.0.1:{srv.server_address[1]}{BUNDLE_PREFIX}/"
@@ -176,6 +243,14 @@ def start_bundle_server() -> str | None:
             return url
         except Exception:  # noqa: BLE001
             return None
+
+
+def media_url(mod: Module) -> str | None:
+    """Адрес встроенного радио или проигрывателя; None — сборки нет."""
+    if not (mod.folder / "index.html").is_file():
+        return None
+    base = start_bundle_server()
+    return base[: -len(BUNDLE_PREFIX) - 1] + mod.prefix + "/" if base else None
 
 
 def _bundle_fallback() -> tuple[str, str] | None:
@@ -225,7 +300,8 @@ def start_backend() -> tuple[bool, str]:
 
 # ------------------------------------------------------------------------ плашка
 class MobileModulePanel(tk.Frame):
-    def __init__(self, app) -> None:
+    def __init__(self, app, module: str = "languages") -> None:
+        self.mod = MODULES[module]
         self.app = app
         self.top = app.winfo_toplevel()
         bg = blend(theme.BG, theme.CYAN, 0.06)
@@ -238,10 +314,14 @@ class MobileModulePanel(tk.Frame):
         self._probe_token = 0
         self._wait_job = None
         self._rs = None
-        from stamina.mobile_module.bridge import Bridge
-        self.bridge = Bridge(self)
+        if module == "languages":
+            from stamina.mobile_module.bridge import Bridge
+            self.bridge = Bridge(self)
+        else:
+            from stamina.mobile_module.media_bridge import MediaBridge
+            self.bridge = MediaBridge(self)
 
-        g = _settings(app).get(GEOM_KEY) or {}
+        g = _settings(app).get(self.mod.geom_key) or {}
         self.w = max(MIN_W, int(g.get("w") or px(DEFAULT_W)))
         self.h = max(MIN_H, int(g.get("h") or px(DEFAULT_H)))
         try:
@@ -253,7 +333,7 @@ class MobileModulePanel(tk.Frame):
         # --- шапка
         self.head = tk.Frame(self, bg=blend(theme.BG, theme.CYAN, 0.14), height=px(32))
         self.head.place(x=1, y=1, relwidth=1.0, width=-2, height=px(32))
-        self.title = tk.Label(self.head, text="⠿ 📱 " + _t("Мобильный модуль"), bg=self.head["bg"],
+        self.title = tk.Label(self.head, text=f"⠿ {self.mod.icon} {self.mod.title}", bg=self.head["bg"],
                               fg=blend(theme.CYAN, theme.TEXT, 0.25), font=theme.font(9, True), anchor="w")
         self.title.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(px(6), 0))
         self.btn_close = HudButton(self.head, "✕", self.close, height=24, width=28, font_size=9, color=theme.RED)
@@ -263,6 +343,9 @@ class MobileModulePanel(tk.Frame):
         self.btn_fold.pack(side=tk.RIGHT, padx=px(2), pady=px(3))
         self.btn_reload = HudButton(self.head, "⟳", self.reload, height=24, width=28, font_size=10, color=theme.CYAN)
         self.btn_reload.pack(side=tk.RIGHT, padx=px(2), pady=px(3))
+
+        self.btn_phone = HudButton(self.head, "📲", self._to_phone, height=24, width=32, font_size=9, color=theme.AMBER)
+        self.btn_phone.pack(side=tk.RIGHT, padx=px(2), pady=px(3))
 
         self.sync_label = tk.Label(self.head, text="", bg=self.head["bg"], fg=theme.MUTED, font=theme.font(8))
         self.sync_label.pack(side=tk.RIGHT, padx=px(4))
@@ -332,7 +415,11 @@ class MobileModulePanel(tk.Frame):
         self._clamped_h = (not self.collapsed) and self.h > ch
         h = px(36) if self.collapsed else min(self.h, ch)
         if self.pos is None:
-            x, y = max(0, cw - w - px(24)), max(0, (ch - h) // 3)
+            shift = px(430) if self.mod.id == "player" else px(24)   # радио и проигрыватель — рядом
+            x, y = max(0, cw - w - shift), max(0, (ch - h) // 3)
+            if self.mod.id != "languages":        # не закрываем кнопку соседнего модуля в шапке отсека
+                y = px(130)
+                h = h if self.collapsed else max(min(MIN_H, ch), min(h, ch - y - px(28)))
         else:
             x, y = drag.from_frac(self.pos, w, h, cw, ch)
         x = max(0, min(x, cw - w))
@@ -369,7 +456,7 @@ class MobileModulePanel(tk.Frame):
             data = {"w": int(self.w), "h": int(self.h)}
             if fx is not None:
                 data.update(fx=round(float(fx), 4), fy=round(float(fy), 4))
-            st[GEOM_KEY] = data
+            st[self.mod.geom_key] = data
             self.app.store.save_settings()
         except Exception:  # noqa: BLE001
             pass
@@ -451,6 +538,7 @@ class MobileModulePanel(tk.Frame):
             gp.lift()
 
     def close(self) -> None:
+        _open.discard(self.mod.id)
         self._save()
         self.bridge.closed()
         if self._wait_job:
@@ -466,9 +554,20 @@ class MobileModulePanel(tk.Frame):
         self.place_forget()
 
     # ------------------------------------------------------------- содержимое
+    def _to_phone(self) -> None:
+        from stamina.mobile_module import phone
+        phone.open_dialog(self.app, self.mod.id)
+
     def reload(self) -> None:
         self._probe_token += 1
         token = self._probe_token
+        if self.mod.id != "languages":
+            url = media_url(self.mod)
+            if url:
+                self._open_module(url)
+            else:
+                self._show_fallback(_t("Модуль не загрузился"), _t("В программе нет файлов модуля. Обновите программу."))
+            return
         self._show_fallback(_t("Загрузка…"), _t("Проверяю мобильный модуль на локальном сервере…"), retry=False)
 
         box: dict = {}
@@ -573,14 +672,28 @@ class MobileModulePanel(tk.Frame):
         webbrowser.open(self.current_url or MODULE_URL)
 
 
-def open_module(app) -> MobileModulePanel:
-    """Открыть (или поднять) плавающий «Мобильный модуль»."""
-    global _panel
-    if _panel is None or not _panel.winfo_exists():
-        _panel = MobileModulePanel(app)
-    _panel.show()
-    return _panel
+def open_module(app, module: str = "languages") -> MobileModulePanel:
+    """Открыть (или поднять) плавающее окно модуля."""
+    panel = current_panel(module)
+    if panel is None:
+        panel = _panels[module] = MobileModulePanel(app, module)
+    if module != "languages":
+        global _hooked
+        if _hooked is not app and hasattr(app, "on_rebuild"):
+            _hooked = app                  # поле окна пересборка стёрла бы, а подписка живёт дальше
+            app.on_rebuild(lambda: _reopen(app))
+        _open.add(module)
+    panel.show()
+    return panel
 
 
-def current_panel():
-    return _panel if _panel is not None and _panel.winfo_exists() else None
+def _reopen(app) -> None:
+    """Смена скина собирает окно программы заново: открытые модули возвращаются на место."""
+    for module in sorted(_open):
+        if current_panel(module) is None:
+            app.after(300, lambda m=module: open_module(app, m))
+
+
+def current_panel(module: str = "languages"):
+    panel = _panels.get(module)
+    return panel if panel is not None and panel.winfo_exists() else None

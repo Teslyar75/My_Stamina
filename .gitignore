@@ -106,3 +106,6 @@ graphify-out/
 # Личные промпты и заметки сессий (не код, не документация проекта)
 .freellmapi-intro.md
 .freellm*.md
+
+# Шрифт значков внутри готовых сборок мобильных модулей
+!stamina/mobile_module/media/**/build/
