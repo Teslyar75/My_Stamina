@@ -68,14 +68,15 @@ jobs:
       # в таймаут job.
       - name: Тесты фокуса Tk (Windows — один процесс)
         if: runner.os == 'Windows'
-        run: python -m pytest tests/test_keynav.py tests/test_scroll_frame.py tests/test_languages_grammar_de.py tests/test_languages_grammar_de_ui.py tests/test_living_space.py tests/test_match_readout.py tests/test_web_nav_port.py tests/test_monitors.py tests/test_english_scanner_compact.py tests/test_timeline.py tests/test_languages_grammar_es.py tests/test_languages_grammar_fr.py tests/test_languages_grammar_it.py tests/test_scanner_lifecycle.py -vv -o console_output_style=classic -rfE --tb=short -p no:cacheprovider
+        run: python -m pytest tests/test_keynav.py tests/test_scroll_frame.py tests/test_languages_grammar_de.py tests/test_languages_grammar_de_ui.py tests/test_living_space.py tests/test_match_readout.py tests/test_web_nav_port.py tests/test_monitors.py tests/test_english_scanner_compact.py tests/test_timeline.py tests/test_languages_grammar_es.py tests/test_languages_grammar_fr.py tests/test_languages_grammar_it.py tests/test_scanner_lifecycle.py -vv -o console_output_style=classic -rfE --tb=short -p no:cacheprovider -o faulthandler_timeout=300
 
       - name: Тесты (Windows — нативный Tk)
         if: runner.os == 'Windows'
         # без per-test timeout: на Win thread-method замедляет весь прогон (~10+ мин) и
         # не укладываемся в 60 мин job; зависания LabScreen глушим stop()/Destroy
         # -vv перебивает -q из pyproject: имя теста видно сразу, а не только в сводке
-        run: python -m pytest tests/ -vv -n 4 --ignore=tests/test_keynav.py --ignore=tests/test_scroll_frame.py --ignore=tests/test_languages_grammar_de.py --ignore=tests/test_languages_grammar_de_ui.py --ignore=tests/test_living_space.py --ignore=tests/test_match_readout.py --ignore=tests/test_web_nav_port.py --ignore=tests/test_monitors.py --ignore=tests/test_english_scanner_compact.py --ignore=tests/test_timeline.py --ignore=tests/test_languages_grammar_es.py --ignore=tests/test_languages_grammar_fr.py --ignore=tests/test_languages_grammar_it.py --ignore=tests/test_scanner_lifecycle.py -o console_output_style=classic -rfE --tb=short --durations=20 -p no:cacheprovider
+        # завис дольше 5 минут — в журнале будет место остановки, тест упадёт, остальные пойдут дальше
+        run: python -m pytest tests/ -vv -n 4 --ignore=tests/test_keynav.py --ignore=tests/test_scroll_frame.py --ignore=tests/test_languages_grammar_de.py --ignore=tests/test_languages_grammar_de_ui.py --ignore=tests/test_living_space.py --ignore=tests/test_match_readout.py --ignore=tests/test_web_nav_port.py --ignore=tests/test_monitors.py --ignore=tests/test_english_scanner_compact.py --ignore=tests/test_timeline.py --ignore=tests/test_languages_grammar_es.py --ignore=tests/test_languages_grammar_fr.py --ignore=tests/test_languages_grammar_it.py --ignore=tests/test_scanner_lifecycle.py -o console_output_style=classic -rfE --tb=short --durations=20 -p no:cacheprovider -o faulthandler_timeout=300 -o faulthandler_exit_on_timeout=true
 
       - name: Тесты фокуса Tk (Linux — один процесс под Xvfb)
         if: runner.os == 'Linux'
