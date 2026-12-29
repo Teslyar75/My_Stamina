@@ -165,7 +165,7 @@ class Bridge(tk.Frame):
     # Старт / состояние
     # ------------------------------------------------------------------
     def show_idle(self, message: str = t("ПУЛЬТ ГОТОВ К ПОЛЁТУ"),
-                  sub: str = t("Ctrl+2 — миссии   ·   Ctrl+3 — свой текст   ·   Ctrl+4 — бортжурнал")) -> None:
+                  sub: str = t("Миссии, свой текст и бортжурнал — в разделе «Мостик»")) -> None:
         self.state = "idle" if self.engine is None else self.state
         self.viewport.set_state(mode="idle", message=message, sub_message=sub,
                                 status=t("ОЖИДАНИЕ"), status_color=MUTED, finger="")
@@ -649,7 +649,7 @@ class Bridge(tk.Frame):
     def _close_debrief(self) -> None:
         self.hide_debrief()
         self.show_idle(t("ПОЛЁТ ЗАВЕРШЁН"),
-                       t("F5 — повторить   ·   Ctrl+2 — миссии   ·   Ctrl+3 — свой текст"))
+                       t("F5 — повторить"))
 
     def hide_debrief(self) -> None:
         if self.debrief is not None:

@@ -59,7 +59,7 @@ class AltRadioPanel:
         self._last = None
 
         # полная панель
-        self.frame = alt_ui.wrap(host, prof, bg=self.bg, title=_t(title), edge=8)
+        self.frame = alt_ui.wrap(host, prof, bg=self.bg, edge=8)   # название — в строке заголовка ниже
         self.frame.living_skip = True
         inner = self.frame.inner
         head = tk.Frame(inner, bg=self.bg)

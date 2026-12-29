@@ -145,7 +145,7 @@ def build_chrome(app) -> tk.Frame:
         if getattr(app, "_xp_work_open", False):
             return
         zone = getattr(item, "id", None)
-        if zone is None or zone == HOME_ID or nav.zone_of(zone) is None:
+        if zone is None or (zone != HOME_ID and nav.zone_of(zone) is None):
             return
         if getattr(app, "_xp_side_preview_zone", None) == zone:
             return
@@ -170,7 +170,7 @@ def build_chrome(app) -> tk.Frame:
                            on_hover=_top_hover, bg=blend(BG, theme.CYAN, 0.02))
     app._xp_side = Timeline(app, orientation="vertical", surface=canvas, region=_side_region,
                             tag="xp_side", dash_width=px(SIDE_W), width=px(SIDE_W),
-                            command=_side_action_factory(app),
+                            command=_side_action_factory(app), children_of=nav.sub, has_children=nav.has_sub,
                             bg=blend(BG, theme.AMBER, 0.03))
 
     # Радио — тот же класс и то же место, что в альтернативном виде; сдвинуто
@@ -232,6 +232,7 @@ def build_chrome(app) -> tk.Frame:
             _use_ribbon_surface(top_overlay, side_overlay)
         else:
             app._xp_work_open = False
+            app._xp_key_ribbon = app._xp_top     # вернулись — курсор снова на разделах
             screen_btn = getattr(app, "_xp_screen_button", None)
             if screen_btn is not None:
                 screen_btn.place(relx=0, rely=1, x=px(12), y=-px(12), anchor="sw")
@@ -373,15 +374,93 @@ def _side_action_factory(app):
     def action(iid, _item, from_popup=False):
         if not from_popup:
             return
-        open_leaf(app, iid)
+        if iid == SKIN_ID:
+            next_skin(app)
+        elif iid == OFF_ID:
+            app.toggle_shell(False)
+        else:
+            open_leaf(app, iid)
     return action
+
+
+def arrow_key(app, ks: str) -> bool:
+    """Стрелки на пустом экране: одно правило на всё приложение. True — клавиша наша.
+
+    ← →  по верхней ленте — разделы. ↓ — к содержимому раздела справа.
+    ↑ ↓  по правой ленте — пункты; ↑ с первого возвращает наверх, → тоже.
+    ←    войти в список пункта, и дальше влево — в список строки. → — выйти на уровень.
+    Enter открывает выбранное на любом уровне, Esc — шаг назад.
+    """
+    top, side = getattr(app, "_xp_top", None), getattr(app, "_xp_side", None)
+    if top is None or side is None:
+        return False
+    at_side = getattr(app, "_xp_key_ribbon", None) is side
+
+    def to_top() -> None:
+        app._xp_key_ribbon = top
+        side.close_popup()
+        side._set_hover_targets({})
+        top._move_focus(0)
+
+    if ks in ("Return", "KP_Enter", "space"):
+        item = side.chosen() if at_side else top._current_focus_item()
+        if item is None or item.id == HOME_ID:
+            return True
+        top.close_popup()
+        side.close_popup()
+        side._emit(item, True)           # раздел целиком, пункт или строка списка
+        return True
+    if ks in ("Escape", "Delete"):
+        if at_side:
+            if not side.list_out():
+                to_top()
+            return True
+        shown = top._popup is not None or side._popup is not None
+        top.close_popup()
+        side.close_popup()
+        return shown
+    if ks not in ("Left", "Right", "Up", "Down"):
+        return False
+    if not at_side:
+        if ks in ("Left", "Right"):
+            app._xp_key_ribbon = top
+            side.close_popup()
+            top._move_focus(-1 if ks == "Left" else 1)
+        elif ks == "Down" and side.items():
+            app._xp_key_ribbon = side
+            top.close_popup()
+            top._set_hover_targets({})
+            side._move_focus(0)
+        return True
+    if side._popup is None:              # список погас (мышь, возврат из отсека) — вернуть его
+        side._move_focus(0)
+    if ks == "Left":
+        side.list_in()
+    elif ks == "Right":
+        if not side.list_out():
+            to_top()
+    elif side.depth:
+        side.list_move(-1 if ks == "Up" else 1)
+    elif ks == "Up" and side._current_focus_item() is side.items()[0]:
+        to_top()
+    else:
+        side._move_focus(-1 if ks == "Up" else 1)
+    return True
 
 
 def open_leaf(app, iid: str) -> None:
     """Открыть пункт ленты: раздел и сразу нужную страницу внутри него."""
-    zone, _sep, key = iid.partition(":")
-    if not key:
-        (app.show_zone if iid in dict(app.SCREENS) else app.show)(iid)
+    head, *tail = iid.split("/")
+    zone, _sep, key = head.partition(":")
+    if zone == "missions" and len(tail) == 2:
+        from stamina import missions
+        app.start_mission(missions.MISSION_BY_ID[tail[1]])
+        if app.current != "missions" and app.current != "bridge":
+            app.show("missions")         # закрытая миссия: карта покажет, что пройти сначала
+    elif zone == "log" and tail:
+        app.show(tail[0])
+    elif not key:
+        (app.show_zone if head in dict(app.SCREENS) else app.show)(head)
     elif zone == "languages":
         if key == "en":
             app.show("english")
@@ -396,6 +475,59 @@ def open_leaf(app, iid: str) -> None:
             opener(key)
     open_work(app)
     sync_leaf(app)
+    if tail:
+        _open_inside(app, zone, key, tail)
+
+
+def _open_inside(app, zone: str, key: str, tail: list[str]) -> None:
+    """Довести до места внутри отсека: страница языка, тренажёр, урок."""
+    scr = app.screens.get(app.current)
+    if zone == "missions" and app.current == "missions":
+        scr.set_lang(tail[0])
+    elif zone == "terraformer":
+        scr.set_line(tail[0])
+    elif zone == "speedread" and len(tail) == 2:
+        scr.pages["exercises"].launch(tail[1])
+    elif zone == "lounge" and key in nav.TERMINALS:
+        scr.game.go_mission(int(tail[0]))
+    elif zone == "lounge":
+        n = int(tail[-1]) if len(tail) == 2 else int(nav.sub(f"{zone}:{key}/{tail[0]}")[0][0].rsplit("/", 1)[1])
+        if key == "vim_trainer":
+            from stamina.lounge.vim_trainer import LESSONS
+            scr.game.open_lesson(LESSONS[n]["id"])
+        else:
+            scr.game.open_lesson(n)
+    elif zone == "languages":
+        _open_language_page(app, scr if key == "en" else getattr(scr, "lang_screen", None),
+                            *nav.language_page(key, tail))
+
+
+def _open_language_page(app, scr, page: str, rest: list[str], tries: int = 200) -> None:
+    """Отсек языка собирается после загрузки словаря: ждём его, но не дольше 20 секунд."""
+    try:
+        if scr is None or not scr.winfo_exists():
+            return                       # пилот уже ушёл в другой отсек
+        if not scr._built:
+            scr.show(page)
+            if rest and tries:
+                scr.after(100, lambda: _open_language_page(app, scr, page, rest, tries - 1))
+            return
+        if scr.current != page:
+            scr.show(page)
+        if not rest:
+            return
+        target, name = scr.pages[page], rest[0]
+        if page == "path":
+            target.open_level(name)
+        elif page == "sets":
+            target.show_tab(name)
+        elif page == "drills":
+            target.start(name)
+        elif page == "grammar":
+            spread = getattr(getattr(target, "inner", None), "spread", None) or target
+            spread._select_level(next((lv for lv in spread.catalog.levels if str(lv).upper() == name), name))
+    except tk.TclError:
+        pass
 
 
 def sync_leaf(app) -> None:
@@ -497,8 +629,7 @@ def _bottom_activate(app, item_id: str) -> None:
 def _rebuild_top(app) -> None:
     home = "⌂ " + tr_("ДОМОЙ")
     items = [{"id": HOME_ID, "label": home, "children": [
-        {"id": HOME_ID, "label": home}, {"id": SKIN_ID, "label": "◐ " + tr_("СЛЕДУЮЩИЙ СКИН")},
-        {"id": OFF_ID, "label": "▣ " + tr_("СНЯТЬ ОБОЛОЧКУ · F10")}]}]
+        {"id": HOME_ID, "label": home}, *({"id": k, "label": label} for k, label in _home_leaves())]}]
     for name, title in getattr(app, "SCREENS", []):
         inner = nav.leaves(name)
         # длинный список (игры и курсы «Отдыха») в меню сверху не влезает: его листает правая лента
@@ -566,9 +697,13 @@ class _NavProxy:
                 pass
 
 
+def _home_leaves() -> list[tuple[str, str]]:
+    return [(SKIN_ID, "◐ " + tr_("СЛЕДУЮЩИЙ СКИН")), (OFF_ID, "▣ " + tr_("СНЯТЬ ОБОЛОЧКУ · F10"))]
+
+
 def _rebuild_side(app, zone: str, active: str | None = None) -> None:
     """Справа — пункты раздела, выбранного сверху: сколько пунктов, столько и точек."""
-    children = [{"id": k, "label": label} for k, label in nav.leaves(zone)]
+    children = [{"id": k, "label": label} for k, label in (_home_leaves() if zone == HOME_ID else nav.leaves(zone))]
     if active is not None and zone != "bridge":
         active = nav.current_leaf(active, (getattr(app, "screens", None) or {}).get(active))
     app._xp_side.set_items(children)
@@ -640,9 +775,10 @@ def on_screen(app) -> None:
                 except Exception:
                     pass
                 try:
-                    top._show_popup(item)
+                    top._show_popup(item, caption=True)     # содержимое раздела — справа
                 except Exception:
                     pass
+            app._xp_key_ribbon = top
 
 
 def status_hint(n: int) -> str:

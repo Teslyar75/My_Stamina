@@ -184,3 +184,134 @@ def digit_for(zone: str, names: list[str] | None = None) -> str | None:
     """Номер зоны для подсказок: «2», «10» и т.д."""
     rows = dict((name, key) for key, name in zone_hotkeys(list(names or ZONE_ORDER)))
     return rows.get(zone)
+
+
+# --- глубже пунктов раздела: списки «Опытного пилота» -------------------------------------
+# id вложенного пункта — путь через «/» от пункта раздела: «languages:de/words/sets/cefr»,
+# «lounge:vim_trainer/m0/4», «missions/en/en_01». Списки берутся у самих отсеков, поэтому новый
+# урок или тренажёр появляется здесь сам. Импорты внутри: без нужды отсеки не грузим.
+
+CEFR = ("A1", "A2", "B1", "B2", "C1", "C2")
+LOG_PAGES = (("achievements", "ДОСТИЖЕНИЯ"), ("honor", "ДОСКА ПОЧЁТА"), ("homework", "ЗАДАНИЯ"))
+TERMINALS = {"docker_trainer": "docker", "linux_trainer": "linux", "powershell_trainer": "powershell"}
+
+
+def has_sub(iid: str) -> bool:
+    """Есть ли у пункта вложенный список. Дёшево: содержимое курсов не читается."""
+    head, *tail = iid.split("/")
+    zone, _sep, key = head.partition(":")
+    if zone in ("missions", "log", "terraformer"):
+        return not tail or (zone == "missions" and len(tail) == 1)
+    if zone == "speedread":
+        return key == "exercises" and len(tail) < 2
+    if zone == "languages" and key:
+        return bool(_language_rows(key, tail))
+    if zone == "lounge":
+        if key in TERMINALS:
+            return not tail
+        if key == "vim_trainer" or key.startswith("course_"):
+            return not tail or (len(tail) == 1 and tail[0].startswith("m"))
+    return False
+
+
+def sub(iid: str) -> list[tuple[str, str]]:
+    """Вложенный список пункта: [(id, подпись)]; пусто — пункт открывается сразу."""
+    if not has_sub(iid):
+        return []
+    head, *tail = iid.split("/")
+    zone, _sep, key = head.partition(":")
+    if zone == "missions":
+        rows = _mission_rows(tail)
+    elif zone == "log":
+        rows = [(k, t(title)) for k, title in LOG_PAGES]
+    elif zone == "terraformer":
+        rows = [("cefr", "CEFR"), ("freq", t("ЧАСТОТНЫЙ КУРС"))]
+    elif zone == "speedread":
+        from stamina.speedread import drill_core
+        rows = ([(d[0], t(d[4])) for d in drill_core.DRILLS if d[1] == tail[0]] if tail
+                else [(g[0], t(g[1])) for g in drill_core.GROUPS])
+    elif zone == "languages":
+        rows = _language_rows(key, tail)
+    else:
+        rows = _lounge_rows(key, tail)
+    return [(f"{iid}/{k}", label) for k, label in rows]
+
+
+def _mission_rows(tail: list[str]) -> list[tuple[str, str]]:
+    if not tail:
+        return [("en", "ENGLISH  QWERTY"), ("ru", t("РУССКИЙ  ЙЦУКЕН"))]
+    from stamina import missions
+    return [(m["id"], f"{m['num']}. {t(m['title'])}") for m in missions.missions_for(tail[0])]
+
+
+def language_page(code: str, tail: list[str]) -> tuple[str, list[str]]:
+    """Страница отсека языка и что открыть внутри неё: (страница, остаток пути)."""
+    if tail[0] == "settings":
+        return "settings", tail[1:]
+    pages = _language_groups(code)[tail[0]][1]
+    if len(pages) == 1:
+        return pages[0], tail[1:]
+    return (tail[1], tail[2:]) if len(tail) > 1 else (pages[0], [])
+
+
+def _language_groups(code: str) -> dict[str, tuple[str, list[str]]]:
+    from stamina.english.screen import GROUPS, subpages_for
+    have = {k for k, _ in subpages_for(code)}
+    return {g: (title, [p for p in pages if p in have]) for g, title, pages in GROUPS}
+
+
+def _language_rows(code: str, tail: list[str]) -> list[tuple[str, str]]:
+    groups = _language_groups(code)
+    if not tail:
+        return [(g, title) for g, (title, _pages) in groups.items()] + [("settings", t("НАСТРОЙКИ"))]
+    if tail[0] == "settings":
+        return []
+    if len(tail) == 1 and len(groups[tail[0]][1]) > 1:
+        from stamina.english.screen import subpages_for
+        titles = dict(subpages_for(code))
+        return [(p, titles[p]) for p in groups[tail[0]][1]]
+    page, rest = language_page(code, tail)
+    if rest:
+        return []
+    if page in ("path", "grammar"):
+        # английская грамматика — учебник A1–B2, у остальных языков курс A1–C2
+        return [(lv, lv) for lv in (CEFR[:4] if page == "grammar" and code == "en" else CEFR)]
+    if page == "sets":
+        from stamina.english import langpack
+        from stamina.english.pages_setshub import TABS
+        have = langpack.get(code).hub_tabs
+        return [(k, title) for k, title in TABS if k in have]
+    if page == "drills":
+        from stamina.languages import drills
+        from stamina.languages.drills_page import TITLE
+        return [(name, TITLE[name].upper()) for name in drills.names(code, 0)]
+    return []
+
+
+def _lounge_rows(key: str, tail: list[str]) -> list[tuple[str, str]]:
+    if key in TERMINALS:
+        from stamina.lounge.terminal_missions import MISSIONS_BY_KIND
+        return [(str(i), m["title"]) for i, m in enumerate(MISSIONS_BY_KIND[TERMINALS[key]])]
+    mods = _lounge_modules(key)
+    if not tail:
+        return [(f"m{i}", title) for i, (title, _rows) in enumerate(mods)]
+    n = int(tail[0][1:])
+    return mods[n][1] if n < len(mods) else []
+
+
+def _lounge_modules(key: str) -> list[tuple[str, list[tuple[str, str]]]]:
+    """Модули курса с уроками: [(модуль, [(номер урока, подпись)])]."""
+    mods: list[tuple[str, list[tuple[str, str]]]] = []
+    if key == "vim_trainer":
+        from stamina.lounge.vim_course import module_of
+        from stamina.lounge.vim_trainer import LESSONS
+        pairs = [((module_of(i + 1) or {}).get("title") or t("ЭКЗАМЕН"), les["title"]) for i, les in enumerate(LESSONS)]
+    else:
+        from stamina.lounge.courses import loader
+        pairs = [(les["module"], f"{i + 1}. {les['title']}")
+                 for i, les in enumerate(loader.lessons(key.removeprefix("course_")))]
+    for i, (module, title) in enumerate(pairs):
+        if not mods or mods[-1][0] != module:
+            mods.append((module, []))
+        mods[-1][1].append((str(i), title))
+    return mods

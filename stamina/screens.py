@@ -10,6 +10,7 @@ from tkinter import filedialog, messagebox, ttk
 from typing import TYPE_CHECKING
 
 from stamina import missions, theme
+from stamina.adapt import fit_hint
 from stamina.bridge import fmt_int, fmt_time
 from stamina.hud import HudButton, HudKeyboard, HudPanel, LineChart
 from stamina.session_storage import load_session
@@ -1042,8 +1043,8 @@ class SettingsScreen(tk.Frame):
             b.pack(side=tk.LEFT, padx=px(3))
             b.nav_menu = True
             self.tab_btns[key] = b
-        _label(self.tabbar, _t("Ctrl+Tab — следующая вкладка · Tab, стрелки — по кнопкам · Enter/пробел — нажать"),
-               fg=MUTED, size=8, bg=BG, anchor="w").pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(px(10), 0))
+        fit_hint(_label(self.tabbar, _t("Ctrl+Tab — следующая вкладка · Tab, стрелки — по кнопкам · Enter/пробел — нажать"),
+                        fg=MUTED, size=8, bg=BG))
         self.body = self.tabs["systems"][1]
         self.toggles: dict[str, HudButton] = {}
         self._row_i = 0
