@@ -77,6 +77,28 @@ class RadioScreen(tk.Frame):
         self.eng.subscribe(self._on_engine)
         self.after(200, self._tick_eq)
 
+    def _module_row(self, parent) -> dict:
+        """Мобильные модули и «На телефон» — справа в строке заголовка страницы. Не в ряду
+        вкладок: там alt-вид и «Опытный пилот» прятали бы под «ЕЩЁ» то их, то «Приёмник»."""
+        box = tk.Frame(parent, bg=parent["bg"])
+        box.pack(side=tk.RIGHT, fill=tk.X, expand=True)      # вся свободная ширина: иначе alt-вид считает ряд тесным
+        out = {}
+        for key, title, color, go in (
+                ("phone", _t("📲 НА ТЕЛЕФОН"), CYAN, self._to_phone),
+                ("player", _t("🎵 ПРОИГРЫВАТЕЛЬ"), AMBER, lambda: self._open_module("player")),
+                ("radio", _t("📻 МОБИЛЬНОЕ РАДИО"), AMBER, lambda: self._open_module("radio"))):
+            out[key] = b = HudButton(box, title, go, height=26, font_size=8, color=color)
+            b.pack(side=tk.RIGHT, padx=(px(6), 0))
+        return out
+
+    def _open_module(self, module: str) -> None:
+        from stamina.languages.screen import open_mobile_module
+        open_mobile_module(self.app, module)
+
+    def _to_phone(self) -> None:
+        from stamina.mobile_module import phone
+        phone.open_dialog(self.app, "radio")
+
     # ------------------------------------------------------------------ lifecycle
     def on_leave(self) -> None:
         pass
@@ -234,6 +256,7 @@ class RadioScreen(tk.Frame):
         tk.Label(head, text=_t("ЧАСТОТЫ"), bg=BG, fg=CYAN, font=theme.font(11, True)).pack(side=tk.LEFT)
         self.lbl_count = tk.Label(head, text="", bg=BG, fg=MUTED, font=theme.font(9))
         self.lbl_count.pack(side=tk.LEFT, padx=px(10))
+        self.module_btns = self._module_row(head)
 
         wrap = tk.Frame(right, bg=BG)
         wrap.pack(fill=tk.BOTH, expand=True, pady=(px(4), 0))
