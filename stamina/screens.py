@@ -349,6 +349,7 @@ class CargoScreen(tk.Frame):
             pass
         style.configure("Hud.Vertical.TScrollbar", background=PANEL_HI, troughcolor=BG2,
                         bordercolor=PANEL, arrowcolor=CYAN, lightcolor=PANEL_HI, darkcolor=PANEL_HI)
+        style.map("Hud.Vertical.TScrollbar", background=[("disabled", BG2)], arrowcolor=[("disabled", PANEL_HI)])
         sb = ttk.Scrollbar(panel.body, orient=tk.VERTICAL, style="Hud.Vertical.TScrollbar")
         sb.pack(side=tk.RIGHT, fill=tk.Y)
         self.text = tk.Text(panel.body, wrap=tk.WORD, undo=True, bg=BG2, fg=TEXT,
@@ -1158,7 +1159,7 @@ class SettingsScreen(tk.Frame):
         ls = self._row(_t("Живой космос"), _t("Во всех разделах за стеклянными панелями летят звёзды, кометы, планеты и астероиды. «Лёгкий» (по умолчанию) — меньше объектов и кадров, «Полный» — плавнее (до 24 к/с). Нужен Pillow. При «уменьшении движения» Windows картинка неподвижна."))
         self.ls_btns = {}
         for key, name in (("off", _t("ВЫКЛ")), ("light", _t("ЛЁГКИЙ")), ("full", _t("ПОЛНЫЙ"))):
-            b = HudButton(ls, name, lambda k=key: self._set_living(k), width=72, height=30, font_size=9)
+            b = HudButton(ls, name, lambda k=key: self._set_living(k), width=84, height=30, font_size=9)
             b.pack(side=tk.LEFT, padx=px(2))
             self.ls_btns[key] = b
         from stamina import living_space as _ls

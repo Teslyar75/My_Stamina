@@ -36,15 +36,18 @@ pkg_manager() {
 # Пакеты по менеджерам: Python+Tk+venv, шрифты, озвучка, микрофон (portaudio), хранилище ключей.
 packages() {
   case "$1" in
-    apt-get) echo "python3 python3-tk python3-venv python3-pip fonts-dejavu espeak-ng speech-dispatcher libportaudio2 gnome-keyring libsecret-1-0 xclip" ;;
-    dnf)     echo "python3 python3-tkinter python3-pip dejavu-sans-fonts espeak-ng speech-dispatcher portaudio gnome-keyring libsecret xclip" ;;
-    pacman)  echo "python tk python-pip ttf-dejavu espeak-ng speech-dispatcher portaudio gnome-keyring libsecret xclip" ;;
-    zypper)  echo "python3 python3-tk python3-pip dejavu-fonts espeak-ng speech-dispatcher portaudio gnome-keyring libsecret-1-0 xclip" ;;
+    apt-get) echo "python3 python3-tk python3-venv python3-pip fonts-dejavu espeak-ng mpv speech-dispatcher libportaudio2 gnome-keyring libsecret-1-0 xclip" ;;
+    dnf)     echo "python3 python3-tkinter python3-pip dejavu-sans-fonts espeak-ng mpv speech-dispatcher portaudio gnome-keyring libsecret xclip" ;;
+    pacman)  echo "python tk python-pip ttf-dejavu espeak-ng mpv speech-dispatcher portaudio gnome-keyring libsecret xclip" ;;
+    zypper)  echo "python3 python3-tk python3-pip dejavu-fonts espeak-ng mpv speech-dispatcher portaudio gnome-keyring libsecret-1-0 xclip" ;;
   esac
 }
 
 need_system() {
   "$PY" -c 'import tkinter, venv, ensurepip' >/dev/null 2>&1 || return 0
+  # голос и радио: без них программа откроется, но промолчит
+  command -v espeak-ng >/dev/null 2>&1 || command -v espeak >/dev/null 2>&1 || command -v spd-say >/dev/null 2>&1 || return 0
+  command -v mpv >/dev/null 2>&1 || command -v ffplay >/dev/null 2>&1 || return 0
   return 1
 }
 
@@ -57,8 +60,8 @@ install_system() {
   local pk; pk="$(packages "$pm")"
   say "Нужны системные пакеты ($pm): $pk"
   if [ "$YES" -ne 1 ]; then
-    read -r -p "Установить через sudo? [y/N] " ans
-    case "$ans" in y|Y|д|Д|yes|да) ;; *) say "Пропускаю. Без python3-tk окно не откроется."; return 1 ;; esac
+    read -r -p "Установить через sudo? [Y/n] " ans
+    case "$ans" in ""|y|Y|д|Д|yes|да) ;; *) say "Пропускаю. Без python3-tk окно не откроется."; return 1 ;; esac
   fi
   case "$pm" in
     apt-get) sudo apt-get update && sudo apt-get install -y $pk ;;

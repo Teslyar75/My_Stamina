@@ -12,6 +12,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog
 
 from stamina import achievements, achievements_page, pilot_achievements, theme
+from stamina.adapt import bind_wraplength
 from stamina.hud import HudButton, HudPanel, Readouts, RingGauge, SegmentBar
 from stamina.theme import (AMBER, BG, CYAN, GREEN, LINE, MUTED, PANEL, PANEL_HI, PURPLE, RED, TEXT,
                            blend, heat_color, px)
@@ -361,7 +362,9 @@ class SettingsPage(tk.Frame):
         r.pack(fill=tk.X, pady=px(3))
         L(r, title, fg=TEXT, size=10, bold=True).pack(anchor="w")
         if hint:
-            L(r, hint, fg=MUTED, size=8, wraplength=px(520), justify="left").pack(anchor="w")
+            tip = L(r, hint, fg=MUTED, size=8, wraplength=px(520), justify="left")
+            tip.pack(anchor="w")
+            bind_wraplength(tip, r, margin=8)
         c = tk.Frame(r, bg=PANEL)
         c.pack(anchor="w", pady=(px(2), 0))
         cur = self.ctx.progress.settings.get(key)

@@ -33,6 +33,7 @@ def _known_mpv_paths() -> list[Path]:
             Path(pf86) / "MPV Player" / "mpv.exe",
             Path(pf86) / "mpv" / "mpv.exe",
             Path(local) / "Programs" / "mpv" / "mpv.exe" if local else None,
+            Path(local) / "Microsoft" / "WinGet" / "Links" / "mpv.exe" if local else None,
             home / "scoop" / "apps" / "mpv" / "current" / "mpv.exe",
             Path(r"C:\mpv\mpv.exe"),
         ]

@@ -24,16 +24,22 @@ SYSTEM_TITLES = {"windows": "Windows", "linux": "Linux"}
 # системные пакеты Linux по менеджерам: компонент → имена пакетов
 LINUX_PKGS = {
     "apt": {"tk": ["python3-tk"], "venv": ["python3-venv", "python3-pip"], "portaudio": ["libportaudio2"],
-            "tts": ["espeak-ng"]},
-    "dnf": {"tk": ["python3-tkinter"], "venv": ["python3-pip"], "portaudio": ["portaudio"], "tts": ["espeak-ng"]},
-    "pacman": {"tk": ["tk"], "venv": ["python-pip"], "portaudio": ["portaudio"], "tts": ["espeak-ng"]},
-    "zypper": {"tk": ["python3-tk"], "venv": ["python3-pip"], "portaudio": ["portaudio"], "tts": ["espeak-ng"]},
+            "tts": ["espeak-ng"], "player": ["mpv"]},
+    "dnf": {"tk": ["python3-tkinter"], "venv": ["python3-pip"], "portaudio": ["portaudio"], "tts": ["espeak-ng"],
+            "player": ["mpv"]},
+    "pacman": {"tk": ["tk"], "venv": ["python-pip"], "portaudio": ["portaudio"], "tts": ["espeak-ng"],
+               "player": ["mpv"]},
+    "zypper": {"tk": ["python3-tk"], "venv": ["python3-pip"], "portaudio": ["portaudio"], "tts": ["espeak-ng"],
+               "player": ["mpv"]},
 }
 INSTALL_CMD = {"apt": "sudo apt install -y", "dnf": "sudo dnf install -y", "pacman": "sudo pacman -S --needed --noconfirm",
                "zypper": "sudo zypper install -y"}
 
 
-PM_ARGS = {"apt": ["apt-get", "install", "-y"], "dnf": ["dnf", "install", "-y"],
+WINGET_MPV = ["winget", "install", "-e", "--id", "shinchiro.mpv", "--silent", "--disable-interactivity",
+              "--accept-package-agreements", "--accept-source-agreements"]
+# apt: списки пакетов на свежей системе пустые или старые, поэтому сначала update (имена — в "$@")
+PM_ARGS = {"apt": ["sh", "-c", 'apt-get update -qq; DEBIAN_FRONTEND=noninteractive apt-get install -y "$@"', "sh"], "dnf": ["dnf", "install", "-y"],
            "pacman": ["pacman", "-S", "--needed", "--noconfirm"], "zypper": ["zypper", "--non-interactive", "install"]}
 
 
@@ -86,6 +92,30 @@ def _tts_ok(system: str) -> bool:
     return linux_engine() is not None
 
 
+def _player_ok() -> bool:
+    from stamina.radio.player import backend_ok
+    return backend_ok()
+
+
+def _is_root() -> bool:
+    return hasattr(os, "geteuid") and os.geteuid() == 0
+
+
+def _gui_sudo() -> bool:
+    return bool(shutil.which("pkexec") and (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")))
+
+
+def asks_password() -> bool:
+    return sys.platform != "win32" and not _is_root()
+
+
+def can_install(key: str) -> bool:
+    """Может ли программа сама поставить компонент (tts, mpv), не отправляя пилота в терминал."""
+    if sys.platform == "win32":
+        return key == "mpv" and shutil.which("winget") is not None
+    return package_manager() is not None and (_is_root() or _gui_sudo())
+
+
 def check(system: str | None = None) -> list[dict]:
     """Пункты: key, name, ok, need, what, pip (пакеты pip), sys (компоненты системных пакетов), how."""
     system = system or detect_system()
@@ -108,9 +138,9 @@ def check(system: str | None = None) -> list[dict]:
          "sys": [] if system == "windows" or _portaudio_ok() else ["portaudio"]},
         {"key": "model", "name": t("Модель речи vosk"), "ok": paths.vosk_model_dir() is not None, "need": t("необязательно"),
          "what": t("проверка произношения, ≈ 40 МБ"), "pip": [], "sys": []},
-        {"key": "mpv", "name": "mpv / ffplay", "ok": bool(shutil.which("mpv") or shutil.which("ffplay")),
+        {"key": "mpv", "name": "mpv / ffplay", "ok": _player_ok(),
          "need": t("необязательно"), "what": t("РАДИОРУБКА — онлайн-радио"),
-         "pip": [], "sys": [],
+         "pip": [], "sys": [] if system == "windows" else ["player"],
          "how": ("winget install shinchiro.mpv" if system == "windows"
                  else (f"{INSTALL_CMD.get(pm or '', 'sudo apt install -y')} mpv" if pm
                        else "sudo apt install mpv"))},
@@ -162,15 +192,17 @@ def install_all(items: list[dict], log=print, system: str | None = None) -> bool
     comps = sorted({c for it in missing(items) for c in it["sys"]})
     if comps:
         pk = system_packages(comps, pm)
-        root = hasattr(os, "geteuid") and os.geteuid() == 0
-        gui_sudo = shutil.which("pkexec") and (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
-        if pk and (root or gui_sudo):
+        root = _is_root()
+        if pk and (root or _gui_sudo()):
             cmd = ([] if root else ["pkexec"]) + PM_ARGS[pm] + pk
             log(t("Системные пакеты: ") + " ".join(pk) + ("" if root else t(" (система спросит пароль)")) + "…")
             ok &= _run(cmd, log)
         else:
             log(t("Системные пакеты поставьте в терминале:  ") + (system_command(comps, pm) or ", ".join(comps)))
             ok = False
+    if system == "windows" and any(it["key"] == "mpv" for it in missing(items)):
+        log("winget install shinchiro.mpv …")
+        ok &= shutil.which("winget") is not None and _run(WINGET_MPV, log)
     pips = [p for it in missing(items) for p in it["pip"]]
     if pips:
         log("pip install " + " ".join(pips) + " …")

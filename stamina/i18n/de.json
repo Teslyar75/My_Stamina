@@ -3085,7 +3085,6 @@
   "неправильный глагол": "unregelmäßiges Verb",
   "нет\nобложки": "kein\nCover",
   "нет PowerShell": "kein PowerShell",
-  "нет mpv/ffplay — установите mpv для эфира": "kein mpv/ffplay — mpv installieren",
   "нет · ": "nein · ",
   "нет библиотек vosk / sounddevice (pip install vosk sounddevice)": "Keine vosk/sounddevice (Pip install vosk sounddevice)",
   "нет данных": "Keine Daten",
@@ -5650,5 +5649,12 @@
   "Без ИИ: найдено по признакам": "Ohne KI: anhand typischer Merkmale gefunden",
   "Будет убрано слов: {0}.": "Zu entfernende Wörter: {0}.",
   "Мобильная читалка": "Mobiler Leser",
-  "📖 МОБИЛЬНАЯ ЧИТАЛКА": "📖 MOBILER LESER"
+  "📖 МОБИЛЬНАЯ ЧИТАЛКА": "📖 MOBILER LESER",
+  "Ставлю недостающее: {0}. Система спросит пароль…": "Fehlendes wird installiert: {0}. Das System fragt nach dem Passwort…",
+  "Ставлю недостающее: {0}…": "Fehlendes wird installiert: {0}…",
+  "Не удалось поставить: {0}. Команда для терминала: {1}": "Installation fehlgeschlagen: {0}. Befehl fürs Terminal: {1}",
+  "Установлено: {0}": "Installiert: {0}",
+  "Ставлю mpv — станция включится сама": "mpv wird installiert — der Sender startet von selbst",
+  "нет mpv — поставлю сам, когда включите станцию": "kein mpv — wird installiert, sobald Sie einen Sender starten",
+  "Ставлю голос — это займёт около минуты": "Die Stimme wird installiert — das dauert etwa eine Minute"
 }

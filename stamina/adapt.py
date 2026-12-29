@@ -131,7 +131,7 @@ class FlowFrame(tk.Frame):
 
 def fit_hint(label: tk.Label) -> tk.Label:
     """Подсказка справа в строке: не помещается — обрезается с конца, начало фразы на виду."""
-    label.pack(side=tk.RIGHT, fill=tk.X, expand=True)
+    label.pack(side=tk.RIGHT, fill=tk.X, expand=True, padx=(px(10), 0))
     label.bind("<Configure>", lambda e: label.configure(
         anchor="w" if label.winfo_reqwidth() > e.width else "e"), add="+")
     return label
