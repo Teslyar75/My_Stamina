@@ -25,7 +25,7 @@ from .linux_trainer import LinuxTrainerGame
 from .powershell_trainer import PowerShellTrainerGame
 from .course_game import (
     AlgorithmsCourse, ArchitectureCourse, CssCourse, DataScienceCourse, GolangCourse, HtmlCourse, JavascriptCourse,
-    MlCourse, MongoCourse, NeuralCourse, PatternsCourse, PythonCourse, PytorchCourse, SqlCourse,
+    MlCourse, MongoCourse, NetworksCourse, NeuralCourse, PatternsCourse, PythonCourse, PytorchCourse, SqlCourse,
 )
 from .project_game import PlayerProject
 from .courses import loader as course_loader
@@ -273,6 +273,11 @@ GAMES += [
                  _t("Тензоры, autograd, nn.Module, цикл обучения, данные и отладка."),
                  AMBER, [("opt.zero_grad()", AMBER), ("loss = loss_fn(model(xb), yb)", AMBER),
                          ("loss.backward()", AMBER), ("opt.step()", AMBER), ("acc 0.981", CYAN)]),
+    _course_card(NetworksCourse, _t("СЕТИ"), _t("ОТ ПРОВОДА ДО САЙТА"),
+                 _t("Адреса, маршруты, DNS, HTTPS, NAT и защита. Команды идут в учебную сеть, а путь пакета виден на схеме."),
+                 GREEN, [("pc1$ ping 10.0.0.10", AMBER), ("64 bytes from 10.0.0.10: ttl=63", TEXT),
+                         ("pc1$ curl http://shop.star/", AMBER), ("HTTP/1.1 200 OK", TEXT),
+                         ("pc1 ─ sw1 ─ r1 ─ srv", CYAN)]),
     _course_card(AlgorithmsCourse, _t("АЛГОРИТМЫ"), _t("СТРУКТУРЫ ДАННЫХ"),
                  _t("Сложность, поиск, сортировки, деревья, графы, динамика. Проверка замечает медленные решения."),
                  CYAN, [("while lo < hi:", AMBER), ("    mid = (lo + hi) // 2", TEXT), ("    if a[mid] < x:", TEXT),
@@ -348,6 +353,12 @@ class LoungeScreen(tk.Frame):
                           color=CYAN)
             b.pack(side=tk.LEFT, padx=(0, px(6)))
             self.part_btns[key] = b
+        self.handbook_bar = tk.Frame(tabs, bg=BG)       # теория курсов: в окне и на телефоне
+        self.module_btns = {}
+        for key, title, color, go in (("phone", _t("📲 НА ТЕЛЕФОН"), CYAN, self._handbook_to_phone),
+                                      ("courses", _t("📘 СПРАВОЧНИК"), AMBER, self._open_handbook)):
+            self.module_btns[key] = b = HudButton(self.handbook_bar, title, go, height=32, font_size=10, color=color)
+            b.pack(side=tk.RIGHT, padx=(px(6), 0))
         self.lbl_part = tk.Label(self.lobby, text="", bg=BG, fg=MUTED, font=theme.font(11), anchor="w")
         self.lbl_part.pack(fill=tk.X, padx=px(16), pady=(px(6), 0))
 
@@ -425,6 +436,14 @@ class LoungeScreen(tk.Frame):
         self._grid = grid
         self.show_part(self.part)
 
+    def _open_handbook(self) -> None:
+        from stamina.languages.screen import open_mobile_module
+        open_mobile_module(self.app, "courses")
+
+    def _handbook_to_phone(self) -> None:
+        from stamina.mobile_module import phone
+        phone.open_dialog(self.app, "courses")
+
     def show_part(self, key: str) -> None:
         """Открыть часть «Отдыха»: игры, тренажёры, курсы или мастерскую."""
         if key not in nav.LOUNGE_PART_IDS:
@@ -438,6 +457,10 @@ class LoungeScreen(tk.Frame):
             store.save(data)
         for k, b in self.part_btns.items():
             b.set_active(k == key)
+        if key == "courses":
+            self.handbook_bar.pack(side=tk.RIGHT)
+        else:
+            self.handbook_bar.pack_forget()
         self.lbl_part.configure(text=_t(next(about for k, _title, about in PARTS if k == key)))
         for w in self._heads:
             w.destroy()

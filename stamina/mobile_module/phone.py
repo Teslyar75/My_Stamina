@@ -13,7 +13,8 @@ from stamina.theme import px
 
 APPS = json.loads((Path(__file__).resolve().parent / "phone_apps.json").read_text(encoding="utf-8"))
 TITLES = (("radio", _t("Мобильное радио")), ("player", _t("Проигрыватель")),
-          ("reader", _t("Мобильная читалка")), ("languages", _t("Иностранные языки")))
+          ("reader", _t("Мобильная читалка")),
+          ("courses", _t("Справочник по курсам")), ("languages", _t("Иностранные языки")))
 
 
 STEPS = (_t("Наведите камеру телефона на код."), _t("Откроется страница: нажмите «Установить»."),

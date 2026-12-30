@@ -12,7 +12,7 @@ from tests.test_reskin import app, pump  # noqa: F401 — фикстура
 
 
 def test_catalog_is_complete():
-    assert {a["id"] for a in catalog.APPS} == set(catalog.QR) == {"radio", "player", "reader", "languages"}
+    assert {a["id"] for a in catalog.APPS} == set(catalog.QR) == {"radio", "player", "reader", "courses", "languages"}
     kinds = {k["id"] for k in catalog.CATALOG["kinds"]}
     for a in catalog.APPS:
         assert a["kind"] in kinds and catalog.icon(a).is_file()

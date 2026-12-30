@@ -92,6 +92,46 @@ class TestWeb:
         assert self.js(code)["output"] == "404 Orion"
 
 
+@needs_browser
+class TestNet:
+    PAGE = ("pc1: 192.168.1.10/24; via 192.168.1.1\nr1: 192.168.1.1/24, 10.0.0.1/24; forward\n"
+            "srv: 10.0.0.10/24; tcp 80 nginx\npc1 -- r1\nr1 -- srv")
+
+    @staticmethod
+    def play(*scripts, page=PAGE):
+        return web_run.run_jobs([{"lang": "net", "code": s, "page": page, "mode": "run"} for s in scripts], 60)
+
+    def test_packets_obey_the_rules(self):
+        lost, back, nat, ttl, refused, drop = self.play(
+            "pc1$ ping 10.0.0.10",
+            "srv$ ip route add default via 10.0.0.1\npc1$ ping 10.0.0.10",
+            "r1$ iptables -t nat -A POSTROUTING -o eth1 -j MASQUERADE\nsrv$ tcpdump\npc1$ ping 10.0.0.10",
+            "srv$ ip route add default via 10.0.0.1\npc1$ traceroute 10.0.0.10",
+            "r1$ nc -zv 10.0.0.10 81",
+            "srv$ iptables -A INPUT -p tcp --dport 80 -j DROP\nr1$ curl http://10.0.0.10/")
+        assert "100% packet loss" in lost["output"], "у srv нет обратного маршрута"
+        assert "ttl=63" in back["output"], "один маршрутизатор уменьшает TTL на единицу"
+        assert "0% packet loss" in nat["output"] and "IP 10.0.0.1 > 10.0.0.10" in nat["output"]
+        assert " 1  192.168.1.1\n 2  10.0.0.10" in ttl["output"]
+        assert "Connection refused" in refused["output"] and "timed out" in drop["output"] and drop["image"]
+
+    def test_mistakes_are_explained(self):
+        node, command, address, gate = self.play("pc7$ ping 1.1.1.1", "pc1$ rm -rf /", "pc1$ ip addr add 1.2.3.400/24 dev eth0",
+                                                 "pc1$ ip route add default via 10.0.0.1")
+        assert "Узлы здесь: pc1, r1, srv" in node["error"] and "command not found" in command["error"]
+        assert "неверный адрес" in address["error"] and "invalid gateway" in gate["error"]
+
+    def test_loops_and_long_scripts_end(self):
+        page = ("r1: 10.0.0.1/24; forward; via 10.0.0.2\nr2: 10.0.0.2/24; forward; via 10.0.0.1\nr1 -- sw1\nr2 -- sw1\n"
+                "sw1 -- sw2\nsw2 -- sw3\nsw3 -- sw1")
+        ring, long = self.play("r1$ ping 8.8.8.8", "r1$ ping 10.0.0.2\n" * 301, page=page)
+        assert "100% packet loss" in ring["output"] and "300" in long["error"]
+
+    def test_code_in_the_scheme_is_only_text(self):
+        res, = self.play("pc1$ echo <img src=x onerror=document.title=1>")
+        assert "<img" in res["output"] and not res["error"]
+
+
 class TestLoader:
     @pytest.mark.parametrize("text", [
         "текст вне урока", "== a\nтеория", "== a | A\nтеория", "== a | A\nт\n? в\n( ) x\n( ) y\n! z",

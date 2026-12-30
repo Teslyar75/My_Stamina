@@ -16,7 +16,7 @@
     условие
     %%start / %%solution / %%check / %%hint / %%require / %%forbid / %%need / %%page / %%after
 
-``%%page`` — готовая страница для курсов CSS и JavaScript, она видна в условии.
+``%%page`` — готовая страница для курсов CSS и JavaScript или схема сети (``net_lab.js``), она видна в условии.
 Шаги большого проекта («Мастерская», см. ``project.py``):
 
     +> путь | xp        файл ученик пишет сам; через «;» — несколько, «путь @ stages/1» — другой образец
@@ -49,13 +49,14 @@ COURSES = (
     ("html", "html"),
     ("css", "css"),
     ("javascript", "js"),
+    ("networks", "net"),
 )
 COURSE_IDS = tuple(c for c, _ in COURSES)
 #: Большие проекты «Мастерской»: код живёт в папке ученика.
 PROJECTS = (("player", "project"),)
 LANG = dict(COURSES + PROJECTS)
 #: Исполняются в браузере: в вебе — у ученика, на десктопе — Edge/Chrome без окна.
-WEB = ("html", "css", "js")
+WEB = ("html", "css", "js", "net")
 MULTI = ("hint", "require", "forbid")
 SECTIONS = ("start", "solution", "check", "need", "page", "after", *MULTI)
 STEP_SECTIONS = ("run", "expect", "gone", "auto", "own", "after")
@@ -175,7 +176,7 @@ def parse(text: str, name: str = "?") -> list[dict]:
             buf.append(line.rstrip())
     flush()
     for it in (it for les in lessons for it in les["items"] if it.get("page")):
-        it["prompt"] += f"\n\nСтраница:\n```\n{it['page']}\n```"
+        it["prompt"] += f"\n\n{'Страница' if '<' in it['page'] else 'Сеть'}:\n```\n{it['page']}\n```"
     _validate(lessons, name)
     return lessons
 

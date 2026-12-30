@@ -79,3 +79,20 @@
 Код уроки не повторяют, а вырезают из `projects/player`: `{{путь:10-40}}`. Обновить образец: `tools/build_player_project.py`.
 Отличие сайта: папку ученика он не видит — файл вставляют для сверки, готовое скачивают архивом.
 Тесты: `tests/test_player_project.py`, `tests/test_lounge_nav.py`.
+
+## Курс «Сети» и справочник на телефон
+> Сверено по ветке `agent/claude/courses-net` (от 3.9.52), 30.12.2026. Курсов теперь 15; где раздел расходится с текстом выше, верен этот.
+
+| Десктоп | Роль | Сайт |
+|---|---|---|
+| `courses/content/networks.md` | 18 уроков, 26 практических заданий | копия (`tools/sync_lounge.py`) |
+| `courses/net_lab.js` | учебная сеть: ARP, маршруты, TTL, NAT, iptables, DNS, DHCP, HTTP, TLS, VLAN и схема SVG | копия; отдаётся вместе с `web_harness.js` (`checker.web_harness`) |
+| `lounge/course_game.py` — `_fit_scheme` | схема справа от редактора, снимок | живая страница под выводом (`course-live`), пакет движется |
+| `courses/handbook/*.md` | статьи глубже, шпаргалки, словарики | не нужны: они внутри модуля |
+| `tools/build_handbook.py` | теория курсов + статьи → данные приложения | — |
+| `mobile_module/media/courses-module` | сборка справочника, одна на все версии | `frontend/public/courses-module` |
+| `lounge/screen.py` — `handbook_bar` | «📘 СПРАВОЧНИК» и «📲 НА ТЕЛЕФОН», только в части «Курсы» | `LoungePanel.tsx` |
+
+Язык курса — `net`, исполняется в браузере, как HTML и CSS. Схема сети задания — `%%page`; проверкам доступны `net.ping`, `net.tcp`, `net.http`, `net.resolve`, `net.ran`.
+На телефоне только теория: абзацы про упражнения вырезает `build_handbook.py`, экзаменов там нет.
+Тесты: `tests/test_courses.py` (`TestNet`), `tests/test_handbook.py`.

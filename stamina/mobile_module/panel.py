@@ -67,13 +67,14 @@ MODULES = {m.id: m for m in (
     Module("radio", "📻", _t("Мобильное радио"), "radio_module_geom", HERE / "media" / "radio-module", "/radio-module"),
     Module("player", "🎵", _t("Проигрыватель"), "player_module_geom", HERE / "media" / "player-module", "/player-module"),
     Module("reader", "📖", _t("Мобильная читалка"), "reader_module_geom", HERE / "media" / "reader-module", "/reader-module"),
+    Module("courses", "📘", _t("Справочник по курсам"), "courses_module_geom", HERE / "media" / "courses-module", "/courses-module"),
 )}
 # Адрес сборок постоянный: по нему браузер хранит библиотеку проигрывателя и ключ Jamendo.
 BUNDLE_PORTS = (18760, 18761, 18762)
 
 _panels: dict[str, "MobileModulePanel"] = {}
 _hooked = None
-_open: set[str] = set()                     # радио, проигрыватель, читалка: вернуть после смены скина
+_open: set[str] = set()                     # все, кроме языков: вернуть после смены скина
 
 
 def _settings(app) -> dict:
@@ -678,7 +679,7 @@ def _embeds() -> bool:
 
 
 def _open_in_browser(module: str) -> bool:
-    """Linux: радио, проигрыватель и читалка открываются в обычном браузере. Связи с программой там нет."""
+    """Linux: радио, проигрыватель, читалка и справочник открываются в обычном браузере. Связи с программой там нет."""
     url = media_url(MODULES[module])
     if not url or not webbrowser.open(url):
         return False

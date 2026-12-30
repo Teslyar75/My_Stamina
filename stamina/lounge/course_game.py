@@ -10,6 +10,7 @@ import re
 import subprocess
 import threading
 import tkinter as tk
+import tkinter.font as tkfont
 from pathlib import Path
 
 from stamina import theme
@@ -24,7 +25,7 @@ from .courses import checker, loader, progress, py_run, web_run
 from .ref_list import ScrollList
 
 LANG_NAMES = {"sql": "SQL · SQLite", "mongo": "mongosh", "go": "Go", "python": "Python",
-              "html": "HTML", "css": "CSS", "js": "JavaScript"}
+              "html": "HTML", "css": "CSS", "js": "JavaScript", "net": _t("учебная сеть")}
 _WORDS = {
     "python": "and as assert async await break class continue def del elif else except finally for from global if "
               "import in is lambda None nonlocal not or pass raise return True False try while with yield",
@@ -42,9 +43,11 @@ _WORDS = {
     "js": "async await break case catch class const continue default delete do else export extends false finally for from "
           "function get if import in instanceof let new null of return set static super switch this throw true try typeof "
           "undefined while yield",
+    "net": "ip ping traceroute dig curl nc ss systemctl iptables sysctl dhclient tcpdump ipcalc bridge cat echo addr route link "
+           "neigh add del set via dev default up down start stop",
 }
 _COMMENT = {"python": r"#[^\n]*", "sql": r"--[^\n]*", "html": r"<!--[\s\S]*?-->", "css": r"/\*[\s\S]*?\*/",
-            "js": r"/\*[\s\S]*?\*/|//[^\n]*"}
+            "net": r"#[^\n]*", "js": r"/\*[\s\S]*?\*/|//[^\n]*"}
 
 
 def highlight_rules(lang: str) -> list[tuple[str, re.Pattern]]:
@@ -162,26 +165,38 @@ class CourseGame(GameShell):
 
         # Код: редактор, кнопки, вывод
         self.work = tk.Frame(self.body, bg=BG)
-        self.editor = self._text(self.work, wrap="none", undo=True, bg=BG2, height=12,
+        self.editor = self._text(self.work, wrap="none", undo=True, bg=BG2, height=1,
                                  font=theme.font(12, mono=True))
         for tag, color in (("num", AMBER), ("kw", CYAN), ("op", PURPLE), ("str", GREEN), ("com", MUTED)):
             self.editor.tag_configure(tag, foreground=color)
+        net = self.lang == "net"                        # рядом стоит схема: кнопкам меньше места
         row = tk.Frame(self.work, bg=BG)
         self.btn_run = HudButton(row, _t("▶ ВЫПОЛНИТЬ  F5"), self.run_free, height=32, font_size=9,
-                                 width=185, color=CYAN)
+                                 width=150 if net else 185, color=CYAN)
         self.btn_check = HudButton(row, _t("✓ ПРОВЕРИТЬ  Ctrl+Enter"), self.run_check, height=32,
-                                   font_size=9, width=210, color=GREEN)
+                                   font_size=9, width=180 if net else 210, color=GREEN)
         self.btn_hint = HudButton(row, _t("ПОДСКАЗКА  F3"), self.show_hint, height=32, font_size=9,
-                                  width=140, color=AMBER)
+                                  width=138 if net else 140, color=AMBER)
         for b in (self.btn_run, self.btn_check, self.btn_hint):
             b.pack(side=tk.LEFT, padx=(0, px(6)))
-        self.output = self._text(self.work, state=tk.DISABLED, bg="#0D1117", fg="#D7E0EA", height=9,
+        self.output = self._text(self.work, state=tk.DISABLED, bg="#0D1117", fg="#D7E0EA", height=1,
                                  wrap="none", font=theme.font(11, mono=True))
         for tag, color in (("ok", "#5BE08B"), ("err", "#FF8A80"), ("note", "#FFD166")):
             self.output.tag_configure(tag, foreground=color)
-        self.editor.box.pack(fill=tk.BOTH, expand=True)
-        row.pack(fill=tk.X, pady=px(6))
-        self.output.box.pack(fill=tk.BOTH, expand=True)
+        # Высоту делят веса, а не желание виджетов: в невысоком окне вывод не уезжает за край.
+        self.editor.box.grid(row=0, column=0, sticky="nsew")
+        row.grid(row=1, column=0, sticky="ew", pady=px(6))
+        self.output.box.grid(row=2, column=0, sticky="nsew")
+        self.work.grid_columnconfigure(0, weight=1)
+        self.work.grid_rowconfigure(0, weight=1)
+        self.work.grid_rowconfigure(2, weight=2 if net else 1)
+        # Схема сети — справа и целиком: читать команды и смотреть путь пакета нужно вместе.
+        self.scheme = tk.Frame(self.work, bg="#0A1625", width=1)
+        self.scheme.pack_propagate(False)
+        self.scheme_img = tk.Label(self.scheme, bg="#0A1625", bd=0)
+        self.scheme_img.pack(fill=tk.BOTH, expand=True)
+        self._scheme_data, self._scheme_size = "", (0, 0)
+        self.work.bind("<Configure>", lambda _e: self._fit_scheme())
 
         self.editor.bind("<KeyRelease>", lambda _e: self._highlight())
         self.editor.bind("<Tab>", self._on_tab)
@@ -346,7 +361,9 @@ class CourseGame(GameShell):
                 self.btn_libs.pack(side=tk.LEFT, padx=(px(8), 0))
             self._write(blocks)
             lines = sum(1 + len(ln) // 95 for ln in it["prompt"].splitlines())
-            self.page.configure(height=max(4, min(10, lines + (4 if lost else 3))))
+            row = tkfont.Font(font=theme.font(12)).metrics("linespace")
+            room = int(self.body.winfo_height() * 0.36 / row) if self.body.winfo_height() > row * 8 else 10
+            self.page.configure(height=max(4, min(10, room, lines + (4 if lost else 3))))
             self.page.box.pack(fill=tk.X)
             self.work.pack(fill=tk.BOTH, expand=True, pady=(px(6), 0))
             self._set_code("" if self.reviewing else self.state["drafts"].get(it["id"], ""), it)
@@ -463,13 +480,39 @@ class CourseGame(GameShell):
             if text:
                 self.output.insert(tk.END, text.rstrip("\n") + "\n", tag)
         self._image = None
-        if image:
+        self._scheme_data, self._scheme_size = (image if self.lang == "net" else ""), (0, 0)
+        self._fit_scheme()
+        if image and self.lang != "net":
             try:
                 self._image = tk.PhotoImage(data=image, master=self)
                 self.output.image_create(tk.END, image=self._image)
             except tk.TclError:
                 pass
         self.output.configure(state=tk.DISABLED)
+
+    def _fit_scheme(self) -> None:
+        """Схема во всю высоту задания, но не шире 45 % ряда; без Pillow — в своём размере."""
+        if not self._scheme_data:
+            self.scheme.grid_forget()
+            return
+        room = (self.work.winfo_width() * 45 // 100, self.work.winfo_height())
+        if room == self._scheme_size or min(room) < 40:
+            return
+        self._scheme_size = room
+        try:
+            import base64
+            import io
+
+            from PIL import Image, ImageTk
+            img = Image.open(io.BytesIO(base64.b64decode(self._scheme_data)))
+            k = min(room[0] / img.width, room[1] / img.height)
+            photo = ImageTk.PhotoImage(img.resize((int(img.width * k), int(img.height * k)), Image.LANCZOS), master=self)
+        except ImportError:
+            photo = tk.PhotoImage(data=self._scheme_data, master=self)
+        self._image = photo
+        self.scheme_img.configure(image=photo)
+        self.scheme.configure(width=photo.width())
+        self.scheme.grid(row=0, column=1, rowspan=3, sticky="ns", padx=(px(6), 0))
 
     # -- запуск --------------------------------------------------------------
     def run_free(self) -> None:
@@ -686,3 +729,4 @@ ArchitectureCourse = _course("architecture", _t("АРХИТЕКТУРА ПО"))
 HtmlCourse = _course("html", _t("HTML"))
 CssCourse = _course("css", _t("CSS"))
 JavascriptCourse = _course("javascript", _t("JAVASCRIPT"))
+NetworksCourse = _course("networks", _t("КОМПЬЮТЕРНЫЕ СЕТИ"))
