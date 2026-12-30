@@ -829,7 +829,7 @@ assert(net.ping("srv", "pc1"), "Сервер не получает ответо�
 
 ```
 sw1$ bridge vlan                          показать
-sw1$ bridge vlan add dev pc3 vid 20       порт к pc3 — в VLAN 20
+sw1$ bridge vlan add dev pc2 vid 30       порт к pc2 — в VLAN 30
 ```
 
 ## Wi-Fi

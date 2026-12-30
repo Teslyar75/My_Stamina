@@ -376,6 +376,97 @@
     "ru",
     "en"
    ]
+  },
+  {
+   "id": "courses",
+   "kind": "phone",
+   "name": "Star Courses",
+   "title": {
+    "ru": "Справочник по курсам",
+    "uk": "Довідник з курсів",
+    "en": "Course handbook",
+    "de": "Kurs-Handbuch",
+    "es": "Manual de los cursos",
+    "fr": "Mémento des cours",
+    "it": "Manuale dei corsi"
+   },
+   "tagline": {
+    "ru": "Теория 15 курсов всегда под рукой",
+    "uk": "Теорія 15 курсів завжди під рукою",
+    "en": "Theory from 15 courses, always at hand",
+    "de": "Theorie aus 15 Kursen, immer dabei",
+    "es": "La teoría de 15 cursos, siempre a mano",
+    "fr": "La théorie de 15 cours, toujours à portée de main",
+    "it": "La teoria di 15 corsi, sempre a portata di mano"
+   },
+   "about": {
+    "ru": "Мобильная часть «Курсов» из отсека «Отдых». Вся теория уроков и статьи глубже: языки программирования и базы данных, веб, данные и ИИ, сети, алгоритмы и архитектура. Задания, вопросы и практика — в курсах на компьютере.",
+    "uk": "Мобільна частина «Курсів» із відсіку «Відпочинок». Уся теорія уроків і глибші статті: мови програмування та бази даних, веб, дані й ШІ, мережі, алгоритми та архітектура. Завдання, запитання та практика — у курсах на комп’ютері.",
+    "en": "The mobile side of Courses in the Lounge section. All the lesson theory plus deeper articles: programming languages and databases, web, data and AI, networks, algorithms and architecture. Tasks, questions and practice are in the courses on your computer.",
+    "de": "Der mobile Teil der „Kurse“ aus dem Bereich „Pause“. Die gesamte Theorie der Lektionen und vertiefende Artikel: Programmiersprachen und Datenbanken, Web, Daten und KI, Netze, Algorithmen und Architektur. Aufgaben, Fragen und Praxis gibt es in den Kursen am Computer.",
+    "es": "La parte móvil de los «Cursos» de la sección «Descansar». Toda la teoría de las lecciones y artículos más profundos: lenguajes de programación y bases de datos, web, datos e IA, redes, algoritmos y arquitectura. Las tareas, las preguntas y la práctica están en los cursos del ordenador.",
+    "fr": "Le volet mobile des « Cours » de la section « Repos ». Toute la théorie des leçons et des articles plus poussés : langages de programmation et bases de données, web, données et IA, réseaux, algorithmes et architecture. Exercices, questions et pratique sont dans les cours sur ordinateur.",
+    "it": "La parte mobile dei «Corsi» della sezione «Riposo». Tutta la teoria delle lezioni e articoli di approfondimento: linguaggi di programmazione e basi di dati, web, dati e IA, reti, algoritmi e architettura. Esercizi, domande e pratica sono nei corsi al computer."
+   },
+   "features": [
+    {
+     "ru": "Уроки всех курсов, статьи глубже и шпаргалки",
+     "uk": "Уроки всіх курсів, глибші статті та шпаргалки",
+     "en": "Lessons from every course, deeper articles and cheat sheets",
+     "de": "Lektionen aller Kurse, vertiefende Artikel und Spickzettel",
+     "es": "Lecciones de todos los cursos, artículos más profundos y chuletas",
+     "fr": "Leçons de tous les cours, articles plus poussés et antisèches",
+     "it": "Lezioni di tutti i corsi, approfondimenti e schemi riassuntivi"
+    },
+    {
+     "ru": "Поиск по всем статьям сразу",
+     "uk": "Пошук у всіх статтях одразу",
+     "en": "Search across all articles at once",
+     "de": "Suche in allen Artikeln zugleich",
+     "es": "Búsqueda en todos los artículos a la vez",
+     "fr": "Recherche dans tous les articles à la fois",
+     "it": "Ricerca in tutti gli articoli insieme"
+    },
+    {
+     "ru": "Словарик терминов с простыми объяснениями",
+     "uk": "Словничок термінів із простими поясненнями",
+     "en": "A glossary with plain explanations",
+     "de": "Glossar mit einfachen Erklärungen",
+     "es": "Glosario con explicaciones sencillas",
+     "fr": "Glossaire aux explications simples",
+     "it": "Glossario con spiegazioni semplici"
+    },
+    {
+     "ru": "Закладки, отметки о прочитанном и размер шрифта",
+     "uk": "Закладки, позначки про прочитане та розмір шрифту",
+     "en": "Bookmarks, read marks and text size",
+     "de": "Lesezeichen, Gelesen-Markierungen und Schriftgröße",
+     "es": "Marcadores, marcas de lectura y tamaño de letra",
+     "fr": "Favoris, repères de lecture et taille du texte",
+     "it": "Segnalibri, segni di lettura e dimensione del testo"
+    }
+   ],
+   "note": {
+    "ru": "Работает без интернета. Статьи на русском языке.",
+    "uk": "Працює без інтернету. Статті російською мовою.",
+    "en": "Works offline. The articles are in Russian.",
+    "de": "Funktioniert offline. Die Artikel sind auf Russisch.",
+    "es": "Funciona sin internet. Los artículos están en ruso.",
+    "fr": "Fonctionne hors ligne. Les articles sont en russe.",
+    "it": "Funziona senza internet. Gli articoli sono in russo."
+   },
+   "color": "RED",
+   "platforms": [
+    "Android",
+    "iPhone"
+   ],
+   "size_mb": 34,
+   "ui_langs": 7,
+   "shots": 3,
+   "shot_langs": [
+    "ru",
+    "en"
+   ]
   }
  ]
 }
