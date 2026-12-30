@@ -365,7 +365,9 @@ class ReadAloudMixin:
             self._say(_t("Озвучка недоступна: {0}").format(exc), AMBER)
             return None
         st = self._settings() or {}
-        eng, voice = make_engine_for(str(st.get("book_speech_voice", "") or ""))
+        # Документы читает голос Windows: живые голоса отправляют текст на сервер, а документ — личный.
+        spec = str(st.get("book_speech_voice", "") or "")
+        eng, voice = make_engine_for("" if spec.startswith(("edge:", "windows")) else spec)
         if not getattr(eng, "available", False):
             self._say(eng.why_unavailable() or _t("Движок озвучки недоступен"), AMBER)
             return None

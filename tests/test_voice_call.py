@@ -109,13 +109,38 @@ def test_flow_question_filler_answer_history():
     assert tts.said[0] in vc.FILLERS["ru"]          # сразу заглушка
     assert tts.said[-1] == "Ответ агента"           # потом настоящий ответ
     assert hist == [("orion", "pilot", "🎙 как дела"), ("orion", "orion", "Ответ агента")]
+    states = [s for s in states if s not in ("ready", "level", "partial")]      # ход записи
     assert states[:2] == ["listening", "thinking"] and "speaking" in states and states[-1] == "idle"
+
+
+def test_second_press_sends_what_was_said():
+    call, root, tts, hist, states, asked = make([])
+    call.start()
+    call.listener.events = [("status", "listening"), ("partial", "где")]
+    root.run(limit=1)
+    call.listener.stop = lambda: call.listener.events.append(("final", "где мостик"))
+    call.toggle()
+    _drain(call, root)
+    assert asked == ["где мостик"] and {"ready", "partial"} <= set(states)
+
+
+def test_unheard_question_is_visible_in_the_chat():
+    call, root, tts, hist, states, asked = make([("status", "listening"), ("final", ""), ("done", None)])
+    call.start()
+    root.run(limit=1)
+    assert not asked and hist[-1][1] == "system" and hist[-1][2].startswith("🎙")
+
+
+def test_question_goes_to_the_agent_of_the_open_chat(monkeypatch):
+    from stamina import orion
+    monkeypatch.setattr(orion, "active", lambda: {"id": "deep"})
+    assert vc.pick_agent()["id"] == "deep"
 
 
 def test_cancel_while_listening_discards_text():
     call, root, tts, hist, states, asked = make([("final", "не надо"), ("done", None)])
     call.start()
-    call.toggle()                                   # второе нажатие — отмена
+    call.toggle()                                   # микрофон ещё не включился — это отмена
     root.run()
     assert call.state == "idle" and not asked and not hist
 
@@ -215,3 +240,20 @@ def test_cockpit_voice_context_path_tab_brief():
     scr2 = SimpleNamespace(voice_brief=lambda: "книга «Дюна», стр. 12")
     app2 = SimpleNamespace(current="english", screens={"english": scr2}, BRIEF_ATTRS=cockpit.Cockpit.BRIEF_ATTRS)
     assert "книга «Дюна», стр. 12" in cockpit.Cockpit.voice_context(app2)
+
+
+def test_microphone_does_not_hear_book_and_radio(monkeypatch):
+    """Вызов: книга вслух на паузе, радио тише; после ответа всё возвращается."""
+    from stamina.cockpit import Cockpit
+    from stamina.radio import engine as radio
+    log = []
+    q = SimpleNamespace(state="playing")
+    q.pause = lambda: (log.append("пауза"), setattr(q, "state", "paused"))
+    q.resume = lambda: (log.append("дальше"), setattr(q, "state", "playing"))
+    monkeypatch.setattr(radio, "get_engine", lambda: SimpleNamespace(duck=lambda _n: log.append("тише"),
+                                                                     unduck=lambda: log.append("громче")))
+    app = SimpleNamespace(screens={"speedread": SimpleNamespace(pages={"book": SimpleNamespace(tts=q)})})
+    app._hush_book = lambda on: Cockpit._hush_book(app, on)
+    for on in (True, True, False, False):
+        Cockpit._hush_for_call(app, on)
+    assert log == ["пауза", "тише", "громче", "дальше"]

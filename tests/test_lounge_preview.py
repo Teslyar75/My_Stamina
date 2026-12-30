@@ -1,6 +1,7 @@
 """Tests for lounge preview thumbnails: no overlapping text, text inside terminal box."""
 from __future__ import annotations
 
+import time
 import tkinter as tk
 import unittest
 from typing import Any
@@ -65,6 +66,12 @@ class LoungePreviewTest(unittest.TestCase):
             self.assertEqual(len(shown), 0 if card["id"] in plain else 1, card["id"])
 
     def _get_card_canvas(self, game_id: str) -> tk.Canvas | None:
+        from stamina import nav
+        self.lounge.show_part(nav.lounge_part(game_id))     # карточка рисуется, когда открыта её часть
+        end = time.time() + 0.3
+        while time.time() < end:
+            self.root.update()
+            time.sleep(0.01)
         for card in self.lounge.cards:
             if card["id"] == game_id:
                 return card["prev"]

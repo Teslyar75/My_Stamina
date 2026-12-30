@@ -7,7 +7,8 @@ import tkinter as tk
 from pathlib import Path
 import tkinter.font as tkfont
 
-from stamina import theme
+from stamina import nav, theme
+from stamina.adapt import bind_wraplength
 from stamina.hud import HudButton, HudPanel
 from stamina.progress_mark import ProgressMark
 from stamina.theme import AMBER, BG, CYAN, GREEN, MUTED, PANEL, PURPLE, RED, TEXT, blend, px
@@ -26,6 +27,7 @@ from .course_game import (
     AlgorithmsCourse, ArchitectureCourse, CssCourse, DataScienceCourse, GolangCourse, HtmlCourse, JavascriptCourse,
     MlCourse, MongoCourse, NeuralCourse, PatternsCourse, PythonCourse, PytorchCourse, SqlCourse,
 )
+from .project_game import PlayerProject
 from .courses import loader as course_loader
 
 
@@ -124,6 +126,17 @@ def emblem_file(game_id: str) -> Path | None:
     return path if path.is_file() else None
 
 
+def _project_shot(game_id: str, master) -> tk.PhotoImage | None:
+    """Снимок готового приложения для карточки «Мастерской»."""
+    if not game_id.startswith("project_"):
+        return None
+    from .courses import project
+    try:
+        return tk.PhotoImage(file=str(project.root(game_id.removeprefix("project_")) / "card.png"), master=master)
+    except tk.TclError:
+        return None
+
+
 def _load_emblem(path: Path, size: int, master) -> tk.PhotoImage:
     try:
         from PIL import Image, ImageTk
@@ -165,8 +178,8 @@ GAMES = [
     },
     {
         "id": "trainer",
-        "title": _t("ТРЕНАЖЁР"),
-        "subtitle": _t("ТЕРРАФОРМЕР · СТРАТЕГИЯ ПЛАНЕТЫ"),
+        "title": _t("ТЕРРАФОРМЕР"),
+        "subtitle": _t("СТРАТЕГИЯ ПЛАНЕТЫ"),
         "blurb": _t("Стратегическая смена: восемь уровней A1–C2, отряд, задания-тревоги, "
                     "туман войны, здания и песчаный червь."),
         "color": AMBER,
@@ -285,7 +298,22 @@ GAMES += [
                  _t("Язык, замыкания, промисы, запросы, DOM, события и формы. В конце — своё приложение."),
                  AMBER, [("const res = await fetch(url);", AMBER), ("list.addEventListener(", TEXT),
                          ("  \"click\", (e) => {", TEXT), ("    toggle(e.target);", TEXT), ("});", AMBER)]),
+    _course_card(PlayerProject, _t("СВОЙ ПРОИГРЫВАТЕЛЬ"), _t("ПРИЛОЖЕНИЕ ДЛЯ ТЕЛЕФОНА"),
+                 _t("Соберите копию нашего мобильного проигрывателя: музыка из интернета, фон, плейлисты, скины. "
+                    "В конце — готовое приложение и понимание, как оно устроено."),
+                 PURPLE, [("const player = createAudioPlayer(", AMBER), ("  { uri: track.file_url });", TEXT),
+                          ("player.play();", TEXT), ("▶ 1:24 ━━━━━━●──── 3:51", CYAN)]),
 ]
+_ORDER = [i for _key, _title, ids in nav.LOUNGE_PARTS for i in ids]
+GAMES.sort(key=lambda g: _ORDER.index(g["id"]))
+
+#: Подписи частей: (ключ, название, пояснение)
+PARTS = tuple((key, title, about) for (key, title, _ids), about in zip(nav.LOUNGE_PARTS, (
+    _t("короткий перерыв между полётами · рекорды сохраняются на борту"),
+    _t("живой терминал и редактор: задания вместо чтения"),
+    _t("теория, вопросы и код, который выполняется по-настоящему"),
+    _t("большие проекты по шагам: в конце у вас работающее приложение"),
+)))
 
 
 class LoungeScreen(tk.Frame):
@@ -308,8 +336,20 @@ class LoungeScreen(tk.Frame):
                  font=theme.font(18, True)).pack(side=tk.LEFT)
         HudButton(head, "?", lambda: self.app.open_help(), height=32, font_size=12,
                   width=36, color=AMBER).pack(side=tk.RIGHT)
-        tk.Label(head, text=_t("короткий перерыв между полётами · рекорды сохраняются на борту"),
-                 bg=BG, fg=MUTED, font=theme.font(11)).pack(side=tk.LEFT, padx=px(14))
+        self.part = PARTS[0][0]
+        saved = store.load().get("part")
+        if saved in nav.LOUNGE_PART_IDS:
+            self.part = saved
+        tabs = tk.Frame(self.lobby, bg=BG)
+        tabs.pack(fill=tk.X, padx=px(16))
+        self.part_btns = {}
+        for key, title, _about in PARTS:
+            b = HudButton(tabs, _t(title), lambda k=key: self.show_part(k), height=36, font_size=11, width=150,
+                          color=CYAN)
+            b.pack(side=tk.LEFT, padx=(0, px(6)))
+            self.part_btns[key] = b
+        self.lbl_part = tk.Label(self.lobby, text="", bg=BG, fg=MUTED, font=theme.font(11), anchor="w")
+        self.lbl_part.pack(fill=tk.X, padx=px(16), pady=(px(6), 0))
 
         # Scrollable grid area
         scroll_frame = tk.Frame(self.lobby, bg=BG)
@@ -341,23 +381,26 @@ class LoungeScreen(tk.Frame):
 
         self._grid_canvas = canvas
         self._lobby_index = 0          # выбранная карточка (клавиши без мыши)
-        self._card_widgets: list = []  # сами HudPanel карточек, в порядке GAMES
+        self._card_widgets: list = []  # карточки открытой части, по порядку
+        self._shown: list = []         # они же записями из self.cards
+        self._spots: list = []         # (строка, столбец) каждой — для стрелок
+        self._heads: list = []         # подзаголовки курсов
         self.cards = []
-        for i, g in enumerate(GAMES):
+        for g in GAMES:
             card = HudPanel(grid, g["subtitle"], accent=g["color"])
-            row = i // 3
-            col = i % 3
-            card.grid(row=row, column=col, sticky="nsew", padx=px(6), pady=px(6))
             body = card.body
-            tk.Label(body, text=g["title"], bg=PANEL, fg=g["color"],
-                     font=theme.font(26 if len(g["title"]) <= 12 else 20, True), wraplength=px(340), justify="left").pack(
-                anchor="w", pady=(px(6), px(4)))
-            tk.Label(body, text=g["blurb"], bg=PANEL, fg=TEXT, wraplength=px(260),
-                     justify="left", font=theme.font(13)).pack(anchor="w", pady=(0, px(12)))
+            name = tk.Label(body, text=g["title"], bg=PANEL, fg=g["color"],
+                            font=theme.font(26 if len(g["title"]) <= 12 else 20, True), wraplength=px(200), justify="left")
+            name.pack(anchor="w", pady=(px(6), px(4)))
+            bind_wraplength(name, body, margin=8)
+            blurb = tk.Label(body, text=g["blurb"], bg=PANEL, fg=TEXT, wraplength=px(200),
+                             justify="left", font=theme.font(13))
+            blurb.pack(anchor="w", pady=(0, px(12)))
+            bind_wraplength(blurb, body, margin=16)     # иначе в узком окне текст резался с обеих сторон
             rec = tk.Label(body, text="", bg=PANEL, fg=MUTED, font=theme.font(12, True, mono=True))
             rec.pack(anchor="w")
             mark = ProgressMark(body)           # пройдено; у аркад конца нет - там только рекорд
-            HudButton(body, _t("▶ ИГРАТЬ"), lambda gid=g["id"]: self.launch(gid),
+            HudButton(body, _t("▶ ИГРАТЬ") if nav.lounge_part(g["id"]) == "games" else _t("▶ ОТКРЫТЬ"), lambda gid=g["id"]: self.launch(gid),
                       color=g["color"], height=48, font_size=14).pack(
                 side=tk.BOTTOM, fill=tk.X, pady=(px(12), px(8)))
             # мини-превью на canvas (без Living Space — иначе превью тоже «дрожит»)
@@ -370,15 +413,64 @@ class LoungeScreen(tk.Frame):
             card.bind("<FocusIn>", lambda _e, c=card: self._mark_card(c, True), add="+")
             card.bind("<FocusOut>", lambda _e, c=card: self._mark_card(c, False), add="+")
             card.takefocus = 1
-            self._card_widgets.append(card)
-            self.cards.append({"id": g["id"], "rec": rec, "mark": mark, "cls": g["cls"], "prev": prev, "color": g["color"]})
+            self.cards.append({"id": g["id"], "card": card, "rec": rec, "mark": mark, "cls": g["cls"], "prev": prev, "color": g["color"]})
             self._draw_preview(prev, g["id"], g["color"])
 
         # Footer (fixed at bottom of scroll area)
         foot = tk.Frame(grid, bg=BG)
-        foot.grid(row=99, column=0, columnspan=3, sticky="ew", pady=(px(12), 0))
+        foot.grid(row=999, column=0, columnspan=3, sticky="ew", pady=(px(12), 0))
         tk.Label(foot, text=_t("Esc — пауза в игре · R — заново · выход в лобби — кнопка «← В ЛОББИ»"),
                  bg=BG, fg=MUTED, font=theme.font(10)).pack()
+
+        self._grid = grid
+        self.show_part(self.part)
+
+    def show_part(self, key: str) -> None:
+        """Открыть часть «Отдыха»: игры, тренажёры, курсы или мастерскую."""
+        if key not in nav.LOUNGE_PART_IDS:
+            return
+        if self.game is not None:
+            self.show_lobby()
+        if key != self.part:
+            self.part = key
+            data = store.load()
+            data["part"] = key
+            store.save(data)
+        for k, b in self.part_btns.items():
+            b.set_active(k == key)
+        self.lbl_part.configure(text=_t(next(about for k, _title, about in PARTS if k == key)))
+        for w in self._heads:
+            w.destroy()
+        self._heads = []
+        for rec in self.cards:
+            rec["card"].grid_forget()
+        by_id = {rec["id"]: rec for rec in self.cards}
+        groups = nav.COURSE_GROUPS if key == "courses" else (
+            ("", next(ids for k, _title, ids in nav.LOUNGE_PARTS if k == key)),)
+        self._card_widgets, self._shown, self._spots = [], [], []
+        row, span = 0, 3 if key == "workshop" else 1       # проекту — вся ширина: на карточке его снимок
+        for title, ids in groups:
+            if title:
+                head = tk.Label(self._grid, text=_t(title), bg=BG, fg=AMBER, font=theme.font(12, True), anchor="w")
+                head.grid(row=row, column=0, columnspan=3, sticky="ew", padx=px(8), pady=(px(10), 0))
+                self._heads.append(head)
+                row += 1
+            for i, gid in enumerate(ids):
+                spot = (row + i, 0) if span == 3 else (row + i // 3, i % 3)
+                by_id[gid]["card"].grid(row=spot[0], column=spot[1], columnspan=span, sticky="nsew", padx=px(6), pady=px(6))
+                self._card_widgets.append(by_id[gid]["card"])
+                self._shown.append(by_id[gid])
+                self._spots.append(spot)
+            row += len(ids) if span == 3 else (len(ids) + 2) // 3
+        self._lobby_index = 0
+        self._grid_canvas.yview_moveto(0)
+        self._tell_shell()
+
+    def _tell_shell(self) -> None:
+        """Точка на ленте «Опытного пилота» идёт за открытой частью."""
+        if getattr(self.app, "_xp_side", None) is not None:
+            from stamina.ui.experienced import sync_leaf
+            sync_leaf(self.app)
 
     def _draw_preview(self, c: tk.Canvas, gid: str, color: str) -> None:
         c.delete("all")
@@ -386,6 +478,17 @@ class LoungeScreen(tk.Frame):
         c.configure(width=w)
         preview = next((g.get("preview") for g in GAMES if g["id"] == gid), None)
 
+        shot = _project_shot(gid, c)
+        if shot is not None:                    # у проекта — снимок готового приложения
+            c.shot = shot
+            c.configure(height=shot.height() + px(12))
+
+            def center(_e=None):
+                c.delete("all")
+                c.create_image(max(c.winfo_width(), 40) // 2, max(c.winfo_height(), 40) // 2, image=shot, tags="emblem")
+            c.bind("<Configure>", center)
+            self.after(50, center)
+            return
         path = emblem_file(gid)
         size, gap = px(72), px(14)
         left = gap + size if path else 0        # место под знак слева, рисунок — правее
@@ -804,9 +907,14 @@ class LoungeScreen(tk.Frame):
                 card["mark"].pack(fill=tk.X, pady=(px(4), 0), after=card["rec"])
 
     def launch(self, game_id: str) -> None:
+        if game_id in nav.LOUNGE_PART_IDS:       # пункт ленты «Опытного пилота» — часть целиком
+            self.show_part(game_id)
+            return
         meta = next((g for g in GAMES if g["id"] == game_id), None)
         if not meta:
             return
+        if self.part != nav.lounge_part(game_id):
+            self.show_part(nav.lounge_part(game_id))
         self._clear_game()
         self.game_id = game_id
         self.lobby.pack_forget()
@@ -898,8 +1006,17 @@ class LoungeScreen(tk.Frame):
         except (tk.TclError, TypeError, IndexError):
             pass
 
+    def _neighbour(self, i: int, d: int) -> int:
+        """Карточка строкой выше или ниже — в том же столбце или ближайшем к нему."""
+        row, col = self._spots[i]
+        rows = [r for r, _c in self._spots if (r - row) * d > 0]
+        if not rows:
+            return i
+        near = min(rows, key=lambda r: abs(r - row))
+        return min((n for n, (r, _c) in enumerate(self._spots) if r == near), key=lambda n: abs(self._spots[n][1] - col))
+
     def _lobby_key(self, e: tk.Event) -> bool:
-        """Стрелки водят по сетке карточек (3 в ряд), Enter/пробел — играть."""
+        """Стрелки водят по карточкам, Enter/пробел — открыть, PgUp/PgDn — соседняя часть."""
         ks = getattr(e, "keysym", "")
         if ks not in ("Left", "Right", "Up", "Down", "Return", "KP_Enter", "space",
                       "Home", "End", "Prior", "Next"):
@@ -907,26 +1024,26 @@ class LoungeScreen(tk.Frame):
         count = len(self._card_widgets)
         if not count:
             return False
-        cols = 3
-        i = getattr(self, "_lobby_index", 0)
+        i = min(getattr(self, "_lobby_index", 0), count - 1)
+        if ks in ("Prior", "Next"):
+            keys = nav.LOUNGE_PART_IDS
+            n = keys.index(self.part) + (1 if ks == "Next" else -1)
+            if 0 <= n < len(keys):
+                self.show_part(keys[n])
+                self._lobby_focus(0)
+            return True
         if ks == "Right":
             i = min(count - 1, i + 1)
         elif ks == "Left":
             i = max(0, i - 1)
-        elif ks == "Down":
-            i = min(count - 1, i + cols)
-        elif ks == "Up":
-            i = max(0, i - cols)
+        elif ks in ("Up", "Down"):
+            i = self._neighbour(i, 1 if ks == "Down" else -1)
         elif ks == "Home":
             i = 0
         elif ks == "End":
             i = count - 1
-        elif ks == "Next":
-            i = min(count - 1, i + cols * 2)
-        elif ks == "Prior":
-            i = max(0, i - cols * 2)
         else:
-            gid = self.cards[i]["id"]
+            gid = self._shown[i]["id"]
             self.launch(gid)
             return True
         self._lobby_focus(i)

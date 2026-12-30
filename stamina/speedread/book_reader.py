@@ -17,6 +17,7 @@ from stamina import monitors
 from stamina.hud import HudButton
 from stamina.theme import AMBER, BG, CYAN, GREEN, MUTED, blend, px
 
+from .book_tools import FONTS, BookTools
 from .paper_tex import paper_photo
 from .text_norm import normalize_book_text, paragraphs
 
@@ -70,11 +71,11 @@ def _detect_chapters(text: str) -> list[tuple[int, str]]:
     return out
 
 
-def _reading_font(pt: int) -> tuple:
+def _reading_font(pt: int, want: str = "") -> tuple:
     fam = theme.HUD_FAMILY
     try:
         available = set(tkfont.families())
-        for name in ("Literata", "Cambria", "Georgia", "Constantia",
+        for name in (want,"Literata", "Cambria", "Georgia", "Constantia",
                      "Palatino Linotype", "Times New Roman", "Liberation Serif"):
             if name in available:
                 fam = name
@@ -295,7 +296,7 @@ def _paginate_bilingual_sentences(
     return pages, line_starts
 
 
-class BookReaderPage(tk.Frame):
+class BookReaderPage(BookTools, tk.Frame):
     alt_fit = 300        # в «Пульте-кабине» и «Опытном пилоте» — по высоте окна, не ниже этого
     _alt_nocompact = True   # и все кнопки на своих местах: в «⋯ ЕЩЁ» уходили листание, режимы, голос
 
@@ -347,6 +348,7 @@ class BookReaderPage(tk.Frame):
         self._hl_span: tuple[int, int] | None = None   # границы читаемой фразы
         self._line_boxes: list[tuple[int, int, int, int, int]] = []  # строки страницы
         self._aa_frame: tk.Frame | None = None         # панель «Aa»
+        self._tools_init()
 
         th0 = self._theme()
         self.chrome = tk.Frame(self, bg=BG)
@@ -416,7 +418,7 @@ class BookReaderPage(tk.Frame):
 
     def _font_obj(self) -> tkfont.Font:
         pt = self._font_pt()
-        spec = _reading_font(pt)
+        spec = _reading_font(pt, self._family())
         key = (spec[0], pt)
         if getattr(self, "_font_cache_key", None) != key:
             self._font_cache_key = key
@@ -441,46 +443,32 @@ class BookReaderPage(tk.Frame):
         th = self._theme()
         for w in bar.winfo_children():
             w.destroy()
-        self.lbl_pct = tk.Label(bar, text="0%", bg=th["bar"], fg=th["bar_fg"],
+        main = tk.Frame(bar, bg=th["bar"], height=px(36))
+        main.pack(side=tk.TOP, fill=tk.X)
+        main.pack_propagate(False)
+        self.lbl_pct = tk.Label(main, text="0%", bg=th["bar"], fg=th["bar_fg"],
                                 font=theme.font(9, True, mono=True))
         self.lbl_pct.pack(side=tk.LEFT, padx=px(12))
-        # чтение вслух: одна кнопка-переключатель + стоп + скорость
-        self.btn_read = HudButton(bar, _t("▶ ЧИТАТЬ"), self.speech_toggle, height=26,
-                                  font_size=8, width=96, color=GREEN)
-        self.btn_read.pack(side=tk.LEFT, padx=(0, px(3)), pady=px(4))
-        self._tip(self.btn_read, _t("Читать вслух с этого места (пробел — пауза)"))
-        self.btn_stop = HudButton(bar, "■", self.speech_stop, height=26, font_size=8,
-                                  width=26, color=th["accent"])
-        self.btn_stop.pack(side=tk.LEFT, padx=px(1), pady=px(4))
-        self._tip(self.btn_stop, _t("Остановить чтение (Esc)"))
-        self.btn_slow = HudButton(bar, "−", lambda: self.speech_rate_delta(-1), height=26,
-                                  font_size=8, width=24, color=th["accent"])
-        self.btn_slow.pack(side=tk.LEFT, padx=px(1), pady=px(4))
-        self._tip(self.btn_slow, _t("Голос медленнее"))
-        self.btn_fast = HudButton(bar, "+", lambda: self.speech_rate_delta(+1), height=26,
-                                  font_size=8, width=24, color=th["accent"])
-        self.btn_fast.pack(side=tk.LEFT, padx=px(1), pady=px(4))
-        self._tip(self.btn_fast, _t("Голос быстрее"))
-        # выбор чтеца: «по языку текста» → голоса OneCore → голоса SAPI
-        self.btn_voice = HudButton(bar, self._voice_btn_text(), self.speech_voice_cycle,
-                                   height=26, font_size=8, width=94, color=th["accent"])
-        self.btn_voice.pack(side=tk.LEFT, padx=px(1), pady=px(4))
-        self._tip(self.btn_voice, _t("Голос чтеца: следующий в списке"))
+        # чтение вслух — отдельной строкой ниже (book_tools._build_player)
+        self.btn_loud = HudButton(main, _t("♪ ВСЛУХ"), self.player_toggle, height=26, font_size=8,
+                                  width=90, color=GREEN)
+        self.btn_loud.pack(side=tk.LEFT, padx=(0, px(3)), pady=px(4))
+        self._tip(self.btn_loud, _t("Плеер: читать книгу вслух"))
         # «СФОРМИРОВАТЬ КАРТОЧКИ» убрана: та же кнопка есть в верхней панели («→ КАРТОЧКИ»)
-        self.scale = tk.Scale(bar, from_=0, to=100, orient=tk.HORIZONTAL, showvalue=0,
+        self.scale = tk.Scale(main, from_=0, to=100, orient=tk.HORIZONTAL, showvalue=0,
                               bg=th["bar"], fg=th["accent"], troughcolor=blend(th["bar"], "#000000", 0.3),
                               highlightthickness=0, activebackground=th["accent"],
                               command=self._on_scale)
         self.scale.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=px(8), pady=px(6))
-        self.lbl_speech = tk.Label(bar, text="", bg=th["bar"], fg=th["dim"],
-                                   font=theme.font(8, True, mono=True))
-        self.lbl_speech.pack(side=tk.LEFT, padx=px(6))
-        self.lbl_page = tk.Label(bar, text="", bg=th["bar"], fg=th["dim"],
+        self.lbl_page = tk.Label(main, text="", bg=th["bar"], fg=th["dim"],
                                  font=theme.font(9, True, mono=True))
         self.lbl_page.pack(side=tk.LEFT, padx=px(8))
-        self.lbl_eta = tk.Label(bar, text="", bg=th["bar"], fg=th["dim"],
+        self.lbl_eta = tk.Label(main, text="", bg=th["bar"], fg=th["dim"],
                                 font=theme.font(9, True))
         self.lbl_eta.pack(side=tk.RIGHT, padx=px(12))
+        self.player_row = None
+        self._fit_player(bar)
+        self._sync_speech_btn()
         self._speech_status()
 
     def _build_top_bar(self, bar: tk.Frame) -> None:
@@ -503,7 +491,7 @@ class BookReaderPage(tk.Frame):
             width=110)
         btn("◀", self.page_prev, _t("Предыдущая страница (← / PgUp)"), width=34)
         btn("▶", self.page_next, _t("Следующая страница (→ / PgDn)"), width=34)
-        btn(_t("Aa"), self.toggle_aa, _t("Шрифт, интерлиньяж, тема, чтение вслух"), width=40)
+        btn(_t("Aa"), self.toggle_aa, _t("Шрифт, поля, интерлиньяж, тема"), width=40)
 
         self.mode_btns = {}
         bi_tip = _t("Слева оригинал, справа готовый перевод книги") if self._fixed_bilingual() else (
@@ -519,6 +507,8 @@ class BookReaderPage(tk.Frame):
 
         # темы и шрифт живут в панели «Aa» (верхняя панель иначе не влезает на узком окне)
         btn(_t("ОГЛ."), self.show_toc, _t("Оглавление"), width=52)
+        btn(_t("ПОИСК"), self.toggle_find, _t("Найти в книге (Ctrl+F)"), width=62)
+        btn("★", self.toggle_marks, _t("Закладки, выделения и заметки (Ctrl+D — закладка здесь)"), width=34)
         btn(_t("⚡ RSVP"), self.to_hyperdrive, _t("Открыть в гипердрайве с этого места"),
             color=AMBER, width=72)
         # Сразу после RSVP — иначе на узле/с DPI кнопка справа пропадала за краем.
@@ -701,18 +691,20 @@ class BookReaderPage(tk.Frame):
             t = tk.Text(wrap, wrap=tk.WORD, relief=tk.FLAT, bd=0,
                         padx=px(48), pady=px(24),
                         bg=th["fallback"], fg=th["fg"],
-                        font=_reading_font(self._font_pt()),
+                        font=_reading_font(self._font_pt(), self._family()),
                         yscrollcommand=sb.set, cursor="arrow")
             t.pack(fill=tk.BOTH, expand=True)
             sb.configure(command=t.yview)
             t.bind("<Key>", self.on_key)
             t.bind("<Button-1>", lambda _e: self._show_chrome())
+            t.bind("<Button-3>", self.on_word)
             self.scroll_view = t
         else:
             # page / spread / bilingual — canvas-книга
             c = tk.Canvas(parent, bg=th["desk"], highlightthickness=0, bd=0, cursor="arrow")
             c.grid(row=0, column=0, sticky="nsew")
             c.bind("<Button-1>", self._click_turn)
+            c.bind("<Button-3>", self.on_word)
             c.bind("<Motion>", self._on_motion)
             c.bind("<Key>", self.on_key)
             c.bind("<MouseWheel>", self._on_wheel)
@@ -725,6 +717,9 @@ class BookReaderPage(tk.Frame):
 
     def _click_turn(self, e: tk.Event) -> None:
         self._show_chrome()
+        if self._panel_name == "word":          # щелчок мимо карточки слова только закрывает её
+            self._panel_close()
+            return
         w = max(e.widget.winfo_width(), 1)
         if e.x < w * 0.4:
             self.page_prev()
@@ -783,6 +778,7 @@ class BookReaderPage(tk.Frame):
         self.st["book_theme"] = key
         self.ctx.sstore.save()
         self._build_top_bar(self.top_bar)
+        self._build_bot_bar(self.bot_bar)
         self._sync_mode_btns()
         self._apply_theme()
         self._show_page()
@@ -800,7 +796,7 @@ class BookReaderPage(tk.Frame):
         th = self._theme()
         self.top_bar.configure(bg=th["bar"])
         self.bot_bar.configure(bg=th["bar"])
-        for lab in (self.lbl_pct, self.lbl_page, self.lbl_eta, self.lbl_speech):
+        for lab in (self.lbl_pct, self.lbl_page, self.lbl_eta):
             lab.configure(bg=th["bar"], fg=th["dim"] if lab is not self.lbl_pct else th["bar_fg"])
         self.lbl_title.configure(bg=th["bar"], fg=th["bar_fg"])
         self.scale.configure(bg=th["bar"], fg=th["accent"],
@@ -813,7 +809,7 @@ class BookReaderPage(tk.Frame):
             self.spread.configure(bg=th["desk"])
         if self.scroll_view is not None:
             self.scroll_view.configure(bg=th["fallback"], fg=th["fg"],
-                                       font=_reading_font(self._font_pt()))
+                                       font=_reading_font(self._font_pt(), self._family()))
         if self._fs is not None:
             self._fs.configure(bg=th["desk"])
         if self._aa_frame is not None:
@@ -859,9 +855,14 @@ class BookReaderPage(tk.Frame):
         self._refresh_tr_dir()
         self._apply_theme()
         self._bind_speech_keys()
+        self._panel_drop()
+        self._find, self._find_i, self._find_q = [], -1, ""
+        if self.tts is not None and self._tts_spec != self._speech_voice():
+            self.tts = None                      # у книги на другом языке — другой голос
         if self.tts is not None:
             self.tts.set_lang(self._speech_lang())
             self.tts.load(self.text, char)
+        self._put("btn_voice", self._voice_btn_text())
         self.after(30, lambda: self._relayout(keep_char=char))
         self.focus_set()
         # фоновый UPLINK только для обычных книг; у bilingual перевод уже в файле
@@ -936,7 +937,8 @@ class BookReaderPage(tk.Frame):
         line, col = map(int, str(index).split("."))
         lines = self.text.split("\n")
         off = sum(len(lines[i]) + 1 for i in range(min(line - 1, len(lines))))
-        return off + col
+        here = len(lines[line - 1]) if 0 < line <= len(lines) else 0
+        return off + max(0, min(col - 4, here)) if here else off
 
     def goto_word(self, word: int) -> None:
         if not self.words:
@@ -973,7 +975,7 @@ class BookReaderPage(tk.Frame):
         rem = char
         for i, line in enumerate(lines):
             if rem <= len(line):
-                return f"{i + 1}.{rem}"
+                return f"{i + 1}.{rem + 4 if line else 0}"
             rem -= len(line) + 1
         return "end"
 
@@ -1012,18 +1014,10 @@ class BookReaderPage(tk.Frame):
         except Exception:  # noqa: BLE001
             return ""
 
-    def _speech_voice(self) -> str:
-        """Выбор пилота: `хранилище:имя` или пусто — голос по языку текста."""
-        return str(self.st.get("book_speech_voice", "") or "")
-
     @staticmethod
     def _voice_short(spec: str) -> str:
         name = spec.split(":", 1)[-1] if ":" in spec else ""
         return name.split()[-1] if name else ""
-
-    def _voice_btn_text(self) -> str:
-        short = self._voice_short(self._speech_voice())
-        return _t("ГОЛОС: {0}").format(short.upper()) if short else _t("ГОЛОС: ЯЗЫК")
 
     # -- запуск движка ------------------------------------------------------
     def _ensure_tts(self):
@@ -1037,7 +1031,8 @@ class BookReaderPage(tk.Frame):
         except Exception as exc:  # noqa: BLE001
             self._speech_status(_t("Озвучка недоступна: {0}").format(exc))
             return None
-        eng, voice = make_engine_for(self._speech_voice())
+        self._tts_spec = self._speech_voice()
+        eng, voice = make_engine_for(self._tts_spec)
         if not getattr(eng, "available", False):
             self._speech_status(eng.why_unavailable() or _t("Движок озвучки недоступен"))
             return None
@@ -1048,6 +1043,7 @@ class BookReaderPage(tk.Frame):
 
     # -- команды интерфейса --------------------------------------------------
     def speech_toggle(self) -> None:
+        self._player_show(True)
         q = self._ensure_tts()
         if q is None:
             return
@@ -1082,32 +1078,8 @@ class BookReaderPage(tk.Frame):
             self.tts.set_rate(self.speech_rate())
             if self.tts.state == "playing":
                 self.tts.step(0)  # перечитать текущую фразу новым темпом
-        if getattr(self, "lbl_aa_rate", None) is not None and self.lbl_aa_rate.winfo_exists():
-            self.lbl_aa_rate.configure(text=self._rate_word(self.speech_rate()))
+        self._put("lbl_rate", self._rate_word(self.speech_rate()))
         self._speech_status()
-
-    def speech_voice_cycle(self) -> None:
-        """Перебрать голоса чтеца: «по языку текста» → OneCore → SAPI. Выбор запоминается."""
-        try:
-            from stamina.voice.engine import voice_options
-            opts = voice_options()
-        except Exception as exc:  # noqa: BLE001
-            self._speech_status(_t("Голоса недоступны: {0}").format(exc))
-            return
-        if not opts:
-            return
-        specs = [spec for _label, spec in opts]
-        cur = self._speech_voice()
-        spec = specs[(specs.index(cur) + 1) % len(specs)] if cur in specs else specs[1 % len(specs)]
-        self.st["book_speech_voice"] = spec
-        self.ctx.sstore.save()
-        if self.tts is not None:
-            self.speech_stop()      # остановиться по-честному, запомнив место
-            self.tts = None         # новый голос — новый движок
-        if getattr(self, "btn_voice", None) is not None and self.btn_voice.winfo_exists():
-            self.btn_voice.set_text(self._voice_btn_text())
-        label = dict((s, l) for l, s in opts).get(spec, spec)
-        self._speech_status(_t("Голос: {0}").format(label))
 
     def _sync_speech_btn(self) -> None:
         if getattr(self, "btn_read", None) is None or not self.btn_read.winfo_exists():
@@ -1130,14 +1102,20 @@ class BookReaderPage(tk.Frame):
         if extra:
             txt = extra
         elif q is None or state == "idle":
-            txt = _t("вслух выкл · {0}").format(self._rate_word(self.speech_rate()))
+            txt = ""
+        elif state == "playing" and q.waiting:
+            txt = _t("готовлю голос…")
         else:
             done, total = q.progress()
             pct = int(100 * done / total) if total else 0
             left = self._speech_minutes(total - done)
             key = _t("пауза · {0}% · ≈ {1} мин") if state == "paused" else _t("вслух · {0}% · ≈ {1} мин")
             txt = key.format(pct, left)
+            notice = getattr(q.engine, "notice", "")
+            if notice:
+                txt = f"{notice} · {txt}"
         lbl.configure(text=txt)
+        self._flow_player()
 
     # -- события очереди -----------------------------------------------------
     def _ensure_tts_tick(self) -> None:
@@ -1149,6 +1127,7 @@ class BookReaderPage(tk.Frame):
         q = self.tts
         if q is None:
             return
+        trouble = ""
         for kind, payload in q.poll():
             if kind == "segment" and payload is not None:
                 self._on_speech_segment(payload)
@@ -1156,11 +1135,13 @@ class BookReaderPage(tk.Frame):
                 self._hl_span = None
                 self._paint_speech_marks()
                 self.save_pos()
-                self._speech_status(_t("Книга прочитана"))
+                trouble = _t("Книга прочитана")
             elif kind == "error" and payload:
-                self._speech_status(str(payload)[:48])
+                trouble = str(payload)[:60]
+        if self._sleep_due():
+            self._sleep_now()
         self._sync_speech_btn()
-        self._speech_status()
+        self._speech_status(trouble)          # итог и ошибка остаются на виду, а не стираются тут же
         if q.state != "idle":
             self._tts_job = self.after(250, self._tts_tick)
 
@@ -1259,8 +1240,9 @@ class BookReaderPage(tk.Frame):
         return "break"
 
     def _on_esc_speech(self, _e=None):
-        if self._aa_visible():
+        if self._aa_visible() or self._panel_visible():
             self._aa_hide()
+            self._panel_close()
             return "break"
         if self.tts is not None and self.tts.state != "idle":
             self.speech_stop()
@@ -1270,6 +1252,8 @@ class BookReaderPage(tk.Frame):
     def _on_destroy_speech(self, e=None) -> None:
         if e is not None and getattr(e, "widget", None) is not self:
             return
+        if self._save is not None:
+            self._save["stop"] = True
         if self._tts_job is not None:
             try:
                 self.after_cancel(self._tts_job)
@@ -1288,6 +1272,7 @@ class BookReaderPage(tk.Frame):
     def _aa_drop(self) -> None:
         """Полный экран строит страницу заново: прежняя панель «Aa» осталась под ним или уже
         уничтожена вместе со страницей — забыть её, следующая откроется на своём месте."""
+        self._panel_drop()
         frame, self._aa_frame = self._aa_frame, None
         if frame is not None and frame.winfo_exists():
             frame.destroy()
@@ -1302,6 +1287,7 @@ class BookReaderPage(tk.Frame):
             self._aa_show()
 
     def _aa_show(self) -> None:
+        self._panel_drop()
         self._aa_build()
         if self._aa_frame is not None:
             self._aa_frame.place(relx=1.0, rely=0.0, x=-px(16), y=px(50), anchor="ne")
@@ -1352,14 +1338,14 @@ class BookReaderPage(tk.Frame):
             ("night", _t("НОЧЬ"), _t("Тёмная тема")),
         ):
             self.theme_btns[key] = small(r, lab, lambda k=key: self.set_theme(k), tip, width=68)
-        r = row(_t("ВСЛУХ"))
-        small(r, "−", lambda: self.speech_rate_delta(-1), _t("Голос медленнее"))
-        self.lbl_aa_rate = tk.Label(r, text=self._rate_word(self.speech_rate()), bg=th["bar"],
-                                    fg=th["bar_fg"], font=theme.font(8, True, mono=True))
-        self.lbl_aa_rate.pack(side=tk.LEFT, padx=px(4))
-        small(r, "+", lambda: self.speech_rate_delta(+1), _t("Голос быстрее"))
-        small(r, _t("▶/❚❚"), self.speech_toggle, _t("Читать вслух / пауза"), width=46, color=GREEN)
-        small(r, "■", self.speech_stop, _t("Остановить чтение"), width=26)
+        r = row(_t("БУКВЫ"))
+        for fam, lab in FONTS:
+            b = small(r, _t(lab), lambda v=fam: self.set_look("book_font", v), _t("Шрифт книги"), width=74)
+            b.set_active(fam == self._family())
+        r = row(_t("ПОЛЯ"))
+        for key, lab in (("narrow", _t("УЗКИЕ")), ("normal", _t("ОБЫЧНЫЕ")), ("wide", _t("ШИРОКИЕ"))):
+            b = small(r, lab, lambda v=key: self.set_look("book_margin", v), _t("Ширина полей страницы"), width=78)
+            b.set_active(key == str(self.st.get("book_margin", "normal")))
         r = row(_t("ПАНЕЛЬ"))
         small(r, _t("✕"), self._aa_hide, _t("Скрыть панель (Esc)"), width=26, color=AMBER)
         self._sync_mode_btns()
@@ -1423,11 +1409,12 @@ class BookReaderPage(tk.Frame):
         book_w = max(160, sw - outer * 2)
         book_h = max(120, sh - top - bottom)
         page_w = (book_w - spine) // draw_cols
-        pad_x = max(px(16), int(page_w * 0.07))
+        margin, per_line = self._margin()
+        pad_x = max(px(16), int(page_w * margin))
         pad_y = max(px(14), int(book_h * 0.045))
         # ограничить ширину одной страницы ~75 символов
         avg = max(4.0, _measure_cached(font, "abcdefghijklmnopqrstuvwxyz", cache) / 26)
-        max_text = int(avg * 72)
+        max_text = int(avg * per_line)
         text_w = min(max(80, page_w - pad_x * 2), max_text if draw_cols == 1 else max(80, page_w - pad_x * 2))
         if draw_cols == 1:
             text_w = min(text_w, max_text)
@@ -1437,7 +1424,7 @@ class BookReaderPage(tk.Frame):
         space_w = _measure_cached(font, " ", cache)
 
         key = (text_w, col_h, paginate_cols, draw_cols, self._font_pt(), self._theme_key(),
-               len(self.text), lh, para_gap, self.mode)
+               len(self.text), lh, para_gap, self.mode, self._family(), margin)
         geom = dict(outer=outer, top=top, book_w=book_w, book_h=book_h,
                     page_w=page_w, spine=spine, pad_x=pad_x, pad_y=pad_y,
                     text_w=text_w, lh=lh, indent=indent, para_gap=para_gap,
@@ -1490,7 +1477,7 @@ class BookReaderPage(tk.Frame):
         if t is None:
             return
         th = self._theme()
-        f = _reading_font(self._font_pt())
+        f = _reading_font(self._font_pt(), self._family())
         t.configure(state=tk.NORMAL, font=f, bg=th["fallback"], fg=th["fg"],
                     spacing1=0, spacing2=int(self._font_pt() * (self._line_space() - 1.0)),
                     spacing3=int(self._line_h() * 0.35))
@@ -1500,12 +1487,14 @@ class BookReaderPage(tk.Frame):
         t.configure(state=tk.DISABLED)
         self._pages = [{"cols": [[]]}]
         self._line_starts = [0]
+        self._paint_marks()
 
     def _show_page(self) -> None:
         self._bind_speech_keys()
         if self.mode == "scroll":
             self._update_progress()
             self._paint_speech_marks()
+            self._paint_marks()
             return
         if not self._pages:
             return
@@ -1525,6 +1514,7 @@ class BookReaderPage(tk.Frame):
         self._paint_busy = True
         try:
             self._paint_book_impl(page)
+            self._paint_marks()
         except Exception:
             # не оставлять чёрный холст после delete("all")
             try:
@@ -1544,9 +1534,10 @@ class BookReaderPage(tk.Frame):
         c.delete("all")
         self._paper_refs.clear()
         self._line_boxes.clear()
+        self._drawn.clear()
         line_base0 = int(page.get("start_line", 0))
         th = self._theme()
-        font = _reading_font(self._font_pt())
+        font = _reading_font(self._font_pt(), self._family())
         font_obj = self._font_obj()
         g = self._geom
         draw_cols = int(g.get("draw_cols") or g["cols"])
@@ -1624,8 +1615,10 @@ class BookReaderPage(tk.Frame):
                 if line_base >= 0:
                     # геометрия строки — по ней рисуется подсветка читаемой фразы
                     self._line_boxes.append((line_base + i, x, y, x + width, y + line_h))
-                self._draw_justified(c, x, y, text, fnt, fobj, width, th["fg"],
-                                     last=is_last, space_w=spw, cache=mcache)
+                shown = self._draw_justified(c, x, y, text, fnt, fobj, width, th["fg"],
+                                             last=is_last, space_w=spw, cache=mcache)
+                if line_base >= 0:
+                    self._drawn[line_base + i] = (x, y, shown, line_h)
                 y += line_h
 
         col_lists = page["cols"]
@@ -1651,7 +1644,7 @@ class BookReaderPage(tk.Frame):
             paint_col2(bx, by, page_w, book_h, left, line_base=line_base0,
                        label=_t("ОРИГИНАЛ · {0}").format(sl.upper()), justify=False)
             rx = bx + page_w + spine
-            r_spec = _reading_font(right_pt)
+            r_spec = _reading_font(right_pt, self._family())
             r_font_obj = tkfont.Font(font=r_spec)
             r_lh = max(1, int(round(r_font_obj.metrics("linespace") * self._line_space())))
             r_gap = max(1, int(r_lh * (0.35 if right_pt >= self._font_pt() - 2 else 0.2)))
@@ -1944,7 +1937,7 @@ class BookReaderPage(tk.Frame):
         best_ind = 0
         for shrink in range(0, 12):
             pt = max(9, self._font_pt() - shrink)
-            font = tkfont.Font(font=_reading_font(pt))
+            font = tkfont.Font(font=_reading_font(pt, self._family()))
             cache: dict[str, int] = {}
             ind = _measure_cached(font, "    ", cache)
             lh = max(1, int(round(font.metrics("linespace") * self._line_space())))
@@ -2217,16 +2210,16 @@ class BookReaderPage(tk.Frame):
 
     def _draw_justified(self, c: tk.Canvas, x: int, y: int, text: str, font, font_obj: tkfont.Font,
                         width: int, fill: str, *, last: bool,
-                        space_w: int = 0, cache: dict | None = None) -> None:
-        """Выключка одним create_text (лишние пробелы) — без сотен measure на страницу."""
+                        space_w: int = 0, cache: dict | None = None) -> str:
+        """Выключка одним create_text (лишние пробелы) — без сотен measure на страницу. → что нарисовано."""
         words = text.split()
         if not words:
-            return
+            return ""
         # один и тот же Font-объект для measure и draw — иначе в fullscreen плывут поля
         draw_font = font_obj
         if last or len(words) == 1:
             c.create_text(x, y, text=text, anchor="nw", fill=fill, font=draw_font)
-            return
+            return text
         cache = cache if cache is not None else getattr(self, "_measure_cache", {})
         if space_w <= 0:
             space_w = _measure_cached(font_obj, " ", cache)
@@ -2235,7 +2228,7 @@ class BookReaderPage(tk.Frame):
         extra = width - natural
         if extra < space_w or space_w <= 0:
             c.create_text(x, y, text=text, anchor="nw", fill=fill, font=draw_font)
-            return
+            return text
         gaps = len(words) - 1
         add = extra // space_w
         base, rem = divmod(add, gaps)
@@ -2244,7 +2237,9 @@ class BookReaderPage(tk.Frame):
             parts.append(w)
             if i < gaps:
                 parts.append(" " * (1 + base + (1 if i < rem else 0)))
-        c.create_text(x, y, text="".join(parts), anchor="nw", fill=fill, font=draw_font)
+        shown = "".join(parts)
+        c.create_text(x, y, text=shown, anchor="nw", fill=fill, font=draw_font)
+        return shown
 
     def page_next(self) -> None:
         if self.mode == "scroll" and self.scroll_view is not None:
@@ -2568,6 +2563,9 @@ class BookReaderPage(tk.Frame):
     def on_key(self, e: tk.Event) -> str | None:
         k = e.keysym
         state = e.state
+        if state & 0x4 and e.keycode in (70, 68, 41, 40):     # Ctrl+F / Ctrl+D в любой раскладке
+            (self.toggle_find if e.keycode in (70, 41) else self.bookmark_here)()
+            return "break"
         if k == "F11":
             (self.exit_fullscreen if self._fullscreen else self.enter_fullscreen)()
             return "break"
