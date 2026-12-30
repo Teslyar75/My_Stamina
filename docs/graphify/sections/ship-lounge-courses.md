@@ -64,3 +64,18 @@
 
 `tests/test_courses.py`, `tests/test_course_limits.py`, `tests/test_terminal_trainers.py`, `tests/test_docker_trainer_input.py`,
 `tests/test_vim_course_b.py`, `tests/test_vim_trainer.py`.
+
+## Четыре части и «Мастерская»
+> Сверено по ветке `agent/claude/book-voices-workshop` (от 3.9.49), 30.12.2026. Где раздел ниже расходится с текстом выше, верен этот.
+
+| Десктоп | Роль | Сайт |
+|---|---|---|
+| `stamina/nav.py` — `LOUNGE_PARTS`, `COURSE_GROUPS`, `lounge_part` | части «Отдыха» и порядок карточек | `frontend/src/lounge/parts.ts` |
+| `stamina/lounge/screen.py` — `show_part` | лобби по частям | `LoungePanel.tsx` |
+| `stamina/lounge/project_game.py` | экран проекта, проверка папки ученика | `courses/ProjectStep.tsx` |
+| `stamina/lounge/courses/project.py` | образцы, сверка, выдача | копия в `backend/app/lounge_courses/project.py` |
+| `courses/content/player.md`, `courses/projects/player/` | уроки и файлы приложения | копия (`tools/sync_lounge.py`) |
+
+Код уроки не повторяют, а вырезают из `projects/player`: `{{путь:10-40}}`. Обновить образец: `tools/build_player_project.py`.
+Отличие сайта: папку ученика он не видит — файл вставляют для сверки, готовое скачивают архивом.
+Тесты: `tests/test_player_project.py`, `tests/test_lounge_nav.py`.

@@ -39,3 +39,9 @@
 
 ## Тесты
 `tests/test_zone_leaves.py`, `tests/test_timeline.py`, `tests/test_experienced_ui.py`; сайт — `ExperiencedChrome.test.tsx`.
+
+## Перетаскивание плеера и части «Отдыха»
+> Сверено по ветке `agent/claude/book-voices-workshop` (от 3.9.49), 30.12.2026. Где раздел ниже расходится с текстом выше, верен этот.
+
+Плеер двигают за заголовок, двойной щелчок возвращает: `stamina/radio/drag.py` ↔ `frontend/src/shell/XpRadio.tsx` (`st_radio_xp_pos`).
+У «Отдыха» на правой ленте четыре пункта; путь к игре прежний — `lounge:vim_trainer/m0/4`.

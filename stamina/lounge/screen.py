@@ -126,6 +126,17 @@ def emblem_file(game_id: str) -> Path | None:
     return path if path.is_file() else None
 
 
+def _project_shot(game_id: str, master) -> tk.PhotoImage | None:
+    """Снимок готового приложения для карточки «Мастерской»."""
+    if not game_id.startswith("project_"):
+        return None
+    from .courses import project
+    try:
+        return tk.PhotoImage(file=str(project.root(game_id.removeprefix("project_")) / "card.png"), master=master)
+    except tk.TclError:
+        return None
+
+
 def _load_emblem(path: Path, size: int, master) -> tk.PhotoImage:
     try:
         from PIL import Image, ImageTk
@@ -378,9 +389,10 @@ class LoungeScreen(tk.Frame):
         for g in GAMES:
             card = HudPanel(grid, g["subtitle"], accent=g["color"])
             body = card.body
-            tk.Label(body, text=g["title"], bg=PANEL, fg=g["color"],
-                     font=theme.font(26 if len(g["title"]) <= 12 else 20, True), wraplength=px(340), justify="left").pack(
-                anchor="w", pady=(px(6), px(4)))
+            name = tk.Label(body, text=g["title"], bg=PANEL, fg=g["color"],
+                            font=theme.font(26 if len(g["title"]) <= 12 else 20, True), wraplength=px(200), justify="left")
+            name.pack(anchor="w", pady=(px(6), px(4)))
+            bind_wraplength(name, body, margin=8)
             blurb = tk.Label(body, text=g["blurb"], bg=PANEL, fg=TEXT, wraplength=px(200),
                              justify="left", font=theme.font(13))
             blurb.pack(anchor="w", pady=(0, px(12)))
@@ -436,7 +448,7 @@ class LoungeScreen(tk.Frame):
         groups = nav.COURSE_GROUPS if key == "courses" else (
             ("", next(ids for k, _title, ids in nav.LOUNGE_PARTS if k == key)),)
         self._card_widgets, self._shown, self._spots = [], [], []
-        row = 0
+        row, span = 0, 3 if key == "workshop" else 1       # проекту — вся ширина: на карточке его снимок
         for title, ids in groups:
             if title:
                 head = tk.Label(self._grid, text=_t(title), bg=BG, fg=AMBER, font=theme.font(12, True), anchor="w")
@@ -444,12 +456,12 @@ class LoungeScreen(tk.Frame):
                 self._heads.append(head)
                 row += 1
             for i, gid in enumerate(ids):
-                spot = (row + i // 3, i % 3)
-                by_id[gid]["card"].grid(row=spot[0], column=spot[1], sticky="nsew", padx=px(6), pady=px(6))
+                spot = (row + i, 0) if span == 3 else (row + i // 3, i % 3)
+                by_id[gid]["card"].grid(row=spot[0], column=spot[1], columnspan=span, sticky="nsew", padx=px(6), pady=px(6))
                 self._card_widgets.append(by_id[gid]["card"])
                 self._shown.append(by_id[gid])
                 self._spots.append(spot)
-            row += (len(ids) + 2) // 3
+            row += len(ids) if span == 3 else (len(ids) + 2) // 3
         self._lobby_index = 0
         self._grid_canvas.yview_moveto(0)
         self._tell_shell()
@@ -466,6 +478,17 @@ class LoungeScreen(tk.Frame):
         c.configure(width=w)
         preview = next((g.get("preview") for g in GAMES if g["id"] == gid), None)
 
+        shot = _project_shot(gid, c)
+        if shot is not None:                    # у проекта — снимок готового приложения
+            c.shot = shot
+            c.configure(height=shot.height() + px(12))
+
+            def center(_e=None):
+                c.delete("all")
+                c.create_image(max(c.winfo_width(), 40) // 2, max(c.winfo_height(), 40) // 2, image=shot, tags="emblem")
+            c.bind("<Configure>", center)
+            self.after(50, center)
+            return
         path = emblem_file(gid)
         size, gap = px(72), px(14)
         left = gap + size if path else 0        # место под знак слева, рисунок — правее

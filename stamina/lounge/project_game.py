@@ -107,6 +107,8 @@ class ProjectGame(CourseGame):
         self.step_box.pack_forget()
         if not self._is_step():
             super()._show()
+            if self.item is None and self.lesson_idx == 0:
+                self._show_goal()
             return
         for w in (self.page.box, self.choices, self.work):
             w.pack_forget()
@@ -130,6 +132,20 @@ class ProjectGame(CourseGame):
             self._sample(it["run"])
         else:
             self.show_file(0)
+
+    def _show_goal(self) -> None:
+        """Первый урок открывается картинкой: вот что получится в конце."""
+        shot = project.root(self.course) / "shot.png"
+        try:
+            image = self._goal = tk.PhotoImage(file=str(shot), master=self)
+        except tk.TclError:
+            return
+        while image.width() > max(self.page.winfo_width() - px(40), px(420)):
+            image = self._goal = image.subsample(2)
+        self.page.configure(state=tk.NORMAL)
+        self.page.insert("2.0", "\n")
+        self.page.image_create("2.0", image=image)
+        self.page.configure(state=tk.DISABLED)
 
     def show_file(self, no: int) -> None:
         if not self.files:
