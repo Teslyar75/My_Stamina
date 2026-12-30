@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 from . import loader
 
 _COMMENTS = {"python": r"#[^\n]*", "sql": r"--[^\n]*", "html": r"<!--.*?-->", "css": r"/\*.*?\*/",
-             "js": r"/\*.*?\*/|(?<![:\"'`])//[^\n]*"}
+             "net": r"#[^\n]*", "js": r"/\*.*?\*/|(?<![:\"'`])//[^\n]*"}
 EMPTY = {"output": "", "error": "", "ok": False, "message": "", "image": ""}
 
 
@@ -44,6 +45,12 @@ def python_job(item: dict | None, code: str) -> dict:
     if item is None:
         return {"code": code, "mode": "run"}
     return {"code": code, "mode": "check", "check": item["check"], "solution": item["solution"]}
+
+
+def web_harness() -> str:
+    """Обвязка браузера: HTML, CSS, JavaScript и учебная сеть."""
+    here = Path(__file__).parent
+    return "\n".join((here / name).read_text(encoding="utf-8") for name in ("web_harness.js", "net_lab.js"))
 
 
 def web_job(lang: str, item: dict | None, code: str) -> dict:

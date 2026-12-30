@@ -1,6 +1,6 @@
 """Запуск HTML, CSS и JavaScript на десктопе: Edge или Chrome без окна.
 
-Страница собирается из ``web_harness.js`` и задания, браузер один раз её выполняет и
+Страница собирается из ``web_harness.js``, ``net_lab.js`` и задания, браузер один раз её выполняет и
 печатает готовый документ; заодно делает снимок для просмотра. Сеть браузеру закрыта.
 Веб эту часть не использует: там та же обвязка работает в рамке на странице курса.
 """
@@ -18,7 +18,8 @@ import threading
 import urllib.parse
 from pathlib import Path
 
-HARNESS = Path(__file__).with_name("web_harness.js")
+from . import checker
+
 TIMEOUT = 20
 SIZE = (640, 380)
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -43,7 +44,7 @@ def browser() -> str:
 def page(jobs: list[dict]) -> str:
     """Документ с обвязкой и заданиями. ``</`` экранируется, чтобы код ученика не закрыл script."""
     data = json.dumps(jobs, ensure_ascii=True).replace("</", "<\\/")
-    harness = HARNESS.read_text(encoding="utf-8").replace("</", "<\\/")
+    harness = checker.web_harness().replace("</", "<\\/")
     return (f'<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Курс</title><script>{harness}</script></head>'
             f"<body></body><script>(async () => {{ const r = []; for (const j of {data}) r.push(await runWebJob(j)); return r; }})()"
             ".then((r) => { const s = document.createElement('script');"

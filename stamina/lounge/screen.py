@@ -25,7 +25,7 @@ from .linux_trainer import LinuxTrainerGame
 from .powershell_trainer import PowerShellTrainerGame
 from .course_game import (
     AlgorithmsCourse, ArchitectureCourse, CssCourse, DataScienceCourse, GolangCourse, HtmlCourse, JavascriptCourse,
-    MlCourse, MongoCourse, NeuralCourse, PatternsCourse, PythonCourse, PytorchCourse, SqlCourse,
+    MlCourse, MongoCourse, NetworksCourse, NeuralCourse, PatternsCourse, PythonCourse, PytorchCourse, SqlCourse,
 )
 from .project_game import PlayerProject
 from .courses import loader as course_loader
@@ -273,6 +273,11 @@ GAMES += [
                  _t("Тензоры, autograd, nn.Module, цикл обучения, данные и отладка."),
                  AMBER, [("opt.zero_grad()", AMBER), ("loss = loss_fn(model(xb), yb)", AMBER),
                          ("loss.backward()", AMBER), ("opt.step()", AMBER), ("acc 0.981", CYAN)]),
+    _course_card(NetworksCourse, _t("СЕТИ"), _t("ОТ ПРОВОДА ДО САЙТА"),
+                 _t("Адреса, маршруты, DNS, HTTPS, NAT и защита. Команды идут в учебную сеть, а путь пакета виден на схеме."),
+                 GREEN, [("pc1$ ping 10.0.0.10", AMBER), ("64 bytes from 10.0.0.10: ttl=63", TEXT),
+                         ("pc1$ curl http://shop.star/", AMBER), ("HTTP/1.1 200 OK", TEXT),
+                         ("pc1 ─ sw1 ─ r1 ─ srv", CYAN)]),
     _course_card(AlgorithmsCourse, _t("АЛГОРИТМЫ"), _t("СТРУКТУРЫ ДАННЫХ"),
                  _t("Сложность, поиск, сортировки, деревья, графы, динамика. Проверка замечает медленные решения."),
                  CYAN, [("while lo < hi:", AMBER), ("    mid = (lo + hi) // 2", TEXT), ("    if a[mid] < x:", TEXT),

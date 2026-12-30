@@ -54,13 +54,13 @@ LOUNGE_TITLES = {
     "course_javascript": "JAVASCRIPT", "course_datascience": "DATA SCIENCE", "course_ml": "MACHINE LEARNING",
     "course_neural": t("НЕЙРОННЫЕ СЕТИ"), "course_pytorch": "PYTORCH", "course_algorithms": t("АЛГОРИТМЫ"),
     "course_patterns": t("ПАТТЕРНЫ И SOLID"), "course_architecture": t("АРХИТЕКТУРА ПО"),
-    "project_player": t("СВОЙ ПРОИГРЫВАТЕЛЬ"),
+    "course_networks": t("СЕТИ"), "project_player": t("СВОЙ ПРОИГРЫВАТЕЛЬ"),
 }
 COURSE_GROUPS = (
     (t("ЯЗЫКИ И БАЗЫ ДАННЫХ"), ("course_python", "course_golang", "course_sql", "course_mongo")),
     (t("ВЕБ"), ("course_html", "course_css", "course_javascript")),
     (t("ДАННЫЕ И ИИ"), ("course_datascience", "course_ml", "course_neural", "course_pytorch")),
-    (t("ИНЖЕНЕРИЯ"), ("course_algorithms", "course_patterns", "course_architecture")),
+    (t("ИНЖЕНЕРИЯ"), ("course_networks", "course_algorithms", "course_patterns", "course_architecture")),
 )
 LOUNGE_PARTS = (
     ("games", t("ИГРЫ"), ("tetris", "snake", "breakout", "trainer")),

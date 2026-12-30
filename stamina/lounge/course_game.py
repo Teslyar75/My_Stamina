@@ -24,7 +24,7 @@ from .courses import checker, loader, progress, py_run, web_run
 from .ref_list import ScrollList
 
 LANG_NAMES = {"sql": "SQL · SQLite", "mongo": "mongosh", "go": "Go", "python": "Python",
-              "html": "HTML", "css": "CSS", "js": "JavaScript"}
+              "html": "HTML", "css": "CSS", "js": "JavaScript", "net": _t("учебная сеть")}
 _WORDS = {
     "python": "and as assert async await break class continue def del elif else except finally for from global if "
               "import in is lambda None nonlocal not or pass raise return True False try while with yield",
@@ -42,9 +42,11 @@ _WORDS = {
     "js": "async await break case catch class const continue default delete do else export extends false finally for from "
           "function get if import in instanceof let new null of return set static super switch this throw true try typeof "
           "undefined while yield",
+    "net": "ip ping traceroute dig curl nc ss systemctl iptables sysctl dhclient tcpdump ipcalc bridge cat echo addr route link "
+           "neigh add del set via dev default up down start stop",
 }
 _COMMENT = {"python": r"#[^\n]*", "sql": r"--[^\n]*", "html": r"<!--[\s\S]*?-->", "css": r"/\*[\s\S]*?\*/",
-            "js": r"/\*[\s\S]*?\*/|//[^\n]*"}
+            "net": r"#[^\n]*", "js": r"/\*[\s\S]*?\*/|//[^\n]*"}
 
 
 def highlight_rules(lang: str) -> list[tuple[str, re.Pattern]]:
@@ -686,3 +688,4 @@ ArchitectureCourse = _course("architecture", _t("АРХИТЕКТУРА ПО"))
 HtmlCourse = _course("html", _t("HTML"))
 CssCourse = _course("css", _t("CSS"))
 JavascriptCourse = _course("javascript", _t("JAVASCRIPT"))
+NetworksCourse = _course("networks", _t("КОМПЬЮТЕРНЫЕ СЕТИ"))
