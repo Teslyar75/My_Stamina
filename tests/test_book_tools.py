@@ -43,11 +43,11 @@ def test_mark_finds_its_place_after_trimming():
     assert bt.settle_mark(mark, "Темно.") is None
 
 
-@pytest.fixture
-def book(xp_app, monkeypatch):  # noqa: F811
+@pytest.fixture(params=["1500x900", "1024x740"])
+def book(request, xp_app, monkeypatch):  # noqa: F811
     monkeypatch.setattr(bt.edge_engine.tts_edge, "ready", lambda: True)
     app = xp_app(slides=False)
-    app.geometry("1500x900+0+0")
+    app.geometry(request.param + "+0+0")
     open_leaf(app, "speedread:book")
     scr = app.screens["speedread"]
     scr.lib.upsert_from_cargo(TEXT, TEXT, {})
@@ -109,9 +109,11 @@ def test_search_turns_the_page(book):
     a, b = book._page_range()
     assert a <= book.text.index("Утро номер 39") < b
     assert book.spread.find_withtag("marks") and book.lbl_find.cget("text") == "1 / 1"
-    x0, _y0, x1, _y1 = next(iter(book._span_boxes(*book._find[0])))
+    x0, y0, x1, y1 = next(iter(book._span_boxes(*book._find[0])))
     px0 = book._panel.winfo_rootx() - book.spread.winfo_rootx()
-    assert x1 <= px0 or x0 >= px0 + book._panel.winfo_width(), "панель закрыла найденное"
+    py0 = book._panel.winfo_rooty() - book.spread.winfo_rooty()
+    assert (x1 <= px0 or x0 >= px0 + book._panel.winfo_width()
+            or y1 <= py0 or y0 >= py0 + book._panel.winfo_height()), "панель закрыла найденное"
     book.toggle_find()
     assert not book._panel_visible() and not book.spread.find_withtag("marks")
 
@@ -141,6 +143,8 @@ def test_player_opens_with_every_button_visible(book):
     book._speech_status("голос Windows · вслух · 12% · ≈ 25 мин")
     book.pump()
     assert book.lbl_speech.winfo_width() >= book.lbl_speech.winfo_reqwidth(), "состояние чтения обрезано"
+    bottom = book.bot_bar.winfo_rooty() + book.bot_bar.winfo_height()
+    assert all(w.winfo_rooty() + w.winfo_height() <= bottom for w in row.winfo_children()), "строка ушла под край"
     book.enter_fullscreen()
     book.pump(0.7)
     assert book.player_row.winfo_ismapped()

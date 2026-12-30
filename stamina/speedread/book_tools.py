@@ -107,14 +107,13 @@ class BookTools:
         th = self._theme()
         self.player_row = row = tk.Frame(bar, bg=th["bar"])
         row.pack(side=tk.TOP, fill=tk.X)
+        self._speech_need = px(210)         # место под состояние только растёт: строки не прыгают на каждой фразе
 
         def btn(text, cmd, tip, width, color=None):
             b = HudButton(row, text, cmd, height=26, font_size=8, width=width, color=color or th["accent"])
-            b.pack(side=tk.LEFT, padx=px(1), pady=px(4))
             self._tip(b, tip)
             return b
 
-        tk.Frame(row, bg=th["bar"], width=px(10)).pack(side=tk.LEFT)
         self.btn_read = btn(_t("▶ ЧИТАТЬ"), self.speech_toggle, _t("Читать вслух с этого места (пробел — пауза)"),
                             96, GREEN)
         self.btn_stop = btn("■", self.speech_stop, _t("Остановить чтение (Esc)"), 28)
@@ -123,7 +122,6 @@ class BookTools:
         btn("−", lambda: self.speech_rate_delta(-1), _t("Голос медленнее"), 26)
         self.lbl_rate = tk.Label(row, text=self._rate_word(self.speech_rate()), bg=th["bar"], fg=th["bar_fg"],
                                  font=theme.font(8, True, mono=True))
-        self.lbl_rate.pack(side=tk.LEFT, padx=px(3))
         btn("+", lambda: self.speech_rate_delta(+1), _t("Голос быстрее"), 26)
         self.btn_voice = btn(self._voice_btn_text(), self.toggle_voices, _t("Выбрать голос чтеца"), 118)
         self.btn_sleep = btn(self._sleep_text(), self.sleep_next, _t("Таймер сна: через сколько замолчать"), 92)
@@ -131,7 +129,34 @@ class BookTools:
                             _t("Сохранить озвучку главы, чтобы слушать без интернета"), 78)
         self.lbl_speech = tk.Label(row, text="", bg=th["bar"], fg=th["bar_fg"], anchor="w",
                                    font=theme.font(9, True))
-        self.lbl_speech.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=px(8))
+        row.bind("<Configure>", lambda _e: self._flow_player())
+        self._flow_player()
+
+    def _flow_player(self) -> None:
+        """Разложить плеер по строкам: чему не хватило ширины, уходит ниже, а не обрезается."""
+        row = self.player_row
+        if row is None or not row.winfo_exists():
+            return
+        self._speech_need = max(self._speech_need, self.lbl_speech.winfo_reqwidth())
+        width = row.winfo_width() if row.winfo_width() > 1 else self.bot_bar.winfo_width()
+        room = (width if width > 1 else 10 ** 6) - px(10)
+        x, line, high = px(10), 0, px(34)
+        for w in row.winfo_children():
+            status = w is self.lbl_speech
+            need = self._speech_need if status else w.winfo_reqwidth()
+            if x + need > room and x > px(10):
+                x, line = px(10), line + 1
+            y = line * high + high // 2
+            if status:
+                w.place(x=x + px(6), y=y, anchor="w", width=max(1, room - x - px(6)))
+            else:
+                w.place(x=x, y=y, anchor="w")
+            x += need + px(3)
+        total = (line + 1) * high
+        if int(row.cget("height")) != total:
+            row.configure(height=total)
+        if int(self.bot_bar.cget("height")) != px(36) + total:
+            self.bot_bar.configure(height=px(36) + total)
 
     def _fit_player(self, bar: tk.Frame) -> None:
         opened = self._player_open()
@@ -140,7 +165,8 @@ class BookTools:
         self.player_row = None
         if opened:
             self._build_player(bar)
-        bar.configure(height=px(70 if opened else 36))
+        else:
+            bar.configure(height=px(36))
         self.btn_loud.set_active(opened)
 
     def _put(self, name: str, text: str) -> None:
@@ -436,8 +462,11 @@ class BookTools:
         th = self._theme()
         f = self._panel = tk.Frame(area, bg=th["bar"], highlightthickness=1, highlightbackground=th["accent"])
         w = min(px(self._panel_width), area.winfo_width() - px(20))
+        if self.mode != "scroll":
+            w = min(w, area.winfo_width() // 2 - px(16))        # не шире страницы: соседняя остаётся видна
+        self._panel_w = w = max(w, px(200))
         h = min(px(460), area.winfo_height() - px(20))
-        f.place(relx=1.0, x=-px(10), y=px(10), anchor="ne", width=max(w, px(200)), height=max(h, px(120)))
+        f.place(relx=1.0, x=-px(10), y=px(10), anchor="ne", width=w, height=max(h, px(120)))
         self.panel_head = tk.Frame(f, bg=th["bar"])
         self.panel_head.pack(fill=tk.X)
         HudButton(self.panel_head, "✕", self._panel_close, height=26, font_size=8, width=28, color=AMBER).pack(
@@ -460,7 +489,7 @@ class BookTools:
         row.pack(fill=tk.X, padx=px(6), pady=px(3))
         for s, fg, font in ((title, th["accent"], theme.font(8, True)), (text, th["bar_fg"], theme.font(10))):
             lab = tk.Label(row, text=s, bg=th["bar"], fg=fg, font=font, anchor="w", justify="left",
-                           wraplength=px(self._panel_width - 70), cursor="hand2")
+                           wraplength=self._panel_w - px(70), cursor="hand2")
             lab.pack(fill=tk.X)
             lab.bind("<Button-1>", lambda _e: go())
         return row
@@ -522,12 +551,21 @@ class BookTools:
         self._find_count()
 
     def _panel_aside(self) -> None:
-        """Найденное на правой странице — панель слева, и наоборот."""
+        """Найденное на правой странице — панель слева, и наоборот; тесно — выше или ниже него."""
         if self.mode == "scroll" or not self._panel_visible():
             return
         box = next(iter(self._span_boxes(*self._find[self._find_i])), None)
         left = box is not None and box[2] > self.spread.winfo_width() / 2
-        self._panel.place_configure(relx=0.0 if left else 1.0, x=px(10) if left else -px(10),
+        wide, high = self.spread.winfo_width(), self.spread.winfo_height()
+        gap = px(10)
+        top, tall = gap, max(min(px(460), high - 2 * gap), px(120))
+        if box is not None:
+            x0 = gap if left else wide - gap - self._panel_w
+            if box[0] < x0 + self._panel_w and box[2] > x0:     # одна широкая страница: сбоку места нет
+                above, below = box[1] - 2 * gap, high - box[3] - 2 * gap
+                tall = max(min(tall, max(above, below)), px(80))
+                top = gap if above >= below else high - gap - tall
+        self._panel.place_configure(relx=0.0 if left else 1.0, x=gap if left else -gap, y=top, height=tall,
                                     anchor="nw" if left else "ne")
 
     def _find_count(self) -> None:

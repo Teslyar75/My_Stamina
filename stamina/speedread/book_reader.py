@@ -1115,6 +1115,7 @@ class BookReaderPage(BookTools, tk.Frame):
             if notice:
                 txt = f"{notice} · {txt}"
         lbl.configure(text=txt)
+        self._flow_player()
 
     # -- события очереди -----------------------------------------------------
     def _ensure_tts_tick(self) -> None:
