@@ -54,6 +54,7 @@ class WrapEntry(tk.Text):
                          highlightbackground=LINE_HI, highlightcolor=CYAN, padx=px(3), pady=px(2), bd=0)
         self.maxlines = maxlines
         self._bsize = self._cur = size
+        self._fresh = True          # новый текст или базовый кегль: подбираем без запаса
         self.on_resize = None
         tags = list(self.bindtags())
         tags.insert(tags.index("Text"), "WrapEntryNoNL")
@@ -65,14 +66,21 @@ class WrapEntry(tk.Text):
 
     def _on_mod(self, _e=None) -> None:
         self.edit_modified(False)
+        self._fresh = True
         self.after_idle(self._fit)
 
     def set_size(self, size: int) -> None:
         """Base font size (focus mode rescales it); the field may shrink it by up to 2pt to stay one line."""
         self._bsize = size
+        self._fresh = True
         self.after_idle(self._fit)
 
     def _fit(self) -> None:
+        """Кегль, при котором текст помещается в одну строку.
+
+        Ширина поля зависит от кегля: он меняет запрошенную ширину, и столбец grid с uniform
+        сдвигается на пиксель. Поэтому увеличиваем кегль только с запасом: без него поле и столбец
+        гоняли друг друга без конца, и update_idletasks() не возвращался."""
         import tkinter.font as tkfont
         try:
             text = self.get()
@@ -81,9 +89,11 @@ class WrapEntry(tk.Text):
             return
         size = self._bsize
         one = not text
+        fresh, self._fresh = self._fresh, False
         if avail > 10 and text:
             for sz in range(self._bsize, max(6, self._bsize - 2) - 1, -1):
-                if tkfont.Font(font=theme.font(sz)).measure(text) <= avail:
+                slack = px(4) if sz > self._cur and not fresh else 0
+                if tkfont.Font(font=theme.font(sz)).measure(text) + slack <= avail:
                     size, one = sz, True
                     break
         if self._cur != size:
@@ -117,6 +127,7 @@ class WrapEntry(tk.Text):
 
     def insert(self, _i, text, *a) -> None:
         super().insert("end", text.replace("\n", " "), *a)
+        self._fresh = True
         self.after_idle(self._fit)
 
 
