@@ -603,6 +603,7 @@ class MobileModulePanel(tk.Frame):
 
     def _open_module(self, url: str) -> None:
         from stamina.mobile_module.webview_host import EmbeddedBrowser
+        self.current_url = url                 # нужен и кнопке «Открыть в браузере», если окно не встроится
         self.fallback.place_forget()
         if self.browser is None:
             self.browser = EmbeddedBrowser(self.body, on_ready=self._on_browser_ready,
@@ -616,7 +617,6 @@ class MobileModulePanel(tk.Frame):
                                 err + "\n\n" + _t("Модуль можно открыть в обычном браузере."), browser=True)
             return
         self._state = "web"
-        self.current_url = url
         self.bridge.opened(url)
         self.browser.load(url)
         self.browser.set_visible(not self.collapsed)
@@ -672,8 +672,27 @@ class MobileModulePanel(tk.Frame):
         webbrowser.open(self.current_url or MODULE_URL)
 
 
-def open_module(app, module: str = "languages") -> MobileModulePanel:
-    """Открыть (или поднять) плавающее окно модуля."""
+def _embeds() -> bool:
+    """Окно модуля держится на WebView2, а он есть только в Windows."""
+    return sys.platform == "win32"
+
+
+def _open_in_browser(module: str) -> bool:
+    """Linux: радио, проигрыватель и читалка открываются в обычном браузере. Связи с программой там нет."""
+    url = media_url(MODULES[module])
+    if not url or not webbrowser.open(url):
+        return False
+    if module in ("radio", "player"):          # звук играет в одном месте
+        from stamina.radio.engine import get_engine
+        if get_engine().playing:
+            get_engine().stop()
+    return True
+
+
+def open_module(app, module: str = "languages") -> MobileModulePanel | None:
+    """Открыть (или поднять) плавающее окно модуля; None — модуль открыт в обычном браузере."""
+    if module != "languages" and not _embeds() and _open_in_browser(module):
+        return None
     panel = current_panel(module)
     if panel is None:
         panel = _panels[module] = MobileModulePanel(app, module)

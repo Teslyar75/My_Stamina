@@ -182,6 +182,7 @@ def test_open_modules_return_after_skin_change(monkeypatch) -> None:
     monkeypatch.setattr(panel, "_panels", {})
     monkeypatch.setattr(panel, "_open", set())
     monkeypatch.setattr(panel, "_hooked", None)
+    monkeypatch.setattr(panel, "_embeds", lambda: True)
     panel.open_module(app, "radio")
     panel.open_module(app)                      # окно языков, как и раньше, само не возвращается
     for _ in range(2):
@@ -190,6 +191,21 @@ def test_open_modules_return_after_skin_change(monkeypatch) -> None:
             hook()
     assert len(hooks) == 1
     assert shown == ["radio", "languages", "radio", "radio"]
+
+
+@pytest.mark.parametrize("name", ["radio", "player", "reader"])
+def test_linux_opens_the_module_itself_in_a_browser(monkeypatch, name) -> None:
+    """Без WebView2 открывается сборка модуля, а не адрес сервера языков; радио программы замолкает."""
+    opened, stopped = [], []
+    from stamina.radio import engine
+    monkeypatch.setattr(engine, "get_engine", lambda: types.SimpleNamespace(playing=True, stop=lambda: stopped.append(1)))
+    monkeypatch.setattr(panel, "_embeds", lambda: False)
+    monkeypatch.setattr(panel, "MobileModulePanel", lambda *_a: pytest.fail("окно Windows на Linux"))
+    monkeypatch.setattr(panel.webbrowser, "open", lambda url: opened.append(url) or True)
+    assert panel.open_module(None, name) is None
+    assert opened[0].endswith(f"/{name}-module/")
+    assert b"<html" in _get(opened[0])[1]
+    assert bool(stopped) == (name != "reader")
 
 
 @pytest.mark.parametrize("name", ["radio", "player", "reader"])
