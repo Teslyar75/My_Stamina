@@ -113,8 +113,8 @@ class AltRadioPanel:
         self.frame.bind("<Enter>", self._enter, add="+")
         self.frame.bind("<Leave>", self._leave, add="+")
 
-        # перетаскивание за заголовок (и за ярлычок); двойной щелчок — на место
-        self.drag = drag.Dragger(self.frame, host, [self.grip], drag.load(st, POS_KEY), self._pos_changed)
+        # перетаскивание за всю полосу заголовка и строку трека; двойной щелчок — на место
+        self.drag = drag.Dragger(self.frame, host, [self.grip, head, self.track], drag.load(st, POS_KEY), self._pos_changed)
         self.tab_drag = drag.Dragger(self.tab, host, [], None, self._pos_changed)
         host.bind("<Configure>", lambda _e: self._reposition(), add="+")
 

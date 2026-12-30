@@ -1,4 +1,6 @@
-"""Текст → голос: Орион и гид говорят голосами Windows, без интернета.
+"""Текст → голос: Орион говорит живым голосом (`live.py`), гид и запасной путь — голосами Windows.
+
+Всё ниже — про голоса компьютера, им интернет не нужен.
 
 Озвучка идёт в отдельном процессе PowerShell (`say.ps1` рядом с этим файлом), поэтому
 интерфейс не замирает на время речи. Если пилот задал новую фразу, пока звучит прежняя,
@@ -21,6 +23,7 @@ import tempfile
 import threading
 from pathlib import Path
 
+from stamina.voice import live
 from stamina.voice.engine import guess_lang
 
 HERE = Path(__file__).resolve().parent
@@ -38,6 +41,11 @@ def _test_silent() -> bool:
     return v in {"1", "true", "yes", "on"}
 
 
+
+
+def live_for(voice: str, lang: str, role: str = "") -> bool:
+    """Говорить живым голосом? Гид рассказывает по часам, ждать сеть ему нельзя."""
+    return role != "guide" and not _test_silent() and live.wants(voice, lang)
 
 
 def say_script() -> Path:
@@ -92,7 +100,11 @@ def _linux_cmd(tool: str, phrase: str, *, lang: str, rate: int, volume: int, out
 
 
 def available() -> bool:
-    """Можно ли говорить: Windows + PowerShell + say.ps1, либо espeak-ng / spd-say на Linux."""
+    """Можно ли говорить: живым голосом, Windows + PowerShell + say.ps1, либо espeak-ng / spd-say на Linux."""
+    return (not _test_silent() and live.ee.tts_edge.ready()) or available_local()
+
+
+def available_local() -> bool:
     if sys.platform == "win32":
         return bool(powershell()) and say_script().is_file()
     return bool(linux_tool())
@@ -130,15 +142,28 @@ def speak(text: str, *, voice: str = "", rate: int = 0, volume: int = 100,
 
     `lang` — язык текста (`ru`, `en`): по нему выбирается голос, иначе определяется сам.
     """
-    global _proc
     if _test_silent():
         return False
     phrase = speech_text(text)
-    if not phrase or not available():
+    if not phrase:
         return False
-    if not lang:
-        lang = guess_lang(phrase)
+    lang = lang or guess_lang(phrase)
+    if live_for(voice, lang, role):
+        stop()
+        return live.start(phrase, voice, rate, lang,
+                          lambda rest: _speak_local(rest, rate=rate, volume=volume, lang=lang, role=role))
     stop()
+    return _speak_local(phrase, voice=voice, rate=rate, volume=volume, lang=lang, role=role)
+
+
+def _speak_local(phrase: str, *, voice: str = "", rate: int = 0, volume: int = 100, lang: str = "",
+                 role: str = "") -> bool:
+    """Голос компьютера."""
+    global _proc
+    if not available_local():
+        return False
+    if voice == live.COMPUTER or voice in live.ee.NAMES:
+        voice = ""
     tool = linux_tool()
     if tool:
         if voice and voice not in {r[1] for r in voice_rows()}:
@@ -195,7 +220,12 @@ def cache_dir() -> Path:
 
 
 def cache_path(text: str, *, voice: str = "", lang: str = "", role: str = "") -> Path:
+    phrase = speech_text(text)
+    if live_for(voice, lang or guess_lang(phrase), role):
+        return live.file_of(phrase, voice, lang or guess_lang(phrase))
     import hashlib
+    if voice == live.COMPUTER:
+        voice = ""
     key = "|".join((speech_text(text), voice, lang, role)).encode("utf-8")
     return cache_dir() / (hashlib.sha1(key).hexdigest()[:20] + ".wav")
 
@@ -203,8 +233,14 @@ def cache_path(text: str, *, voice: str = "", lang: str = "", role: str = "") ->
 def render(text: str, *, voice: str = "", lang: str = "", role: str = "", timeout: float = 30.0) -> Path | None:
     """Синтезировать фразу в WAV заранее (блокирует — вызывать из потока). None — не вышло."""
     phrase = speech_text(text)
-    if not phrase or not available():
+    if not phrase:
         return None
+    if live_for(voice, lang or guess_lang(phrase), role):
+        return live.render(phrase, voice, lang or guess_lang(phrase))
+    if not available_local():
+        return None
+    if voice == live.COMPUTER:
+        voice = ""
     out = cache_path(phrase, voice=voice, lang=lang, role=role)
     if out.is_file() and out.stat().st_size > 1000:
         return out
@@ -239,6 +275,11 @@ def play_cached(text: str, *, voice: str = "", lang: str = "", role: str = "") -
     out = cache_path(text, voice=voice, lang=lang, role=role)
     if not out.is_file():
         return False
+    if out.suffix == ".mp3":                     # живой голос: файл уже на диске, сеть не нужна
+        stop()
+        phrase = speech_text(text)
+        return live.start(phrase, voice, 0, lang or guess_lang(phrase),
+                          lambda rest: _speak_local(rest, lang=lang, role=role))
     if sys.platform != "win32":
         player = _player()
         if not player:
@@ -263,6 +304,7 @@ def play_cached(text: str, *, voice: str = "", lang: str = "", role: str = "") -
 def stop() -> None:
     """Оборвать текущую речь (если говорит)."""
     global _proc
+    live.stop()
     with _lock:
         if _proc is not None and _proc.poll() is None:
             try:
@@ -279,6 +321,8 @@ def stop() -> None:
 
 
 def speaking() -> bool:
+    if live.speaking():
+        return True
     with _lock:
         return _proc is not None and _proc.poll() is None
 

@@ -38,7 +38,7 @@ _PLAY = (
 
 #: Разные дикторы одного языка: похожие звуки учат различать не по одному голосу.
 CAST = {
-    "en": ("en-US-AriaNeural", "en-US-GuyNeural", "en-US-JennyNeural", "en-US-AndrewNeural", "en-GB-SoniaNeural",
+    "en": ("en-US-AriaNeural", "en-US-GuyNeural", "en-US-JennyNeural", "en-US-BrianNeural", "en-GB-SoniaNeural",
            "en-GB-RyanNeural"),
     "de": ("de-DE-KatjaNeural", "de-DE-ConradNeural", "de-DE-AmalaNeural"),
     "es": ("es-ES-ElviraNeural", "es-ES-AlvaroNeural"),

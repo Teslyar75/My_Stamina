@@ -17,6 +17,13 @@
     %%start / %%solution / %%check / %%hint / %%require / %%forbid / %%need / %%page / %%after
 
 ``%%page`` — готовая страница для курсов CSS и JavaScript, она видна в условии.
+Шаги большого проекта («Мастерская», см. ``project.py``):
+
+    +> путь | xp        файл ученик пишет сам; через «;» — несколько, «путь @ stages/1» — другой образец
+    <+ путь | xp        файлы выдаются готовыми, путь может быть маской
+    $> Название | xp    сделать руками: %%run — команды, %%expect / %%gone — что должно появиться или
+                        исчезнуть, %%auto — проверка, которую запускает программа
+
 ``%%hint``, ``%%require``, ``%%forbid`` можно повторять. id заданий — ``урок.номер``.
 """
 from __future__ import annotations
@@ -44,11 +51,15 @@ COURSES = (
     ("javascript", "js"),
 )
 COURSE_IDS = tuple(c for c, _ in COURSES)
-LANG = dict(COURSES)
+#: Большие проекты «Мастерской»: код живёт в папке ученика.
+PROJECTS = (("player", "project"),)
+LANG = dict(COURSES + PROJECTS)
 #: Исполняются в браузере: в вебе — у ученика, на десктопе — Edge/Chrome без окна.
 WEB = ("html", "css", "js")
 MULTI = ("hint", "require", "forbid")
 SECTIONS = ("start", "solution", "check", "need", "page", "after", *MULTI)
+STEP_SECTIONS = ("run", "expect", "gone", "auto", "own", "after")
+STEPS = ("file", "take", "do")
 
 
 class CourseError(ValueError):
@@ -83,7 +94,7 @@ def parse(text: str, name: str = "?") -> list[dict]:
             return
         if item is None:
             lesson["theory"] = body
-        elif item["kind"] == "code":
+        elif item["kind"] == "code" or item["kind"] in STEPS:
             if not section:
                 item["prompt"] = body
             elif section in MULTI:
@@ -132,15 +143,23 @@ def parse(text: str, name: str = "?") -> list[dict]:
             item, section = new_item("code", title=title.strip(), xp=int(xp or 20), prompt="", start="",
                                      solution="", check="", need="", page="", after="",
                                      hint=[], require=[], forbid=[]), ""
-        elif item is not None and item["kind"] == "code" and line.startswith("%%"):
+        elif line.startswith(("+> ", "<+ ", "$> ")):
+            flush()
+            name, _, xp = line[3:].partition("|")
+            kind = {"+>": "file", "<+": "take", "$>": "do"}[line[:2]]
+            paths = [p.strip() for p in name.split(";")] if kind != "do" else []
+            item, section = new_item(kind, title=name.strip() if kind == "do" else "", paths=paths,
+                                     xp=int(xp or 10), prompt="", run="", expect="", gone="", auto="", own="",
+                                     after=""), ""
+        elif item is not None and (item["kind"] == "code" or item["kind"] in STEPS) and line.startswith("%%"):
             flush()
             head, _, rest = line[2:].strip().partition(" ")
-            if head not in SECTIONS:
+            if head not in (SECTIONS if item["kind"] == "code" else STEP_SECTIONS):
                 fail(no, f"неизвестный раздел %%{head}")
             section = head
             if rest:
                 buf.append(rest)
-        elif item is not None and item["kind"] != "code":
+        elif item is not None and item["kind"] in ("quiz", "answer"):
             if line.startswith(("( ) ", "(*) ")) and item["kind"] == "quiz":
                 if line[1] == "*":
                     item["right"] = len(item["options"])
@@ -174,6 +193,10 @@ def _validate(lessons: list[dict], name: str) -> None:
                 raise CourseError(f"{name}.{it['id']}: нет верного варианта")
             if it["kind"] == "answer" and not it["accept"]:
                 raise CourseError(f"{name}.{it['id']}: нет ответа")
+            if it["kind"] in STEPS:
+                if not it["prompt"]:
+                    raise CourseError(f"{name}.{it['id']}: нужно условие")
+                continue
             if it["kind"] != "code" and not it["explain"]:
                 raise CourseError(f"{name}.{it['id']}: нет разбора")
             if it["kind"] == "code" and not (it["solution"] and it["prompt"] and it["hint"]):
@@ -184,7 +207,11 @@ def _validate(lessons: list[dict], name: str) -> None:
 def lessons(course: str) -> tuple[dict, ...]:
     if course not in LANG:
         raise KeyError(course)
-    return tuple(parse((DIR / f"{course}.md").read_text(encoding="utf-8"), course))
+    text = (DIR / f"{course}.md").read_text(encoding="utf-8")
+    if LANG[course] == "project":
+        from . import project
+        text = project.expand(course, text)
+    return tuple(parse(text, course))
 
 
 def find_item(course: str, item_id: str) -> tuple[dict, dict]:

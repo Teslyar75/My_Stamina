@@ -109,3 +109,6 @@ graphify-out/
 
 # Шрифт значков внутри готовых сборок мобильных модулей
 !stamina/mobile_module/media/**/build/
+
+# Учебный проект «Мастерской»: файлы ученика, а не настройки программы
+!stamina/lounge/courses/projects/**
