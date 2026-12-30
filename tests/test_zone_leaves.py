@@ -22,12 +22,12 @@ def ids(app):
 def test_lists_match_the_compartments():
     from stamina.comm_screen import CommScreen
     from stamina.english import langpack
-    from stamina.lounge.screen import GAMES
+    from stamina.lounge.screen import GAMES, PARTS
     from stamina.orion_screen import OrionScreen
     from stamina.speedread.screen import TABS
     inner = {zone: [k for k, _ in rows] for zone, rows in nav.INNER_LEAVES.items()}
-    assert inner["lounge"] == [g["id"] for g in GAMES]
-    assert dict(nav.INNER_LEAVES["lounge"]) == {g["id"]: g["title"] for g in GAMES}
+    assert inner["lounge"] == [p[0] for p in PARTS]
+    assert nav.LOUNGE_TITLES == {g["id"]: g["title"] for g in GAMES}
     assert inner["speedread"] == [k for k, _ in TABS]
     assert inner["orion"] == [k for k, _ in OrionScreen.TABS]
     assert inner["comm"] == [k for k in CommScreen._names() if k != "moderation"]
@@ -49,7 +49,7 @@ def test_right_ribbon_follows_the_top_one(xp_app):  # noqa: F811
         boxes = [app._xp_side._item_boxes[i] for i in ids(app)]
         assert len({b[0] for b in boxes}) == 1, "пункты стоят друг над другом"
         assert all(a[1] < b[1] for a, b in zip(boxes, boxes[1:]))
-    assert len(seen["settings"]) == 5 and len(seen["speedread"]) == 8 and len(seen["lounge"]) == 22
+    assert len(seen["settings"]) == 5 and len(seen["speedread"]) == 8 and len(seen["lounge"]) == 4
     press(app, "Left")
     assert ids(app) == seen[zones[-2]]
 
@@ -161,11 +161,11 @@ def test_up_from_the_first_dot_returns_to_sections(xp_app):  # noqa: F811
 def test_escape_steps_back_one_level(xp_app):  # noqa: F811
     app = start(xp_app, "lounge")
     press(app, "Down")
-    app._xp_side._move_focus(4)
-    press(app, "Left")
-    press(app, "Left")
+    press(app, "Down")                   # «Тренажёры»
+    for _ in range(3):
+        press(app, "Left")
     assert app._xp_side.chosen().id == "lounge:vim_trainer/m0/0"
-    for want in (1, 0):
+    for want in (2, 1, 0):
         press(app, "Escape")
         assert app._xp_side.depth == want
     press(app, "Escape")
@@ -177,9 +177,13 @@ def test_escape_steps_back_one_level(xp_app):  # noqa: F811
 def test_long_list_keeps_the_choice_visible(xp_app):  # noqa: F811
     app = start(xp_app, "lounge")
     app._xp_key_ribbon = app._xp_side
-    app._xp_side._move_focus([i.id for i in app._xp_side.items()].index("lounge:linux_trainer"))
+    app._xp_side._move_focus(1)
     press(app, "Left")
-    col = app._xp_side._cols[0]
+    press(app, "Down")
+    press(app, "Down")
+    assert app._xp_side.chosen().id == "lounge:linux_trainer"
+    press(app, "Left")
+    col = app._xp_side._cols[1]
     for _ in range(len(col.rows) + 3):
         press(app, "Down")
         assert col.first <= col.sel < col.first + col.size
@@ -203,6 +207,8 @@ def test_home_has_its_own_items(xp_app):  # noqa: F811
 
 @pytest.mark.parametrize("iid,check", [
     ("lounge:vim_trainer/m1/7", lambda a: a.screens["lounge"].game.lesson_idx == 7),
+    ("lounge:courses", lambda a: a.screens["lounge"].part == "courses" and a.screens["lounge"].game is None),
+    ("lounge:project_player/m3", lambda a: a.screens["lounge"].game.lesson["id"] == "storage"),
     ("lounge:docker_trainer/3", lambda a: a.screens["lounge"].game.mission_idx == 3),
     ("lounge:course_sql/m1", lambda a: a.screens["lounge"].game.lesson["module"] == nav.sub("lounge:course_sql")[1][1]),
     ("speedread:exercises/warm/E-SHL", lambda a: a.screens["speedread"].pages["exercises"].active is not None),
@@ -250,3 +256,14 @@ def test_return_from_a_place_starts_at_the_sections(xp_app):  # noqa: F811
     assert app._xp_key_ribbon is app._xp_top and app._xp_top.active_id() == "settings"
     press(app, "Right" if app._xp_top.items()[-1].id != "settings" else "Left")
     assert app._xp_top.active_id() != "settings"
+
+
+def test_dot_follows_the_part_of_the_lounge(xp_app):  # noqa: F811
+    app = xp_app(slides=False)
+    experienced.open_leaf(app, "lounge:course_sql")
+    app.update()
+    assert app._xp_side.active_id() == "lounge:courses"
+    app.screens["lounge"].show_lobby()
+    app.screens["lounge"].show_part("workshop")
+    app.update()
+    assert app._xp_side.active_id() == "lounge:workshop"

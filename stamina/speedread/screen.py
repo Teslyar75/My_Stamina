@@ -418,7 +418,9 @@ class OverviewPage(tk.Frame):
                                 lambda c=code: self.ctx.pages["exercises"].launch(c), today=code in day)
             card.grid(row=i // 4, column=i % 4, sticky="nsew", padx=px(3), pady=px(3))
         for c in range(4):
-            self.cards.grid_columnconfigure(c, weight=1)
+            # равные столбцы: иначе ширина зависела от переноса текста, а перенос от ширины,
+            # и при некоторых размерах окна раздел зависал
+            self.cards.grid_columnconfigure(c, weight=1, uniform="ex")
 
 
 def _scroll_keys(page, e) -> bool:

@@ -194,3 +194,15 @@
 - Общие примеры для всех четырёх версий — `tests/data_book_trim.json`: меняешь правила — обнови файл всюду.
 - «Мобильная читалка» и «На телефон» — первой строкой «Обзора» и в «Библиотеке»; окно — `mobile_module/panel.py`.
 - Тесты: `tests/test_book_trim.py`, `tests/test_reader_module.py`; веб — `test_book_trim.py`, `trimModal.test.tsx`.
+
+## «Книга»: голос и инструменты
+> Сверено по ветке `agent/claude/book-voices-workshop` (от 3.9.49), 30.12.2026. Где раздел ниже расходится с текстом выше, верен этот.
+
+| Десктоп | Роль | Сайт |
+|---|---|---|
+| `stamina/speedread/book_tools.py` | плеер, выбор голоса, таймер сна, глава на диск, поиск, закладки, карточка слова | `frontend/src/speedread/BookTools.tsx`, `useBookVoice.ts`, `bookText.ts` |
+| `stamina/voice/edge_engine.py` | живые голоса, запас фраз, повтор, второй голос, голос Windows | `backend/app/api_tts.py` + `useBookVoice.ts` |
+| `stamina/voice/live.py` | живой голос Ориона | `frontend/src/english/speak.ts` |
+
+Отличия сайта: закладки лежат в браузере (на десктопе — в speedread.json пилота); кнопки «сохранить главу» нет, звук хранит сервер.
+Тесты: `tests/test_book_tools.py`, `tests/test_edge_engine.py`, `tests/test_live_voice.py`; сайт — `bookText.test.ts`.

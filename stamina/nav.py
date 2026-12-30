@@ -43,6 +43,37 @@ ZONE_TITLES = {
 EXTRA_TITLES = {"help": t("СПРАВКА"), "honor": t("ДОСКА ПОЧЁТА"),
                 "achievements": t("ДОСТИЖЕНИЯ"), "homework": t("ЗАДАНИЯ")}
 
+# «Отдых»: части и что в них лежит. Порядок карточек и списков «Опытного пилота» — отсюда.
+LOUNGE_TITLES = {
+    "tetris": t("ТЕТРИС"), "snake": t("ЗМЕЙКА"), "breakout": t("АРКАНОИД"), "trainer": t("ТЕРРАФОРМЕР"),
+    "vim_trainer": t("VIM ТРЕНАЖЁР"), "docker_trainer": t("DOCKER ТРЕНАЖЁР"), "linux_trainer": t("LINUX ТРЕНАЖЁР"),
+    "powershell_trainer": t("POWERSHELL ТРЕНАЖЁР"), "course_sql": "SQL", "course_mongo": "MONGODB",
+    "course_python": "PYTHON", "course_golang": "GOLANG", "course_html": "HTML", "course_css": "CSS",
+    "course_javascript": "JAVASCRIPT", "course_datascience": "DATA SCIENCE", "course_ml": "MACHINE LEARNING",
+    "course_neural": t("НЕЙРОННЫЕ СЕТИ"), "course_pytorch": "PYTORCH", "course_algorithms": t("АЛГОРИТМЫ"),
+    "course_patterns": t("ПАТТЕРНЫ И SOLID"), "course_architecture": t("АРХИТЕКТУРА ПО"),
+    "project_player": t("СВОЙ ПРОИГРЫВАТЕЛЬ"),
+}
+COURSE_GROUPS = (
+    (t("ЯЗЫКИ И БАЗЫ ДАННЫХ"), ("course_python", "course_golang", "course_sql", "course_mongo")),
+    (t("ВЕБ"), ("course_html", "course_css", "course_javascript")),
+    (t("ДАННЫЕ И ИИ"), ("course_datascience", "course_ml", "course_neural", "course_pytorch")),
+    (t("ИНЖЕНЕРИЯ"), ("course_algorithms", "course_patterns", "course_architecture")),
+)
+LOUNGE_PARTS = (
+    ("games", t("ИГРЫ"), ("tetris", "snake", "breakout", "trainer")),
+    ("trainers", t("ТРЕНАЖЁРЫ"), ("vim_trainer", "docker_trainer", "linux_trainer", "powershell_trainer")),
+    ("courses", t("КУРСЫ"), tuple(i for _title, ids in COURSE_GROUPS for i in ids)),
+    ("workshop", t("МАСТЕРСКАЯ"), ("project_player",)),
+)
+LOUNGE_PART_IDS = tuple(p[0] for p in LOUNGE_PARTS)
+
+
+def lounge_part(game_id: str) -> str:
+    """В какой части «Отдыха» лежит игра, тренажёр, курс или проект."""
+    return next((key for key, _title, ids in LOUNGE_PARTS if game_id in ids), LOUNGE_PART_IDS[0])
+
+
 # Пункты внутри разделов: (внутренний ключ, подпись). Список лежит здесь, чтобы лента «Опытного
 # пилота» знала их число до сборки отсека. Совпадение с самими отсеками проверяет
 # tests/test_zone_leaves.py. Раздел без списка — один пункт, он сам.
@@ -52,15 +83,7 @@ INNER_LEAVES = {
     "speedread": (("overview", t("ОБЗОР")), ("reader", t("ГИПЕРДРАЙВ")), ("book", t("КНИГА")),
                   ("exercises", t("ТРЕНАЖЁРЫ")), ("library", t("БИБЛИОТЕКА")), ("books", t("ВСЕ КНИГИ")),
                   ("journal", t("ЖУРНАЛ")), ("settings", t("НАСТРОЙКИ"))),
-    "lounge": (("tetris", t("ТЕТРИС")), ("snake", t("ЗМЕЙКА")), ("breakout", t("АРКАНОИД")),
-               ("trainer", t("ТРЕНАЖЁР")), ("vim_trainer", t("VIM ТРЕНАЖЁР")),
-               ("docker_trainer", t("DOCKER ТРЕНАЖЁР")), ("linux_trainer", t("LINUX ТРЕНАЖЁР")),
-               ("powershell_trainer", t("POWERSHELL ТРЕНАЖЁР")), ("course_sql", "SQL"), ("course_mongo", "MONGODB"),
-               ("course_python", "PYTHON"), ("course_golang", "GOLANG"), ("course_datascience", "DATA SCIENCE"),
-               ("course_ml", "MACHINE LEARNING"), ("course_neural", t("НЕЙРОННЫЕ СЕТИ")), ("course_pytorch", "PYTORCH"),
-               ("course_algorithms", t("АЛГОРИТМЫ")), ("course_patterns", t("ПАТТЕРНЫ И SOLID")),
-               ("course_architecture", t("АРХИТЕКТУРА ПО")), ("course_html", "HTML"), ("course_css", "CSS"),
-               ("course_javascript", "JAVASCRIPT")),
+    "lounge": tuple((key, title) for key, title, _ids in LOUNGE_PARTS),
     "radio": (("air", t("ЭФИР")), ("receiver", t("ПРИЁМНИК"))),
     "comm": (("general", t("Общий чат")), ("rooms", t("Комнаты")), ("dm", t("Личные")), ("local", t("Этот компьютер"))),
     "orion": (("chat", t("ЧАТ")), ("agents", t("АГЕНТЫ")), ("archive", t("АРХИВ"))),
@@ -89,7 +112,8 @@ def current_leaf(screen: str | None, scr) -> str:
     if zone == "languages":
         key = getattr(scr, "current_lang", None)
     elif zone == "lounge":
-        key = getattr(scr, "game_id", None)
+        game = getattr(scr, "game_id", None)
+        key = lounge_part(game) if game else getattr(scr, "part", None)
     else:
         key = getattr(scr, "current_tab", None) or getattr(scr, "current", None)
     return f"{zone}:{key}" if zone in INNER_LEAVES and key else zone
@@ -207,9 +231,9 @@ def has_sub(iid: str) -> bool:
     if zone == "languages" and key:
         return bool(_language_rows(key, tail))
     if zone == "lounge":
-        if key in TERMINALS:
+        if key in TERMINALS or key in LOUNGE_PART_IDS:
             return not tail
-        if key == "vim_trainer" or key.startswith("course_"):
+        if key == "vim_trainer" or key.startswith(("course_", "project_")):
             return not tail or (len(tail) == 1 and tail[0].startswith("m"))
     return False
 
@@ -220,6 +244,9 @@ def sub(iid: str) -> list[tuple[str, str]]:
         return []
     head, *tail = iid.split("/")
     zone, _sep, key = head.partition(":")
+    if zone == "lounge" and key in LOUNGE_PART_IDS:
+        # Часть — только полка: у того, что на ней лежит, свой путь «lounge:vim_trainer».
+        return [(f"lounge:{i}", t(LOUNGE_TITLES[i])) for i in dict((p[0], p[2]) for p in LOUNGE_PARTS)[key]]
     if zone == "missions":
         rows = _mission_rows(tail)
     elif zone == "log":
@@ -309,7 +336,7 @@ def _lounge_modules(key: str) -> list[tuple[str, list[tuple[str, str]]]]:
     else:
         from stamina.lounge.courses import loader
         pairs = [(les["module"], f"{i + 1}. {les['title']}")
-                 for i, les in enumerate(loader.lessons(key.removeprefix("course_")))]
+                 for i, les in enumerate(loader.lessons(key.removeprefix("course_").removeprefix("project_")))]
     for i, (module, title) in enumerate(pairs):
         if not mods or mods[-1][0] != module:
             mods.append((module, []))

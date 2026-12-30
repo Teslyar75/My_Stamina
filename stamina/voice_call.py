@@ -10,6 +10,8 @@
 from __future__ import annotations
 
 
+import json
+import os
 import queue
 import random
 import threading
@@ -102,7 +104,10 @@ def pick_filler(lang: str, last: str | None = None, rng: random.Random | None = 
 
 
 def wav_seconds(path) -> float:
+    """Длина готовой фразы: WAV — по заголовку, mp3 живого голоса — по размеру (ровно 48 кбит/с)."""
     try:
+        if str(path).endswith(".mp3"):
+            return os.path.getsize(path) / 6000
         with wave.open(str(path), "rb") as w:
             return w.getnframes() / float(w.getframerate() or 1)
     except (OSError, wave.Error, EOFError):
@@ -119,19 +124,19 @@ def ui_lang() -> str:
 
 
 def pick_agent() -> dict:
-    """Агент текущего пилота, иначе агент Ориона по умолчанию."""
+    """Тот же агент, что открыт в чате «Ориона»: вопрос и ответ пилот должен видеть там."""
     from stamina import orion
-    try:
-        from stamina import agent_dialog, pilots
-        p = pilots.active()
-        pid = (p or {}).get("id") if isinstance(p, dict) else getattr(p, "id", None)
-        if pid:
-            rec = agent_dialog.agent_for_pilot(pid)
-            if rec:
-                return rec
-    except Exception:  # noqa: BLE001
-        pass
     return orion.active()
+
+
+def _voice_settings() -> dict:
+    """Настройки микрофона пилота — общие с кнопкой «ГОЛОС» в отсеке."""
+    try:
+        from stamina.storage import SETTINGS_PATH
+        data = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
 
 
 def context_line(where: str) -> str:
@@ -164,7 +169,9 @@ def ask_agent(rec: dict, text: str, context: str = ""):
 class VoiceCall:
     """Состояния: idle → listening → thinking → speaking → idle.
 
-    on_state(state, text) — показать статус (кнопка ОРИОН в шапке).
+    on_state(state, text) — показать статус (кнопка ОРИОН в шапке). Кроме состояний приходят
+    «ready» — микрофон включился, «level» — громкость, «partial» — что слышно на лету.
+    Нажатие во время записи отправляет сказанное, второе нажатие и Esc — отменяют.
     Зависимости подменяются в тестах: listener_factory, ask, tts, remember.
     """
 
@@ -184,6 +191,8 @@ class VoiceCall:
         self.where = ""
         self.state = "idle"
         self.listener = None
+        self._ready = False           # микрофон действительно включился
+        self._closing = False         # пилот сам закончил фразу
         self.rec: dict | None = None
         self._gen = 0                 # номер вызова: ответ отменённого вызова молча в историю
         self._q: queue.Queue = queue.Queue()
@@ -214,14 +223,24 @@ class VoiceCall:
         except Exception:  # noqa: BLE001
             pass
 
+    def _show(self, what: str, text: str = "") -> None:
+        """Показать ход записи, не меняя состояния вызова."""
+        try:
+            self.on_state(what, text)
+        except Exception:  # noqa: BLE001
+            pass
+
     def active(self) -> bool:
         return self.state != "idle"
 
     # --- управление ---
     def toggle(self) -> None:
-        """Кнопка ОРИОН / Home: начать вызов или отменить текущий."""
-        if self.state == "idle":
+        """Кнопка ОРИОН / Home: начать вызов, закончить фразу и отправить, дальше — отменить."""
+        if self.state in ("idle", "error"):
             self.start()
+        elif self.state == "listening" and self.listener is not None and self._ready and not self._closing:
+            self._closing = True
+            self.listener.stop()                 # распознанное придёт событием final
         else:
             self.cancel()
 
@@ -234,6 +253,7 @@ class VoiceCall:
         except Exception:  # noqa: BLE001
             self.where = ""
         self._gen += 1
+        self._ready = self._closing = False
         try:
             self.listener = self._make_listener()
             ok = self.listener.start() if self.listener is not None else False
@@ -256,7 +276,15 @@ class VoiceCall:
         model = stt.find_model(prefer=self._lang())
         if not model:
             return None
-        return stt.Listener(model_path=model, silence_sec=1.6, max_sec=40, idle_sec=10)
+        cfg = _voice_settings()
+
+        def sec(key: str, default: float) -> float:
+            try:
+                return max(0.5, float(cfg.get(key) or default))
+            except (TypeError, ValueError):
+                return default
+        return stt.Listener(model_path=model, silence_sec=sec("voice_silence_sec", 2.0),
+                            max_sec=min(60.0, sec("voice_max_sec", 60.0)), idle_sec=sec("voice_idle_sec", 12.0))
 
     def cancel(self) -> None:
         """Отмена: слушает — выкинуть фразу; думает — ответ уйдёт только в историю; говорит — замолчать."""
@@ -284,6 +312,13 @@ class VoiceCall:
             events, finished = [], True
         for ev in events:
             kind, val = (ev[0], ev[1]) if isinstance(ev, tuple) else (ev, "")
+            if kind == "status" and val == "listening":
+                self._ready = True
+                self._show("ready")
+            elif kind == "level":
+                self._show("level", f"{float(val or 0):.4f}")
+            elif kind == "partial" and val:
+                self._show("partial", str(val))
             val = str(val or "") if kind in ("final", "error") else ""
             if kind == "final":
                 text = (text + " " + val).strip()
@@ -303,8 +338,10 @@ class VoiceCall:
                 self._send(text)
             else:
                 from stamina import i18n
+                note = i18n.t("Не расслышал вопрос") if not err else i18n.t("Ошибка микрофона") + f": {err}"
+                self._save("system", "🎙 " + note)     # в чате видно, что вызов был и чем кончился
                 self._set("idle")
-                self._error(i18n.t("Не расслышал вопрос") if not err else i18n.t("Ошибка микрофона"))
+                self._error(note)
             return
         self.root.after(self.POLL_MS, self._poll_mic, gen)
 

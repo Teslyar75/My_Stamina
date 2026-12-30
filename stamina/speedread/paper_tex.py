@@ -98,7 +98,7 @@ def paper_photo(master: tk.Misc, w: int, h: int, variant: str = "paper") -> tk.P
     # округлить к шагу 32 — меньше пересозданий при resize
     wk, hk = (w // 32) * 32, (h // 32) * 32
     wk, hk = max(64, wk), max(64, hk)
-    key = (wk, hk, variant)
+    key = (wk, hk, variant, id(master.tk))        # картинка живёт в своём окне Tk
     if key in _cache:
         return _cache[key]
     try:
