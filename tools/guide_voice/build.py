@@ -5,6 +5,7 @@
     python tools/guide_voice/build.py            # только новые/изменённые фразы
     python tools/guide_voice/build.py --force    # переписать всё
     python tools/guide_voice/build.py --voices male
+    python tools/guide_voice/build.py --only help  # только справка F1, остальные записи как были
 
 Источники текста: stamina/guide_content/<lang>.json (заходы, шутки, факты, служебные
 фразы) и stamina/page_help.PAGES (справка F1 каждого окна). Голоса — OneCore
@@ -70,6 +71,7 @@ def main() -> int:
     ap.add_argument("--lang", default="ru")
     ap.add_argument("--voices", default=",".join(guide_idle.VOICES))
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--only", default="", help="озвучить фразы одного вида: help, joke, fact, system…")
     ap.add_argument("--tmp", default="", help="папка для WAV (по умолчанию системная временная)")
     a = ap.parse_args()
     ffmpeg = shutil.which("ffmpeg")
@@ -77,7 +79,7 @@ def main() -> int:
         print("ffmpeg не найден в PATH", file=sys.stderr)
         return 2
     out_dir = guide_idle.SOUND_ROOT / a.lang
-    old = guide_idle.load_manifest(a.lang) if not a.force else {}
+    old = guide_idle.load_manifest(a.lang) if a.only or not a.force else {}
     old_clips = old.get("clips", {})
     voices = [v for v in a.voices.split(",") if v in guide_idle.VOICES]
     tmp = Path(a.tmp or tempfile.mkdtemp(prefix="guide_voice_"))
@@ -88,13 +90,17 @@ def main() -> int:
     for cid, kind, text in items(a.lang):
         if cid in clips or any(t[0] == cid for t in todo):
             continue  # дубликат id — озвучиваем один раз
+        if a.only and kind != a.only:
+            if cid in old_clips:
+                clips[cid] = old_clips[cid]
+            continue
         h = guide_idle.text_hash(text)
         prev = old_clips.get(cid, {})
         files = {}
         for v in guide_idle.VOICES:
             rel = f"{v}/{cid}.mp3"
             mp3 = out_dir / rel
-            keep = prev.get("hash") == h and v in prev.get("files", {}) and mp3.exists()
+            keep = not a.force and prev.get("hash") == h and v in prev.get("files", {}) and mp3.exists()
             if v in voices and not keep:
                 mp3.parent.mkdir(parents=True, exist_ok=True)
                 wav = tmp / f"{v}_{cid}.wav"

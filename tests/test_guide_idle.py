@@ -33,10 +33,9 @@ def test_manifest_matches_content():
             continue
         assert clips[cid]["hash"] == g.text_hash(text), f"{cid}: текст изменён — пересоберите записи"
         assert g.clip_path(m, cid, "male") is not None, cid
-    for key in page_help.PAGES:
-        looked = g.help_lookup(key, m)  # точный клип или фолбэк на раздел
-        # записи может не быть: такую справку гид читает живым голосом (тест ниже)
-        assert looked is None or looked in clips, key
+    stale = [key for key in page_help.PAGES if clips.get(g.help_clip_id(key), {}).get("hash")
+             != g.text_hash(g.spoken_help(*page_help.content_for(key)))]
+    assert not stale, f"справку изменили — python tools/guide_voice/build.py --only help: {stale}"
     assert set(m["voices"]) == set(g.VOICES)
 
 
