@@ -102,3 +102,24 @@ def test_every_setting_is_explained_in_every_language(lang):
     assert not missing
     if lang != "uk":        # кириллица в латинских языках — забытый перевод
         assert not [s for s in _texts() if any("а" <= c <= "я" for c in d[s].lower())]
+
+
+def test_own_colours_keep_the_rest_readable():
+    from stamina import zen_colors as c
+    from stamina.zen import SERIKA_DARK as base
+    assert c.paint(base, None) == base and c.paint(base, {"bg": "red", "x": "#000000"}) == base
+    light = c.paint(base, {"bg": "#FFFFFF", "text": "#2c2e31"})
+    assert light["bg"] == "#ffffff" and light["main"] == base["main"]
+    assert c.contrast(light["sub"], light["bg"]) >= 2 and c.contrast(light["error"], light["bg"]) >= 2.5
+    red = c.paint(base, {"bg": "#d03a3a"})
+    assert red["error"] != base["error"] and c.contrast(red["error"], red["bg"]) >= 2.5
+    assert c.paint(base, {"main": "#3d9bff"})["caret"] == "#3d9bff"
+    assert c.weak(base) == "" and c.weak(c.paint(base, {"bg": "#d1d0c5"})) == c.WEAK["text"]
+    assert c.weak(c.paint(base, {"main": "#323437"})) == c.WEAK["main"]
+    for name, *three in c.THEMES:
+        p = c.paint(base, dict(zip(("bg", "text", "main"), three)))
+        assert c.contrast(p["text"], p["bg"]) >= 7 and c.contrast(p["main"], p["bg"]) >= 3, name
+        assert c.contrast(p["sub"], p["bg"]) >= 2 and c.contrast(p["error"], p["bg"]) >= 2.5, name
+        assert c.theme_of({k: p[k] for k in ("bg", "text", "main")}) == name
+    for role, swatches in c.SWATCHES.items():       # первый образец — цвет «serika dark»
+        assert swatches[0] == base[role] and len(set(swatches)) == 8 and c.normalize({role: swatches[1]})

@@ -143,11 +143,18 @@ def export() -> dict:
             texts.update((title, about, *(lab for _v, lab in choices)))
     for _i, name, about, _e in PROGRAMS:
         texts.update((name, about))
+    from stamina import zen_colors
+    texts.update(("Цвета", "Подстройка", "скин", "свой цвет", "свои цвета", "сбросить", *zen_colors.WEAK.values(),
+                  *(n for n, *_c in zen_colors.THEMES)))
+    for _k, name, about in zen_colors.ROLES:
+        texts.update((name, about))
     here, tr = Path(__file__).parent / "i18n", {}
     for lang in ("uk", "en", "de", "fr", "es", "it"):
         d = json.loads((here / f"{lang}.json").read_text(encoding="utf-8"))
         tr[lang] = {k: d[k] for k in sorted(texts) if d.get(k, k) != k}
-    return {"groups": GROUPS, "programs": PROGRAMS, "defaults": DEFAULTS, "keep": KEEP, "fails": FAILS, "texts": tr}
+    return {"groups": GROUPS, "programs": PROGRAMS, "defaults": DEFAULTS, "keep": KEEP, "fails": FAILS, "texts": tr,
+            "colors": {"roles": zen_colors.ROLES, "swatches": zen_colors.SWATCHES,
+                       "themes": zen_colors.THEMES, "weak": zen_colors.WEAK}}
 
 
 if __name__ == "__main__":
