@@ -61,6 +61,46 @@ class ZenCockpitTest(unittest.TestCase):
         self.app.destroy()
         pilots.reset_root()
 
+    def test_own_colours_from_the_settings_page(self):
+        """Образец щёлкнули — портал сразу в новом цвете, экран настроек остался; сброс возвращает палитру."""
+        from unittest import mock
+        from stamina.zen import SERIKA_DARK
+        self.app.show("bridge")
+        self.app.zen.toggle(True)
+        self.app.update()
+        self.app.zen.overlay.show_settings()
+        self.app.update()
+
+        def click(tag):
+            page = self.app.zen.overlay.settings_page
+            x0, y0, x1, y1 = page.bbox(tag)
+            page.yview_moveto(0)
+            page.event_generate("<Motion>", x=(x0 + x1) // 2, y=(y0 + y1) // 2)
+            page.event_generate("<Button-1>", x=(x0 + x1) // 2, y=(y0 + y1) // 2)
+            self.app.update()
+            return self.app.zen.overlay
+
+        ov = click("theme_8")                       # «Бумага»: три цвета сразу
+        self.assertEqual(self.app.store.settings["zen_colors"], {"bg": "#f4f1e8", "text": "#2c2e31", "main": "#c23b2e"})
+        ov = click("theme_1")
+        self.assertEqual((ov.pal_name, self.app.store.settings["zen_colors"]), ("skin", {}))
+        click("theme_0")
+        ov = click("color_bg_6")
+        self.assertEqual((ov.pal["bg"], str(ov.cv.cget("bg")), str(ov.settings_page.cget("bg"))), ("#ffffff",) * 3)
+        self.assertTrue(ov.settings_page.find_withtag("color_weak"))         # светлый шрифт на белом
+        ov = click("color_text_5")
+        self.assertTrue(ov.settings_page.find_withtag("color_weak"))         # жёлтый выбор на белом
+        with mock.patch("tkinter.colorchooser.askcolor", return_value=((1, 2, 3), "#123456")):
+            ov = click("color_main_own")
+        self.assertEqual(ov.pal["caret"], "#123456")
+        self.assertFalse(ov.settings_page.find_withtag("color_weak"))
+        self.assertEqual(self.app.store.settings["zen_colors"], {"bg": "#ffffff", "text": "#2c2e31", "main": "#123456"})
+        for role in ("bg", "text", "main"):
+            ov = click(f"color_{role}_reset")
+        self.assertEqual(ov.pal, SERIKA_DARK)
+        ov.hide_settings()
+        self.assertIsNotNone(ov.test)
+
     def test_long_text_scrolls_with_the_caret(self):
         """Длинный текст: курсор всегда на видимой строке, набранные строки уходят вверх."""
         self.app.geometry("1000x700")

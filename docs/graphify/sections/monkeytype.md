@@ -58,7 +58,7 @@
 ## Веб-аналог
 - В веб-репозитории `Wed_Star_Typing_Version` интеграция с Monkeytype реализована в `frontend/` и `backend/`
 - Веб-version использует те же API endpoints (`/users/<name>/profile`, `/results`)
-- Кэширование на фронте отличается (localStorage vs файл на десктопе)
+- Ник и профиль пилота — на сервере: `portal_state` (таблица и мостик) и `pilot_portal` (ApeKey, вкладка), сервер держит их одинаковыми. Панель «Бортжурнала» — `frontend/src/flightlog/MonkeytypePanel.tsx`
 - ApeKey веб-версии вводится в настройках аккаунта
 - Отправка результатов на сайт заблокирована API, веб-версия не делает этого
 

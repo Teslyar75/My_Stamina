@@ -90,6 +90,7 @@ DEFAULT_SETTINGS = {
     "zen_mode": False,  # «Слепая печать» в дзен-виде (Ctrl+M), stamina/zen.py
     "zen_palette": "serika", "zen_mt_mode": "words", "zen_mt_counts": {}, "zen_punct": False,
     "zen_numbers": False, "zen_acct_src": "all", "mt_prompt_done": False,
+    "zen_colors": {},          # свои цвета портала: фон, шрифт, активный выбор (stamina/zen_colors.py)
     "zen_opts": {},            # настройки тренировки портала (stamina/zen_options.py)
     "zen_caret": "underline",  # каретка портала: underline / line / block  # дзен: skin — цвета скина, serika — как Monkeytype «serika dark»
     "mt_username": "",  # Monkeytype: имя для публичного профиля (импорт, только чтение)

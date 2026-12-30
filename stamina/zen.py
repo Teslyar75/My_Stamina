@@ -15,7 +15,7 @@ import time
 import tkinter as tk
 import tkinter.font as tkfont
 
-from stamina import layouts, theme, zen_options
+from stamina import layouts, theme, zen_colors, zen_options
 from stamina.account_view import rrect
 from stamina.hotkeys import ALT, CTRL
 from stamina.i18n import t
@@ -91,7 +91,7 @@ class ZenOverlay(tk.Frame):
 
     def __init__(self, app, palette: str = "serika") -> None:
         self.pal_name = palette
-        self.pal = _palette(palette)
+        self.pal = zen_colors.paint(_palette(palette), app.store.settings.get("zen_colors"))
         super().__init__(app, bg=self.pal["bg"], highlightthickness=0, bd=0)
         self.app = app
         p = self.pal
@@ -483,9 +483,11 @@ class ZenOverlay(tk.Frame):
         from stamina import __version__
         vid = text(x1, fy, f"⑂ v{__version__}", anchor="e", font=sm, tag="ver")
         vb = cv.bbox(vid)
-        pid = text(vb[0] - int(H * 0.03), fy, "◐ " + ("serika dark" if self.pal_name != "skin" else t("скин")),
+        own = zen_colors.normalize(self.app.store.settings.get("zen_colors"))
+        pid = text(vb[0] - int(H * 0.03), fy,
+                   "◐ " + (t(zen_colors.theme_of(own) or "свои цвета") if own else "serika dark" if self.pal_name != "skin" else t("скин")),
                    anchor="e", font=sm, tag="pal")
-        cv.tag_bind("pal", "<Button-1>", lambda _e: (self.app.zen.set_palette(
+        cv.tag_bind("pal", "<Button-1>", lambda _e: (self.show_settings() if own else self.app.zen.set_palette(
             "skin" if self.pal_name != "skin" else "serika"), "break")[1])
         del pid
         if hide:
@@ -905,8 +907,48 @@ class ZenOverlay(tk.Frame):
         o = self.opts()
         h = zen_settings.draw(pg, o, self.pal, self.colw - 14, ui=self.f_ui, small=self.f_small,
                               on_change=lambda k, v: self._set_opts(zen_options.change(o, k, v)),
-                              on_program=lambda i: self._set_opts(zen_options.with_program(o, i)))
+                              on_program=lambda i: self._set_opts(zen_options.with_program(o, i)),
+                              colors=zen_colors.normalize(self.app.store.settings.get("zen_colors")),
+                              on_color=self._set_color, themes=self._themes(), on_theme=self._set_theme)
         pg.configure(scrollregion=(0, 0, self.colw, h))
+
+    def _set_color(self, role: str, value: str | None) -> None:
+        """value: цвет, "" — сбросить, None — выбрать свой в окне системы."""
+        now = zen_colors.normalize(self.app.store.settings.get("zen_colors"))
+        if value is None:
+            from tkinter import colorchooser
+            title = t(next(n for k, n, _a in zen_colors.ROLES if k == role))
+            value = colorchooser.askcolor(self.pal[role], parent=self, title=title)[1]
+            if not value or not self.winfo_exists():
+                return
+        now.pop(role, None)
+        if value:
+            now[role] = value
+        self._recolour(now)
+
+    def _themes(self) -> list[tuple]:
+        """Плитки тем: «serika dark», скин корабля и готовые."""
+        own = zen_colors.normalize(self.st.get("zen_colors"))
+        now = zen_colors.theme_of(own)
+        return [("serika", "serika dark", SERIKA_DARK, not own and self.pal_name != "skin"),
+                ("skin", t("скин"), _palette("skin"), not own and self.pal_name == "skin"),
+                *((n, t(n), {"bg": b, "text": x, "main": m}, n == now) for n, b, x, m in zen_colors.THEMES)]
+
+    def _set_theme(self, key: str) -> None:
+        if key in PALETTES:
+            self.st["zen_palette"] = key
+            self._recolour({})
+        else:
+            self._recolour(next(dict(zip(("bg", "text", "main"), c)) for n, *c in zen_colors.THEMES if n == key))
+
+    def _recolour(self, now: dict) -> None:
+        top = self.settings_page.yview()[0] if self.settings_page is not None else 0
+        self.app.zen.set_colors(now)        # портал перестроен в новых цветах — вернуть экран настроек
+        ov = self.app.zen.overlay
+        ov.update_idletasks()
+        ov._layout()
+        ov.show_settings()
+        ov.settings_page.yview_moveto(top)
 
     def hide_settings(self) -> None:
         if self.settings_page is not None:
@@ -1126,13 +1168,22 @@ class ZenController:
                 pass
             self.apply()
 
+    def set_colors(self, colors: dict) -> None:
+        self.app.store.settings["zen_colors"] = zen_colors.normalize(colors)
+        try:
+            self.app.store.save_settings()
+        except Exception:  # noqa: BLE001
+            pass
+        self.apply()
+
     def apply(self) -> None:
         """Показать/скрыть портал: он виден только на «Полёте» мостика."""
         show = self._wanted() and getattr(self.app, "current", None) == "bridge"
         was = self.on
         if show:
             pal = self.app.store.settings.get("zen_palette", "serika")
-            if self.overlay is None or self.overlay.pal_name != pal or self.overlay.pal != _palette(pal):
+            want = zen_colors.paint(_palette(pal), self.app.store.settings.get("zen_colors"))
+            if self.overlay is None or self.overlay.pal_name != pal or self.overlay.pal != want:
                 if self.overlay is not None:
                     self.overlay.destroy()
                 self.overlay = ZenOverlay(self.app, pal)
