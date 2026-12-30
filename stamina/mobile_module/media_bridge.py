@@ -102,7 +102,7 @@ class MediaBridge:
                 self.eng.stop()
             self._was_playing = False
             from stamina.mobile_module import panel as panels
-            for other in ("radio", "player"):
+            for other in ("radio", "player", "reader"):     # читалка читает вслух
                 p = panels.current_panel(other)
                 if p is not None and p is not self.panel:
                     p.bridge.send(type="pause")
