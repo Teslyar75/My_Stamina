@@ -309,8 +309,8 @@
     "it": "Libri ed esercizi di lettura veloce in un’app"
    },
    "about": {
-    "ru": "Мобильная часть отсека «Скорочтение». Откройте свою книгу или возьмите классику из каталога, уберите лишнее и читайте в обычном виде или в «Гипердрайве».",
-    "uk": "Мобільна частина відсіку «Швидкочитання». Відкрийте свою книгу або візьміть класику з каталогу, приберіть зайве й читайте у звичайному вигляді чи в «Гіпердрайві».",
+    "ru": "Мобильная часть отсека «Скорочтение». Откройте свою книгу или возьмите классику из каталога, уберите лишнее и читайте по страницам, лентой или в «Гипердрайве».",
+    "uk": "Мобільна частина відсіку «Швидкочитання». Відкрийте свою книгу або візьміть класику з каталогу, приберіть зайве й читайте сторінками, стрічкою чи в «Гіпердрайві».",
     "en": "The mobile side of the Speed Reading section. Open your own book or take a classic from the catalogue, trim the extras and read normally or in Hyperdrive.",
     "de": "Der mobile Teil des Bereichs „Schnelllesen“. Öffnen Sie Ihr Buch oder einen Klassiker aus dem Katalog, entfernen Sie Überflüssiges und lesen Sie normal oder im Hyperdrive.",
     "es": "La parte móvil de la sección «Lectura rápida». Abre tu libro o toma un clásico del catálogo, quita lo que sobra y lee de forma normal o en Hyperdrive.",
@@ -318,6 +318,33 @@
     "it": "La parte mobile della sezione «Lettura veloce». Apri il tuo libro o un classico dal catalogo, togli il superfluo e leggi normalmente o in Hyperdrive."
    },
    "features": [
+    {
+     "ru": "Три режима чтения: листать страницы, лента или один абзац в фокусе",
+     "uk": "Три режими читання: гортати сторінки, стрічка або один абзац у фокусі",
+     "en": "Three reading modes: turn pages, scroll, or focus on one paragraph",
+     "de": "Drei Lesemodi: blättern, rollen oder ein Absatz im Fokus",
+     "es": "Tres modos de lectura: páginas, continuo o un párrafo en foco",
+     "fr": "Trois modes de lecture : pages, défilement ou un paragraphe à la fois",
+     "it": "Tre modalità di lettura: pagine, scorrimento o un paragrafo alla volta"
+    },
+    {
+     "ru": "Чтение вслух, цитаты с заметками, закладки и поиск по книге",
+     "uk": "Читання вголос, цитати з нотатками, закладки та пошук у книзі",
+     "en": "Reading aloud, quotes with notes, bookmarks and search in the book",
+     "de": "Vorlesen, Zitate mit Notizen, Lesezeichen und Suche im Buch",
+     "es": "Lectura en voz alta, citas con notas, marcadores y búsqueda en el libro",
+     "fr": "Lecture à voix haute, citations annotées, signets et recherche dans le livre",
+     "it": "Lettura ad alta voce, citazioni con note, segnalibri e ricerca nel libro"
+    },
+    {
+     "ru": "Семь скинов, пять цветов бумаги, цель на день и серия дней",
+     "uk": "Сім скінів, п’ять кольорів паперу, мета на день і серія днів",
+     "en": "Seven skins, five paper colours, a daily goal and streaks",
+     "de": "Sieben Skins, fünf Papierfarben, Tagesziel und Serien",
+     "es": "Siete skins, cinco colores de papel, objetivo diario y rachas",
+     "fr": "Sept skins, cinq couleurs de papier, objectif du jour et séries",
+     "it": "Sette skin, cinque colori di carta, obiettivo del giorno e serie"
+    },
     {
      "ru": "Файлы TXT, MD, HTML, FB2, EPUB и вставка текста",
      "uk": "Файли TXT, MD, HTML, FB2, EPUB і вставлення тексту",
@@ -444,6 +471,15 @@
      "es": "Marcadores, marcas de lectura y tamaño de letra",
      "fr": "Favoris, repères de lecture et taille du texte",
      "it": "Segnalibri, segni di lettura e dimensione del testo"
+    },
+    {
+     "ru": "Семь скинов: свой или как в программе",
+     "uk": "Сім скінів: свій або як у програмі",
+     "en": "Seven skins: your own choice or the program’s",
+     "de": "Sieben Skins: eigene Wahl oder wie im Programm",
+     "es": "Siete skins: el tuyo o el del programa",
+     "fr": "Sept skins : le vôtre ou celui du programme",
+     "it": "Sette skin: il tuo o quello del programma"
     }
    ],
    "note": {

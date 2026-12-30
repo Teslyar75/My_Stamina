@@ -92,7 +92,7 @@ def pair(monkeypatch):
     monkeypatch.setattr(media_bridge, "get_engine", lambda: eng)
     monkeypatch.setattr(store, "save", lambda d: saved.append(json.loads(json.dumps(d))))
     out = {}
-    for m in ("radio", "player"):
+    for m in ("radio", "player", "reader"):
         p = Panel(m)
         p.bridge = media_bridge.MediaBridge(p)
         p.bridge.opened(f"http://127.0.0.1:18760/{m}-module/")
@@ -139,12 +139,13 @@ def test_only_one_source_plays(pair) -> None:
     say(p["radio"], "playing")
     assert eng.stopped == 1
     assert p["player"].sent[-1]["type"] == "pause" and not p["radio"].sent
+    assert p["reader"].sent[-1]["type"] == "pause", "книга вслух тоже умолкает"
     eng.playing = True
     for cb in list(eng.subs):
         cb()
     assert p["radio"].sent[-1]["type"] == "pause"
     p["radio"].bridge.closed()
-    assert len(eng.subs) == 1
+    assert len(eng.subs) == 2
 
 
 def test_phone_dialog_shows_a_code_for_every_app() -> None:
