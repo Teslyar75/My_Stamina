@@ -25,6 +25,7 @@ def test_first_eight_are_sequential():
 def test_terraformer_gets_two_digit_key():
     rows = dict((zone, key) for key, zone in _rows())
     assert rows["terraformer"] == "10"
+    assert rows["shop"] == "11", "новый отсек не сдвигает прежние номера"
 
 
 def test_fixed_keys_kept():

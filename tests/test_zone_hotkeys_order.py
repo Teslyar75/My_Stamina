@@ -8,7 +8,7 @@ def test_numbers_follow_header_order():
     """Позиция в шапке = номер клавиши: 1,2,3… без дыр."""
     rows = nav.zone_hotkeys(list(nav.ZONE_ORDER))
     # позиционные 1…8 — подряд; 0 и 9 закреплены за лабораторией и настройками
-    positional = [int(k) for k, _ in rows if k.isdigit() and k not in ("0", "9", "10")]
+    positional = [int(k) for k, _ in rows if k.isdigit() and len(k) == 1 and k not in ("0", "9")]
     assert positional == [1, 2, 3, 4, 5, 6, 7, 8], positional
     # и порядок зон совпадает с шапкой
     # zone_hotkeys отдаёт пары (клавиша, зона)

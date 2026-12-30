@@ -1,0 +1,381 @@
+{
+ "kinds": [
+  {
+   "id": "phone",
+   "title": {
+    "ru": "Приложения для телефона",
+    "uk": "Застосунки для телефона",
+    "en": "Apps for your phone",
+    "de": "Apps fürs Handy",
+    "es": "Aplicaciones para el móvil",
+    "fr": "Applications pour le téléphone",
+    "it": "App per il telefono"
+   }
+  }
+ ],
+ "apps": [
+  {
+   "id": "languages",
+   "kind": "phone",
+   "name": "MyLingoStar",
+   "title": {
+    "ru": "Иностранные языки",
+    "uk": "Іноземні мови",
+    "en": "Foreign languages",
+    "de": "Fremdsprachen",
+    "es": "Idiomas",
+    "fr": "Langues étrangères",
+    "it": "Lingue straniere"
+   },
+   "tagline": {
+    "ru": "Путь от A1 до C2: слова, произношение, грамматика и книги",
+    "uk": "Шлях від A1 до C2: слова, вимова, граматика й книги",
+    "en": "A path from A1 to C2: words, pronunciation, grammar and books",
+    "de": "Der Weg von A1 bis C2: Wörter, Aussprache, Grammatik und Bücher",
+    "es": "Un camino de A1 a C2: palabras, pronunciación, gramática y libros",
+    "fr": "Un parcours de A1 à C2 : mots, prononciation, grammaire et livres",
+    "it": "Un percorso da A1 a C2: parole, pronuncia, grammatica e libri"
+   },
+   "about": {
+    "ru": "Мобильная часть отсека «Иностранные языки». Приложение ведёт по урокам, проверяет произношение и напоминает, что пора повторить. Аккаунт и прогресс общие с программой и сайтом.",
+    "uk": "Мобільна частина відсіку «Іноземні мови». Застосунок веде уроками, перевіряє вимову й нагадує, що час повторити. Акаунт і прогрес спільні з програмою та сайтом.",
+    "en": "The mobile side of the Foreign Languages section. The app guides you through lessons, checks your pronunciation and reminds you what to review. Your account and progress are shared with the program and the website.",
+    "de": "Der mobile Teil des Bereichs „Fremdsprachen“. Die App führt durch Lektionen, prüft die Aussprache und erinnert ans Wiederholen. Konto und Fortschritt teilen sich App, Programm und Website.",
+    "es": "La parte móvil de la sección «Idiomas». La aplicación te guía por las lecciones, comprueba la pronunciación y te recuerda qué repasar. La cuenta y el progreso son comunes con el programa y el sitio.",
+    "fr": "Le volet mobile de la section « Langues étrangères ». L’application vous guide de leçon en leçon, vérifie la prononciation et rappelle quoi réviser. Le compte et la progression sont communs avec le programme et le site.",
+    "it": "La parte mobile della sezione «Lingue straniere». L’app ti guida tra le lezioni, controlla la pronuncia e ricorda cosa ripassare. Account e progressi sono condivisi con il programma e il sito."
+   },
+   "features": [
+    {
+     "ru": "Пять языков: английский, немецкий, испанский, французский, итальянский",
+     "uk": "П’ять мов: англійська, німецька, іспанська, французька, італійська",
+     "en": "Five languages: English, German, Spanish, French, Italian",
+     "de": "Fünf Sprachen: Englisch, Deutsch, Spanisch, Französisch, Italienisch",
+     "es": "Cinco idiomas: inglés, alemán, español, francés e italiano",
+     "fr": "Cinq langues : anglais, allemand, espagnol, français, italien",
+     "it": "Cinque lingue: inglese, tedesco, spagnolo, francese, italiano"
+    },
+    {
+     "ru": "Карточки слов с примерами и проверкой произношения",
+     "uk": "Картки слів із прикладами та перевіркою вимови",
+     "en": "Word cards with examples and a pronunciation check",
+     "de": "Wortkarten mit Beispielen und Ausspracheprüfung",
+     "es": "Tarjetas de palabras con ejemplos y control de pronunciación",
+     "fr": "Cartes de mots avec exemples et contrôle de la prononciation",
+     "it": "Schede di parole con esempi e controllo della pronuncia"
+    },
+    {
+     "ru": "Цель на день, серия дней и повторение по расписанию",
+     "uk": "Ціль на день, серія днів і повторення за розкладом",
+     "en": "A daily goal, day streaks and scheduled review",
+     "de": "Tagesziel, Tagesserie und Wiederholung nach Plan",
+     "es": "Objetivo diario, racha de días y repaso programado",
+     "fr": "Objectif du jour, série de jours et révisions planifiées",
+     "it": "Obiettivo del giorno, serie di giorni e ripasso programmato"
+    },
+    {
+     "ru": "Сохранённые уроки работают без сети",
+     "uk": "Збережені уроки працюють без мережі",
+     "en": "Saved lessons work offline",
+     "de": "Gespeicherte Lektionen funktionieren offline",
+     "es": "Las lecciones guardadas funcionan sin conexión",
+     "fr": "Les leçons enregistrées fonctionnent hors ligne",
+     "it": "Le lezioni salvate funzionano offline"
+    }
+   ],
+   "note": {
+    "ru": "Для всего курса нужен сервер Star Typing. Без него открывается демо без входа.",
+    "uk": "Для всього курсу потрібен сервер Star Typing. Без нього відкривається демо без входу.",
+    "en": "The full course needs a Star Typing server. Without one, a demo opens with no sign-in.",
+    "de": "Der ganze Kurs braucht einen Star-Typing-Server. Ohne ihn öffnet sich eine Demo ohne Anmeldung.",
+    "es": "El curso completo necesita un servidor Star Typing. Sin él se abre una demo sin registro.",
+    "fr": "Le cours complet nécessite un serveur Star Typing. Sans lui, une démo s’ouvre sans connexion.",
+    "it": "Il corso completo richiede un server Star Typing. Senza, si apre una demo senza accesso."
+   },
+   "color": "AMBER",
+   "platforms": [
+    "Android",
+    "iPhone"
+   ],
+   "size_mb": 44,
+   "ui_langs": 7,
+   "shots": 3,
+   "shot_langs": [
+    "ru",
+    "en"
+   ]
+  },
+  {
+   "id": "radio",
+   "kind": "phone",
+   "name": "Star Radio",
+   "title": {
+    "ru": "Мобильное радио",
+    "uk": "Мобільне радіо",
+    "en": "Mobile radio",
+    "de": "Mobiles Radio",
+    "es": "Radio móvil",
+    "fr": "Radio mobile",
+    "it": "Radio mobile"
+   },
+   "tagline": {
+    "ru": "Волны со всего мира у вас в кармане",
+    "uk": "Хвилі з усього світу у вашій кишені",
+    "en": "Stations from around the world in your pocket",
+    "de": "Sender aus aller Welt in der Hosentasche",
+    "es": "Emisoras de todo el mundo en tu bolsillo",
+    "fr": "Les stations du monde entier dans votre poche",
+    "it": "Stazioni da tutto il mondo in tasca"
+   },
+   "about": {
+    "ru": "Радиорубка корабля на телефоне. Включите волну из топа эфира или найдите свою: музыка играет и с погашенным экраном.",
+    "uk": "Радіорубка корабля на телефоні. Увімкніть хвилю з топу ефіру або знайдіть свою: музика грає й з вимкненим екраном.",
+    "en": "The ship’s radio room on your phone. Play a top station or find your own; the music goes on with the screen off.",
+    "de": "Der Funkraum des Schiffs auf dem Handy. Schalten Sie einen Top-Sender ein oder suchen Sie Ihren eigenen: Die Musik läuft auch bei ausgeschaltetem Bildschirm.",
+    "es": "La sala de radio de la nave en el móvil. Pon una emisora del top o busca la tuya: la música sigue con la pantalla apagada.",
+    "fr": "La salle radio du vaisseau sur le téléphone. Lancez une station du top ou trouvez la vôtre : la musique continue écran éteint.",
+    "it": "La sala radio della nave sul telefono. Avvia una stazione della top o trova la tua: la musica continua anche a schermo spento."
+   },
+   "features": [
+    {
+     "ru": "Поиск по стране, языку и жанру",
+     "uk": "Пошук за країною, мовою та жанром",
+     "en": "Search by country, language and genre",
+     "de": "Suche nach Land, Sprache und Genre",
+     "es": "Búsqueda por país, idioma y género",
+     "fr": "Recherche par pays, langue et genre",
+     "it": "Ricerca per paese, lingua e genere"
+    },
+    {
+     "ru": "«Мои волны» и недавние станции",
+     "uk": "«Мої хвилі» та нещодавні станції",
+     "en": "My waves and recent stations",
+     "de": "„Meine Wellen“ und zuletzt gehörte Sender",
+     "es": "«Mis ondas» y emisoras recientes",
+     "fr": "« Mes ondes » et stations récentes",
+     "it": "«Le mie onde» e stazioni recenti"
+    },
+    {
+     "ru": "Название трека в эфире и поиск его на YouTube",
+     "uk": "Назва треку в ефірі та пошук його на YouTube",
+     "en": "The track on air and a YouTube search for it",
+     "de": "Titel der laufenden Sendung und Suche auf YouTube",
+     "es": "Título de la canción en antena y búsqueda en YouTube",
+     "fr": "Titre diffusé et recherche sur YouTube",
+     "it": "Titolo del brano in onda e ricerca su YouTube"
+    },
+    {
+     "ru": "Семь скинов: от «Звездолёта» до «Старой Англии»",
+     "uk": "Сім скінів: від «Зорельота» до «Старої Англії»",
+     "en": "Seven skins, from Starship to Old England",
+     "de": "Sieben Skins, vom Raumschiff bis Old England",
+     "es": "Siete skins, de la nave estelar a la vieja Inglaterra",
+     "fr": "Sept skins, du vaisseau à la vieille Angleterre",
+     "it": "Sette skin, dall’astronave alla vecchia Inghilterra"
+    }
+   ],
+   "note": {
+    "ru": "Нужен интернет. На iPhone название трека не показывается.",
+    "uk": "Потрібен інтернет. На iPhone назва треку не показується.",
+    "en": "Needs internet. Track titles are not shown on iPhone.",
+    "de": "Internet erforderlich. Auf dem iPhone wird der Titel nicht angezeigt.",
+    "es": "Requiere internet. En iPhone no se muestra el título.",
+    "fr": "Internet requis. Sur iPhone, le titre ne s’affiche pas.",
+    "it": "Richiede internet. Su iPhone il titolo del brano non appare."
+   },
+   "color": "CYAN",
+   "platforms": [
+    "Android",
+    "iPhone"
+   ],
+   "size_mb": 35,
+   "ui_langs": 7,
+   "shots": 3,
+   "shot_langs": [
+    "ru",
+    "en"
+   ]
+  },
+  {
+   "id": "player",
+   "kind": "phone",
+   "name": "LobStars",
+   "title": {
+    "ru": "Проигрыватель LobStars",
+    "uk": "Програвач LobStars",
+    "en": "LobStars player",
+    "de": "LobStars-Player",
+    "es": "Reproductor LobStars",
+    "fr": "Lecteur LobStars",
+    "it": "Lettore LobStars"
+   },
+   "tagline": {
+    "ru": "Музыка Jamendo, плейлисты и пятнадцать тем",
+    "uk": "Музика Jamendo, плейлисти та п’ятнадцять тем",
+    "en": "Jamendo music, playlists and fifteen themes",
+    "de": "Jamendo-Musik, Playlists und fünfzehn Themen",
+    "es": "Música de Jamendo, listas y quince temas",
+    "fr": "Musique Jamendo, playlists et quinze thèmes",
+    "it": "Musica Jamendo, playlist e quindici temi"
+   },
+   "about": {
+    "ru": "Собирайте библиотеку из каталога Jamendo и своих файлов. Музыка играет в фоне, а оформление меняется под настроение.",
+    "uk": "Збирайте бібліотеку з каталогу Jamendo та своїх файлів. Музика грає у фоні, а оформлення змінюється під настрій.",
+    "en": "Build a library from the Jamendo catalogue and your own files. Music plays in the background, and the look changes with your mood.",
+    "de": "Stellen Sie eine Bibliothek aus dem Jamendo-Katalog und eigenen Dateien zusammen. Die Musik läuft im Hintergrund, das Aussehen passt sich der Stimmung an.",
+    "es": "Crea tu biblioteca con el catálogo de Jamendo y tus archivos. La música suena en segundo plano y el aspecto cambia según tu ánimo.",
+    "fr": "Composez une bibliothèque avec le catalogue Jamendo et vos fichiers. La musique joue en arrière-plan et l’apparence suit votre humeur.",
+    "it": "Crea la tua libreria con il catalogo Jamendo e i tuoi file. La musica suona in sottofondo e l’aspetto cambia con l’umore."
+   },
+   "features": [
+    {
+     "ru": "Популярное, рекомендации и поиск по Jamendo",
+     "uk": "Популярне, рекомендації та пошук у Jamendo",
+     "en": "Popular tracks, recommendations and Jamendo search",
+     "de": "Beliebtes, Empfehlungen und Jamendo-Suche",
+     "es": "Lo más popular, recomendaciones y búsqueda en Jamendo",
+     "fr": "Titres populaires, recommandations et recherche Jamendo",
+     "it": "Brani popolari, consigli e ricerca su Jamendo"
+    },
+    {
+     "ru": "Плейлисты, любимые треки и история",
+     "uk": "Плейлисти, улюблені треки та історія",
+     "en": "Playlists, favourite tracks and history",
+     "de": "Playlists, Lieblingstitel und Verlauf",
+     "es": "Listas, canciones favoritas e historial",
+     "fr": "Playlists, titres favoris et historique",
+     "it": "Playlist, brani preferiti e cronologia"
+    },
+    {
+     "ru": "Очередь, перемешивание и повтор",
+     "uk": "Черга, перемішування та повтор",
+     "en": "Queue, shuffle and repeat",
+     "de": "Warteschlange, Zufallswiedergabe und Wiederholung",
+     "es": "Cola, orden aleatorio y repetición",
+     "fr": "File d’attente, lecture aléatoire et répétition",
+     "it": "Coda, riproduzione casuale e ripetizione"
+    },
+    {
+     "ru": "Свой скин из одной–четырёх фотографий",
+     "uk": "Власний скін з однієї–чотирьох фотографій",
+     "en": "Your own skin from one to four photos",
+     "de": "Eigener Skin aus ein bis vier Fotos",
+     "es": "Tu propio skin con una a cuatro fotos",
+     "fr": "Votre propre skin avec une à quatre photos",
+     "it": "La tua skin da una a quattro foto"
+    }
+   ],
+   "note": {
+    "ru": "Для музыки Jamendo нужен интернет.",
+    "uk": "Для музики Jamendo потрібен інтернет.",
+    "en": "Jamendo music needs internet. The interface is in Russian.",
+    "de": "Jamendo-Musik braucht Internet. Die Oberfläche ist auf Russisch.",
+    "es": "La música de Jamendo requiere internet. La interfaz está en ruso.",
+    "fr": "La musique Jamendo nécessite internet. L’interface est en russe.",
+    "it": "La musica Jamendo richiede internet. L’interfaccia è in russo."
+   },
+   "color": "GREEN",
+   "platforms": [
+    "Android",
+    "iPhone"
+   ],
+   "size_mb": 57,
+   "ui_langs": 1,
+   "shots": 3,
+   "shot_langs": [
+    "ru"
+   ]
+  },
+  {
+   "id": "reader",
+   "kind": "phone",
+   "name": "Star Reader",
+   "title": {
+    "ru": "Мобильная читалка",
+    "uk": "Мобільна читалка",
+    "en": "Mobile reader",
+    "de": "Mobiler Leser",
+    "es": "Lector móvil",
+    "fr": "Liseuse mobile",
+    "it": "Lettore mobile"
+   },
+   "tagline": {
+    "ru": "Книги и тренажёры скорочтения в одном приложении",
+    "uk": "Книги та тренажери швидкочитання в одному застосунку",
+    "en": "Books and speed-reading drills in one app",
+    "de": "Bücher und Schnelllese-Training in einer App",
+    "es": "Libros y ejercicios de lectura rápida en una aplicación",
+    "fr": "Livres et exercices de lecture rapide dans une application",
+    "it": "Libri ed esercizi di lettura veloce in un’app"
+   },
+   "about": {
+    "ru": "Мобильная часть отсека «Скорочтение». Откройте свою книгу или возьмите классику из каталога, уберите лишнее и читайте в обычном виде или в «Гипердрайве».",
+    "uk": "Мобільна частина відсіку «Швидкочитання». Відкрийте свою книгу або візьміть класику з каталогу, приберіть зайве й читайте у звичайному вигляді чи в «Гіпердрайві».",
+    "en": "The mobile side of the Speed Reading section. Open your own book or take a classic from the catalogue, trim the extras and read normally or in Hyperdrive.",
+    "de": "Der mobile Teil des Bereichs „Schnelllesen“. Öffnen Sie Ihr Buch oder einen Klassiker aus dem Katalog, entfernen Sie Überflüssiges und lesen Sie normal oder im Hyperdrive.",
+    "es": "La parte móvil de la sección «Lectura rápida». Abre tu libro o toma un clásico del catálogo, quita lo que sobra y lee de forma normal o en Hyperdrive.",
+    "fr": "Le volet mobile de la section « Lecture rapide ». Ouvrez votre livre ou un classique du catalogue, retirez le superflu et lisez normalement ou en Hyperdrive.",
+    "it": "La parte mobile della sezione «Lettura veloce». Apri il tuo libro o un classico dal catalogo, togli il superfluo e leggi normalmente o in Hyperdrive."
+   },
+   "features": [
+    {
+     "ru": "Файлы TXT, MD, HTML, FB2, EPUB и вставка текста",
+     "uk": "Файли TXT, MD, HTML, FB2, EPUB і вставлення тексту",
+     "en": "TXT, MD, HTML, FB2 and EPUB files, or pasted text",
+     "de": "TXT-, MD-, HTML-, FB2-, EPUB-Dateien und eingefügter Text",
+     "es": "Archivos TXT, MD, HTML, FB2, EPUB y texto pegado",
+     "fr": "Fichiers TXT, MD, HTML, FB2, EPUB et texte collé",
+     "it": "File TXT, MD, HTML, FB2, EPUB e testo incollato"
+    },
+    {
+     "ru": "«Гипердрайв»: слова в одной точке, глаза не бегают",
+     "uk": "«Гіпердрайв»: слова в одній точці, очі не бігають",
+     "en": "Hyperdrive: words at one point, so your eyes stay still",
+     "de": "Hyperdrive: Wörter an einem Punkt, die Augen ruhen",
+     "es": "Hyperdrive: las palabras en un punto, la vista no se mueve",
+     "fr": "Hyperdrive : les mots en un point, les yeux restent fixes",
+     "it": "Hyperdrive: parole in un punto, gli occhi restano fermi"
+    },
+    {
+     "ru": "Замер скорости и таблица Шульте",
+     "uk": "Вимірювання швидкості та таблиця Шульте",
+     "en": "Speed check and Schulte table",
+     "de": "Tempomessung und Schulte-Tabelle",
+     "es": "Medición de velocidad y tabla de Schulte",
+     "fr": "Mesure de vitesse et table de Schulte",
+     "it": "Misura della velocità e tabella di Schulte"
+    },
+    {
+     "ru": "Поиск лишнего: оглавления, сносок и служебных страниц",
+     "uk": "Пошук зайвого: змісту, виносок і службових сторінок",
+     "en": "Finds extras: contents, footnotes and front matter",
+     "de": "Findet Überflüssiges: Inhaltsverzeichnis, Fußnoten, Vorspann",
+     "es": "Detecta lo que sobra: índices, notas y páginas de servicio",
+     "fr": "Repère le superflu : sommaire, notes et pages de service",
+     "it": "Trova il superfluo: indici, note e pagine di servizio"
+    }
+   ],
+   "note": {
+    "ru": "Открытые книги читаются без сети. Каталогу нужен интернет.",
+    "uk": "Відкриті книги читаються без мережі. Каталогу потрібен інтернет.",
+    "en": "Books you opened work offline. The catalogue needs internet.",
+    "de": "Geöffnete Bücher lassen sich offline lesen. Der Katalog braucht Internet.",
+    "es": "Los libros abiertos se leen sin conexión. El catálogo requiere internet.",
+    "fr": "Les livres ouverts se lisent hors ligne. Le catalogue nécessite internet.",
+    "it": "I libri aperti si leggono offline. Il catalogo richiede internet."
+   },
+   "color": "PURPLE",
+   "platforms": [
+    "Android",
+    "iPhone"
+   ],
+   "size_mb": 34,
+   "ui_langs": 7,
+   "shots": 3,
+   "shot_langs": [
+    "ru",
+    "en"
+   ]
+  }
+ ]
+}
