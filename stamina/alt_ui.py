@@ -48,7 +48,7 @@ DEFAULT_LAYOUT = "classic"
 PROFILES: dict[str, dict] = {
     "starship": {
         "glyphs": {"bridge": "◈", "english": "Ⓐ", "languages": "🌐", "speedread": "»", "lounge": "◐",
-                   "radio": "≋", "comm": "✉", "docs": "✎", "orion": "✦", "lab": "✧", "terraformer": "⌬", "settings": "⚙"},
+                   "radio": "≋", "comm": "✉", "docs": "✎", "orion": "✦", "lab": "✧", "terraformer": "⌬", "shop": "⊞", "settings": "⚙"},
         "subtitle": tr_("БОРТОВОЙ КОМПЬЮТЕР · ОТСЕКИ КОРАБЛЯ"),
         "rail": tr_("ОТСЕКИ"),
         "drawer": tr_("ПРИБОРЫ"),
@@ -56,7 +56,7 @@ PROFILES: dict[str, dict] = {
     },
     "steampunk": {
         "glyphs": {"bridge": "⚙", "english": "Æ", "languages": "🌐", "speedread": "§", "lounge": "☕",
-                   "radio": "☊", "comm": "✉", "docs": "✒", "orion": "☉", "lab": "✧", "terraformer": "⌬", "settings": "⚒"},
+                   "radio": "☊", "comm": "✉", "docs": "✒", "orion": "☉", "lab": "✧", "terraformer": "⌬", "shop": "⊞", "settings": "⚒"},
         "subtitle": tr_("МАСТЕРСКАЯ ИЗОБРЕТАТЕЛЯ · СМОТРОВЫЕ СТЁКЛА"),
         "rail": tr_("РЫЧАГИ"),
         "drawer": tr_("МАНОМЕТРЫ"),
@@ -64,7 +64,7 @@ PROFILES: dict[str, dict] = {
     },
     "bathyscaphe": {
         "glyphs": {"bridge": "⚓", "english": "Ⓐ", "languages": "🌐", "speedread": "»", "lounge": "◐",
-                   "radio": "◉", "comm": "✉", "docs": "✎", "orion": "✦", "lab": "✧", "terraformer": "⌬", "settings": "⚙"},
+                   "radio": "◉", "comm": "✉", "docs": "✎", "orion": "✦", "lab": "✧", "terraformer": "⌬", "shop": "⊞", "settings": "⚙"},
         "subtitle": tr_("ПУЛЬТ ПИЛОТА"),
         "rail": tr_("ОТСЕКИ"),
         "drawer": tr_("ПРИБОРЫ"),
@@ -72,7 +72,7 @@ PROFILES: dict[str, dict] = {
     },
     "neon_city": {
         "glyphs": {"bridge": "◢", "english": "Ⓐ", "languages": "🌐", "speedread": "⚡", "lounge": "☾",
-                   "radio": "≋", "comm": "✉", "docs": "✎", "orion": "✦", "lab": "✧", "terraformer": "⌬", "settings": "⚙"},
+                   "radio": "≋", "comm": "✉", "docs": "✎", "orion": "✦", "lab": "✧", "terraformer": "⌬", "shop": "⊞", "settings": "⚙"},
         "subtitle": tr_("ПУЛЬТ ПИЛОТА"),
         "rail": tr_("ОТСЕКИ"),
         "drawer": tr_("ПРИБОРЫ"),
@@ -80,7 +80,7 @@ PROFILES: dict[str, dict] = {
     },
     "old_england": {
         "glyphs": {"bridge": "♔", "english": "Æ", "languages": "🌐", "speedread": "§", "lounge": "☕",
-                   "radio": "☎", "comm": "✉", "docs": "✒", "orion": "✠", "lab": "✧", "terraformer": "⌬", "settings": "⚒"},
+                   "radio": "☎", "comm": "✉", "docs": "✒", "orion": "✠", "lab": "✧", "terraformer": "⌬", "shop": "⊞", "settings": "⚒"},
         "subtitle": tr_("ПУЛЬТ ПИЛОТА"),
         "rail": tr_("ОТСЕКИ"),
         "drawer": tr_("ПРИБОРЫ"),
@@ -88,7 +88,7 @@ PROFILES: dict[str, dict] = {
     },
     "scriptorium": {
         "glyphs": {"bridge": "✠", "english": "Ⓐ", "languages": "🌐", "speedread": "¶", "lounge": "❦",
-                   "radio": "♪", "comm": "✒", "docs": "✍", "orion": "☩", "lab": "✧", "terraformer": "⌬", "settings": "⚙"},
+                   "radio": "♪", "comm": "✒", "docs": "✍", "orion": "☩", "lab": "✧", "terraformer": "⌬", "shop": "⊞", "settings": "⚙"},
         "subtitle": tr_("ПУЛЬТ ПИЛОТА"),
         "rail": tr_("ОТСЕКИ"),
         "drawer": tr_("ПРИБОРЫ"),
@@ -96,7 +96,7 @@ PROFILES: dict[str, dict] = {
     },
     "zen_garden": {
         "glyphs": {"bridge": "◯", "english": "Ⓐ", "languages": "🌐", "speedread": "»", "lounge": "☯",
-                   "radio": "≋", "comm": "✉", "docs": "✎", "orion": "✿", "lab": "✧", "terraformer": "⌬", "settings": "⚙"},
+                   "radio": "≋", "comm": "✉", "docs": "✎", "orion": "✿", "lab": "✧", "terraformer": "⌬", "shop": "⊞", "settings": "⚙"},
         "subtitle": tr_("ПУЛЬТ ПИЛОТА"),
         "rail": tr_("ОТСЕКИ"),
         "drawer": tr_("ПРИБОРЫ"),
@@ -104,7 +104,7 @@ PROFILES: dict[str, dict] = {
     },
     "generic": {
         "glyphs": {"bridge": "▣", "english": "A", "languages": "🌐", "speedread": "»", "lounge": "◐",
-                   "radio": "≋", "comm": "✉", "docs": "✎", "orion": "✦", "lab": "✧", "terraformer": "⌬", "settings": "⚙"},
+                   "radio": "≋", "comm": "✉", "docs": "✎", "orion": "✦", "lab": "✧", "terraformer": "⌬", "shop": "⊞", "settings": "⚙"},
         "subtitle": tr_("ПУЛЬТ ПИЛОТА"),
         "rail": tr_("ОТСЕКИ"),
         "drawer": tr_("ПРИБОРЫ"),
@@ -925,6 +925,7 @@ COMPARTMENTS: dict[str, dict[str, tuple[str, str]]] = {
         "orion": (tr_("ЯДРО БОРТОВОГО РАЗУМА"), "PURPLE"),
         "lab": (tr_("ЛАБОРАТОРИЯ · ЗВЁЗДНАЯ КАРТА ЗНАНИЙ"), "CYAN"),
         "terraformer": (tr_("АНГАР ТЕРРАФОРМЕРОВ · ЗАГРУЗКА"), "CYAN"),
+        "shop": (tr_("ГРУЗОВОЙ ДОК · ВИТРИНА ПРИЛОЖЕНИЙ"), "AMBER"),
         "settings": (tr_("ИНЖЕНЕРНЫЙ ОТСЕК"), "AMBER"),
     },
     "steampunk": {
@@ -939,6 +940,7 @@ COMPARTMENTS: dict[str, dict[str, tuple[str, str]]] = {
         "orion": (tr_("КАБИНЕТ АВТОМАТОНА · ПЛАНЕТАРИЙ"), "PURPLE"),
         "lab": (tr_("ЛАБОРАТОРИЯ АЛХИМИКА · АСТРОЛЯБИЯ"), "AMBER"),
         "terraformer": (tr_("СБОРОЧНЫЙ ЦЕХ ПАРОВЫХ МАШИН · ЗАГРУЗКА"), "AMBER"),
+        "shop": (tr_("ЛАВКА ИЗОБРЕТАТЕЛЯ · ВИТРИНА"), "AMBER"),
         "settings": (tr_("ВЕРСТАК МЕХАНИКА"), "AMBER"),
     },
 }
@@ -959,7 +961,7 @@ WALL_DIR = Path(__file__).resolve().parent / "assets" / "alt_wallpapers"
 WALL_DIM = 0.35
 # Отсек без своих обоев берёт панорамы родственного (пока своих картинок нет)
 # Лаборатория рисует свой фон на холсте (туманность); чужие панорамы не подставляем.
-WALL_ALIAS = {"docs": "comm", "terraformer": "lab", "languages": "english"}
+WALL_ALIAS = {"docs": "comm", "terraformer": "lab", "shop": "comm", "languages": "english"}
 
 
 def wallpaper_paths(profile: str, zone: str | None) -> list[Path]:

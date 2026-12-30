@@ -312,7 +312,10 @@ class HudButton(_LazyDraw, tk.Canvas):
 # ---------------------------------------------------------------------------
 
 class HScrollStrip(tk.Frame):
-    """Лента кнопок: если не влезают — прокрутка колёсиком, пока курсор над лентой."""
+    """Лента кнопок: если не влезают — прокрутка колёсиком, пока курсор над лентой.
+    У края, за которым есть ещё кнопки, стоит стрелка: видно, что ленту можно крутить."""
+
+    vertical = False
 
     def __init__(self, master: tk.Misc, *, height: int = 44, bg: str | None = None) -> None:
         bg = bg if bg is not None else _bg_of(master)
@@ -328,9 +331,51 @@ class HScrollStrip(tk.Frame):
         self.canvas.pack(fill=tk.BOTH, expand=True)
         self.inner.bind("<Configure>", self._sync)
         self.canvas.bind("<Configure>", self._on_canvas)
-        self._wire_wheel(self)
-        self._wire_wheel(self.canvas)
-        self._wire_wheel(self.inner)
+        self._more = []
+        for sign, mark in ((-1, "▴" if self.vertical else "‹"), (1, "▾" if self.vertical else "›")):
+            edge = tk.Label(self, text=mark, bg=bg, fg=theme.AMBER, font=theme.font(12, True), cursor="hand2",
+                            padx=px(3), pady=0, bd=0)
+            edge.bind("<Button-1>", lambda _e, n=sign: self._step(3 * n))
+            self._more.append(edge)
+        for w in (self, self.canvas, self.inner, *self._more):
+            self._wire_wheel(w)
+
+    def _view(self) -> tuple[float, float]:
+        return self.canvas.yview() if self.vertical else self.canvas.xview()
+
+    def _move_to(self, part: float) -> None:
+        (self.canvas.yview_moveto if self.vertical else self.canvas.xview_moveto)(part)
+        self._mark_edges()
+
+    def _mark_edges(self) -> None:
+        """Стрелки у краёв. place() размеров ленты не меняет — шторма Configure не будет."""
+        first, last = self._view()
+        for edge, on, end in zip(self._more, (first > 0.001, last < 0.999), (0, 1)):
+            if not on:
+                edge.place_forget()
+            elif not edge.winfo_manager():
+                if self.vertical:
+                    edge.place(relx=0, relwidth=1, rely=end, anchor="sw" if end else "nw")
+                else:
+                    edge.place(relx=end, rely=0, relheight=1, anchor="ne" if end else "nw")
+                edge.lift()
+
+    def see(self, widget: tk.Misc) -> None:
+        """Прокрутить ленту так, чтобы кнопка была видна целиком (открытый отсек)."""
+        try:
+            total = self.inner.winfo_height() if self.vertical else self.inner.winfo_width()
+            room = self.canvas.winfo_height() if self.vertical else self.canvas.winfo_width()
+            if total <= room or room <= 1:
+                return
+            at = widget.winfo_y() if self.vertical else widget.winfo_x()
+            size = widget.winfo_height() if self.vertical else widget.winfo_width()
+            first, pad = self._view()[0] * total, px(18)
+            if at - pad < first:
+                self._move_to(max(0, at - pad) / total)
+            elif at + size + pad > first + room:
+                self._move_to((at + size + pad - room) / total)
+        except tk.TclError:
+            pass
 
     def _on_canvas(self, e: tk.Event) -> None:
         # Высоту окна задаём ТОЛЬКО при изменении: иначе itemconfigure порождает
@@ -361,10 +406,14 @@ class HScrollStrip(tk.Frame):
                 if region != self._region:
                     self._region = region
                     self.canvas.configure(scrollregion=region)
-                content_w = bbox[2] - bbox[0]
-                view_w = max(self.canvas.winfo_width(), 1)
-                if content_w <= view_w:
-                    self.canvas.xview_moveto(0)
+                if self.vertical:
+                    fits = bbox[3] - bbox[1] <= max(self.canvas.winfo_height(), 1)
+                else:
+                    fits = bbox[2] - bbox[0] <= max(self.canvas.winfo_width(), 1)
+                if fits:
+                    self._move_to(0)
+                else:
+                    self._mark_edges()
         except tk.TclError:
             pass
         finally:
@@ -397,10 +446,31 @@ class HScrollStrip(tk.Frame):
 
     def _step(self, n: int):
         try:
-            self.canvas.xview_scroll(int(n), "units")
+            first, last = self._view()
+            if last - first < 1:             # всё на виду — крутить нечего
+                (self.canvas.yview_scroll if self.vertical else self.canvas.xview_scroll)(int(n), "units")
+                self._mark_edges()
         except tk.TclError:
             pass
         return "break"
+
+
+class VScrollStrip(HScrollStrip):
+    """Такая же лента столбцом: ширину берёт у кнопок, по высоте прокручивается."""
+
+    vertical = True
+
+    def __init__(self, master: tk.Misc, *, bg: str | None = None) -> None:
+        super().__init__(master, bg=bg)
+        self.canvas.configure(width=1)
+        self.inner.bind("<Configure>", self._on_inner, add="+")
+
+    def _on_inner(self, e: tk.Event) -> None:
+        if int(self.canvas.cget("width")) != e.width:
+            self.canvas.configure(width=e.width)
+
+    def _on_canvas(self, _e: tk.Event) -> None:
+        self._sync()
 
 
 # ---------------------------------------------------------------------------

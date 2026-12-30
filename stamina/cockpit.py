@@ -13,7 +13,7 @@ from tkinter import messagebox
 from pathlib import Path
 
 from stamina import (APP_NAME, __version__, avatars, comm, comm_hook, english_hook, lounge_hook,
-                      missions, nav, docs_hook, orion_hook, lab_hook, terraformer_hook, pilots,
+                      missions, nav, docs_hook, orion_hook, lab_hook, terraformer_hook, shop_hook, pilots,
                       radio_hook, speedread_hook, theme, languages_hook)
 from stamina.achievements_page import AchievementsScreen
 from stamina.homework_page import HomeworkScreen
@@ -21,7 +21,7 @@ from stamina.bridge import Bridge
 from stamina import safe_mode
 from stamina import ontop
 from stamina.bridge_settings import BridgeSettingsScreen
-from stamina.hud import HScrollStrip, HudButton
+from stamina.hud import HScrollStrip, HudButton, VScrollStrip
 from stamina.screens import CargoScreen, HelpScreen, LogScreen, MissionsScreen, SettingsScreen
 from stamina.session_storage import clear_session, load_session
 from stamina.sounds import SoundBoard
@@ -30,21 +30,13 @@ from stamina.text_processing import process_text
 from stamina.theme import AMBER, BG, CYAN, CYAN_DIM, GREEN, LINE, MUTED, PANEL, TEXT, blend, px
 
 
-class NavColumn(tk.Frame):
-    """Меню отсеков столбцом. Контракт HScrollStrip, который ждёт кабина: inner, wire, _sync."""
+class NavColumn(VScrollStrip):
+    """Меню отсеков столбцом: в низком окне прокручивается колесом."""
 
     WIDTH = 164
 
     def __init__(self, master) -> None:
         super().__init__(master, bg=BG)
-        self.inner = tk.Frame(self, bg=BG)
-        self.inner.pack(side=tk.TOP, fill=tk.X)
-
-    def wire(self, _w) -> None:
-        return None
-
-    def _sync(self, _e=None) -> None:
-        return None
 
 
 class Cockpit(tk.Tk):
@@ -135,6 +127,10 @@ class Cockpit(tk.Tk):
         if self._terraformer_cls is not None:
             self.SCREENS = [s for s in self.SCREENS if s[0] != "settings"] + \
                 [(terraformer_hook.KEY, terraformer_hook.TITLE), ("settings", tr_("НАСТРОЙКИ"))]
+        self._shop_cls = shop_hook.load_class()  # вкладка «МАГАЗИН» — витрина приложений
+        if self._shop_cls is not None:
+            self.SCREENS = [s for s in self.SCREENS if s[0] != "settings"] + \
+                [(shop_hook.KEY, shop_hook.TITLE), ("settings", tr_("НАСТРОЙКИ"))]
         self._languages_cls = languages_hook.load_class()  # отсек «ИНОСТРАННЫЕ ЯЗЫКИ»
         if self._languages_cls is not None:
             self.SCREENS = [s for s in self.SCREENS if s[0] != "settings"] + \
@@ -537,11 +533,18 @@ class Cockpit(tk.Tk):
             else:
                 strip.pack(fill=tk.X, padx=px(10), pady=(px(2), 0), after=self._head)
             strip.lift()
-            strip.canvas.xview_moveto(0)
+            strip._move_to(0)
         self.btn_nav.set_active(not collapsed)
+        self.after_idle(self._see_zone)
         self.store.settings["nav_collapsed"] = collapsed
         if save:
             self.store.save_settings()
+
+    def _see_zone(self) -> None:
+        """Открытый отсек всегда виден в меню, даже если лента длиннее окна."""
+        see, b = getattr(getattr(self, "nav_strip", None), "see", None), self.nav_buttons.get(nav.zone_of(self.current) or "")
+        if see is not None and b is not None:
+            see(b)
 
     def _drop(self, anchor, entries) -> None:
         from stamina import alt_ui
@@ -651,6 +654,7 @@ class Cockpit(tk.Tk):
         self._lazy(orion_hook, self._orion_cls)
         self._lazy(lab_hook, self._lab_cls)
         self._lazy(terraformer_hook, self._terraformer_cls)
+        self._lazy(shop_hook, self._shop_cls)
         self._lazy(languages_hook, self._languages_cls)
         for scr in self.screens.values():
             scr.grid(row=0, column=0, sticky="nsew")
@@ -986,6 +990,7 @@ class Cockpit(tk.Tk):
             self._last_bridge = name
         for n, b in self.nav_buttons.items():
             b.set_active(n == zone)
+        self._see_zone()
         self._update_crumbs()
         self.update_comm_badge()
         self.btn_help.set_active(False)
@@ -2176,6 +2181,8 @@ class Cockpit(tk.Tk):
             self.screens[docs_hook.KEY].on_key(e)
         elif self.current == orion_hook.KEY:
             self.screens[orion_hook.KEY].on_key(e)
+        elif self.current == shop_hook.KEY:
+            self.screens[shop_hook.KEY].on_key(e)
         elif self.current in ("honor", "achievements", "homework", "log"):
             self.screens[self.current].on_key(e)
 

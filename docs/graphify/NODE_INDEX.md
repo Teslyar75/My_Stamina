@@ -14,6 +14,7 @@
 | [core-screens](sections/core-screens.md) | Экраны и навигация | stamina/screen.py<br>stamina/cockpit.py<br>stamina/nav_back.py<br>stamina/page_help.py<br>stamina/i18n/__init__.py | frontend/, backend/ (навигация через /screen/<name>, Redux) | tests/test_screens.py<br>tests/test_cockpit.py<br>tests/test_nav_back.py<br>tests/test_page_help.py |
 | [core-themes](sections/core-themes.md) | Темы и скины | stamina/theme.py<br>stamina/themes/spaceship.json<br>stamina/themes/serika.json<br>stamina/alt_ui.py<br>docs/ALT_UI.md<br>stamina/i18n/*.json | frontend/, backend/ (CSS custom properties, theme switching) | tests/test_theme.py<br>tests/test_skins.py<br>tests/test_alt_ui.py |
 | [core-pilot-shell](sections/core-pilot-shell.md) | Оболочка «Опытный пилот»: ленты и стрелки | stamina/ui/experienced.py<br>stamina/ui/timeline.py<br>stamina/nav.py<br>stamina/radio/altpanel.py | frontend/src/shell/ExperiencedChrome.tsx<br>frontend/src/shell/navTree.ts<br>frontend/src/shell/place.ts<br>frontend/src/shell/XpRadio.tsx | tests/test_zone_leaves.py<br>tests/test_timeline.py<br>tests/test_experienced_ui.py |
+| [ship-shop](sections/ship-shop.md) | «Магазин»: витрина приложений | stamina/shop/screen.py<br>stamina/shop/catalog.py<br>stamina/shop/catalog.json<br>stamina/shop_hook.py<br>stamina/hud.py | frontend/src/shop/<br>frontend/public/shop/<br>frontend/src/shell/navStrip.ts | tests/test_shop.py |
 
 ## Английский модуль
 
@@ -185,6 +186,7 @@
 - **обзор / наборы / сканер / миссии / проверка систем / склад карточек / из книги / отсеки / журнал** → `lang-en-windows`
 - **иностранные языки** → `lang-hub-windows`, `lang-hub-main`; окна английского — `lang-en-windows`
 - **радио**, **мобильное радио**, **проигрыватель**, **на телефон**, **QR-код** → `media-radio`
+- **магазин**, **витрина**, **приложения**, **установка по QR-коду**, **прокрутка меню отсеков** → `ship-shop`
 - **библиотека** → `media-reading`
 - **скорочтение** → `media-speedread`
 - **тренажёры скорочтения**, **указка**, **вспышка**, **Шульте** → `media-speedread-drills`

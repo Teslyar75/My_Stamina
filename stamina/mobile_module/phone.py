@@ -16,10 +16,27 @@ TITLES = (("radio", _t("Мобильное радио")), ("player", _t("Про�
           ("reader", _t("Мобильная читалка")), ("languages", _t("Иностранные языки")))
 
 
+STEPS = (_t("Наведите камеру телефона на код."), _t("Откроется страница: нажмите «Установить»."),
+         _t("Android скачает приложение, iPhone добавит его на экран «Домой»."))
+
+
 def qr_rows(app_id: str) -> list[str]:
     """Строки кода из «0» и «1»: в файле это шестнадцатеричные числа шириной size бит."""
     a = APPS[app_id]
     return [format(int(row, 16), f"0{a['size']}b") for row in a["rows"]]
+
+
+def draw_qr(canvas: tk.Canvas, app_id: str) -> None:
+    """Нарисовать код приложения; холст принимает нужный размер."""
+    rows, cell, edge = qr_rows(app_id), max(4, px(6)), 4       # поле в 4 клетки требует стандарт
+    side = (len(rows) + 2 * edge) * cell
+    canvas.configure(width=side, height=side)
+    canvas.delete("all")
+    for y, row in enumerate(rows):
+        for x, bit in enumerate(row):
+            if bit == "1":
+                x0, y0 = (x + edge) * cell, (y + edge) * cell
+                canvas.create_rectangle(x0, y0, x0 + cell, y0 + cell, fill="#000000", width=0)
 
 
 class PhoneDialog(tk.Toplevel):
@@ -41,9 +58,7 @@ class PhoneDialog(tk.Toplevel):
             self.tabs[key] = b
         self.qr = tk.Canvas(body, highlightthickness=0, bg="#ffffff")
         self.qr.pack()
-        steps = (_t("Наведите камеру телефона на код."), _t("Откроется страница: нажмите «Установить»."),
-                 _t("Android скачает приложение, iPhone добавит его на экран «Домой»."))
-        for n, text in enumerate(steps, 1):
+        for n, text in enumerate(STEPS, 1):
             tk.Label(body, text=f"{n}. {text}", bg=theme.PANEL, fg=theme.TEXT, font=theme.font(10),
                      justify="left", anchor="w", wraplength=px(430)).pack(anchor="w", pady=(px(8) if n == 1 else px(2), 0))
         row = tk.Frame(body, bg=theme.PANEL)
@@ -62,15 +77,7 @@ class PhoneDialog(tk.Toplevel):
         self.app_id = app_id
         for key, b in self.tabs.items():
             b.set_active(key == app_id)
-        rows, cell, edge = qr_rows(app_id), max(4, px(6)), 4       # поле в 4 клетки требует стандарт
-        side = (len(rows) + 2 * edge) * cell
-        self.qr.configure(width=side, height=side)
-        self.qr.delete("all")
-        for y, row in enumerate(rows):
-            for x, bit in enumerate(row):
-                if bit == "1":
-                    x0, y0 = (x + edge) * cell, (y + edge) * cell
-                    self.qr.create_rectangle(x0, y0, x0 + cell, y0 + cell, fill="#000000", width=0)
+        draw_qr(self.qr, app_id)
 
     def _open(self) -> None:
         webbrowser.open(f"{APPS[self.app_id]['url']}&lang={i18n.language()}")

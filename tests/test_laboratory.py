@@ -531,7 +531,8 @@ class LabCockpitTest(unittest.TestCase):
         keys = [s for s, _ in self.app.SCREENS]
         self.assertIn("lab", keys)
         self.assertEqual(keys.index("lab"), keys.index("terraformer") - 1)
-        self.assertEqual(keys.index("terraformer"), keys.index("settings") - 1)
+        self.assertEqual(keys.index("terraformer"), keys.index("shop") - 1)
+        self.assertEqual(keys.index("shop"), keys.index("settings") - 1)
         self.assertIn("lab", self.app.nav_buttons)
         scr = self.app._ensure_screen("lab")
         self.assertIsNotNone(scr)

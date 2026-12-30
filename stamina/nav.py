@@ -1,7 +1,7 @@
 """Навигация по зонам (порт web shell/zones.ts + routes.ts).
 
 Зоны в шапке: МОСТИК, ИНОСТРАННЫЕ ЯЗЫКИ, СКОРОЧТЕНИЕ, ОТДЫХ, РАДИОРУБКА, ЭФИР, ДОКУМЕНТЫ, ОРИОН,
-ЛАБОРАТОРИЯ, НАСТРОЙКИ.
+ЛАБОРАТОРИЯ, ТЕРРАФОРМЕР, МАГАЗИН, НАСТРОЙКИ.
 Миссии, Свой текст, Бортжурнал и Настройки мостика — подменю Мостика.
 Под шапкой — строка пути «МОСТИК › БОРТЖУРНАЛ» с кликабельными частями.
 Модуль без Tk — его проверяют тесты.
@@ -10,10 +10,11 @@
 from __future__ import annotations
 
 from stamina.i18n import t
+from stamina.shop import catalog
 
 # «Английский» не в шапке: вход через «Иностранные языки», экран english — lazy.
 ZONE_ORDER = ("bridge", "languages", "speedread", "lounge", "radio", "comm", "docs", "orion", "lab",
-              "terraformer", "settings")
+              "terraformer", "shop", "settings")
 
 # подменю Мостика: (экран, подпись)
 BRIDGE_LEAVES = (
@@ -36,6 +37,7 @@ ZONE_TITLES = {
     "orion": t("ОРИОН"),
     "lab": t("ЛАБОРАТОРИЯ"),
     "terraformer": t("ТЕРРАФОРМЕР"),
+    "shop": t("МАГАЗИН"),
     "settings": t("НАСТРОЙКИ"),
 }
 
@@ -87,6 +89,7 @@ INNER_LEAVES = {
     "radio": (("air", t("ЭФИР")), ("receiver", t("ПРИЁМНИК"))),
     "comm": (("general", t("Общий чат")), ("rooms", t("Комнаты")), ("dm", t("Личные")), ("local", t("Этот компьютер"))),
     "orion": (("chat", t("ЧАТ")), ("agents", t("АГЕНТЫ")), ("archive", t("АРХИВ"))),
+    "shop": (("all", t("ВИТРИНА")), *((a["id"], catalog.text(a["title"])) for a in catalog.APPS)),
     "settings": (("systems", t("СИСТЕМЫ")), ("more", t("ЕЩЁ")), ("skins", t("СКИНЫ")), ("crew", t("ЭКИПАЖ")),
                  ("slides", t("СЛАЙДЫ"))),
 }
@@ -156,7 +159,7 @@ def path(screen: str | None) -> list[tuple[str, str]]:
 
 # Зоны с постоянной клавишей вне счёта Ctrl+1…9: остальные нумеруются по порядку,
 # поэтому новая зона не сдвигает привычные Ctrl+N (НАСТРОЙКИ остаются Ctrl+9).
-FIXED_HOTKEYS = {"lab": "0", "terraformer": None, "languages": None, "settings": "9"}
+FIXED_HOTKEYS = {"lab": "0", "terraformer": None, "shop": None, "languages": None, "settings": "9"}
 
 
 def zone_hotkeys(names: list[str]) -> list[tuple[str, str]]:
