@@ -1909,9 +1909,43 @@ class Cockpit(tk.Tk):
             line += " (" + "; ".join(brief[:3]) + ")"
         return line
 
+    def _hush_for_call(self, on: bool) -> None:
+        """На время вызова радио тише, книга вслух на паузе: иначе микрофон слышит их, а не пилота."""
+        if on == getattr(self, "_hushed", False):
+            return
+        self._hushed = on
+        if on:                       # сначала книга: её пауза сама возвращает радио громкость
+            self._hush_book(True)
+        try:
+            from stamina.radio.engine import get_engine
+            get_engine().duck(5) if on else get_engine().unduck()
+        except Exception:  # noqa: BLE001 — радио нет или не играет
+            pass
+        if not on:
+            self._hush_book(False)
+
+    def _hush_book(self, on: bool) -> None:
+        try:
+            if on:
+                book = (getattr(self.screens.get("speedread"), "pages", None) or {}).get("book")
+                q = getattr(book, "tts", None)
+                self._hushed_book = q if q is not None and q.state == "playing" else None
+                if self._hushed_book is not None:
+                    q.pause()
+            else:
+                q, self._hushed_book = getattr(self, "_hushed_book", None), None
+                if q is not None and q.state == "paused":
+                    q.resume()
+        except Exception:  # noqa: BLE001 — книга не должна мешать вызову
+            pass
+
     def _voice_call_state(self, state: str, text: str = "") -> None:
         """Статус вызова на самой кнопке ОРИОН: места на 1024x600 не занимает."""
-        labels = {"listening": ("● " + tr_("СЛУШАЮ"), AMBER), "thinking": ("… " + tr_("ДУМАЮ"), CYAN),
+        if state in ("ready", "level", "partial"):
+            self._voice_call_live(state, text)
+            return
+        self._hush_for_call(state in ("listening", "thinking", "speaking"))
+        labels = {"listening": ("… " + tr_("МИКРОФОН"), AMBER), "thinking": ("… " + tr_("ДУМАЮ"), CYAN),
                   "speaking": ("♪ " + tr_("ОТВЕТ"), CYAN), "error": ("! " + tr_("ОРИОН"), AMBER)}
         label, color = labels.get(state, (tr_("ОРИОН"), GREEN))
         scr = self.screens.get(orion_hook.KEY) if state != "listening" else None
@@ -1924,12 +1958,27 @@ class Cockpit(tk.Tk):
             self.btn_orion.set_text(label)
             self.btn_orion.set_color(color)
             if state == "listening":
-                self.set_status(tr_("Орион слушает: спросите голосом. Тишина - отправить, Esc или Home - отмена"), AMBER)
+                self.set_status(tr_("Включаю микрофон…"), AMBER)
             elif state == "thinking":
                 self.set_status(tr_("Вопрос Ориону: {0}").format(text[:80]), CYAN)
             elif state == "error":
                 self.set_status(text[:120], AMBER)
         except tk.TclError:
+            pass
+
+    def _voice_call_live(self, what: str, text: str) -> None:
+        """Ход записи: можно говорить, насколько громко, что уже расслышано."""
+        try:
+            if what == "ready":
+                self.btn_orion.set_text("● " + tr_("СЛУШАЮ"))
+                self.set_status(tr_("Орион слушает: говорите. Ещё одно нажатие или тишина - отправить, Esc - отмена"),
+                                AMBER)
+            elif what == "level":
+                bars = min(4, int(float(text) / 0.012))
+                self.btn_orion.set_text("● " + ("▮" * bars or tr_("СЛУШАЮ")))
+            else:
+                self.set_status(tr_("Слышу: {0}").format(text[-90:]), AMBER)
+        except (tk.TclError, ValueError):
             pass
 
     def show_orion_agents(self) -> None:

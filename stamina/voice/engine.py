@@ -59,6 +59,7 @@ VOICE_PATTERNS = {
     "de": "de-*",
     "fr": "fr-*",
     "es": "es-*",
+    "it": "it-*",
     "": "*",          # любой включённый голос — последняя надежда
 }
 
@@ -712,10 +713,13 @@ def make_engine(name: str = "auto", *, fresh: bool = False) -> Engine | None:
     if name == "auto":
         cls = OneCoreEngine if sys.platform == "win32" else EspeakEngine
     else:
-        cls = ENGINES.get(name)
+        if name == "edge":
+            from .edge_engine import EdgeEngine as cls
+        else:
+            cls = ENGINES.get(name)
         if cls is None:
             cls = OneCoreEngine if sys.platform == "win32" else EspeakEngine
-    if fresh or name not in _cache or not isinstance(_cache.get(name), cls):
+    if fresh or name not in _cache or not isinstance(_cache.get(name), cls) or getattr(_cache[name], "_closed", False):
         _cache[name] = cls()
     return _cache[name]
 
@@ -750,11 +754,16 @@ def voice_options() -> list[tuple[str, str]]:
 
 
 def make_engine_for(spec: str = "") -> tuple[Engine, str]:
-    """Движок и голос по выбору пилота. Пусто — движок по системе, голос по языку текста."""
+    """Движок и голос по выбору пилота. Пусто — движок по системе, голос по языку текста.
+
+    `edge:` — живой голос по языку текста, `edge:ru-RU-DmitryNeural` — конкретный.
+    """
     spec = (spec or "").strip()
     if ":" in spec:
         store, name = spec.split(":", 1)
         store, name = store.strip().lower(), name.strip()
+        if store == "edge":
+            return make_engine("edge"), name
         if store == "sapi":
             return make_engine("sapi"), name
         if store == "onecore":

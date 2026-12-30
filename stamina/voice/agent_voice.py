@@ -2,15 +2,15 @@
 
 Правило (детерминированное, без случайности):
   * поле «ГОЛОС» агента задано — им и говорим;
-  * Орион (агент по умолчанию) с пустым полем — голос корабля: тот, что движок выберет сам
-    по языку (на Windows — мужской OneCore, обычно Microsoft Pavel);
+  * Орион (агент по умолчанию) с пустым полем — голос корабля: первый живой голос языка
+    (`live.py`), без интернета — голос компьютера (на Windows обычно Microsoft Pavel);
   * другой агент с пустым полем — первый установленный голос, не совпадающий с голосом Ориона,
     сперва того же языка, потом любой;
   * голос в системе один — говорим им же (то есть голосом Ориона): лучше так, чем молчать.
 """
 from __future__ import annotations
 
-from stamina.voice import tts
+from stamina.voice import live, tts
 
 ORION_ID = "orion"
 
@@ -33,6 +33,10 @@ def voice_for(rec: dict | None, lang: str = "ru", orion_rec: dict | None = None)
         return own
     if rec.get("id", ORION_ID) == ORION_ID:
         return ""
+    if tts.live_for("", lang):
+        other = live.other_voice(lang, str((orion_rec or {}).get("tts_voice") or "").strip())
+        if other:
+            return other
     ship = orion_voice(lang, orion_rec).lower()
     rows = tts.voice_rows()
     code = _lang_code(lang)
@@ -44,7 +48,10 @@ def voice_for(rec: dict | None, lang: str = "ru", orion_rec: dict | None = None)
 
 def choices() -> list[str]:
     """Имена голосов для выпадающего списка (без повторов, порядок системы)."""
-    seen, out = set(), []
+    out = live.voice_names() if tts.live_for("", "ru") else []
+    if out:
+        out.append(live.COMPUTER)                # «без интернета», голос по языку
+    seen = set(out)
     for r in tts.voice_rows():
         if r[1] and r[1] not in seen:
             seen.add(r[1])

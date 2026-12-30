@@ -41,6 +41,8 @@ _PARAGRAPH = re.compile(r"\n\s*\n")
 MIN_CHARS = 24
 #: Предложение длиннее — режем по запятым: длинную фразу движок тянет долго и подсветка мертва.
 MAX_CHARS = 320
+#: Сколько фраз живой голос готовит вперёд.
+AHEAD = 5
 
 
 class Segment(NamedTuple):
@@ -157,6 +159,7 @@ class ReaderQueue:
         self.index = 0                # какая фраза сейчас / следующая к отправке
         self.state = "idle"
         self.last_error = ""
+        self.waiting = False          # фраза отправлена, но ещё не зазвучала
         self.text = ""
         self._sid_to_index: dict[int, int] = {}
         self._events: list[tuple] = []
@@ -207,7 +210,7 @@ class ReaderQueue:
         if self.state == "playing":
             self.pause()
         else:
-            self.play() if self.state == "paused" else self.play(from_char=self.current_char())
+            self.play() if self.state == "paused" else self.play(from_char=self.current_char)
 
     def stop(self) -> None:
         """Полная остановка: движок молчит, состояние сброшено (позиция остаётся)."""
@@ -283,6 +286,8 @@ class ReaderQueue:
         text = speech_ready(seg.text)
         if not text:
             self._advance()
+            if self.state == "playing":
+                self._send_current()
             return
         sid = self.engine.speak(text, rate=self.rate, lang=self.lang,
                                 voice=self.voice)
@@ -293,7 +298,12 @@ class ReaderQueue:
             self._unduck()
             return
         self._sid_to_index[sid] = seg.index
+        self.waiting = True
         self._events.append(("segment", seg))
+        prepare = getattr(self.engine, "prepare", None)
+        if prepare is not None:                 # живой голос готовит следующие фразы заранее
+            ahead = [speech_ready(s.text) for s in self.segments[seg.index:seg.index + 1 + AHEAD]]
+            prepare([s for s in ahead if s], rate=self.rate, lang=self.lang, voice=self.voice)
 
     def _advance(self) -> None:
         if self.index + 1 >= len(self.segments):
@@ -304,10 +314,11 @@ class ReaderQueue:
         self.index += 1
 
     def _on_engine(self, kind: str, sid: int, extra: str) -> None:
-        if kind == "done":
-            if self.state != "playing":
-                return
-            self._sid_to_index.pop(sid, None)
+        if kind == "start":
+            self.waiting = False
+        elif kind == "done":
+            if self._sid_to_index.pop(sid, None) is None or self.state != "playing":
+                return                          # проба голоса или уже оборванная фраза
             self._advance()
             if self.state == "playing":
                 self._send_current()
