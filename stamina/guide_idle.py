@@ -705,10 +705,12 @@ class GuideController:
         self.phase = "help"
         self._duck()
         cid = help_lookup(page_key, self.manifest)
-        path = clip_path(self.manifest, cid, self.voice(), self.lang) if cid else None
+        text = spoken_help(*page_help.content_for(page_key))
+        # Запись годится, только если в ней тот же текст, что на экране: справку могли переписать.
+        fresh = cid and self.manifest["clips"][cid].get("hash") == text_hash(text)
+        path = clip_path(self.manifest, cid, self.voice(), self.lang) if fresh else None
         if path is None or not self.player.play(path, self._help_done):
-            title, text = page_help.content_for(page_key)
-            self._live(spoken_help(title, text), self._help_done)
+            self._live(text, self._help_done)
         return page_key
 
     def _help_done(self) -> None:

@@ -35,11 +35,8 @@ def test_manifest_matches_content():
         assert g.clip_path(m, cid, "male") is not None, cid
     for key in page_help.PAGES:
         looked = g.help_lookup(key, m)  # точный клип или фолбэк на раздел
-        if looked is None:
-            # свежие разделы без пересборки guide_voice: гид читает справку живым голосом
-            assert key.split(".", 1)[0] in ("lab", "achievements", "homework"), key
-        else:
-            assert looked in clips, key
+        # записи может не быть: такую справку гид читает живым голосом (тест ниже)
+        assert looked is None or looked in clips, key
     assert set(m["voices"]) == set(g.VOICES)
 
 
@@ -145,3 +142,20 @@ def test_speak_help_uses_page_key(tmp_path, monkeypatch):
     monkeypatch.setattr(c, "_live", lambda text, done: played.append(text))
     key = c.speak_help("english.sets")
     assert key == "english.sets" and played and c.phase == "help"
+
+
+@pytest.mark.parametrize("key", sorted(page_help.PAGES))
+def test_help_is_read_exactly_as_shown(tmp_path, key):
+    """Справку переписали, а запись старая или её нет — звучит живой голос с новым текстом."""
+    c, _said = _ctrl(tmp_path)
+    played, live = [], []
+    c.player.play = lambda path, done: played.append(path) or True
+    c._live = lambda text, done: live.append(text)
+    c.speak_help(key)
+    shown = g.spoken_help(*page_help.content_for(key))
+    assert len(played) + len(live) == 1
+    if played:
+        clip = c.manifest["clips"][g.help_lookup(key, c.manifest)]
+        assert clip["text"] == shown
+    else:
+        assert live == [shown]
