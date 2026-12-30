@@ -148,6 +148,7 @@
 | Файл десктопа | Роль | Веб-аналог |
 |---|---|---|
 | `stamina/mobile_module/panel.py` (`MODULES`, `media_url`, `_reopen`) | окно модуля, раздача сборок, возврат окна после смены скина | `frontend/src/mobileModule/mobileModuleStore.ts`, `MobileModuleWidget.tsx` |
+| `stamina/mobile_module/panel.py` (`_embeds`, `_open_in_browser`) | Linux: WebView2 нет, модуль открывается в обычном браузере без связи с программой | не нужно: на сайте модуль всегда в iframe |
 | `stamina/mobile_module/media_bridge.py` | протокол: `ready`, `playing`, `favs` ↔ `context`, `pause` | `useMediaBridge.ts` |
 | `stamina/mobile_module/phone.py`, `phone_apps.json` | «На телефон»: QR-код страницы установки | `PhoneDialog.tsx`, `phoneApps.json` |
 | `stamina/mobile_module/media/{radio,player}-module/` | готовые сборки | `frontend/public/{radio,player}-module/` |
