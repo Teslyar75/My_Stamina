@@ -134,3 +134,32 @@ def test_word_from_a_book_goes_to_the_language(xp_app, monkeypatch):  # noqa: F8
     assert _load(app, storage.DATA_DIR, "en")[1].mark("run") == "unknown"
     lost = word_card.SortRow(holder, app, "en", "zzzz", bg="#000", fg="#fff")
     assert not lost.slug and not lost.btns["known"]._enabled and lost.note.cget("text")
+
+
+def test_hold_survives_a_skin_change(root):
+    """Смена скина возвращает окну исходные обработчики: новый экран должен подключить удержание заново."""
+    screen = tk.Frame(root)
+    word_card.attach(screen)
+    first = root._word_holder
+    word_card.attach(tk.Frame(root))
+    assert root._word_holder is first
+    root.bind("<ButtonPress-1>", "")
+    word_card.attach(tk.Frame(root))
+    assert root._word_holder is not first and root._word_holder.alive()
+
+
+def test_teardown_goes_on_when_a_command_dies_midway(root):
+    from stamina import reskin
+    box = tk.Frame(root)
+    late = [tk.Label(box, text=str(i)) for i in range(3)]
+    names = [w.register(lambda: None) for w in late]
+
+    class Killer(tk.Frame):
+        def destroy(self):                     # сосед по пути снимает чужие таймеры
+            for n in names:
+                self.tk.deletecommand(n)
+            super().destroy()
+    first = Killer(box)
+    box.children = {first._name: first, **{k: w for k, w in box.children.items() if w is not first}}
+    reskin.tear_down(root, box.destroy)
+    assert not box.winfo_exists() and not any(w.winfo_exists() for w in late)

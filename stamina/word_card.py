@@ -200,10 +200,14 @@ def word_at(w: tk.Misc, x: int, y: int) -> tuple[str, str]:
 class Holder:
     def __init__(self, root: tk.Misc) -> None:
         self.root, self.card, self._job, self._from = root, None, None, (0, 0)
-        root.bind("<ButtonPress-1>", self._press, add="+")
+        self._bound = root.bind("<ButtonPress-1>", self._press, add="+")
         root.bind("<B1-Motion>", self._move, add="+")
         root.bind("<ButtonRelease-1>", self._stop, add="+")
         root.bind("<MouseWheel>", lambda _e: self.close(), add="+")
+
+    def alive(self) -> bool:
+        """Смена скина на лету возвращает окну исходные обработчики — и наши вместе с ними снимает."""
+        return self._bound in self.root.bind("<ButtonPress-1>")
 
     def _stop(self, _e=None) -> None:
         if self._job is not None:
@@ -312,5 +316,6 @@ def uplink(app, label: tk.Label, word: str, lang: str) -> None:
 def attach(screen) -> None:
     """Один обработчик на окно: отсеки языков создаются и закрываются много раз."""
     root = screen.winfo_toplevel()
-    if getattr(root, "_word_holder", None) is None:
+    holder = getattr(root, "_word_holder", None)
+    if holder is None or not holder.alive():
         root._word_holder = Holder(root)
