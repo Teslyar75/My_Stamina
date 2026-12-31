@@ -56,7 +56,6 @@ def settle(card: tk.Misc, area: tk.Misc, x: int, y: int) -> None:
 # -- данные языка -------------------------------------------------------------------
 def with_vocab(app, widget: tk.Misc, lang: str, done) -> None:
     """``done(словарь)``, когда он загружен; открытый отсек отдаёт свой, иначе читаем в фоне один раз."""
-    from stamina import storage
     from stamina.english import langpack
     from stamina.mobile_module.service import _live
     scr, _prog = _live(app, lang)
