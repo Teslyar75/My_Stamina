@@ -221,3 +221,14 @@ class BridgeSettings:
 | `АГЕНТ ПО УМОЛЧАНИЮ` | АГЕНТ ПО УМОЛЧАНИЮ | DEFAULT AGENT |
 | `АВТО-ПРИМЕНЯТЬ ПАТЧИ` | АВТО-ПРИМЕНЯТЬ ПАТЧИ | AUTO-APPLY PATCHES |
 | `ПОДТВЕРЖДАТЬ КОМАНДЫ` | ПОДТВЕРЖДАТЬ КОМАНДЫ | CONFIRM COMMANDS |
+
+---
+
+## «◧ ПАНЕЛЬ» (31.12.2026)
+
+| Десктоп | Сайт |
+|---|---|
+| `stamina/bridge_layouts.py` `show_side`, `br.side`; `stamina/bridge.py` `toggle_side`; настройка `bridge_side` | `frontend/src/shell/SideToggle.tsx`, класс `no-side` в `theme/kit.css`, `st_side_bridge` |
+
+Убирает приборы по бокам, текст и клавиатура занимают всю ширину. У «Неона» и «Сада» показания идут строкой, прятать нечего — кнопки нет.
+Тест — `tests/test_side_panel.py`, все семь компоновок.
