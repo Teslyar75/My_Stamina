@@ -120,3 +120,18 @@ def test_search_for_extras_answers_the_module(monkeypatch) -> None:
     assert made[0].skipped == 1
     made[0].done({"items": [], "by": "rules"})
     assert sent[-1]["type"] == "trim-plan" and sent[-1]["id"] == 5 and sent[-1]["by"] == "rules"
+
+
+def test_words_are_translated_for_the_reader(base, monkeypatch) -> None:
+    _lib, url = base
+    from stamina import translator
+    asked = []
+    monkeypatch.setattr(translator, "_google", lambda text, sl, tl: asked.append((sl, tl)) or text.upper())
+    code, got = ask(url + "/api/reader/word-tr-batch", {"words": ["house", "old  man", "house"], "src": "en", "dst": "ru"})
+    assert code == 200 and got == {"tr": {"house": "HOUSE", "old man": "OLD MAN"}} and asked == [("en", "ru")]
+    assert ask(url + "/api/reader/word-tr-batch", {"words": ["a"], "src": "en", "dst": "xx"})[0] == 422
+
+    def down(*_a):
+        raise OSError("нет сети")
+    monkeypatch.setattr(translator, "_google", down)
+    assert ask(url + "/api/reader/word-tr-batch", {"words": ["a"], "src": "en", "dst": "ru"})[0] == 503

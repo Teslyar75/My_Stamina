@@ -5818,5 +5818,12 @@
   "Адреса, маршруты, DNS, HTTPS, NAT и защита. Команды идут в учебную сеть, а путь пакета виден на схеме.": "Addresses, routes, DNS, HTTPS, NAT and protection. Commands run in a training network, and a diagram shows the packet’s path.",
   "учебная сеть": "training network",
   "Справочник по курсам": "Course handbook",
-  "📘 СПРАВОЧНИК": "📘 HANDBOOK"
+  "📘 СПРАВОЧНИК": "📘 HANDBOOK",
+  "Этого слова нет в словаре языка — отметить его нельзя.": "This word is not in the language dictionary, so it cannot be marked.",
+  "Начальная форма: {0}": "Base form: {0}",
+  "◧ ПАНЕЛЬ": "◧ PANEL",
+  "✎ В ПОЛЕ ТЕКСТА": "✎ TO THE TEXT FIELD",
+  "Заменить текст в поле этой книгой?": "Replace the text in the field with this book?",
+  "• Удерживайте слово в предложении — откроются перевод и отметки «Знаю» и «Не знаю».": "• Press and hold a word in a sentence to see its translation and mark it as “Know” or “Don’t know”.",
+  "Показать или спрятать боковую панель": "Show or hide the side panel"
 }

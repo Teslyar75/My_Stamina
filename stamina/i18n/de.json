@@ -5818,5 +5818,12 @@
   "Адреса, маршруты, DNS, HTTPS, NAT и защита. Команды идут в учебную сеть, а путь пакета виден на схеме.": "Adressen, Routen, DNS, HTTPS, NAT und Schutz. Befehle laufen in einem Übungsnetz, der Weg des Pakets ist im Schema zu sehen.",
   "учебная сеть": "Übungsnetz",
   "Справочник по курсам": "Kurs-Handbuch",
-  "📘 СПРАВОЧНИК": "📘 HANDBUCH"
+  "📘 СПРАВОЧНИК": "📘 HANDBUCH",
+  "Этого слова нет в словаре языка — отметить его нельзя.": "Dieses Wort steht nicht im Wörterbuch der Sprache und lässt sich nicht markieren.",
+  "Начальная форма: {0}": "Grundform: {0}",
+  "◧ ПАНЕЛЬ": "◧ LEISTE",
+  "✎ В ПОЛЕ ТЕКСТА": "✎ INS TEXTFELD",
+  "Заменить текст в поле этой книгой?": "Den Text im Feld durch dieses Buch ersetzen?",
+  "• Удерживайте слово в предложении — откроются перевод и отметки «Знаю» и «Не знаю».": "• Halten Sie ein Wort im Satz gedrückt: Es erscheinen die Übersetzung und die Markierungen „Kenne ich“ und „Kenne ich nicht“.",
+  "Показать или спрятать боковую панель": "Seitenleiste ein- oder ausblenden"
 }

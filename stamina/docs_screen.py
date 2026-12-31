@@ -181,6 +181,8 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
         self.btn_focus = HudButton(ins, _t("⛶ ФОКУС  Ctrl+O"), self.toggle_focus, height=30, font_size=9,
                                    color=AMBER)
         ins.add(self.btn_focus, gap_before=6)
+        self.btn_side = HudButton(ins, _t("◧ ПАНЕЛЬ"), self.toggle_side, height=30, font_size=9, color=AMBER)
+        ins.add(self.btn_side, gap_before=2)
         # «⋯ ЕЩЁ» (общая подпись меню-переполнения пульта): на узком/низком окне сюда уходят
         # редкие действия — картинка, перевод, проверка, экспорт
         self.more_btn = HudButton(ins, _t("⋯ ЕЩЁ"), self.more_menu, height=30, font_size=9,
@@ -238,6 +240,7 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
                                   anchor="nw", cursor="xterm")
         self.text_hint.bind("<Button-1>", lambda _e: self.text.focus_set())
 
+        self.show_side(self._side_on())
         self.init_tools()
         self.text.tag_configure("speak", background="#1f3b4d")
         self.text.tag_lower("speak")
@@ -299,6 +302,8 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
             self._mark_in_list(i)
             return True
         if ctrl and ks.lower() == "f":
+            if not self.in_focus():
+                self.show_side(True)          # искать негде, пока список спрятан
             self.search_entry.focus_set()
             self.search_entry.selection_range(0, tk.END)
             return True
@@ -327,6 +332,24 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
             zen_mode.enter(target)
         elif not on and active:
             zen_mode.exit_zen(target)
+
+    # -- список слева: убрать и вернуть ---------------------------------------------
+    def _side_on(self) -> bool:
+        return bool(self.app.store.settings.get("docs_side", True)) if getattr(self.app, "store", None) else True
+
+    def show_side(self, on: bool) -> None:
+        self.left_panel.grid() if on else self.left_panel.grid_remove()
+        self.btn_side.set_active(on)
+
+    def toggle_side(self, on: bool | None = None) -> None:
+        """Список документов (или справка) слева: без него редактор занимает всю ширину."""
+        if self.in_focus():
+            self.toggle_focus(False)
+        on = not self.left_panel.winfo_manager() if on is None else on
+        if getattr(self.app, "store", None):
+            self.app.store.settings["docs_side"] = on
+            self.app.store.save_settings()
+        self.show_side(on)
 
     def after_zen_toggle(self, on: bool) -> None:
         self._focus = zen_mode.mode_of(self.zen_target()) if on else None
@@ -1191,6 +1214,7 @@ class DocsScreen(docs_format.FormatMixin, docs_imgdrag.ImageDragMixin, docs_visu
         if refocus:
             self.toggle_focus(False)
         self._help_on = show
+        self.show_side(show or self._side_on())     # справка живёт в той же панели
         if show:
             self.list_view.pack_forget()
             self.help_view.pack(fill=tk.BOTH, expand=True)
