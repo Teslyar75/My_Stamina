@@ -10,7 +10,15 @@ import pathlib
 import sys
 
 import os
+import tempfile
+
 import pytest
+
+# Своя пустая папка данных на весь прогон. Часть путей (english/paths.PROGRESS_PATH) считается при импорте,
+# раньше любых фикстур, и тесты дописывали слова и журнал в настоящий %APPDATA%\\Stamina.
+if sys.platform == "win32":
+    _DATA = tempfile.TemporaryDirectory(prefix="stamina-tests-", ignore_cleanup_errors=True)
+    os.environ["APPDATA"] = _DATA.name
 
 # Сторож замираний пишет stall.log в профиль пилота — в тестах он не нужен.
 os.environ.setdefault("STAR_TYPING_NO_STALL_WATCH", "1")

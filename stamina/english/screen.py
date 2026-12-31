@@ -73,6 +73,8 @@ class EnglishScreen(tk.Frame):
         self.vocab.lang = self.lang.code
         self.progress.dict_tr = lambda slug: glossing.word(self.vocab.get(slug), self.lang.code)
         glossing.attach(self.winfo_toplevel())
+        from stamina import word_card
+        word_card.attach(self)           # удержать слово в тексте — перевод, «Знаю / Не знаю»
         self.progress.on_change.append(self._on_progress_event)
         self.tts = TTS()
         self.asr = self.lang.make_asr()

@@ -678,11 +678,13 @@ class ShelfPanel(tk.Frame):
     def __init__(self, master, lib: libmod.Library, *, opts: dict | None = None,
                  on_pick: Callable[[str], None] | None = None,
                  on_back: Callable[[], None] | None = None,
-                 on_open_catalog: Callable[[], None] | None = None) -> None:
+                 on_open_catalog: Callable[[], None] | None = None,
+                 on_field: Callable[[str], None] | None = None) -> None:
         super().__init__(master, bg=BG)
         self.lib = lib
         self.opts = opts or {}
         self.on_pick = on_pick
+        self.on_field = on_field
         self.on_back = on_back
         self.on_open_catalog = on_open_catalog
         self.sel: str | None = None
@@ -705,6 +707,9 @@ class ShelfPanel(tk.Frame):
                   font_size=9, width=200).pack(side=tk.LEFT)
         HudButton(bot, _t("⌨ ПЕЧАТАТЬ"), self._use, color=GREEN, height=38, font_size=11,
                   width=160).pack(side=tk.RIGHT)
+        if on_field:
+            HudButton(bot, _t("✎ В ПОЛЕ ТЕКСТА"), lambda: self._use(on_field), color=AMBER, height=38, font_size=9,
+                      width=180).pack(side=tk.RIGHT, padx=(px(6), 0))
         if on_back:
             HudButton(bot, _t("← К ПОДГОТОВКЕ"), on_back, height=38, font_size=9, width=140).pack(
                 side=tk.RIGHT, padx=px(6))
@@ -787,12 +792,13 @@ class ShelfPanel(tk.Frame):
         if self.on_open_catalog:
             self.on_open_catalog()
 
-    def _use(self) -> None:
+    def _use(self, go: Callable[[str], None] | None = None) -> None:
         if not self.sel:
             messagebox.showinfo(_t("Полка"), _t("Выберите книгу."), parent=self)
             return
-        if self.on_pick:
-            self.on_pick(self.sel)
+        go = go or self.on_pick
+        if go:
+            go(self.sel)
 
 
 class BookSearchDialog(tk.Toplevel):
@@ -836,7 +842,8 @@ class ShelfDialog(tk.Toplevel):
     """Совместимость: модальное окно вокруг ShelfPanel."""
 
     def __init__(self, master, lib: libmod.Library, *, opts: dict | None = None,
-                 on_pick: Callable[[str], None] | None = None) -> None:
+                 on_pick: Callable[[str], None] | None = None,
+                 on_field: Callable[[str], None] | None = None) -> None:
         super().__init__(master, bg=BG)
         self.title(_t("Полка книг"))
         self.transient(master.winfo_toplevel())
@@ -863,8 +870,12 @@ class ShelfDialog(tk.Toplevel):
             if on_pick:
                 on_pick(tid)
 
+        def to_field(tid: str) -> None:
+            self.destroy()
+            on_field(tid)
+
         panel = ShelfPanel(self, lib, opts=opts, on_pick=picked, on_back=self.destroy,
-                           on_open_catalog=open_catalog)
+                           on_open_catalog=open_catalog, on_field=to_field if on_field else None)
         panel.pack(fill=tk.BOTH, expand=True)
         panel.activate()
         self.protocol("WM_DELETE_WINDOW", self.destroy)

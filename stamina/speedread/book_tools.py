@@ -771,16 +771,15 @@ class BookTools:
         act(_t("▶ ЧИТАТЬ ВСЛУХ ОТСЮДА"), lambda: self.read_from(a), GREEN)
         act(_t("❝ ВЫДЕЛИТЬ ФРАЗУ"), lambda: self.add_mark(a, b))
         act(_t("✎ ФРАЗА С ЗАМЕТКОЙ"), lambda: (self.add_mark(a, b), self.toggle_marks()))
+        from stamina import word_card
+        self.word_sort = None
+        if self._tr_dir[0] in word_card.word_pick.LANGS:      # язык из отсека «Языки» — слово можно взять в учёбу
+            self.word_sort = word_card.SortRow(f, self.ctx.app, self._tr_dir[0], word, bg=th["bar"], fg=th["dim"])
+            self.word_sort.pack(fill=tk.X, padx=px(8), pady=(px(4), 0))
         tk.Frame(f, bg=th["bar"], height=px(6)).pack()
-        f.update_idletasks()
-        x = e.widget.winfo_rootx() - area.winfo_rootx() + e.x
-        y = e.widget.winfo_rooty() - area.winfo_rooty() + e.y + px(14)
-        w, h = f.winfo_reqwidth(), f.winfo_reqheight()
-        if y + h > area.winfo_height():
-            y = max(0, y - h - px(28))
-        f.place(x=max(0, min(x, area.winfo_width() - w)), y=y)
-        f.lift()
         self._ask_word(word)
+        word_card.settle(f, area, e.widget.winfo_rootx() - area.winfo_rootx() + e.x,
+                         e.widget.winfo_rooty() - area.winfo_rooty() + e.y)
         return "break"
 
     def _ask_word(self, word: str) -> None:

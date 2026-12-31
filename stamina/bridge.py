@@ -149,6 +149,10 @@ class Bridge(tk.Frame):
         self.btn_zen = HudButton(bar, t("◯ ДЗЕН  Ctrl+M"), lambda: self.app.zen.toggle(), height=28,
                                  font_size=8)
         self.btn_zen.pack(side=tk.LEFT, padx=(0, px(6)))
+        self.btn_side = HudButton(bar, t("◧ ПАНЕЛЬ"), self.toggle_side, height=28, font_size=8)
+        if self.side:                    # у «Неона» и «Сада» показания строкой — прятать нечего
+            self.btn_side.pack(side=tk.LEFT, padx=(0, px(6)))
+            self.show_side(st.get("bridge_side", True))
         self.btn_heat = HudButton(bar, t("ТЕПЛОВАЯ КАРТА"), self.toggle_heat, height=28,
                                   font_size=8, color=AMBER)
         self.btn_heat.pack(side=tk.RIGHT)
@@ -171,6 +175,18 @@ class Bridge(tk.Frame):
                                 status=t("ОЖИДАНИЕ"), status_color=MUTED, finger="")
         self.keyboard.highlight(None)
 
+    def show_side(self, on: bool) -> None:
+        from stamina import bridge_layouts
+        bridge_layouts.show_side(self, on)
+        self.btn_side.set_active(on)
+
+    def toggle_side(self) -> None:
+        """Приборы по бокам: убрать, чтобы остались текст и клавиатура, или вернуть."""
+        st = self.app.store.settings
+        st["bridge_side"] = not st.get("bridge_side", True)
+        self.app.store.save_settings()
+        self.show_side(st["bridge_side"])
+
     def _stack_if_narrow(self, width: int, bar) -> None:
         """Узкое окно «Пульта-кабины»: кнопки полёта не влезли рядом с приборами — всё в один
         столбец с прокруткой. В классике прокрутки нет, там раскладка остаётся."""
@@ -179,9 +195,14 @@ class Bridge(tk.Frame):
         if self.center.winfo_width() < bar.winfo_reqwidth() + px(20):
             from stamina import alt_ui
             self._alt_responsive = False
+            hidden = self.side and not self.app.store.settings.get("bridge_side", True)
+            if hidden:                   # переставляем все панели, иначе спрятанные вернутся на старые места
+                self.show_side(True)
             if alt_ui._stack_grid(self):
                 self.keyboard.configure(height=px(200))
                 self._keyboard_under_text()
+            if hidden:
+                self.show_side(False)
 
     def _keyboard_under_text(self) -> None:
         """В столбце клавиатура с подсказкой идёт сразу под текстом, приборы - ниже."""

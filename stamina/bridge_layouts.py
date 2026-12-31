@@ -134,6 +134,7 @@ def build(br) -> None:
     br.center = center = HudPanel(br, fingers, accent=theme.AMBER)
     br.keyboard = HudKeyboard(center.body)
     br.keyboard.configure(height=px(130))      # минимум; свободное место она забирает сама
+    br.side, br.side_cols = [], {}             # что прячет кнопка «◧ ПАНЕЛЬ»: виджеты и ширина их колонок
 
     def head(cols: int) -> None:
         br.strip.grid(row=0, column=0, columnspan=cols, sticky="ew", padx=e, pady=(px(6), 0))
@@ -168,6 +169,7 @@ def build(br) -> None:
         rail.grid_rowconfigure((0, 1), weight=1, uniform="gauge")
         left.grid(in_=rail, row=0, column=0, sticky="nsew", pady=(0, m))
         right.grid(in_=rail, row=1, column=0, sticky="nsew", pady=(m, 0))
+        br.side, br.side_cols = [rail], {side: 180 if tall else 214}
         _instruments(br, left.body, right.body)
         return
     if kind == "bench":
@@ -192,6 +194,7 @@ def build(br) -> None:
         br.readouts = Readouts(right.body, rows=4)
         br.readouts.pack(fill=tk.BOTH, expand=True)
         br.panels.append(dial)
+        br.side, br.side_cols = [left, dial, right], {0: 190, 2: 190}
         return
     _grid(br, {0: (0, 220), 1: (1, 0), 2: (0, 220)}, {3: 1})
     head(3)
@@ -200,4 +203,15 @@ def build(br) -> None:
     left.grid(row=3, column=0, sticky="nsew", padx=(e, m), pady=(0, px(8)))
     center.grid(row=3, column=1, sticky="nsew", padx=m, pady=(0, px(8)))
     right.grid(row=3, column=2, sticky="nsew", padx=(m, e), pady=(0, px(8)))
+    br.side, br.side_cols = [left, right], {0: 220, 2: 220}
     _instruments(br, left.body, right.body)
+
+
+def show_side(br, on: bool) -> None:
+    """Показать или спрятать приборы по бокам: текст и клавиатура занимают их место."""
+    stacked = getattr(br, "_alt_stacked", False)      # узкое окно: колонка одна, ширину не держим
+    for w in br.side:
+        w.grid() if on else w.grid_remove()
+    for col, width in br.side_cols.items():
+        if not stacked:
+            br.grid_columnconfigure(col, minsize=px(width) if on else 0)
