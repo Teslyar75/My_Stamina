@@ -315,10 +315,9 @@ class LabLayoutTest(unittest.TestCase):
 
     def test_hotkeys_keep_settings_on_ctrl9(self):
         keys = dict((n, k) for k, n in nav.zone_hotkeys(nav.zones()))
-        self.assertEqual(keys["lab"], "0")
         self.assertEqual(keys["settings"], "9")
         self.assertEqual(keys["bridge"], "1")
-        self.assertIn("lab", nav.ZONE_ORDER)
+        self.assertNotIn("lab", nav.ZONE_ORDER)      # отсек убран из навигации, код цел
 
 
 class LabScreenTest(unittest.TestCase):
@@ -527,13 +526,12 @@ class LabCockpitTest(unittest.TestCase):
         self.app.destroy()
         pilots.reset_root()
 
-    def test_zone_in_menu_and_opens(self):
+    def test_hidden_from_menu_but_code_works(self):
         keys = [s for s, _ in self.app.SCREENS]
-        self.assertIn("lab", keys)
-        self.assertEqual(keys.index("lab"), keys.index("terraformer") - 1)
-        self.assertEqual(keys.index("terraformer"), keys.index("shop") - 1)
+        for name in ("lab", "terraformer"):
+            self.assertNotIn(name, keys)
+            self.assertNotIn(name, self.app.nav_buttons)
         self.assertEqual(keys.index("shop"), keys.index("settings") - 1)
-        self.assertIn("lab", self.app.nav_buttons)
         scr = self.app._ensure_screen("lab")
         self.assertIsNotNone(scr)
         self.app.show("lab")
