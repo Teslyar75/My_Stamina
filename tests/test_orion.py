@@ -330,11 +330,11 @@ class OrionDataTest(unittest.TestCase):
     # -- команда запуска и разбор событий ---------------------------------
     def test_build_command(self):
         cmd = orion.build_command("opencode.exe", "orion-recon", "привет", session="ses_9",
-                                  model="m1", project=Path("D:/ship"))
+                                  model="m1")
         self.assertEqual(cmd[0], "opencode.exe")
         self.assertEqual(cmd[1:3], ["run", "--format"])
         self.assertEqual(cmd[3], "json")
-        self.assertIn(str(Path("D:/ship")), cmd)
+        self.assertNotIn("--dir", cmd)   # в OpenCode 2 такого флага нет
         self.assertEqual(cmd[cmd.index("--session") + 1], "ses_9")
         self.assertEqual(cmd[cmd.index("--agent") + 1], "orion-recon")
         self.assertEqual(cmd[cmd.index("--model") + 1], "m1")
