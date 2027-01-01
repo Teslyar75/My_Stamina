@@ -1,7 +1,7 @@
 """Навигация по зонам (порт web shell/zones.ts + routes.ts).
 
 Зоны в шапке: МОСТИК, ИНОСТРАННЫЕ ЯЗЫКИ, СКОРОЧТЕНИЕ, ОТДЫХ, РАДИОРУБКА, ЭФИР, ДОКУМЕНТЫ, ОРИОН,
-ЛАБОРАТОРИЯ, ТЕРРАФОРМЕР, МАГАЗИН, НАСТРОЙКИ.
+МАГАЗИН, НАСТРОЙКИ. ЛАБОРАТОРИЯ и ТЕРРАФОРМЕР убраны (HIDDEN_ZONES).
 Миссии, Свой текст, Бортжурнал и Настройки мостика — подменю Мостика.
 Под шапкой — строка пути «МОСТИК › БОРТЖУРНАЛ» с кликабельными частями.
 Модуль без Tk — его проверяют тесты.
@@ -13,8 +13,11 @@ from stamina.i18n import t
 from stamina.shop import catalog
 
 # «Английский» не в шапке: вход через «Иностранные языки», экран english — lazy.
-ZONE_ORDER = ("bridge", "languages", "speedread", "lounge", "radio", "comm", "docs", "orion", "lab",
-              "terraformer", "shop", "settings")
+# Убраны из навигации во всех скинах (решение Сергея, 01.01.2027): теперь это части игры в версии GO.
+# Код и прогресс целы; вернуть — убрать из HIDDEN_ZONES.
+HIDDEN_ZONES = ("lab", "terraformer")
+ZONE_ORDER = tuple(z for z in ("bridge", "languages", "speedread", "lounge", "radio", "comm", "docs", "orion",
+                               "lab", "terraformer", "shop", "settings") if z not in HIDDEN_ZONES)
 
 # подменю Мостика: (экран, подпись)
 BRIDGE_LEAVES = (
