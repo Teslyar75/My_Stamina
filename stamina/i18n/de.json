@@ -5990,5 +5990,12 @@
   "экзаменационная работа в виде комикса: пройдёте целиком — подтвердите уровень": "eine Prüfung als Comic: Wer alles schafft, bestätigt sein Niveau",
   "Тема 7 из 10: досуг": "Thema 7 von 10: Freizeit",
   "Тема 8 из 10: природа и погода": "Thema 8 von 10: Natur und Wetter",
-  "Тема 9 из 10: работа": "Thema 9 von 10: Arbeit"
+  "Тема 9 из 10: работа": "Thema 9 von 10: Arbeit",
+  "Этого слова нет в словаре языка — отметить его нельзя.": "Dieses Wort steht nicht im Wörterbuch der Sprache und lässt sich nicht markieren.",
+  "Начальная форма: {0}": "Grundform: {0}",
+  "◧ ПАНЕЛЬ": "◧ LEISTE",
+  "✎ В ПОЛЕ ТЕКСТА": "✎ INS TEXTFELD",
+  "Заменить текст в поле этой книгой?": "Den Text im Feld durch dieses Buch ersetzen?",
+  "• Удерживайте слово в предложении — откроются перевод и отметки «Знаю» и «Не знаю».": "• Halten Sie ein Wort im Satz gedrückt: Es erscheinen die Übersetzung und die Markierungen „Kenne ich“ und „Kenne ich nicht“.",
+  "Показать или спрятать боковую панель": "Seitenleiste ein- oder ausblenden"
 }

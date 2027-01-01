@@ -32,7 +32,7 @@ def _lib():
 
 
 def owns(path: str) -> bool:
-    return path.startswith(("/api/library", "/api/texts", "/api/catalog/gutenberg/"))
+    return path.startswith(("/api/library", "/api/texts", "/api/catalog/gutenberg/", "/api/reader/word-tr"))
 
 
 def trusted(headers) -> bool:
@@ -130,6 +130,25 @@ def _extract(name: str, data: bytes) -> dict:
     return {"text": text, "chars": len(text)}
 
 
+def _translate(words: list, src: str, dst: str) -> dict:
+    """Перевод слов для гипердрайва: ``{"tr": {слово: перевод}}`` — как ``/api/reader/word-tr-batch`` сайта.
+
+    Кэш и сеть — у переводчика UPLINK; здесь поток http.server, поэтому к Tk не обращаемся."""
+    from stamina import translator
+    if not re.fullmatch(r"[a-z]{2}|auto", src) or dst not in translator.TARGETS:
+        raise ApiError(422, "bad language")
+    lines = list(dict.fromkeys(" ".join(str(w).split())[:120] for w in words[:80]))
+    lines = [w for w in lines if w]
+    if not lines or src == dst:
+        return {"tr": {}}
+    from stamina.english import glossing
+    try:
+        got = glossing.fetch(lines, src, dst)
+    except Exception as exc:  # noqa: BLE001 — нет сети или отказ Google
+        raise ApiError(503, "translator") from exc
+    return {"tr": {w: t for w, t in zip(lines, got) if t}}
+
+
 def handle(method: str, target: str, headers, raw: bytes = b"") -> tuple[int, object]:
     """→ (код, ответ). Ошибки — как у сайта: ``{"detail": …}``."""
     if not trusted(headers):
@@ -148,6 +167,11 @@ def handle(method: str, target: str, headers, raw: bytes = b"") -> tuple[int, ob
         elif method == "POST":
             if url.path == "/api/texts/extract":
                 return 200, _extract(*_file(kind, raw))
+            if url.path == "/api/reader/word-tr-batch":
+                body = json.loads(raw.decode("utf-8"))
+                if not isinstance(body, dict) or not isinstance(body.get("words"), list):
+                    raise ApiError(422, "invalid json")
+                return 200, _translate(body["words"], str(body.get("src") or "auto"), str(body.get("dst") or ""))
             if url.path in ("/api/texts", "/api/catalog/gutenberg/import"):
                 body = json.loads(raw.decode("utf-8"))
                 if not isinstance(body, dict):

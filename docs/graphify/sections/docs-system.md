@@ -33,6 +33,8 @@ Zip: `document.json`, `images/*`, `schemes/*.json`. В `document.json`: `title`,
 - Ссылки с `javascript:`, `data:`, `file:` в HTML и Word не попадают. DTD в `.docx` не разбирается.
 - Клавиши: Ctrl+↑ ↓ — по списку, Ctrl+F — поиск, F9 — диктовка, Ctrl+P — печать, Ctrl+O — фокус.
 
+- «◧ ПАНЕЛЬ» — убрать список слева (`toggle_side`, настройка `docs_side`); справка и Ctrl+F показывают его на время. Сайт — `shell/SideToggle.tsx`, `st_side_docs`, только в широком окне.
+
 ## Веб-аналог
 `backend/app/api_docs.py` (список, правка с `rev`, корзина, версии, экспорт), `docs_files.py` (картинки и схемы), `docs_io.py`
 (файлы), `docs_shared/` (копия модулей десктопа, `tools/sync_docs.py`), `frontend/src/docs/DocsPanel.tsx`. Описание — `docs/web/DOCS_WEB.md`.

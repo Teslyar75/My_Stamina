@@ -636,7 +636,24 @@ class CargoScreen(tk.Frame):
         from stamina.book_shelf import ShelfDialog, start_typing_from_library
         lib = self._library()
         ShelfDialog(self, lib, opts=self._opts(),
-                    on_pick=lambda tid: start_typing_from_library(self.app, lib, tid, parent=self))
+                    on_pick=lambda tid: start_typing_from_library(self.app, lib, tid, parent=self),
+                    on_field=lambda tid: self._book_to_field(lib, tid))
+
+    def _book_to_field(self, lib, tid: str) -> None:
+        """Книга с полки — в поле: убрать лишнее, проверить, поправить и только потом печатать."""
+        from stamina.library import allows_print
+        if not allows_print(lib.meta(tid)):
+            messagebox.showinfo(
+                _t("Печать"),
+                _t("Эта книга с готовым переводом — в набор не отдаётся.\nОткройте её в «Книга» или гипердрайве."),
+                parent=self)
+            return
+        if self._get().strip() and not messagebox.askyesno(
+                _t("Заменить текст?"), _t("Заменить текст в поле этой книгой?"), parent=self):
+            return
+        text = lib.original(tid) or lib.prepared(tid)
+        self._original = text
+        self._set(text)
 
     def _open_free_books(self) -> None:
         from stamina.book_shelf import BookSearchDialog, start_typing_from_library
@@ -647,6 +664,8 @@ class CargoScreen(tk.Frame):
                                    _t("Книга на полке. Начать набор сейчас?"),
                                    parent=self):
                 start_typing_from_library(self.app, lib, tid, parent=self)
+            elif not self._get().strip():
+                self._book_to_field(lib, tid)
 
         BookSearchDialog(self, lib, opts=self._opts(), on_added=after_add)
 

@@ -152,11 +152,23 @@ def _drop_dead_commands(app) -> None:
             w._tclCommands = [n for n in w._tclCommands if n in alive]
 
 
+def tear_down(app, destroy) -> None:
+    """``destroy()``, который доходит до конца. Команда может умереть и во время разбора — от таймера,
+    который снял уже закрытый сосед. Чистим записи и продолжаем с того же места: разобранного в дереве уже нет."""
+    for _ in range(50):
+        _drop_dead_commands(app)
+        try:
+            return destroy()
+        except tk.TclError as exc:
+            if "can't delete Tcl command" not in str(exc):
+                raise
+    destroy()
+
+
 def _wipe(app, veil) -> None:
-    _drop_dead_commands(app)
     for w in list(app.winfo_children()):
         if w is not veil:
-            w.destroy()
+            tear_down(app, w.destroy)
     for job in app.tk.splitlist(app.tk.call("after", "info")):
         try:
             app.after_cancel(job)
