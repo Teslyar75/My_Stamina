@@ -1103,12 +1103,13 @@ def agent_timeout(record: dict | None, default: float = TIMEOUT) -> float:
 
 
 def build_command(exe: str, profile: str, prompt: str, *, session: str = "",
-                  model: str = "", project: Path | None = None, files=()) -> list[str]:
+                  model: str = "", files=()) -> list[str]:
     """Команда запуска агента: `opencode run --format json … "<prompt>" -f <снимок>…`.
 
     Запрос идёт ДО `-f`: флаг-массив иначе проглотит его как ещё один файл.
+    Папку проекта задаёт cwd процесса: флага `--dir` в OpenCode 2 нет.
     """
-    cmd = [exe, "run", "--format", "json", "--dir", str(project or PROJECT_DIR)]
+    cmd = [exe, "run", "--format", "json"]
     if session:
         cmd += ["--session", session]
     if profile:
@@ -1705,7 +1706,7 @@ def check_opencode_token(token: str, *, timeout: float = 30.0) -> tuple[bool, st
     exe = find_cli()
     if not exe:
         return False, "no_cli"
-    cmd = [exe, "run", "--format", "json", "--dir", str(PROJECT_DIR),
+    cmd = [exe, "run", "--format", "json",
            "--agent", "orion-chat", "Ответь одним словом: на связи. (код проверки: {0})".format(token[:4])]
     try:
         proc = subprocess.run(cmd, capture_output=True, timeout=timeout,
