@@ -49,7 +49,7 @@ def test_right_ribbon_follows_the_top_one(xp_app):  # noqa: F811
         boxes = [app._xp_side._item_boxes[i] for i in ids(app)]
         assert len({b[0] for b in boxes}) == 1, "пункты стоят друг над другом"
         assert all(a[1] < b[1] for a, b in zip(boxes, boxes[1:]))
-    assert len(seen["settings"]) == 5 and len(seen["speedread"]) == 8 and len(seen["lounge"]) == 4
+    assert len(seen["settings"]) == 5 and len(seen["speedread"]) == 8 and len(seen["lounge"]) == 5
     press(app, "Left")
     assert ids(app) == seen[zones[-2]]
 
