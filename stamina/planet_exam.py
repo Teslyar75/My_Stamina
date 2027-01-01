@@ -14,10 +14,10 @@ from datetime import date, timedelta
 from difflib import SequenceMatcher
 from itertools import product
 
-from stamina import planet_family as fam, planet_food as food, planet_health as health, planet_home as home, planet_study as study, planet_travel as travel
+from stamina import planet_family as fam, planet_food as food, planet_health as health, planet_home as home, planet_leisure as leisure, planet_nature as nature, planet_study as study, planet_travel as travel, planet_work as work
 from stamina.planet_valley import plain_words
 
-THEMES = {"family": fam, "food": food, "home": home, "travel": travel, "service": health, "study": study}     # темы A1 по порядку
+THEMES = {"family": fam, "food": food, "home": home, "travel": travel, "service": health, "study": study, "leisure": leisure, "nature": nature, "work": work}     # темы A1 по порядку
 PARTS = ("interview", "words", "rule", "listen", "read", "scene", "story", "letter", "test")
 PASS = 60                       # % — порог Goethe A1; у остальных экзаменов он не выше
 REPEAT = (1, 7, 30)             # дней до следующей проверки темы
@@ -76,6 +76,8 @@ def digits(text: str, lang: str) -> str:
     table = {**_DIGIT[lang], **({_ONE[lang]: "1"} if lang in _ONE else {})}
     if lang == "fr":                    # в номере «de» — это услышанное «deux»
         table["de"] = "2"
+    if lang == "en":                    # two и four на слух — «to» и «for»
+        table.update({"to": "2", "too": "2", "for": "4"})
     return "".join(c for w in plain_words(text) for c in table.get(w, w if w.isdecimal() else ""))
 
 

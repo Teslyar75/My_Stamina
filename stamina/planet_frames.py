@@ -85,7 +85,7 @@ CAST: dict[str, tuple[tuple[str, str, str], tuple[str, ...]]] = {
 #: Кто из героев ведёт каждую часть экзамена.
 SPEAKERS = {"interview": "margaret", "words": "tommy", "rule": "billy", "listen": "walter", "read": "ann", "scene": "jack", "story": "betty", "letter": "susan", "test": "walter"}
 #: Где по смыслу говорит другой: у врача — врач, на уроке — учительница.
-SWAPS = {"service": {"scene": "betty", "story": "jack"}, "study": {"scene": "margaret", "interview": "jack"}}
+SWAPS = {"service": {"scene": "betty", "story": "jack"}, "study": {"scene": "margaret", "interview": "jack"}, "leisure": {"scene": "ann", "read": "jack"}, "nature": {"scene": "susan", "letter": "jack"}}
 
 
 def speaker(theme: str, part: str) -> str:
