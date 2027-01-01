@@ -317,7 +317,7 @@ class LabLayoutTest(unittest.TestCase):
         keys = dict((n, k) for k, n in nav.zone_hotkeys(nav.zones()))
         self.assertEqual(keys["settings"], "9")
         self.assertEqual(keys["bridge"], "1")
-        self.assertNotIn("lab", nav.ZONE_ORDER)
+        self.assertNotIn("lab", nav.ZONE_ORDER)      # отсек убран из навигации, код цел
 
 
 class LabScreenTest(unittest.TestCase):

@@ -26,9 +26,10 @@ def test_languages_gets_second_key():
 
 
 def test_fixed_hotkeys_win():
-    """Настройки — Ctrl+9, как закреплено."""
+    """Настройки — Ctrl+9, как закреплено; у убранных отсеков клавиш нет."""
     rows = dict((name, key) for key, name in nav.zone_hotkeys(list(nav.ZONE_ORDER)))
     assert rows.get("settings") == "9"
+    assert "lab" not in rows and "terraformer" not in rows
     assert rows.get("shop") == "10", "магазин — двухзначный номер, но клавиша есть"
 
 

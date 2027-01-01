@@ -10,6 +10,8 @@ class NavTest(unittest.TestCase):
     def test_eight_zones_in_order(self):
         self.assertEqual(nav.zones(), ["bridge", "languages", "speedread", "lounge", "radio", "comm",
                                        "docs", "orion", "shop", "settings"])
+        # «Лаборатория» и «Терраформер» убраны во всех скинах, даже когда их модули загрузились
+        self.assertEqual(nav.zones({"lab", "terraformer"}), ["bridge", "settings"])
         # незагрузившийся раздел пропадает, мостик и настройки — всегда
         self.assertEqual(nav.zones({"english"}), ["bridge", "settings"])
         # «ЭФИР» — своя зона (порт I-001: пилоты переписываются в общем канале)
