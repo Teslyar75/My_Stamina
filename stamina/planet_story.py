@@ -88,15 +88,6 @@ INTRO = (
         "Для этого вместо людей вниз уходит терраформер. Ведёт его сущность. Она выросла в той же лаборатории из ваших знаний: чего не знаете вы, того не сможет она.",
         "Для цього замість людей униз іде терраформер. Веде його сутність. Вона виросла в тій самій лабораторії з ваших знань: чого не знаєте ви, того не зможе вона.",
     )),
-    ("planet", 5, (
-        "The settlers will talk to you about everything, but only in the language you are learning. Every conversation that goes well is fuel for the terraformer. Talk to them all, and the planet will live.",
-        "Die Siedler werden mit Ihnen über alles sprechen, aber nur in der Sprache, die Sie lernen. Jedes gelungene Gespräch ist Treibstoff für den Terraformer. Sprechen Sie mit allen, und der Planet wird leben.",
-        "Les colons vous parleront de tout, mais seulement dans la langue que vous apprenez. Chaque conversation réussie est du carburant pour le terraformeur. Parlez avec tous, et la planète vivra.",
-        "Los colonos hablarán con usted de todo, pero solo en el idioma que aprende. Cada conversación lograda es combustible para el terraformador. Hable con todos y el planeta vivirá.",
-        "I coloni parleranno con voi di tutto, ma solo nella lingua che imparate. Ogni conversazione riuscita è carburante per il terraformer. Parlate con tutti, e il pianeta vivrà.",
-        "Поселенцы будут говорить с вами обо всём, но только на языке, который вы учите. Каждый удачный разговор — топливо для терраформера. Поговорите со всеми, и планета оживёт.",
-        "Поселенці говоритимуть із вами про все, але лише мовою, яку ви вивчаєте. Кожна вдала розмова — пальне для терраформера. Поговоріть з усіма, і планета оживе.",
-    )),
 )
 
 
