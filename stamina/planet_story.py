@@ -23,6 +23,83 @@ PROLOGUE = (
     "Ми на орбіті. Планета внизу мертва: ні повітря, ні води. Людина не проживе там і хвилини. Тому вниз пішов терраформер, а веде його сутність. Вона виросла в лабораторії з ваших знань. Чого не знаєте ви, того не зможе вона.",
 )
 
+# Вступление перед первым кадром: рисунок — кадр комикса (с нуля) стадия планеты или пейзаж — и рассказ.
+INTRO = (
+    ("frame", 0, (
+        "The far future. People have found a planet where they want to build a new home. The first settlers leave on a starship, and the way is long.",
+        "Ferne Zukunft. Die Menschen haben einen Planeten gefunden, auf dem sie ein neues Zuhause bauen wollen. Die ersten Siedler brechen mit einem Raumschiff auf, und der Weg ist weit.",
+        "Un futur lointain. Les hommes ont trouvé une planète où ils veulent bâtir une nouvelle maison. Les premiers colons partent à bord d'un vaisseau, et la route est longue.",
+        "Un futuro lejano. La gente ha encontrado un planeta donde quiere construir un nuevo hogar. Los primeros colonos parten en una nave estelar, y el camino es largo.",
+        "Un futuro lontano. Gli uomini hanno trovato un pianeta dove vogliono costruire una nuova casa. I primi coloni partono su un'astronave, e la strada è lunga.",
+        "Далёкое будущее. Люди нашли планету, на которой хотят построить новый дом. Первые поселенцы отправляются туда на звездолёте, и путь им предстоит долгий.",
+        "Далеке майбутнє. Люди знайшли планету, на якій хочуть збудувати новий дім. Перші поселенці вирушають туди на зорельоті, і шлях їм випав довгий.",
+    )),
+    ("frame", 1, (
+        "You are the captain of this ship. On board are Orion, the mind of the ship, and eight settlers. They trust you to bring them home.",
+        "Sie sind der Kapitän dieses Schiffs. An Bord sind Orion, der Verstand des Schiffs, und acht Siedler. Sie vertrauen darauf, dass Sie sie nach Hause bringen.",
+        "Vous êtes le capitaine de ce vaisseau. À bord se trouvent Orion, l'esprit du vaisseau, et huit colons. Ils comptent sur vous pour les mener jusqu'à leur maison.",
+        "Usted capitanea esta nave. A bordo están Orion, la mente de la nave, y ocho colonos. Confían en que los lleve a casa.",
+        "Siete voi il capitano di questa nave. A bordo ci sono Orion, la mente della nave, e otto coloni. Si fidano di voi: li porterete a casa.",
+        "Вы — капитан этого корабля. На борту Орион, бортовой разум, и восемь поселенцев. Они верят, что вы довезёте их до дома.",
+        "Ви — капітан цього корабля. На борту Оріон, бортовий розум, і вісім поселенців. Вони вірять, що ви довезете їх додому.",
+    )),
+    ("planet", 1, (
+        "But the planet is dead: no air, no water. A human would not live there for a minute. The ship will wait in orbit until the planet comes to life.",
+        "Doch der Planet ist tot: keine Luft, kein Wasser. Ein Mensch würde dort keine Minute überleben. Das Schiff wartet im Orbit, bis der Planet zum Leben erwacht.",
+        "Mais la planète est morte : ni air, ni eau. Un être humain n'y survivrait pas une minute. Le vaisseau attendra en orbite que la planète reprenne vie.",
+        "Pero el planeta está muerto: sin aire ni agua. Una persona no viviría allí ni un minuto. La nave esperará en órbita hasta que el planeta cobre vida.",
+        "Ma il pianeta è morto: niente aria, niente acqua. Un essere umano non vivrebbe lì neanche un minuto. La nave aspetterà in orbita finché il pianeta non prenderà vita.",
+        "Но планета мертва: ни воздуха, ни воды. Человек не проживёт там и минуты. Корабль будет ждать на орбите, пока планета не оживёт.",
+        "Але планета мертва: ні повітря, ні води. Людина не проживе там і хвилини. Корабель чекатиме на орбіті, доки планета не оживе.",
+    )),
+    ("frame", 2, (
+        "On the way the settlers remember the Earth. Walter misses his apple trees, Billy misses his dog, and Betty misses the sound of the sea.",
+        "Unterwegs erinnern sich die Siedler an die Erde. Walter vermisst seine Apfelbäume, Billy seinen Hund und Betty das Rauschen des Meeres.",
+        "En route, les colons se souviennent de la Terre. Walter regrette ses pommiers, Billy son chien, et Betty le bruit de la mer.",
+        "Durante el viaje, los colonos recuerdan la Tierra. Walter echa de menos sus manzanos, Billy a su perro y Betty el sonido del mar.",
+        "In viaggio i coloni ricordano la Terra. A Walter mancano i suoi meli, a Billy il suo cane, a Betty il rumore del mare.",
+        "В пути поселенцы вспоминают Землю. Уолтер скучает по своим яблоням, Билли — по собаке, а Бетти — по шуму моря.",
+        "У дорозі поселенці згадують Землю. Волтер сумує за своїми яблунями, Біллі — за собакою, а Бетті — за шумом моря.",
+    )),
+    ("surface", 1, (
+        "They have one dream: some day there will be rivers, trees and flowers here too, just like on the Earth.",
+        "Sie haben einen Traum: Eines Tages wird es auch hier Flüsse, Bäume und Blumen geben, genau wie auf der Erde.",
+        "Ils ont un rêve : un jour, ici aussi, il y aura des rivières, des arbres et des fleurs, comme sur la Terre.",
+        "Tienen un sueño: que algún día aquí también haya ríos, árboles y flores, como en la Tierra.",
+        "Hanno un sogno: che un giorno anche qui ci siano fiumi, alberi e fiori, come sulla Terra.",
+        "У них одна мечта: когда-нибудь и здесь будут реки, деревья и цветы, совсем как на Земле.",
+        "У них одна мрія: колись і тут будуть річки, дерева та квіти, зовсім як на Землі.",
+    )),
+    ("frame", 22, (
+        "For now all this exists only in the ship's laboratory. There the settlers model the conditions of the Earth on a small scale: air, water, soil, the first garden. What works there can be repeated on the whole planet.",
+        "Noch gibt es das alles nur im Labor des Schiffs. Dort bilden die Siedler die Bedingungen der Erde im Kleinen nach: Luft, Wasser, Boden, den ersten Garten. Was dort gelingt, lässt sich auf dem ganzen Planeten wiederholen.",
+        "Pour l'instant, tout cela n'existe qu'au laboratoire du vaisseau. Les colons y recréent en petit les conditions de la Terre : l'air, l'eau, le sol, le premier jardin. Ce qui réussit là-bas pourra être répété sur toute la planète.",
+        "Por ahora todo esto existe solo en el laboratorio de la nave. Allí los colonos recrean a pequeña escala las condiciones de la Tierra: aire, agua, suelo, el primer jardín. Lo que funcione allí se podrá repetir en todo el planeta.",
+        "Per ora tutto questo esiste solo nel laboratorio della nave. Lì i coloni ricreano in piccolo le condizioni della Terra: aria, acqua, suolo, il primo giardino. Ciò che riesce lì si potrà ripetere su tutto il pianeta.",
+        "Пока всё это есть только в лаборатории корабля. Там поселенцы моделируют земные условия в малом масштабе: воздух, воду, почву, первый сад. Что получится там, можно будет повторить на всей планете.",
+        "Поки що все це є лише в лабораторії корабля. Там поселенці моделюють земні умови в малому масштабі: повітря, воду, ґрунт, перший сад. Що вийде там, можна буде повторити на всій планеті.",
+    )),
+    ("frame", 18, (
+        "To do this, a terraformer goes down instead of people. The entity guides it. It grew in the same laboratory from your knowledge: what you do not know, it cannot do.",
+        "Dafür landet statt der Menschen ein Terraformer. Ihn steuert die Entität. Sie ist im selben Labor aus Ihrem Wissen gewachsen: Was Sie nicht wissen, kann sie nicht.",
+        "Pour cela, c'est un terraformeur qui descend à la place des hommes. L'entité le guide. Elle a grandi dans le même laboratoire, à partir de vos connaissances : ce que vous ignorez, elle ne peut pas le faire.",
+        "Para ello, en lugar de las personas baja un terraformador. Lo guía la entidad. Creció en el mismo laboratorio a partir de sus conocimientos: lo que usted no sabe, ella no puede hacerlo.",
+        "Per questo, al posto degli uomini scende un terraformer. Lo guida l'entità. È cresciuta nello stesso laboratorio dalle vostre conoscenze: quello che voi non sapete, lei non può farlo.",
+        "Для этого вместо людей вниз уходит терраформер. Ведёт его сущность. Она выросла в той же лаборатории из ваших знаний: чего не знаете вы, того не сможет она.",
+        "Для цього замість людей униз іде терраформер. Веде його сутність. Вона виросла в тій самій лабораторії з ваших знань: чого не знаєте ви, того не зможе вона.",
+    )),
+    ("planet", 5, (
+        "The settlers will talk to you about everything, but only in the language you are learning. Every conversation that goes well is fuel for the terraformer. Talk to them all, and the planet will live.",
+        "Die Siedler werden mit Ihnen über alles sprechen, aber nur in der Sprache, die Sie lernen. Jedes gelungene Gespräch ist Treibstoff für den Terraformer. Sprechen Sie mit allen, und der Planet wird leben.",
+        "Les colons vous parleront de tout, mais seulement dans la langue que vous apprenez. Chaque conversation réussie est du carburant pour le terraformeur. Parlez avec tous, et la planète vivra.",
+        "Los colonos hablarán con usted de todo, pero solo en el idioma que aprende. Cada conversación lograda es combustible para el terraformador. Hable con todos y el planeta vivirá.",
+        "I coloni parleranno con voi di tutto, ma solo nella lingua che imparate. Ogni conversazione riuscita è carburante per il terraformer. Parlate con tutti, e il pianeta vivrà.",
+        "Поселенцы будут говорить с вами обо всём, но только на языке, который вы учите. Каждый удачный разговор — топливо для терраформера. Поговорите со всеми, и планета оживёт.",
+        "Поселенці говоритимуть із вами про все, але лише мовою, яку ви вивчаєте. Кожна вдала розмова — пальне для терраформера. Поговоріть з усіма, і планета оживе.",
+    )),
+)
+
+
 def name(who: str, ui: str) -> str:
     return CAST[who][0][1 if ui == "ru" else 2 if ui == "uk" else 0]
 
