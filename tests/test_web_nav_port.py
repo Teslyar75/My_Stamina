@@ -9,7 +9,7 @@ from stamina.storage import DEFAULT_SETTINGS
 class NavTest(unittest.TestCase):
     def test_eight_zones_in_order(self):
         self.assertEqual(nav.zones(), ["bridge", "languages", "speedread", "lounge", "radio", "comm",
-                                       "docs", "orion", "lab", "terraformer", "shop", "settings"])
+                                       "docs", "orion", "shop", "settings"])
         # незагрузившийся раздел пропадает, мостик и настройки — всегда
         self.assertEqual(nav.zones({"english"}), ["bridge", "settings"])
         # «ЭФИР» — своя зона (порт I-001: пилоты переписываются в общем канале)
@@ -173,7 +173,7 @@ class CockpitKeyboardTest(unittest.TestCase):
     def test_zones_and_subtabs(self):
         a = self.app
         self.assertEqual([s for s, _ in a.SCREENS][0], "bridge")
-        self.assertEqual(len(a.SCREENS), 12)   # + МАГАЗИН, «ИНОСТРАННЫЕ ЯЗЫКИ», «Лаборатория» (Ctrl+0)
+        self.assertEqual(len(a.SCREENS), 10)   # ангар и Лаборатория — вкладки игры «Оживи планету»
         a.show("missions")
         a.cycle_subtab(1)
         self.assertEqual(a.current, "cargo")

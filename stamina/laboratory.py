@@ -20,6 +20,7 @@ from pathlib import Path
 from tkinter import filedialog
 
 from stamina import lab_data, theme
+from stamina.entity_view import EntityView
 from stamina.hotkeys import CTRL
 from stamina.hud import HudButton, HudPanel
 from stamina.i18n import t as _t
@@ -295,7 +296,9 @@ class LabScreen(tk.Frame):
         self._selection_token = 0
         self._neighbor_shown = 0
         self.entity = lab_data.entity_state(set(), 0, time.time())
+        self.skills: dict[str, int] = {}        # языки, чтение, печать: цвет огоньков сущности
         self._build()
+        self.being = EntityView(self.cv)
 
     # -- сборка --------------------------------------------------------------------
     def _build(self) -> None:
@@ -310,7 +313,7 @@ class LabScreen(tk.Frame):
         HudButton(top, _t("ОБНОВИТЬ"), self.reload, height=30, font_size=9).pack(side=tk.RIGHT)
         self.export_btn = HudButton(top, _t("ПОЛНЫЙ СЛЕПОК"), self.export_full, height=30, font_size=9)
         self.export_btn.pack(side=tk.RIGHT, padx=(0, px(6)))
-        # Ctrl+0 занят зоной lab → сброс вида: Ctrl+Home и кнопка 1∶1
+        # сброс вида: Ctrl+Home и кнопка 1∶1
         self.reset_btn = HudButton(top, _t("1∶1"), self.reset_view, height=30, font_size=9)
         self.reset_btn.pack(side=tk.RIGHT, padx=(0, px(6)))
         self.more_btn = HudButton(top, _t("ПОКАЗАТЬ ЕЩЁ"), self.show_more_neighbors, height=30, font_size=9)
@@ -324,6 +327,9 @@ class LabScreen(tk.Frame):
                                font=theme.font(9), justify="left", anchor="nw")
         self.cv = tk.Canvas(self.panel.body, bg=theme.PANEL, highlightthickness=0, bd=0)
         self.cv.pack(fill=tk.BOTH, expand=True)
+        self.fly_btn = HudButton(self.panel.body, _t("НА ПЛАНЕТУ"), self._to_trainer, height=34, font_size=10,
+                                 color=theme.GREEN)
+        self.fly_btn.place(relx=1.0, rely=1.0, x=-px(10), y=-px(10), anchor="se")
         self._redrawing = False
         self._configure_job = None
         self._hotkey_bound = False
@@ -348,6 +354,11 @@ class LabScreen(tk.Frame):
         self.focus_group = None
         self.clear_selection()
         self.reload()
+
+    def _to_trainer(self) -> None:
+        """Сущность садится в терраформер."""
+        from stamina.lounge.planet import open_from
+        open_from(self.app)
 
     def _pilot_dir(self) -> Path | None:
         return lab_data.pilot_root(self.app)
@@ -435,7 +446,8 @@ class LabScreen(tk.Frame):
         self.pos, shape = layout(self.graph)
         edges = list(dict.fromkeys(list(self.graph.edges) + shape))
         self.edges = edges[:MAX_EDGES]
-        self.entity = self.graph.entity(now)
+        full = self._ensure_full(now)           # рост — от всех знаний, а не от звёзд на экране
+        self.entity, self.skills = full.entity(now), full.counts()
         self.zoom = zoom
         self.pan_x, self.pan_y = pan
         self.view_ox = self.view_oy = 0.0
@@ -646,7 +658,7 @@ class LabScreen(tk.Frame):
                 return None
         except tk.TclError:
             return None
-        if getattr(self.app, "current", None) != "lab":
+        if getattr(self.app, "current", None) != "lounge":
             return None
         self.reset_view()
         return "break"
@@ -924,8 +936,7 @@ class LabScreen(tk.Frame):
             col = blend(theme.PANEL, skill_color(n["skill"]), 0.25 + 0.75 * f)
             self.items.append(cv.create_oval(0, 0, 0, 0, fill=col, outline="",
                                              state="hidden" if i in flying else "normal", tags="star"))
-        self._entity_items = [cv.create_oval(0, 0, 0, 0, outline="", fill="", tags="entity")
-                              for _ in range(7)]
+        self.being.forget()
         self._tip = None
         self._place(time.perf_counter(), full=True)
 
@@ -1030,62 +1041,18 @@ class LabScreen(tk.Frame):
         self._place_entity(now, cx, cy)
 
     def _place_entity(self, now: float, cx: float, cy: float) -> None:
-        e = self.entity
-        v = e["vitality"]
-        quiet = e.get("quiet_days", 0) or 0
-        mist = 0.0 if quiet < 0 else min(0.55, max(0.0, (quiet - 2) / 14))
-        speed = 0.55 + 1.6 * v
-        t = (now - self.t0) * speed
-        breath = math.sin(t)
-        # сущность в начале координат мира → проекция
+        """Сущность в начале координат мира: нити — от числа знаний, яркость — от регулярности."""
         ex, ey, depth = project_point(
             0.0, 0.0, 0.0, yaw=self.yaw, pitch=self.pitch, zoom=self.zoom,
             pan_x=self.pan_x, pan_y=self.pan_y, cx=cx, cy=cy, R=self._geom()[2],
             view_ox=self.view_ox, view_oy=self.view_oy)
-        wob_x = math.sin(t * 0.7) * px(3) * (0.35 + 0.65 * v)
-        wob_y = math.cos(t * 0.55) * px(2.5) * (0.35 + 0.65 * v)
-        ex, ey = ex + wob_x, ey + wob_y
-        r0 = px(8) * (1 + 0.08 * min(e["growth"], 8.0)) * (0.85 + 0.25 * depth) * math.sqrt(self.zoom)
-        shimmer = 0.5 + 0.5 * math.sin(t * 0.9)
-        core = blend(theme.PURPLE, theme.CYAN, 0.25 * shimmer * v)
-        haze = blend(theme.PANEL, theme.PURPLE, 0.18 * (1 - mist) + 0.06)
-        items = getattr(self, "_entity_items", [])
-        specs = [
-            (2.8, blend(theme.PANEL, haze, 0.35 + 0.25 * mist), 0.35),
-            (1.9, blend(theme.PANEL, core, 0.18 * (1 - mist)), 0.5),
-            (1.35, blend(theme.PANEL, core, 0.40 * (0.5 + 0.5 * v)), 0.7),
-            (0.95, blend(theme.PANEL, core, 0.80 * (0.45 + 0.55 * v)), 1.0),
-        ]
-        for k, (mul, fill, amp) in enumerate(specs):
-            if k >= len(items):
-                break
-            rx = r0 * mul * (1 + 0.08 * v * breath * amp)
-            ry = r0 * mul * (0.82 + 0.08 * v * math.cos(t * 1.1) * amp)
-            ox = wob_x * 0.15 * k
-            oy = wob_y * 0.15 * k
-            try:
-                self.cv.coords(items[k], ex - rx + ox, ey - ry + oy, ex + rx + ox, ey + ry + oy)
-                self.cv.itemconfigure(items[k], fill=fill)
-            except tk.TclError:
-                return
-        for k in range(4, min(7, len(items))):
-            oi = k - 4
-            oa = t * (0.8 + 0.2 * oi) + oi * 2.1
-            orad = r0 * (1.8 + 0.35 * oi) * (0.85 + 0.15 * v)
-            ox = ex + orad * math.cos(oa)
-            oy = ey + orad * math.sin(oa) * 0.75
-            s = px(2.2) * (0.7 + 0.5 * v) * (1 + 0.1 * math.sin(t + oi))
-            fill = blend(theme.PANEL, skill_color(("en", "read", "type")[oi]), 0.35 + 0.4 * v)
-            try:
-                self.cv.coords(items[k], ox - s, oy - s, ox + s, oy + s)
-                self.cv.itemconfigure(items[k], fill=fill)
-            except tk.TclError:
-                return
-        for it in reversed(items):
-            try:
-                self.cv.tag_raise(it)
-            except tk.TclError:
-                return
+        e, t = self.entity, now - self.t0
+        r = px(13) * (1 + 0.09 * min(e["growth"], 9.0)) * (0.85 + 0.25 * depth) * math.sqrt(self.zoom)
+        try:
+            self.being.place(ex + math.sin(t * 0.5) * px(3), ey + math.cos(t * 0.4) * px(2), r, t, e, self.skills)
+        except tk.TclError:
+            return
+        self._entity_items = self.being.items
 
     def _fly(self, now: float) -> None:
         if not self.fliers:
@@ -1147,8 +1114,8 @@ class LabScreen(tk.Frame):
         try:
             if not self.winfo_exists():
                 return False
-            cur = getattr(self.app, "current", "lab")
-            return cur in (None, "lab") and bool(self.winfo_ismapped())
+            cur = getattr(self.app, "current", "lounge")
+            return cur in (None, "lounge") and bool(self.winfo_ismapped())
         except tk.TclError:
             return False
 

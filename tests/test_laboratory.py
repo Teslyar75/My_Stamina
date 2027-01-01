@@ -315,10 +315,9 @@ class LabLayoutTest(unittest.TestCase):
 
     def test_hotkeys_keep_settings_on_ctrl9(self):
         keys = dict((n, k) for k, n in nav.zone_hotkeys(nav.zones()))
-        self.assertEqual(keys["lab"], "0")
         self.assertEqual(keys["settings"], "9")
         self.assertEqual(keys["bridge"], "1")
-        self.assertIn("lab", nav.ZONE_ORDER)
+        self.assertNotIn("lab", nav.ZONE_ORDER)
 
 
 class LabScreenTest(unittest.TestCase):
@@ -353,7 +352,7 @@ class LabScreenTest(unittest.TestCase):
         from stamina import laboratory
         from stamina.laboratory import LabScreen
         self.dir = Path(tempfile.mkdtemp())
-        self.app = types.SimpleNamespace(current="lab", pilot=None)
+        self.app = types.SimpleNamespace(current="lounge", pilot=None)
         self._orig = laboratory.lab_data.pilot_root
         laboratory.lab_data.pilot_root = lambda app: self.dir
         self.scr = LabScreen(self.root, self.app)
@@ -500,6 +499,12 @@ class LabScreenTest(unittest.TestCase):
         self.assertGreaterEqual(len(self.scr._entity_items), 4)
         self.assertGreater(len(self.scr.bg_items), 0)
 
+    def test_entity_counts_knowledge_not_constellations(self):
+        self._demo_on()
+        whole = self.scr._full_cache.entity()["growth"]
+        self.assertEqual(self.scr.entity["growth"], whole)
+        self.assertLess(len(self.scr.graph.nodes), len(self.scr._full_cache.nodes))
+
 
 class LabCockpitTest(unittest.TestCase):
     def setUp(self):
@@ -518,24 +523,25 @@ class LabCockpitTest(unittest.TestCase):
 
     def tearDown(self):
         from stamina import pilots
-        scr = self.app.screens.get("lab")
-        if scr is not None:
-            try:
-                scr.stop()
-            except Exception:
-                pass
+        lounge = self.app.screens.get("lounge")
+        if lounge is not None:
+            lounge.close()
         self.app.destroy()
         pilots.reset_root()
 
-    def test_zone_in_menu_and_opens(self):
+    def test_old_places_open_the_game_tabs(self):
+        """Из главной навигации отсеки убраны, но прежние переходы ведут во вкладки игры."""
         keys = [s for s, _ in self.app.SCREENS]
-        self.assertIn("lab", keys)
-        self.assertEqual(keys.index("lab"), keys.index("terraformer") - 1)
-        self.assertEqual(keys.index("terraformer"), keys.index("shop") - 1)
+        self.assertFalse({"lab", "terraformer"} & set(keys))
         self.assertEqual(keys.index("shop"), keys.index("settings") - 1)
-        self.assertIn("lab", self.app.nav_buttons)
-        scr = self.app._ensure_screen("lab")
-        self.assertIsNotNone(scr)
-        self.app.show("lab")
+        for name, tab in (("lab", "lab"), ("terraformer", "hangar")):
+            self.app.show(name)
+            self.app.update()
+            game = self.app.screens["lounge"].game
+            self.assertEqual((self.app.current, game.tab), ("lounge", tab))
+            self.assertTrue(game.rooms[tab].winfo_ismapped())
+        self.app.show("bridge")
         self.app.update()
-        self.assertEqual(self.app.current, "lab")
+        self.assertFalse(game._room_live)
+        self.app.show("lab")
+        self.assertIs(self.app.screens["lounge"].game, game)

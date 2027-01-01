@@ -9,7 +9,7 @@ def _rows():
 
 
 def test_every_zone_has_a_key():
-    """Без клавиши не остаётся ни одна зона, включая терраформер."""
+    """Без клавиши не остаётся ни одна зона."""
     rows = _rows()
     zones = {zone for _key, zone in rows}
     assert zones == set(nav.ZONE_ORDER)
@@ -22,15 +22,13 @@ def test_first_eight_are_sequential():
     assert keys[:8] == list(range(1, 9))
 
 
-def test_terraformer_gets_two_digit_key():
+def test_shop_gets_two_digit_key():
     rows = dict((zone, key) for key, zone in _rows())
-    assert rows["terraformer"] == "10"
-    assert rows["shop"] == "11", "новый отсек не сдвигает прежние номера"
+    assert rows["shop"] == "10"
 
 
 def test_fixed_keys_kept():
     rows = dict((zone, key) for key, zone in _rows())
-    assert rows["lab"] == "0"
     assert rows["settings"] == "9"
     assert rows["bridge"] == "1"
 
@@ -43,7 +41,7 @@ def test_hotkey_codes_split():
 
 
 def test_digit_for_zone():
-    assert nav.digit_for("terraformer") == "10"
+    assert nav.digit_for("shop") == "10"
     assert nav.digit_for("bridge") == "1"
 
 

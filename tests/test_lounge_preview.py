@@ -60,10 +60,10 @@ class LoungePreviewTest(unittest.TestCase):
     def test_every_technology_has_its_emblem(self) -> None:
         from stamina.lounge.screen import GAMES, emblem_file
         plain = {g["id"] for g in GAMES if emblem_file(g["id"]) is None}
-        self.assertEqual(plain, {"tetris", "snake", "breakout", "trainer"})
+        self.assertEqual(plain, {"tetris", "snake", "breakout", "trainer", "planet"})
         for card in self.lounge.cards:
             shown = card["prev"].find_withtag("emblem")
-            self.assertEqual(len(shown), 0 if card["id"] in plain else 1, card["id"])
+            self.assertEqual(len(shown), 0 if card["id"] in plain - {"planet"} else 1, card["id"])     # у «Планеты» — обложка
 
     def _get_card_canvas(self, game_id: str) -> tk.Canvas | None:
         from stamina import nav
@@ -380,6 +380,11 @@ class LoungePreviewTest(unittest.TestCase):
         self.assertGreater(len(canvas.find_all()), 10, "Preview should have many items drawn")
 
     def test_trainer_preview(self) -> None:
+        from unittest import mock
+        from stamina import nav
+        hidden = mock.patch.object(nav, "HIDDEN", ())      # игра убрана на время, её карточка должна быть готова к возвращению
+        hidden.start()
+        self.addCleanup(hidden.stop)
         canvas = self._get_card_canvas("trainer")
         self.assertIsNotNone(canvas, "trainer card not found")
         assert canvas is not None

@@ -212,7 +212,7 @@ def test_home_has_its_own_items(xp_app):  # noqa: F811
     ("lounge:docker_trainer/3", lambda a: a.screens["lounge"].game.mission_idx == 3),
     ("lounge:course_sql/m1", lambda a: a.screens["lounge"].game.lesson["module"] == nav.sub("lounge:course_sql")[1][1]),
     ("speedread:exercises/warm/E-SHL", lambda a: a.screens["speedread"].pages["exercises"].active is not None),
-    ("terraformer/freq", lambda a: a.screens["terraformer"].line == "freq"),
+    ("lounge:planet/hangar", lambda a: a.screens["lounge"].game.tab == "hangar"),
     ("log/honor", lambda a: a.current == "honor"),
     ("missions/ru", lambda a: a.current == "missions" and a.screens["missions"].lang == "ru"),
     ("missions/en/en-01", lambda a: a.current == "bridge" and a.screens["bridge"].engine is not None),

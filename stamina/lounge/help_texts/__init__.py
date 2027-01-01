@@ -13,6 +13,7 @@ FILE_BY_GAME = {
     "powershell_trainer": "powershell_trainer",
     "vim_trainer": "vim_trainer",
     "trainer": "terraformer",
+    "planet": "planet",
     "terraformer": "terraformer",
     "orion": "orion",
     "bridge": "orion",
