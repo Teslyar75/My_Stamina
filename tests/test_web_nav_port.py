@@ -175,7 +175,7 @@ class CockpitKeyboardTest(unittest.TestCase):
     def test_zones_and_subtabs(self):
         a = self.app
         self.assertEqual([s for s, _ in a.SCREENS][0], "bridge")
-        self.assertEqual(len(a.SCREENS), 10)   # «Лаборатория» и «Терраформер» убраны
+        self.assertEqual(len(a.SCREENS), 10)   # ангар и Лаборатория — вкладки игры «Оживи планету»
         a.show("missions")
         a.cycle_subtab(1)
         self.assertEqual(a.current, "cargo")

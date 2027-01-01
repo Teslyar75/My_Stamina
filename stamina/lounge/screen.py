@@ -7,7 +7,7 @@ import tkinter as tk
 from pathlib import Path
 import tkinter.font as tkfont
 
-from stamina import nav, theme
+from stamina import planet_exam, nav, theme
 from stamina.adapt import bind_wraplength
 from stamina.hud import HudButton, HudPanel
 from stamina.progress_mark import ProgressMark
@@ -16,6 +16,7 @@ from stamina.theme import AMBER, BG, CYAN, GREEN, MUTED, PANEL, PURPLE, RED, TEX
 from . import passed
 from . import store
 from .breakout import BreakoutGame
+from .planet import PlanetGame
 from .snake import SnakeGame
 from .tetris import TetrisGame
 from .trainer import TrainerGame
@@ -126,8 +127,15 @@ def emblem_file(game_id: str) -> Path | None:
     return path if path.is_file() else None
 
 
-def _project_shot(game_id: str, master) -> tk.PhotoImage | None:
-    """Снимок готового приложения для карточки «Мастерской»."""
+def _card_shot(game_id: str, master) -> tk.PhotoImage | None:
+    """Картинка на карточке: обложка комикса или снимок готового приложения «Мастерской»."""
+    if game_id == "planet":
+        from .planet_comic import ART
+        try:
+            from PIL import Image, ImageTk
+            return ImageTk.PhotoImage(Image.open(ART / "cover.webp").convert("RGB").resize((px(480), px(270)), Image.LANCZOS), master=master)
+        except (ImportError, OSError):
+            return None
     if not game_id.startswith("project_"):
         return None
     from .courses import project
@@ -175,6 +183,15 @@ GAMES = [
         "blurb": _t("Отбивайте заряд щитом и сбивайте блоки обшивки. Три жизни на заход."),
         "color": PURPLE,
         "cls": BreakoutGame,
+    },
+    {
+        "id": "planet",
+        "title": _t("ОЖИВИ ПЛАНЕТУ"),
+        "subtitle": _t("ЭКЗАМЕН A1 · НОВАЯ"),
+        "blurb": _t("Экзаменационная работа уровня A1 в виде комикса. Пройдёте игру полностью — подтвердите, что ваш уровень A1. "
+                    "Готово тем: {0} из 10. Официальный сертификат выдаёт только экзаменационный центр.").format(len(planet_exam.THEMES)),
+        "color": GREEN,
+        "cls": PlanetGame,
     },
     {
         "id": "trainer",
@@ -318,6 +335,7 @@ PARTS = tuple((key, title, about) for (key, title, _ids), about in zip(nav.LOUNG
     _t("живой терминал и редактор: задания вместо чтения"),
     _t("теория, вопросы и код, который выполняется по-настоящему"),
     _t("большие проекты по шагам: в конце у вас работающее приложение"),
+    _t("экзаменационная работа в виде комикса: пройдёте целиком — подтвердите уровень"),
 )))
 
 
@@ -349,18 +367,20 @@ class LoungeScreen(tk.Frame):
         tabs.pack(fill=tk.X, padx=px(16))
         self.part_btns = {}
         for key, title, _about in PARTS:
-            b = HudButton(tabs, _t(title), lambda k=key: self.show_part(k), height=36, font_size=11, width=150,
+            b = HudButton(tabs, _t(title), lambda k=key: self.show_part(k), height=36, font_size=11, width=170 if key == "exams" else 150,
                           color=CYAN)
             b.pack(side=tk.LEFT, padx=(0, px(6)))
             self.part_btns[key] = b
-        self.handbook_bar = tk.Frame(tabs, bg=BG)       # теория курсов: в окне и на телефоне
+        line = tk.Frame(self.lobby, bg=BG)
+        line.pack(fill=tk.X, padx=px(16), pady=(px(6), 0))
+        self.handbook_bar = tk.Frame(line, bg=BG)       # теория курсов: в окне и на телефоне
         self.module_btns = {}
         for key, title, color, go in (("phone", _t("📲 НА ТЕЛЕФОН"), CYAN, self._handbook_to_phone),
                                       ("courses", _t("📘 СПРАВОЧНИК"), AMBER, self._open_handbook)):
             self.module_btns[key] = b = HudButton(self.handbook_bar, title, go, height=32, font_size=10, color=color)
             b.pack(side=tk.RIGHT, padx=(px(6), 0))
-        self.lbl_part = tk.Label(self.lobby, text="", bg=BG, fg=MUTED, font=theme.font(11), anchor="w")
-        self.lbl_part.pack(fill=tk.X, padx=px(16), pady=(px(6), 0))
+        self.lbl_part = tk.Label(line, text="", bg=BG, fg=MUTED, font=theme.font(11), anchor="w")
+        self.lbl_part.pack(side=tk.LEFT)
 
         # Scrollable grid area
         scroll_frame = tk.Frame(self.lobby, bg=BG)
@@ -411,7 +431,7 @@ class LoungeScreen(tk.Frame):
             rec = tk.Label(body, text="", bg=PANEL, fg=MUTED, font=theme.font(12, True, mono=True))
             rec.pack(anchor="w")
             mark = ProgressMark(body)           # пройдено; у аркад конца нет - там только рекорд
-            HudButton(body, _t("▶ ИГРАТЬ") if nav.lounge_part(g["id"]) == "games" else _t("▶ ОТКРЫТЬ"), lambda gid=g["id"]: self.launch(gid),
+            HudButton(body, _t("▶ ИГРАТЬ") if nav.lounge_part(g["id"]) in ("games", "exams") else _t("▶ ОТКРЫТЬ"), lambda gid=g["id"]: self.launch(gid),
                       color=g["color"], height=48, font_size=14).pack(
                 side=tk.BOTTOM, fill=tk.X, pady=(px(12), px(8)))
             # мини-превью на canvas (без Living Space — иначе превью тоже «дрожит»)
@@ -445,9 +465,11 @@ class LoungeScreen(tk.Frame):
         phone.open_dialog(self.app, "courses")
 
     def show_part(self, key: str) -> None:
-        """Открыть часть «Отдыха»: игры, тренажёры, курсы или мастерскую."""
+        """Открыть часть «Отдыха»: игры, тренажёры, курсы, мастерскую или комиксы-экзамены."""
         if key not in nav.LOUNGE_PART_IDS:
             return
+        if not nav.fits_part(key):              # полка другого скина
+            key = nav.LOUNGE_PART_IDS[0]
         if self.game is not None:
             self.show_lobby()
         if key != self.part:
@@ -457,6 +479,9 @@ class LoungeScreen(tk.Frame):
             store.save(data)
         for k, b in self.part_btns.items():
             b.set_active(k == key)
+            b.pack_forget()
+            if nav.fits_part(k):
+                b.pack(side=tk.LEFT, padx=(0, px(6)))
         if key == "courses":
             self.handbook_bar.pack(side=tk.RIGHT)
         else:
@@ -471,8 +496,9 @@ class LoungeScreen(tk.Frame):
         groups = nav.COURSE_GROUPS if key == "courses" else (
             ("", next(ids for k, _title, ids in nav.LOUNGE_PARTS if k == key)),)
         self._card_widgets, self._shown, self._spots = [], [], []
-        row, span = 0, 3 if key == "workshop" else 1       # проекту — вся ширина: на карточке его снимок
+        row, span = 0, 3 if key in ("workshop", "exams") else 1       # проекту — вся ширина: на карточке его снимок
         for title, ids in groups:
+            ids = [i for i in ids if nav.fits_skin(i)]
             if title:
                 head = tk.Label(self._grid, text=_t(title), bg=BG, fg=AMBER, font=theme.font(12, True), anchor="w")
                 head.grid(row=row, column=0, columnspan=3, sticky="ew", padx=px(8), pady=(px(10), 0))
@@ -501,8 +527,8 @@ class LoungeScreen(tk.Frame):
         c.configure(width=w)
         preview = next((g.get("preview") for g in GAMES if g["id"] == gid), None)
 
-        shot = _project_shot(gid, c)
-        if shot is not None:                    # у проекта — снимок готового приложения
+        shot = _card_shot(gid, c)
+        if shot is not None:                    # готовая картинка вместо рисунка кодом
             c.shot = shot
             c.configure(height=shot.height() + px(12))
 
@@ -603,6 +629,16 @@ class LoungeScreen(tk.Frame):
                 c.create_oval(gx + ax * cell + 2, gy + ay * cell + 2,
                               gx + (ax + 1) * cell - 2, gy + (ay + 1) * cell - 2,
                               fill=AMBER, outline=blend(AMBER, TEXT, 0.5), width=1)
+            elif gid == "planet":
+                ox, oy, box_w, box_h = _draw_game_frame(c, ww, hh, color)
+                rows = ("..,,,,,,,,..", ".,,~~~~~~,,.", ".,,~,,,,~,,.", "S~~~,..,~~~,", ".,,,,..,,,,,", "............")
+                fills = {".": "#7A4A2B", ",": "#3FA34D", "~": "#2E9BFF", "S": "#DDF3FF"}
+                cell = min(box_w // len(rows[0]), box_h // len(rows))
+                gx, gy = ox + (box_w - cell * len(rows[0])) // 2, oy + (box_h - cell * len(rows)) // 2
+                for y, row in enumerate(rows):
+                    for x, ch in enumerate(row):
+                        c.create_rectangle(gx + x * cell, gy + y * cell, gx + (x + 1) * cell - 1, gy + (y + 1) * cell - 1,
+                                           fill=fills[ch], outline="")
             elif gid == "trainer":
                 ox, oy, box_w, box_h = _draw_game_frame(c, ww, hh, color)
                 # Wide work site: layered soil, dug cells, foundation footprint, robot
@@ -934,7 +970,10 @@ class LoungeScreen(tk.Frame):
             self.show_part(game_id)
             return
         meta = next((g for g in GAMES if g["id"] == game_id), None)
-        if not meta:
+        if not meta or game_id in nav.HIDDEN:
+            return
+        if not nav.fits_skin(game_id):
+            self.app.set_status(_t("«Оживи планету» открывается в скине «Звездолёт»"), AMBER)
             return
         if self.part != nav.lounge_part(game_id):
             self.show_part(nav.lounge_part(game_id))
@@ -1049,7 +1088,7 @@ class LoungeScreen(tk.Frame):
             return False
         i = min(getattr(self, "_lobby_index", 0), count - 1)
         if ks in ("Prior", "Next"):
-            keys = nav.LOUNGE_PART_IDS
+            keys = [k for k in nav.LOUNGE_PART_IDS if nav.fits_part(k)]
             n = keys.index(self.part) + (1 if ks == "Next" else -1)
             if 0 <= n < len(keys):
                 self.show_part(keys[n])

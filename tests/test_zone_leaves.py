@@ -49,7 +49,7 @@ def test_right_ribbon_follows_the_top_one(xp_app):  # noqa: F811
         boxes = [app._xp_side._item_boxes[i] for i in ids(app)]
         assert len({b[0] for b in boxes}) == 1, "пункты стоят друг над другом"
         assert all(a[1] < b[1] for a, b in zip(boxes, boxes[1:]))
-    assert len(seen["settings"]) == 5 and len(seen["speedread"]) == 8 and len(seen["lounge"]) == 4
+    assert len(seen["settings"]) == 5 and len(seen["speedread"]) == 8 and len(seen["lounge"]) == 5
     press(app, "Left")
     assert ids(app) == seen[zones[-2]]
 
@@ -212,7 +212,7 @@ def test_home_has_its_own_items(xp_app):  # noqa: F811
     ("lounge:docker_trainer/3", lambda a: a.screens["lounge"].game.mission_idx == 3),
     ("lounge:course_sql/m1", lambda a: a.screens["lounge"].game.lesson["module"] == nav.sub("lounge:course_sql")[1][1]),
     ("speedread:exercises/warm/E-SHL", lambda a: a.screens["speedread"].pages["exercises"].active is not None),
-    ("terraformer/freq", lambda a: a.screens["terraformer"].line == "freq"),
+    ("lounge:planet/hangar", lambda a: a.screens["lounge"].game.tab == "hangar"),
     ("log/honor", lambda a: a.current == "honor"),
     ("missions/ru", lambda a: a.current == "missions" and a.screens["missions"].lang == "ru"),
     ("missions/en/en-01", lambda a: a.current == "bridge" and a.screens["bridge"].engine is not None),

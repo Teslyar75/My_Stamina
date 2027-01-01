@@ -484,10 +484,11 @@ def _open_inside(app, zone: str, key: str, tail: list[str]) -> None:
     scr = app.screens.get(app.current)
     if zone == "missions" and app.current == "missions":
         scr.set_lang(tail[0])
-    elif zone == "terraformer":
-        scr.set_line(tail[0])
     elif zone == "speedread" and len(tail) == 2:
         scr.pages["exercises"].launch(tail[1])
+    elif zone == "lounge" and key == "planet":
+        if scr.game.tab != tail[0]:
+            scr.game.show_tab(tail[0])
     elif zone == "lounge" and key in nav.TERMINALS:
         scr.game.go_mission(int(tail[0]))
     elif zone == "lounge":

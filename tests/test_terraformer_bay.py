@@ -9,7 +9,6 @@ from pathlib import Path
 from stamina import pilots, theme
 from stamina.english.progress import Progress
 from stamina.terraformer_bay import (
-    KEY,
     LINES,
     TerraformerBayScreen,
     need_hint,
@@ -110,7 +109,7 @@ class TerraformerBayScreenTest(unittest.TestCase):
         pilots.activate(p["id"])
 
         class _App:
-            current = KEY
+            current = "lounge"
         self.app = _App()
         self.scr = TerraformerBayScreen(self.root, self.app)
         self.scr.pack(fill=tk.BOTH, expand=True)

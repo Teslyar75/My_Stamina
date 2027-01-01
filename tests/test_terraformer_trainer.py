@@ -6,10 +6,11 @@ import tempfile
 import tkinter as tk
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import pytest
 
-from stamina import pilots, theme
+from stamina import nav, pilots, theme
 from stamina.lounge.trainer import TrainerGame
 from stamina.terraformer_trainer import (
     BASE_CELL,
@@ -561,6 +562,9 @@ class TrainerHelpTkTest(unittest.TestCase):
         try:
             self.assertFalse(scr.on_help())            # лобби — обычная справка страницы
             scr.launch("trainer")
+            self.assertIsNone(scr.game)                # стратегия убрана из «Отдыха» на время
+            with mock.patch.object(nav, "HIDDEN", ()):  # код цел: вернётся — F1 должна работать
+                scr.launch("trainer")
             self.assertTrue(scr.on_help())
             self.assertTrue(scr.game.help_overlay.is_visible())
             scr.show_lobby()

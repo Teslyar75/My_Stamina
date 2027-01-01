@@ -125,6 +125,8 @@ class Graph:
         self.demo = False
         self.mode = "full"          # visual | fragment | full
         self.focus: str | None = None
+        self.chapters = 0           # законченные главы «Оживи планету»: по золотой нити у сущности
+        self.other_words = 0        # выучено на de/fr/es/it: растят сущность, своих созвездий пока нет
         self._ix: dict[str, int] = {}
 
     def add(self, nid: str, kind: str, skill: str, label: str, group: str, *, last: float | None = None,
@@ -148,10 +150,11 @@ class Graph:
         out = {s: 0 for s in SKILLS}
         for n in self.nodes:
             out[n["skill"]] = out.get(n["skill"], 0) + 1
+        out["en"] += self.other_words
         return out
 
     def entity(self, now: float | None = None) -> dict:
-        return entity_state(self.active_days, len(self.nodes), time.time() if now is None else now)
+        return {**entity_state(self.active_days, len(self.nodes) + self.other_words, time.time() if now is None else now), "chapters": self.chapters}
 
 
 def _lang() -> str:
@@ -356,8 +359,25 @@ def _collect(root: Path | None, *, mode: str = "full") -> Graph:
     for day, n in ((eng.get("xp") or {}).get("by_day") or {}).items():
         if n:
             g.active_days.add(str(day))
+    _other_languages(g, rd)
+    planet = rd("lounge.json").get("planet")
+    if isinstance(planet, dict):
+        from stamina import planet_story
+        g.chapters = planet_story.threads(planet)
     g.mode = mode
     return g
+
+
+def _other_languages(g: Graph, rd: Callable[[str], dict]) -> None:
+    """Немецкий, французский, испанский, итальянский: число выученных слов и дни занятий."""
+    for code in ("de", "fr", "es", "it"):
+        d = rd(f"lang_{code}.json")
+        words, cards, xp = (d.get(k) if isinstance(d.get(k), dict) else {} for k in ("words", "cards", "xp"))
+        g.other_words += len({k for k, w in words.items() if isinstance(w, dict) and w.get("known")}
+                             | {k for k, c in cards.items() if isinstance(c, dict)
+                                and int(c.get("interval", 0) or 0) >= KNOWN_INTERVAL})
+        by_day = xp.get("by_day") if isinstance(xp.get("by_day"), dict) else {}
+        g.active_days.update(str(day) for day, n in by_day.items() if n)
 
 
 def collapse_to_clusters(graph: Graph) -> Graph:

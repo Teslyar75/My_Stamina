@@ -42,6 +42,13 @@ def _trainer(_cls, _data: dict) -> tuple[int, int]:
     return book.done_count(), len(book.missions)
 
 
+def _planet(_cls, data: dict) -> tuple[int, int]:
+    from stamina.planet_model import SECTORS
+    saved = data.get("planet")
+    stars = saved.get("valleys") if isinstance(saved, dict) else None
+    return sum(bool(stars.get(s.id)) for s in SECTORS) if isinstance(stars, dict) else 0, len(SECTORS)
+
+
 def of(cls, data: dict | None = None) -> tuple[int, int] | None:
     data = store.load() if data is None else data
     try:
@@ -49,7 +56,7 @@ def of(cls, data: dict | None = None) -> tuple[int, int] | None:
             return _course(cls, data)
         if getattr(cls, "missions", None) and hasattr(cls, "legacy"):
             return _terminal(cls, data)
-        how = {"vim_trainer": _vim, "trainer": _trainer}.get(cls.game_id)
+        how = {"vim_trainer": _vim, "trainer": _trainer, "planet": _planet}.get(cls.game_id)
         return how(cls, data) if how else None
     except Exception:  # noqa: BLE001 - испорченная запись не должна закрывать лобби
         return None

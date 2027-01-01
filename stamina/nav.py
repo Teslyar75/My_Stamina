@@ -1,7 +1,7 @@
 """Навигация по зонам (порт web shell/zones.ts + routes.ts).
 
 Зоны в шапке: МОСТИК, ИНОСТРАННЫЕ ЯЗЫКИ, СКОРОЧТЕНИЕ, ОТДЫХ, РАДИОРУБКА, ЭФИР, ДОКУМЕНТЫ, ОРИОН,
-МАГАЗИН, НАСТРОЙКИ. ЛАБОРАТОРИЯ и ТЕРРАФОРМЕР убраны (HIDDEN_ZONES).
+МАГАЗИН, НАСТРОЙКИ. Ангар и Лаборатория — вкладки игры «Оживи планету» (GAME_TABS).
 Миссии, Свой текст, Бортжурнал и Настройки мостика — подменю Мостика.
 Под шапкой — строка пути «МОСТИК › БОРТЖУРНАЛ» с кликабельными частями.
 Модуль без Tk — его проверяют тесты.
@@ -13,11 +13,11 @@ from stamina.i18n import t
 from stamina.shop import catalog
 
 # «Английский» не в шапке: вход через «Иностранные языки», экран english — lazy.
-# Убраны из навигации во всех скинах (решение Сергея, 01.01.2027): теперь это части игры в версии GO.
-# Код и прогресс целы; вернуть — убрать из HIDDEN_ZONES.
-HIDDEN_ZONES = ("lab", "terraformer")
-ZONE_ORDER = tuple(z for z in ("bridge", "languages", "speedread", "lounge", "radio", "comm", "docs", "orion",
-                               "lab", "terraformer", "shop", "settings") if z not in HIDDEN_ZONES)
+ZONE_ORDER = ("bridge", "languages", "speedread", "lounge", "radio", "comm", "docs", "orion", "shop", "settings")
+
+# прежние отсеки → вкладка игры «Оживи планету»: старые переходы ведут туда
+GAME_TABS = {"lab": "lab", "terraformer": "hangar"}
+PLANET_TABS = (("planet", t("ПЛАНЕТА")), ("ship", t("КОРАБЛЬ")), ("hangar", t("АНГАР")), ("lab", t("ЛАБОРАТОРИЯ")))
 
 # подменю Мостика: (экран, подпись)
 BRIDGE_LEAVES = (
@@ -38,8 +38,6 @@ ZONE_TITLES = {
     "comm": t("ЭФИР"),
     "docs": t("ДОКУМЕНТЫ"),
     "orion": t("ОРИОН"),
-    "lab": t("ЛАБОРАТОРИЯ"),
-    "terraformer": t("ТЕРРАФОРМЕР"),
     "shop": t("МАГАЗИН"),
     "settings": t("НАСТРОЙКИ"),
 }
@@ -51,6 +49,7 @@ EXTRA_TITLES = {"help": t("СПРАВКА"), "honor": t("ДОСКА ПОЧЁТА
 # «Отдых»: части и что в них лежит. Порядок карточек и списков «Опытного пилота» — отсюда.
 LOUNGE_TITLES = {
     "tetris": t("ТЕТРИС"), "snake": t("ЗМЕЙКА"), "breakout": t("АРКАНОИД"), "trainer": t("ТЕРРАФОРМЕР"),
+    "planet": t("ОЖИВИ ПЛАНЕТУ"),
     "vim_trainer": t("VIM ТРЕНАЖЁР"), "docker_trainer": t("DOCKER ТРЕНАЖЁР"), "linux_trainer": t("LINUX ТРЕНАЖЁР"),
     "powershell_trainer": t("POWERSHELL ТРЕНАЖЁР"), "course_sql": "SQL", "course_mongo": "MONGODB",
     "course_python": "PYTHON", "course_golang": "GOLANG", "course_html": "HTML", "course_css": "CSS",
@@ -66,12 +65,30 @@ COURSE_GROUPS = (
     (t("ИНЖЕНЕРИЯ"), ("course_networks", "course_algorithms", "course_patterns", "course_architecture")),
 )
 LOUNGE_PARTS = (
-    ("games", t("ИГРЫ"), ("tetris", "snake", "breakout", "trainer")),
+    ("games", t("ИГРЫ"), ("trainer", "tetris", "snake", "breakout")),
     ("trainers", t("ТРЕНАЖЁРЫ"), ("vim_trainer", "docker_trainer", "linux_trainer", "powershell_trainer")),
     ("courses", t("КУРСЫ"), tuple(i for _title, ids in COURSE_GROUPS for i in ids)),
     ("workshop", t("МАСТЕРСКАЯ"), ("project_player",)),
+    ("exams", t("КОМИКСЫ/ЭКЗАМЕНЫ"), ("planet",)),          # позже — комиксы A2…C2
 )
 LOUNGE_PART_IDS = tuple(p[0] for p in LOUNGE_PARTS)
+#: Игры одного скина: терраформирование — межпланетная история, в других мирах ей не место (решение Сергея).
+SKIN_ONLY = {"planet": "spaceship"}
+#: Убраны на время (решение Сергея, 01.01.2027): код и рекорды целы, вернуть — убрать из списка.
+HIDDEN = ("trainer",)
+
+
+def fits_skin(game_id: str) -> bool:
+    """Видна ли игра: не убрана и есть в нынешнем скине."""
+    from stamina import theme
+    if game_id in HIDDEN:
+        return False
+    return SKIN_ONLY.get(game_id, theme.theme_id()) == theme.theme_id()
+
+
+def fits_part(key: str) -> bool:
+    """Есть ли на полке «Отдыха» хоть что-то для нынешнего скина."""
+    return any(fits_skin(i) for part, _title, ids in LOUNGE_PARTS if part == key for i in ids)
 
 
 def lounge_part(game_id: str) -> str:
@@ -104,7 +121,7 @@ def leaves(zone: str) -> list[tuple[str, str]]:
         return [(key, t(title)) for key, title in BRIDGE_LEAVES]
     inner = INNER_LEAVES.get(zone)
     if inner:
-        return [(f"{zone}:{key}", t(title)) for key, title in inner]
+        return [(f"{zone}:{key}", t(title)) for key, title in inner if zone != "lounge" or fits_part(key)]
     return [(zone, t(ZONE_TITLES.get(zone, zone.upper())))]
 
 
@@ -162,14 +179,14 @@ def path(screen: str | None) -> list[tuple[str, str]]:
 
 # Зоны с постоянной клавишей вне счёта Ctrl+1…9: остальные нумеруются по порядку,
 # поэтому новая зона не сдвигает привычные Ctrl+N (НАСТРОЙКИ остаются Ctrl+9).
-FIXED_HOTKEYS = {"lab": "0", "terraformer": None, "shop": None, "languages": None, "settings": "9"}
+FIXED_HOTKEYS = {"shop": None, "languages": None, "settings": "9"}
 
 
 def zone_hotkeys(names: list[str]) -> list[tuple[str, str]]:
     """[(клавиша, зона), …] для Ctrl+цифра: 1…9, затем 10, 11, 12…
 
-    Закреплённые клавиши (lab=0, settings=9) выигрывают всегда. Зона с None
-    в FIXED_HOTKEYS (терраформер) раньше не получала клавишу вовсе — теперь
+    Закреплённая клавиша (settings=9) выигрывает всегда. Зона с None
+    в FIXED_HOTKEYS раньше не получала клавишу вовсе — теперь
     получает номер по позиции, чтобы не было дыры: дыра сдвигала нумерацию,
     и Ctrl+2 вёл через соседнюю чёрточку.
 
@@ -230,14 +247,18 @@ def has_sub(iid: str) -> bool:
     """Есть ли у пункта вложенный список. Дёшево: содержимое курсов не читается."""
     head, *tail = iid.split("/")
     zone, _sep, key = head.partition(":")
-    if zone in ("missions", "log", "terraformer"):
+    if zone in ("missions", "log"):
         return not tail or (zone == "missions" and len(tail) == 1)
     if zone == "speedread":
         return key == "exercises" and len(tail) < 2
     if zone == "languages" and key:
         return bool(_language_rows(key, tail))
     if zone == "lounge":
-        if key in TERMINALS or key in LOUNGE_PART_IDS:
+        if key == "planet":
+            return not tail and fits_skin(key)
+        if key in LOUNGE_PART_IDS:
+            return not tail and fits_part(key)
+        if key in TERMINALS:
             return not tail
         if key == "vim_trainer" or key.startswith(("course_", "project_")):
             return not tail or (len(tail) == 1 and tail[0].startswith("m"))
@@ -252,13 +273,11 @@ def sub(iid: str) -> list[tuple[str, str]]:
     zone, _sep, key = head.partition(":")
     if zone == "lounge" and key in LOUNGE_PART_IDS:
         # Часть — только полка: у того, что на ней лежит, свой путь «lounge:vim_trainer».
-        return [(f"lounge:{i}", t(LOUNGE_TITLES[i])) for i in dict((p[0], p[2]) for p in LOUNGE_PARTS)[key]]
+        return [(f"lounge:{i}", t(LOUNGE_TITLES[i])) for i in dict((p[0], p[2]) for p in LOUNGE_PARTS)[key] if fits_skin(i)]
     if zone == "missions":
         rows = _mission_rows(tail)
     elif zone == "log":
         rows = [(k, t(title)) for k, title in LOG_PAGES]
-    elif zone == "terraformer":
-        rows = [("cefr", "CEFR"), ("freq", t("ЧАСТОТНЫЙ КУРС"))]
     elif zone == "speedread":
         from stamina.speedread import drill_core
         rows = ([(d[0], t(d[4])) for d in drill_core.DRILLS if d[1] == tail[0]] if tail
@@ -322,6 +341,8 @@ def _language_rows(code: str, tail: list[str]) -> list[tuple[str, str]]:
 
 
 def _lounge_rows(key: str, tail: list[str]) -> list[tuple[str, str]]:
+    if key == "planet":
+        return [(name, t(title)) for name, title in PLANET_TABS]
     if key in TERMINALS:
         from stamina.lounge.terminal_missions import MISSIONS_BY_KIND
         return [(str(i), m["title"]) for i, m in enumerate(MISSIONS_BY_KIND[TERMINALS[key]])]

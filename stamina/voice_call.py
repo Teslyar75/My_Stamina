@@ -269,6 +269,15 @@ class VoiceCall:
         self.root.after(self.POLL_MS, self._poll_mic, self._gen)
         return True
 
+    def write(self, text: str) -> None:
+        """Вопрос, набранный на клавиатуре: ответ приходит и звучит так же."""
+        if self.active():
+            self.cancel()
+        self.rec = self._agent()
+        self.where = ""
+        self._gen += 1
+        self._send(text)
+
     def _make_listener(self):
         if self._listener_factory is not None:
             return self._listener_factory(self._lang())

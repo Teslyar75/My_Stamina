@@ -244,6 +244,8 @@ class TerraformerBayScreen(tk.Frame):
         self.choose_btn = HudButton(row, t("ВЫБРАТЬ"), self.choose, height=34, font_size=9,
                                     color=theme.GREEN)
         self.choose_btn.pack(side=tk.RIGHT)
+        self.fly_btn = HudButton(row, t("НА ПЛАНЕТУ"), self._to_trainer, height=34, font_size=9)
+        self.fly_btn.pack(side=tk.RIGHT, padx=(0, theme.px(6)))
         self.hint_lbl = tk.Label(stage, text="", bg=theme.PANEL, fg=theme.MUTED,
                                  font=theme.font(9), anchor="w")
         self.hint_lbl.pack(fill=tk.X, pady=(theme.px(3), 0))
@@ -295,15 +297,20 @@ class TerraformerBayScreen(tk.Frame):
         self._sync(keep_hint=ok)
         return ok
 
+    def _to_trainer(self) -> None:
+        """Выбранный терраформер выходит на вылазку."""
+        from stamina.lounge.planet import open_from
+        open_from(self.app)
+
     # -- клавиши --------------------------------------------------------------
     def _on_left(self, _e=None):
-        if getattr(self.app, "current", None) != KEY:
+        if getattr(self.app, "current", None) != "lounge":
             return None
         self.step(-1)
         return "break"
 
     def _on_right(self, _e=None):
-        if getattr(self.app, "current", None) != KEY:
+        if getattr(self.app, "current", None) != "lounge":
             return None
         self.step(1)
         return "break"
@@ -454,7 +461,7 @@ class TerraformerBayScreen(tk.Frame):
     def _on_map(self, e=None) -> None:
         if e is not None and e.widget is not self:
             return
-        if getattr(self.app, "current", None) == KEY and self._viewer is not None:
+        if getattr(self.app, "current", None) == "lounge" and self._viewer is not None:
             self.start()
 
     def _on_destroy(self, e=None) -> None:

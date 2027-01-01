@@ -13,7 +13,7 @@ from tkinter import messagebox
 from pathlib import Path
 
 from stamina import (APP_NAME, __version__, avatars, comm, comm_hook, english_hook, lounge_hook,
-                      missions, nav, docs_hook, orion_hook, lab_hook, terraformer_hook, shop_hook, pilots,
+                      missions, nav, docs_hook, orion_hook, shop_hook, pilots,
                       radio_hook, speedread_hook, theme, languages_hook)
 from stamina.achievements_page import AchievementsScreen
 from stamina.homework_page import HomeworkScreen
@@ -119,14 +119,6 @@ class Cockpit(tk.Tk):
         if self._orion_cls is not None:
             self.SCREENS = [s for s in self.SCREENS if s[0] != "settings"] + \
                 [(orion_hook.KEY, orion_hook.TITLE), ("settings", tr_("НАСТРОЙКИ"))]
-        self._lab_cls = lab_hook.load_class()  # вкладка «ЛАБОРАТОРИЯ» — созвездия знаний
-        if self._lab_cls is not None:
-            self.SCREENS = [s for s in self.SCREENS if s[0] != "settings"] + \
-                [(lab_hook.KEY, lab_hook.TITLE), ("settings", tr_("НАСТРОЙКИ"))]
-        self._terraformer_cls = terraformer_hook.load_class()  # вкладка «ТЕРРАФОРМЕР»
-        if self._terraformer_cls is not None:
-            self.SCREENS = [s for s in self.SCREENS if s[0] != "settings"] + \
-                [(terraformer_hook.KEY, terraformer_hook.TITLE), ("settings", tr_("НАСТРОЙКИ"))]
         self._shop_cls = shop_hook.load_class()  # вкладка «МАГАЗИН» — витрина приложений
         if self._shop_cls is not None:
             self.SCREENS = [s for s in self.SCREENS if s[0] != "settings"] + \
@@ -165,6 +157,8 @@ class Cockpit(tk.Tk):
         for key, name in nav.zone_hotkeys([n for n, _t in self.SCREENS]):
             if len(str(key)) == 1:
                 self.bind(f"<Control-Key-{key}>", lambda _e, n=name: self.show_zone(n))
+        self._hotkey_zones["0"] = "lab"         # привычная клавиша Лаборатории: теперь вкладка игры
+        self.bind("<Control-Key-0>", lambda _e: self.show("lab"))
         self.bind("<KeyPress>", self._hotkey_multi, add="+")
         # Home — Орион, Prior (PgUp) — слайды, Next (PgDn) — экран (как на вебе)
         def _all_chrome(e, want: tuple[str, ...]):
@@ -617,7 +611,7 @@ class Cockpit(tk.Tk):
                                          font=theme.font(8, True), cursor="hand2")
         self._orion_link_name.pack(side=tk.LEFT)
         self._orion_link_name.bind("<Button-1>", lambda _e: self.show_orion_agents())
-        # Ctrl+1…N без FIXED_HOTKEYS (lab=0 и т.п.), иначе подсказка врёт про число зон
+        # Ctrl+1…N без FIXED_HOTKEYS (settings=9 и т.п.), иначе подсказка врёт про число зон
         _n_zones = min(9, sum(1 for s_ in self.SCREENS if s_[0] not in nav.FIXED_HOTKEYS))
         self._status_hint = tk.Label(
             status,
@@ -652,8 +646,6 @@ class Cockpit(tk.Tk):
         self._lazy(comm_hook, self._comm_cls)
         self._lazy(docs_hook, self._docs_cls)
         self._lazy(orion_hook, self._orion_cls)
-        self._lazy(lab_hook, self._lab_cls)
-        self._lazy(terraformer_hook, self._terraformer_cls)
         self._lazy(shop_hook, self._shop_cls)
         self._lazy(languages_hook, self._languages_cls)
         for scr in self.screens.values():
@@ -941,6 +933,10 @@ class Cockpit(tk.Tk):
         return game if callable(getattr(game, "on_key", None)) else None
 
     def show(self, name: str) -> None:
+        if name in nav.GAME_TABS and self._lounge_cls is not None:     # ангар и лаборатория — вкладки игры
+            from stamina.lounge.planet import open_from
+            open_from(self, nav.GAME_TABS[name])
+            return
         if name == self.current:
             self._only_screen(name)      # экран уже открыт — просто убираем чужие
             return
